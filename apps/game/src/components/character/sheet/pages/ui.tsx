@@ -80,14 +80,12 @@ export function Empty({ children }: { children: ReactNode }): JSX.Element {
   return <p className={styles.empty}>{children}</p>;
 }
 
-/** Nell'elenco pubblico `name` a volte contiene già il cognome */
+/**
+ * Nome del personaggio ovunque: `name` (quello con cui si accede, non modificabile)
+ * più il cognome. A volte `name` lo contiene già.
+ */
 export function displayName({ name, surname }: { name: string; surname?: string }): string {
   return !surname || name.endsWith(surname) ? name : `${name} ${surname}`;
-}
-
-/** Nome con cui il personaggio compare nella scheda (`name` è il nome utente) */
-export function sheetName(character: { name: string; firstName?: string; surname?: string }): string {
-  return [character.firstName, character.surname].filter(Boolean).join(' ') || character.name;
 }
 
 export const formatDay = (value: string | Date): string => new Date(value).toLocaleDateString('it-IT');

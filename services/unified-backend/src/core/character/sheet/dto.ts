@@ -9,7 +9,6 @@ import type { SheetViewer } from './access';
 export const PUBLIC_SHEET_FIELDS = [
   '_id',
   'name',
-  'firstName',
   'surname',
   'playerStatus',
   'avatar',

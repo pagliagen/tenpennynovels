@@ -1111,7 +1111,7 @@ export const useWizardStore = create<WizardStore>()(
        * Handles field name reconciliation and skills mapping.
        *
        * **Field Mapping**:
-       * - firstName → name (direct, no concatenation)
+       * - firstName: non si invia, il nome non è modificabile
        * - lastName → surname (optional)
        * - birthPlace → birthPlace (same name, no transformation)
        * - appearance → appearance (same name, no transformation)
@@ -1165,7 +1165,6 @@ export const useWizardStore = create<WizardStore>()(
 
         const payload: CharacterCreatePayload = {
           // Basic info (field name reconciliation as per CharacterCreatePayload type)
-          firstName: basicInfo.firstName,
           surname: basicInfo.lastName || undefined,
           birthDate: basicInfo.birthDate || undefined,
           birthPlace: basicInfo.birthPlace,
@@ -1277,8 +1276,8 @@ export const useWizardStore = create<WizardStore>()(
           updatedAt: character.updatedAt,
         } });
 
-        // firstName → firstName (no reconciliation), surname → lastName
-        const firstName = character.firstName || '';
+        // Il nome non si sceglie nel wizard: è quello con cui si accede
+        const firstName = character.name;
         const surname = character.surname || '';
 
         // Process skills (handle both Map and plain object)

@@ -11,7 +11,6 @@ const optionalAge = z.union([z.literal(''), z.coerce.number().int('Età non vali
 
 /** Tutti i campi sono facoltativi: il client manda solo quelli cambiati; stringa vuota = cancella */
 export const anagraphicSchema = z.object({
-  firstName: text(50).min(1, 'Il nome è obbligatorio'),
   surname: text(50),
   apparentAge: optionalAge,
   currentOccupation: text(100),

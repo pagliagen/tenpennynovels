@@ -171,6 +171,10 @@ function WizardContainerInner({ characterId, onSubmittingChange }: WizardContain
     // `_serverUpdatedAt` resta registrato per sapere su quale revisione del
     // server si basa il draft, ma non decide più il ricaricamento.
     if (draftMatchesCharacter) {
+      // Il nome però è sempre quello del server: bozze locali vecchie ne hanno uno scelto a mano
+      if (currentFirstName !== existingCharacter.name) {
+        useWizardStore.getState().updateBasicInfo('firstName', existingCharacter.name);
+      }
       logger.info('[WizardContainer] load-effect: skipped, il draft locale è di questo personaggio e ha la precedenza', {
         value: { _draftCharacterId, _serverUpdatedAt, serverUpdatedAt: existingCharacter.updatedAt },
       });

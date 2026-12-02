@@ -8,7 +8,6 @@ const character: Record<string, any> = {
   _id: 'c1',
   userId: 'owner',
   name: 'clementine',
-  firstName: 'Clementine',
   playerStatus: 'approved',
   publicDescription: 'Testo pubblico',
   privateDescription: 'Biografia riservata',

@@ -794,7 +794,7 @@ export class CharacterController {
       // (skill/stats restano fuori: passano dal flusso dedicato di spesa px, vedi SkillController).
       const masterEditableFields = [
         ...limitedEditableFields,
-        'firstName', 'surname', 'age', 'apparentAge', 'gender', 'birthDate', 'birthPlace',
+        'surname', 'age', 'apparentAge', 'gender', 'birthDate', 'birthPlace',
         'physicalDescription', 'publicDescription', 'privateDescription', 'nationality',
         'description', 'motivations', 'fears',
         'height', 'weight', 'eyeColor', 'hairColor', 'visibleMarks', 'hiddenMarks',
@@ -839,7 +839,7 @@ export class CharacterController {
       if (character.playerStatus === 'draft') {
         // DRAFT characters can update all fields
         allowedFields = [
-          'firstName', 'surname', 'age', 'apparentAge', 'gender', 'birthDate', 'birthPlace',
+          'surname', 'age', 'apparentAge', 'gender', 'birthDate', 'birthPlace',
           'physicalDescription', 'publicDescription', 'privateDescription', 'nationality',
           'description', 'stats', 'skills', 'derived', 'occupation', 'avatar', 'profileImage',
           'prestavolto', 'motivations', 'fears', 'audioTheme',

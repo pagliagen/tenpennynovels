@@ -142,20 +142,19 @@ export function Step1BasicInfo({ fieldVisibility }: Step1BasicInfoProps): JSX.El
             <div className={styles.formGroupFull}>
               <div className={styles.formGroup}>
                 <label htmlFor="firstName" className={styles.label}>
-                  <EyeIcon visible={isPrivate('firstName')} /> NOME COMPLETO<span className={styles.required}>*</span>
-                  <WarningIcon message={errors.firstName} />
+                  <EyeIcon visible={isPrivate('surname')} /> NOME
                 </label>
                 <input
                   type="text"
                   id="firstName"
                   value={basicInfo.firstName}
-                  onChange={(e) => handleChange('firstName', e.target.value)}
-                  className={`${styles.input} ${errors.firstName ? styles.inputError : ''}`}
-                  placeholder="Nome"
+                  readOnly
+                  aria-readonly="true"
+                  className={styles.input}
                 />
               </div>
               <small className={styles.helpText}>
-                Indicare il nome completo del personaggio.
+                È il nome con cui accedi: non si può cambiare.
               </small>
             </div>
 

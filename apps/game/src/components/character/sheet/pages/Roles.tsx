@@ -24,7 +24,7 @@ import type { CharacterSheetData } from '@/hooks/useCharacterSheetData';
 import styles from '@/styles/components/character/sheet/Pages.module.scss';
 
 import { PencilIcon } from '../icons';
-import { Button, Empty, ErrorNote, formatDay, sheetName } from './ui';
+import { Button, Empty, ErrorNote, formatDay, displayName } from './ui';
 
 interface Role {
   kind: 'session' | 'scene';
@@ -240,7 +240,7 @@ function useRoleActions(character: CharacterSheetData['character'], role: Role) 
     <CreateTicketModal
       onClose={() => setReporting(false)}
       initialTitle={`Segnalazione role — ${role.title}`}
-      initialContent={`Segnalo al master la role "${role.title}" del personaggio "${sheetName(character)}".\n\nNota aggiuntiva:\n`}
+      initialContent={`Segnalo al master la role "${role.title}" del personaggio "${displayName(character)}".\n\nNota aggiuntiva:\n`}
     />,
     document.body
   );

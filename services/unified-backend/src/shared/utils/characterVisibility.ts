@@ -24,6 +24,8 @@ const NEVER_PUBLIC_FIELDS = [
   'background',
   'privateDescription',
   'hiddenMarks',
+  // campo rimosso: nei documenti vecchi c'è ancora un nome scelto dal giocatore
+  'firstName',
 ];
 
 /**
@@ -60,7 +62,6 @@ export class CharacterVisibilityFilter {
       }
     } else {
       // Fallback: lista hardcoded (retrocompatibilità)
-      result.firstName = character.firstName;
       result.apparentAge = character.apparentAge;
       result.occupation = character.occupation;
     }

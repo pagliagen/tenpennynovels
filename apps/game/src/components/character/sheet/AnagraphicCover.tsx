@@ -7,6 +7,7 @@ import type { CharacterSheetData } from '@/hooks/useCharacterSheetData';
 import styles from '@/styles/components/character/sheet/Anagraphic.module.scss';
 
 import { PencilIcon } from './icons';
+import { displayName } from './pages/ui';
 
 interface AnagraphicCoverProps {
   character: CharacterSheetData['character'];
@@ -23,7 +24,7 @@ function formatDate(value?: string): string {
 }
 
 export function AnagraphicCover({ character, shown, canEditImages, onEditImages, onEdit, onClose }: AnagraphicCoverProps): JSX.Element {
-  const fullName = [character.firstName, character.surname].filter(Boolean).join(' ') || character.name;
+  const fullName = displayName(character);
   const fields: Array<[string, string | number | undefined]> = [
     ['Nome', fullName],
     ['Età apparente', character.apparentAge],

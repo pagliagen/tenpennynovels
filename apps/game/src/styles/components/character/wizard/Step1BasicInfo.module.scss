@@ -245,3 +245,7 @@ input#currentOccupation {
     display: none;
   }
 }
+.input[readonly] {
+  opacity: 0.65;
+  cursor: not-allowed;
+}

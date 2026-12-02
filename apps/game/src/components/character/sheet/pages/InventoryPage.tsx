@@ -19,7 +19,7 @@ import { ItemForm } from '../MasterForms';
 
 import { GiveItem } from './GiveItem';
 import { ItemIcon } from './ItemIcon';
-import { Button, displayName, Empty, ErrorNote, sheetName, SubTabs } from './ui';
+import { Button, displayName, Empty, ErrorNote, SubTabs } from './ui';
 
 type Tab = 'equipped' | 'stored';
 type Action = 'move' | 'give' | 'discard';
@@ -41,7 +41,7 @@ export function InventoryPage({ character, capabilities }: InventoryPageProps): 
     <div className={styles.page}>
       <h1 className={`${styles.title} ${styles.sectionTitle}`}>Passa oggetto</h1>
       {capabilities.giveItem && viewerId ? (
-        <GiveItem viewerId={viewerId} recipientId={character._id} recipientName={sheetName(character)} />
+        <GiveItem viewerId={viewerId} recipientId={character._id} recipientName={displayName(character)} />
       ) : (
         <Empty>L’inventario di questo personaggio è riservato. Si cedono oggetti solo fra personaggi approvati.</Empty>
       )}

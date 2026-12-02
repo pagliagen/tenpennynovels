@@ -37,9 +37,6 @@ export function validateStep1(
   const weightUnit = creationConfig?.limits.weight.unit ?? 'kg';
   const heightUnit = creationConfig?.limits.height.unit ?? 'cm';
 
-  if (!basicInfo.firstName || basicInfo.firstName.length < 2) {
-    errors.firstName = 'Nome deve essere almeno 2 caratteri';
-  }
   if (!basicInfo.lastName || basicInfo.lastName.length < 2) {
     errors.lastName = 'Cognome deve essere almeno 2 caratteri';
   }

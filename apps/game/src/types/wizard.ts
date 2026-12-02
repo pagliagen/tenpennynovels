@@ -40,6 +40,7 @@ export interface SkillBreakdown {
  * Basic Info - Step 1 Data
  */
 export interface WizardBasicInfo {
+  /** Sola lettura: è `Character.name`, il nome con cui si accede */
   firstName: string;
   lastName: string;
   birthDate: string; // ISO format
@@ -260,7 +261,6 @@ export interface CharacterCreationConfig {
  */
 export interface CharacterCreatePayload {
   // Basic info (field name reconciliation)
-  firstName: string; // nome di finzione (RP) - chiave identica lato backend, nessuna reconciliation
   surname?: string; // lastName maps directly to surname (optional)
   birthDate?: string; // gg/mm/yyyy format
   birthPlace: string;

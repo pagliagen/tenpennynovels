@@ -12,7 +12,7 @@ import type { CharacterSheetData } from '@/hooks/useCharacterSheetData';
 import { useSheetEdit, type SheetWrite } from '@/hooks/useSheetEdit';
 import styles from '@/styles/components/character/sheet/Pages.module.scss';
 
-import { Button, ErrorNote, sheetName } from './pages/ui';
+import { Button, ErrorNote, displayName } from './pages/ui';
 
 type Character = CharacterSheetData['character'];
 
@@ -93,7 +93,6 @@ export function AnagraphicForm({ character: c, onDone }: FormProps): JSX.Element
       onDone={onDone}
       toWrite={patch('sheet/anagraphic')}
       fields={[
-        { name: 'firstName', label: 'Nome', value: c.firstName, maxLength: 50, required: !!c.firstName },
         { name: 'surname', label: 'Cognome', value: c.surname, maxLength: 50 },
         { name: 'apparentAge', label: 'Età apparente', type: 'number', value: c.apparentAge, min: 0, max: 150 },
         { name: 'currentOccupation', label: 'Occupazione attuale', value: c.currentOccupation, maxLength: 100 },
@@ -201,7 +200,7 @@ export function ExperienceForm({ character: c, onDone }: FormProps): JSX.Element
     <SheetForm
       characterId={c._id}
       title="Esperienza e contatti"
-      note={`Vale solo per ${sheetName(c)}. Svuotando un campo si torna al testo dell'occupazione scelta.`}
+      note={`Vale solo per ${displayName(c)}. Svuotando un campo si torna al testo dell'occupazione scelta.`}
       onDone={onDone}
       toWrite={patch('sheet/experience')}
       fields={[

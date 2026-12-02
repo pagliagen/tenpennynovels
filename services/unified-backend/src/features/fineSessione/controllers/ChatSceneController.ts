@@ -15,8 +15,8 @@ async function withParticipants(copies: any[]) {
     .select('participantCharacterIds')
     .lean();
   const ids = [...new Set(sources.flatMap((s: any) => s.participantCharacterIds as string[]))].filter((id) => isValidObjectId(id));
-  const characters = await Character.find({ _id: { $in: ids } }).select('name firstName surname').lean();
-  const names = new Map(characters.map((c: any) => [c._id.toString(), [c.firstName, c.surname].filter(Boolean).join(' ') || c.name]));
+  const characters = await Character.find({ _id: { $in: ids } }).select('name surname').lean();
+  const names = new Map(characters.map((c: any) => [c._id.toString(), [c.name, c.surname].filter(Boolean).join(' ')]));
   const bySource = new Map(sources.map((s: any) => [s._id.toString(), s.participantCharacterIds as string[]]));
   return plain.map((copy) => ({
     ...copy,

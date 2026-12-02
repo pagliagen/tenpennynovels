@@ -7,7 +7,7 @@ import type { CharacterSheetData } from '@/hooks/useCharacterSheetData';
 import { characterApi } from '@/lib/api/character';
 import styles from '@/styles/components/character/sheet/Pages.module.scss';
 
-import { Button, Empty, ErrorNote, sheetName } from './ui';
+import { Button, Empty, ErrorNote, displayName } from './ui';
 
 const MAX_LENGTH = 5000;
 
@@ -18,7 +18,7 @@ interface BackgroundPageProps {
 
 export function BackgroundPage({ character, canEdit }: BackgroundPageProps): JSX.Element {
   const queryClient = useQueryClient();
-  const fullName = sheetName(character);
+  const fullName = displayName(character);
   const [draft, setDraft] = useState<string | null>(null);
 
   const save = useMutation({

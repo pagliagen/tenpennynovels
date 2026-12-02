@@ -27,6 +27,7 @@ import { SheetPlayer } from './SheetPlayer';
 import { useSheetWindow } from './SheetWindowContext';
 import { NAV_ITEMS, SIDE_ACTIONS, type SheetPage } from './types';
 import { Wardrobe } from './Wardrobe';
+import { displayName } from './pages/ui';
 
 /** Zone della cornice da cui si trascina la finestra: [x, y, larghezza, altezza] */
 const DRAG_GRIPS: Array<[number, number, number, number]> = [
@@ -50,7 +51,7 @@ export function CharacterSheet({ data }: { data: CharacterSheetData }): JSX.Elem
   // Il modulo anagrafico prende il posto del foglio e occupa il pannello
   const [editingAnagraphic, setEditingAnagraphic] = useState(false);
 
-  const fullName = [character.firstName, character.surname].filter(Boolean).join(' ') || character.name;
+  const fullName = displayName(character);
   const navItems = NAV_ITEMS.filter((item) => !item.privateOnly || capabilities.viewPrivate);
 
   const showAnagraphic = () => {
