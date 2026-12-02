@@ -253,10 +253,10 @@ function createServiceProxy(name: string, svc: ServiceConfig) {
 // Health check (PRIMA delle route proxy)
 // ---------------------------------------------------------------------------
 app.get('/health', async (_req, res) => {
+  // /auth, /game e /admin sono lo stesso processo: si interroga solo il suo /health
+  // (i prefissi non ne hanno uno proprio e quello di /admin richiederebbe l'autenticazione).
   const healthChecks: Record<string, string> = {
-    auth: `${services.auth.target}/health`,
-    game: `${services.game.target}/health`,
-    admin: `${services.admin.target}/health`,
+    backend: `${BACKEND}/health`,
   };
 
   interface ServiceStatus {

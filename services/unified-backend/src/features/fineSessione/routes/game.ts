@@ -33,4 +33,18 @@ router.get('/characters/:characterId/chat-scenes', chatScenesReadLimiter, AuthMi
 router.get('/characters/:characterId/chat-scenes/:sceneId/transcript', chatScenesReadLimiter, AuthMiddleware.requireCharacterAuth, ChatSceneController.downloadTranscript);
 router.put('/characters/:characterId/chat-scenes/:sceneId', chatScenesWriteLimiter, AuthMiddleware.requireCharacterAuth, ChatSceneController.updateScene);
 
+// Può costare una chiamata al modello: limite più basso.
+const chatScenesSummaryLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 10,
+  message: {
+    result: false,
+    error: 'Troppe richieste, riprova più tardi.',
+    code: 'CHAT_SCENES_RATE_LIMIT_EXCEEDED',
+    timestamp: new Date().toISOString()
+  }
+});
+
+router.post('/characters/:characterId/chat-scenes/:sceneId/summary', chatScenesSummaryLimiter, AuthMiddleware.requireCharacterAuth, ChatSceneController.requestSummary);
+
 export default router;

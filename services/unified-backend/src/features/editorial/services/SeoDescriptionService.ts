@@ -1,4 +1,4 @@
-import { aiGateway, AiGatewayError, type GenerateRequest, type GenerateResult } from '@core/ai';
+import { llm, AiGatewayError, type GenerateRequest, type GenerateResult } from '@core/ai';
 import { readDocumentForSeo, saveSeoDescription, type SeoSource } from '@features/documenti/api';
 import { buildSeoPrompt, SEO_SCHEMA } from '../utils/prompts';
 import { clipToSentence } from '../utils/text';
@@ -37,7 +37,7 @@ export interface SeoGeneration {
 
 const defaultDeps: SeoDeps = {
   load: readDocumentForSeo,
-  generate: (request) => aiGateway.generate('editorial', request),
+  generate: (request) => llm.generate(request),
   save: saveSeoDescription,
 };
 

@@ -125,53 +125,6 @@ describe('isAvailable', () => {
   });
 });
 
-describe('generate', () => {
-  it('restituisce il risultato e manda il corpo al servizio giusto', async () => {
-    const fake = await fakeGateway();
-    try {
-      fake.setHandler(json(200, { text: 'Una bozza.', ms: 12 }));
-      const { c } = client(fake);
-      const res = await c.generate('editorial', { system: 's', user: 'u' });
-      assert.deepEqual(res, { text: 'Una bozza.', ms: 12 });
-      assert.equal(fake.hits[0]!.path, '/v1/editorial/generate');
-      assert.equal(fake.hits[0]!.headers['x-ai-gateway-secret'], SECRET);
-    } finally { await fake.close(); }
-  });
-
-  it('gli errori sono in italiano e senza dettagli tecnici', async () => {
-    const fake = await fakeGateway();
-    try {
-      const expectError = async (handler: Parameters<Fake['setHandler']>[0], status: number, message: RegExp) => {
-        fake.setHandler(handler);
-        const { c } = client(fake);
-        await assert.rejects(() => c.generate('editorial', { system: 's', user: 'u' }), (e: unknown) => {
-          assert.ok(e instanceof AiGatewayError);
-          assert.equal(e.status, status);
-          assert.match(e.userMessage, message);
-          assert.doesNotMatch(e.userMessage, /ECONN|127\.0\.0\.1|Ollama|HTTP/);
-          return true;
-        });
-      };
-      await expectError(json(429, { error: 'Troppe richieste' }), 429, /occupato/);
-      await expectError(json(502, { error: 'Modello non disponibile' }), 503, /non è disponibile/);
-      await expectError(json(401, { error: 'Non autorizzato' }), 503, /non è disponibile/);
-      await expectError((_r, res) => { res.writeHead(200); res.end('non json'); }, 502, /non valida/);
-    } finally { await fake.close(); }
-  });
-
-  it('non configurato: 503; irraggiungibile: 503; lento: 504', async () => {
-    await assert.rejects(() => client(null).c.generate('editorial', { system: 's', user: 'u' }), (e: unknown) => e instanceof AiGatewayError && e.status === 503);
-    const unreachable = client({ url: 'http://127.0.0.1:1', hits: [], setHandler: () => {}, close: async () => {} });
-    await assert.rejects(() => unreachable.c.generate('editorial', { system: 's', user: 'u' }), (e: unknown) => e instanceof AiGatewayError && e.status === 503);
-    const fake = await fakeGateway();
-    try {
-      fake.setHandler(() => { /* non risponde */ });
-      const { c } = client(fake, { generateTimeoutMs: 200 });
-      await assert.rejects(() => c.generate('editorial', { system: 's', user: 'u' }), (e: unknown) => e instanceof AiGatewayError && e.status === 504);
-    } finally { await fake.close(); }
-  });
-});
-
 describe('call (azioni di un servizio)', () => {
   it('POST /v1/<servizio>/<azione> con il segreto e restituisce il JSON', async () => {
     const fake = await fakeGateway();

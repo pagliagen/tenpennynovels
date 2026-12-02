@@ -2,7 +2,7 @@
   "name": "@tenpennynovels/bot-service",
   "version": "0.1.0",
   "private": true,
-  "description": "Servizi AI locali: character-bot (bot personaggio) ed editorial (bozze per il gestionale), dietro un HTTP interno con /health",
+  "description": "Servizi AI locali: character-bot (bot personaggio), dietro un HTTP interno con /health",
   "main": "dist/index.js",
   "scripts": {
     "dev": "tsx watch src/index.ts",

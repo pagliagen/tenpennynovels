@@ -29,6 +29,7 @@ import {
   downloadSceneTranscript
 } from '@/hooks/useCharacterDiary';
 import { CreateTicketModal } from '@/components/tickets/CreateTicketModal';
+import { SceneDetailModal } from '@/components/character/tabs/SceneDetailModal';
 import styles from '@/styles/components/character/CharacterSheetTab.module.scss';
 
 interface DiarioTabProps {
@@ -284,12 +285,14 @@ function RoleLog({ character, permissions }: { character: CharacterSheetData['ch
   const updateChatScene = useUpdateChatScene(character._id);
   const [reportSessionTitle, setReportSessionTitle] = useState<string | null>(null);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  const [openSceneId, setOpenSceneId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState('');
   const [editSummary, setEditSummary] = useState('');
   const canWrite = permissions.editPermissions.diario;
 
   const isLoading = sessionsLoading || scenesLoading;
+  const openScene = scenesData?.scenes.find((scene) => scene._id === openSceneId);
 
   const entries: RoleEntry[] = [
     ...(sessionsData?.sessions.map((session): RoleEntry => ({
@@ -387,6 +390,11 @@ function RoleLog({ character, permissions }: { character: CharacterSheetData['ch
                 </div>
                 {entry.summary && <p className={styles.reviewNotes}>{entry.summary}</p>}
                 <div className={styles.actionButtonRow} style={{ marginTop: '0.75rem' }}>
+                  {entry.kind === 'scene' && (
+                    <button type="button" className={styles.actionButton} onClick={() => setOpenSceneId(entry.id)}>
+                      📖 Apri
+                    </button>
+                  )}
                   <button
                     type="button"
                     className={styles.actionButton}
@@ -409,6 +417,15 @@ function RoleLog({ character, permissions }: { character: CharacterSheetData['ch
           </div>
         ))}
       </div>
+
+      {openScene && (
+        <SceneDetailModal
+          characterId={character._id}
+          scene={openScene}
+          isOwner={permissions.isOwner}
+          onClose={() => setOpenSceneId(null)}
+        />
+      )}
 
       {reportSessionTitle && (
         <CreateTicketModal

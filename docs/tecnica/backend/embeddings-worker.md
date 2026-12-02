@@ -447,7 +447,7 @@ docker network ls | grep tenpennynovels
 
 Current system only **retrieves** documents. To **generate answers**, integrate LLM:
 
-**Option 1**: Local LLM (Ollama, come fa il Bibliotecario in questo service)
+**Option 1**: Local LLM (Ollama)
 ```typescript
 // 1. Semantic search
 const docs = await semanticSearch(query);

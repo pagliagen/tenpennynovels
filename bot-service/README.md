@@ -6,28 +6,20 @@ Non va in produzione (escluso dal deploy). Su un eventuale server AI dedicato gi
 | Servizio | Cartella | Cosa fa | Come è raggiunto |
 |---|---|---|---|
 | **`character-bot`** | `src/character-bot/` | il bot personaggio: risponde in chat con un LLM (Ollama, default `gemma4:12b`) | `ai-gateway` → HTTP interno (`event`, più `list`/`design`/`register` per il gestionale) |
-| **`editorial`** | `src/editorial/` | bozze di testo per il gestionale (`POST /v1/editorial/generate`) | `ai-gateway` → HTTP interno |
 
 `src/shared/` ha ciò che i servizi condividono (logger, client Ollama, config del launcher), `src/http/` il server interno.
 I servizi **non sanno l'uno dell'altro**.
 
 ### Quali servizi sono attivi
 
-`ENABLED_SERVICES=editorial,character-bot` (nel `.env`; **vuoto = nessuno**, di proposito: non accendere per svista un
+`ENABLED_SERVICES=character-bot` (nel `.env`; **vuoto = nessuno**, di proposito: non accendere per svista un
 servizio sul server sbagliato). Il launcher (`src/index.ts`) avvia solo quelli elencati. La configurazione di un servizio
-(Mongo, origin ammessi…) si valida **solo se è abilitato**: un server solo-editoriale non richiede quei segreti.
+(Mongo, origin ammessi…) si valida **solo se è abilitato**.
 
 `GET http://127.0.0.1:8788/health` (solo loopback) restituisce i servizi **abilitati e sani**:
-`{"services":["editorial","character-bot"],"down":[]}` (200; 503 se nessuno è sano, con il motivo in `down`).
-Sano = `editorial`: Ollama risponde e ha il modello; `character-bot`: Mongo e Ollama rispondono.
+`{"services":["character-bot"],"down":[]}` (200; 503 se nessuno è sano, con il motivo in `down`).
+Sano = Mongo e Ollama rispondono. (Il servizio `editorial` non esiste più: SEO e suggerimenti usano OpenRouter da `embeddings-worker`.)
 Il gioco decide se l'AI è attiva proprio da questa lista, passando da `ai-gateway`.
-
-### Editorial
-
-`POST /v1/editorial/generate` `{system, user, schema?, maxTokens?}` → `{text | json, ms}`. Il modello lo sceglie il servizio
-(`EDITORIAL_MODEL`, altrimenti `OLLAMA_MODEL`), mai la richiesta; `maxTokens` ha un tetto (`EDITORIAL_MAX_TOKENS`); una
-generazione alla volta con al più `EDITORIAL_MAX_QUEUE` in attesa (oltre: 429). Non registra prompt né risposte.
-Solo contenuti già pubblici devono arrivare qui (vedi `ai-gateway/README.md`).
 
 ### Character-bot
 

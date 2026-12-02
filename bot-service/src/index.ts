@@ -1,5 +1,4 @@
 import { createCharacterBot } from './character-bot/service';
-import { createEditorialService } from './editorial/service';
 import { createHttpServer } from './http/server';
 import type { AiService, ServiceName } from './http/service';
 import { loadLauncherConfig } from './shared/env';
@@ -12,13 +11,12 @@ import { logger } from './shared/logger';
  */
 const FACTORIES: Record<ServiceName, () => AiService> = {
   'character-bot': createCharacterBot,
-  editorial: () => createEditorialService(),
 };
 
 async function main(): Promise<void> {
   const config = loadLauncherConfig();
   if (config.enabled.length === 0) {
-    logger.warn('ENABLED_SERVICES è vuoto: nessun servizio attivo. Esempio: ENABLED_SERVICES=editorial,character-bot');
+    logger.warn('ENABLED_SERVICES è vuoto: nessun servizio attivo. Esempio: ENABLED_SERVICES=character-bot');
   }
 
   const services = config.enabled.map((name) => {

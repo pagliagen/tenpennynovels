@@ -5,7 +5,8 @@
  * Azioni per riga:
  * - Modifica: scrive la descrizione a mano (EditSeoDescriptionModal).
  * - Genera SEO: l'AI la scrive dal titolo e dal testo del documento e il backend la salva. Compare solo se
- *   l'AI editoriale è attiva (`featureFlagsStore.editorialAiEnabled`: variabile d'ambiente + gateway raggiungibile).
+ *   l'AI editoriale è attiva (`featureFlagsStore.editorialAiEnabled`: variabile d'ambiente + modello disponibile,
+ *   cioè chiave e credito). Senza, la descrizione resta un campo da scrivere a mano.
  */
 
 import React, { useMemo, useState } from 'react';
@@ -88,6 +89,8 @@ export default function SeoDocumentsPage() {
       addNotification({ type: 'success', message: `Descrizione SEO di "${doc.title}" salvata (${result.description.length} caratteri)` });
     } catch (err) {
       addNotification({ type: 'error', message: err instanceof Error ? err.message : 'Generazione non riuscita' });
+      // Se è finito il credito il pulsante deve sparire subito, non al prossimo giro di polling.
+      void useFeatureFlagsStore.getState().refreshFeatureFlags();
     }
   };
 

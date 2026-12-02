@@ -10,9 +10,8 @@ import { Client as ElasticsearchClient } from '@elastic/elasticsearch';
 import { config, DocumentType } from '../config';
 import { logger } from '../utils/logger';
 import { validateTextLength, validateSearchParams } from '../utils/validation';
-import { checkOllamaHealth } from '../services/qa/OllamaChat';
+import { llm, LlmError } from '../services/llm';
 import { askWithContext, enrichAnswer } from '../services/qa/RAGPipeline';
-import { classifySceneContinuation } from '../services/qa/SceneClassifier';
 import { summarizeScene } from '../services/qa/SceneSummarizer';
 
 export class EmbeddingsHttpServer {
@@ -72,9 +71,10 @@ export class EmbeddingsHttpServer {
      * Returns 503 if Python subprocess not ready
      */
     this.app.get('/health', async (_req: Request, res: Response) => {
-      // Ollama is reported alongside but does NOT gate the overall status/code:
-      // search/embeddings must stay reported healthy even if the RAG (/ask) path is down.
-      const ollama = await checkOllamaHealth();
+      // Lo stato del modello è riportato a parte e NON decide lo stato del servizio: ricerca ed
+      // embedding devono risultare sani anche con l'AI spenta o senza credito.
+      const ai = await llm.status();
+      const aiFields = { llm: ai.ok, ...(ai.reason ? { llmReason: ai.reason } : {}) };
 
       if (this.pythonService.ready) {
         res.json({
@@ -82,7 +82,7 @@ export class EmbeddingsHttpServer {
           service: 'embeddings-worker',
           model: 'paraphrase-multilingual-MiniLM-L12-v2',
           loaded: true,
-          ollama
+          ...aiFields
         });
       } else {
         res.status(503).json({
@@ -90,7 +90,7 @@ export class EmbeddingsHttpServer {
           service: 'embeddings-worker',
           loaded: false,
           reason: 'Python subprocess not ready',
-          ollama
+          ...aiFields
         });
       }
     });
@@ -214,8 +214,7 @@ export class EmbeddingsHttpServer {
 
         res.json({ success: true, ...result });
       } catch (error: any) {
-        logger.error('Error in /ask endpoint', error);
-        res.status(500).json({ success: false, error: 'Internal server error' });
+        this.sendAiError(res, error, '/ask');
       }
     });
 
@@ -252,45 +251,13 @@ export class EmbeddingsHttpServer {
 
         res.json({ success: true, ...result });
       } catch (error: any) {
-        logger.error('Error in /ask/enrich endpoint', error);
-        res.status(500).json({ success: false, error: 'Internal server error' });
+        this.sendAiError(res, error, '/ask/enrich');
       }
     });
 
     /**
-     * Scene segmentation (unified-backend "chat scenes"): decide if a new
-     * message continues one of the currently open scenes in a location, or
-     * is narratively independent. Riusa lo stesso OllamaChat/modello del
-     * Bibliotecario, nessuna infrastruttura separata.
-     * POST /classify/scene-continuation
-     * Body: { newMessage: {characterName, content}, candidateScenes: [{sceneId, recentMessages}] }
-     */
-    this.app.post('/classify/scene-continuation', async (req: Request, res: Response) => {
-      try {
-        const { newMessage, candidateScenes } = req.body;
-
-        if (!newMessage?.content || typeof newMessage.content !== 'string') {
-          return res.status(400).json({ success: false, error: 'Missing or invalid newMessage parameter' });
-        }
-        if (!Array.isArray(candidateScenes) || candidateScenes.length === 0) {
-          return res.status(400).json({ success: false, error: 'Missing or invalid candidateScenes parameter' });
-        }
-
-        const result = await classifySceneContinuation({ newMessage, candidateScenes });
-        res.json({ success: true, result });
-      } catch (error: any) {
-        logger.error('Error in /classify/scene-continuation endpoint', error);
-        res.status(500).json({ success: false, error: 'Internal server error' });
-      }
-    });
-
-    /**
-     * Scene summarization (unified-backend "chat scenes"): genera titolo e
-     * riassunto oggettivo di una scena chiusa, seme per le copie personali
-     * per personaggio (poi editabili singolarmente). Stesso Ollama/modello
-     * del Bibliotecario e della classificazione scene.
-     * POST /summarize/scene
-     * Body: { transcript: string, locationName?: string }
+     * Titolo e riassunto di una scena chiusa, chiesti quando un giocatore la apre.
+     * POST /summarize/scene — Body: { transcript: string, locationName?: string }
      */
     this.app.post('/summarize/scene', async (req: Request, res: Response) => {
       try {
@@ -302,11 +269,47 @@ export class EmbeddingsHttpServer {
 
         const result = await summarizeScene({ transcript, locationName });
         res.json({ success: true, ...result });
-      } catch (error: any) {
-        logger.error('Error in /summarize/scene endpoint', error);
-        res.status(500).json({ success: false, error: 'Internal server error' });
+      } catch (error: unknown) {
+        this.sendAiError(res, error, '/summarize/scene');
       }
     });
+
+    /**
+     * Generazione libera per le funzioni editoriali di unified-backend (prompt già costruito, solo contenuti
+     * pubblici). Solo per chiamate interne: il servizio ascolta in loopback e il gateway non lo espone.
+     * POST /generate — Body: { system, user, schema?, maxTokens? }
+     */
+    this.app.post('/generate', async (req: Request, res: Response) => {
+      try {
+        const { system, user, schema, maxTokens } = req.body ?? {};
+        const isText = (v: unknown): v is string => typeof v === 'string' && v.trim() !== '' && v.length <= 50_000;
+        if (!isText(system) || !isText(user) || (schema !== undefined && (typeof schema !== 'object' || schema === null))) {
+          return res.status(400).json({ success: false, error: 'Richiesta non valida' });
+        }
+        const request = {
+          system, user, temperature: 0.6,
+          maxTokens: Number.isInteger(maxTokens) ? Math.min(Math.max(maxTokens, 16), 2000) : 600,
+        };
+        if (schema) {
+          const { json, ms } = await llm.generateJson({ ...request, schema });
+          return res.json({ success: true, json, ms });
+        }
+        const { text, ms } = await llm.generate(request);
+        res.json({ success: true, text, ms });
+      } catch (error: unknown) {
+        this.sendAiError(res, error, '/generate');
+      }
+    });
+  }
+
+  /** Errori del modello con il loro codice (chi chiama distingue «senza credito»); il resto è un 500 generico. */
+  private sendAiError(res: Response, error: unknown, endpoint: string): void {
+    if (error instanceof LlmError) {
+      res.status(error.status).json({ success: false, error: error.message, code: error.code });
+      return;
+    }
+    logger.error(`Error in ${endpoint} endpoint`, error);
+    res.status(500).json({ success: false, error: 'Internal server error' });
   }
 
   private async keywordSearch(query: string, type?: string, limit: number = 20) {

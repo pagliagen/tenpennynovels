@@ -4,8 +4,8 @@ import type { AddressInfo } from 'node:net';
 import { createHttpServer } from '../server';
 import { parseEnabledServices, type AiService } from '../service';
 
-const service = (name: AiService['name'], ok: boolean, routes?: AiService['routes']): AiService => ({
-  name, start: async () => {}, stop: async () => {}, health: async () => (ok ? { ok } : { ok, reason: 'giù' }), ...(routes ? { routes } : {}),
+const service = (name: string, ok: boolean, routes?: AiService['routes']): AiService => ({
+  name: name as AiService['name'], start: async () => {}, stop: async () => {}, health: async () => (ok ? { ok } : { ok, reason: 'giù' }), ...(routes ? { routes } : {}),
 });
 
 async function withServer<T>(services: AiService[], fn: (base: string) => Promise<T>): Promise<T> {
@@ -21,8 +21,8 @@ async function withServer<T>(services: AiService[], fn: (base: string) => Promis
 test('ENABLED_SERVICES: vuoto = nessuno, doppioni tolti, nome sconosciuto = errore', () => {
   assert.deepEqual(parseEnabledServices(undefined), []);
   assert.deepEqual(parseEnabledServices(''), []);
-  assert.deepEqual(parseEnabledServices(' editorial , character-bot ,editorial'), ['editorial', 'character-bot']);
-  assert.throws(() => parseEnabledServices('editorial,bibliotecario'), /sconosciuto/);
+  assert.deepEqual(parseEnabledServices(' character-bot , character-bot '), ['character-bot']);
+  assert.throws(() => parseEnabledServices('character-bot,editorial'), /sconosciuto/);
 });
 
 test('/health elenca solo i servizi abilitati E sani, e spiega gli altri', async () => {

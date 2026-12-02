@@ -472,27 +472,17 @@ GET /health
       "environment": "production"
     },
     "services": {
-      "auth": {
+      "backend": {
         "status": "healthy",
-        "url": "http://unified-backend:3001/auth/health",
-        "data": { ... }
-      },
-      "game": {
-        "status": "healthy",
-        "url": "http://unified-backend:3001/game/health",
-        "data": { ... }
-      },
-      "admin": {
-        "status": "healthy",
-        "url": "http://unified-backend:3001/admin/health",
+        "url": "http://unified-backend:3001/health",
         "data": { ... }
       }
     },
     "summary": {
-      "total_services": 4,
-      "healthy_services": 4,
-      "unhealthy_services": 0,
-      "overall_status": "healthy"
+      "total": 1,
+      "healthy": 1,
+      "unhealthy": 0,
+      "overallStatus": "healthy"
     }
   }
 }

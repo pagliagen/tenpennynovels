@@ -1,4 +1,4 @@
-import { aiGateway, AiGatewayError, type GenerateRequest, type GenerateResult } from '@core/ai';
+import { llm, AiGatewayError, type GenerateRequest, type GenerateResult } from '@core/ai';
 import { LOCATION_TAG_DEFS, sanitizeLocationTags, type LocationTag } from '@core/location/constants/locationTags';
 import { Location } from '@core/location/models/Location';
 import { readDocumentsForReview, searchPublicLore, stripGameMeta } from '@features/documenti/api';
@@ -104,7 +104,7 @@ export async function loadLocationContext(locationId: string): Promise<Suggestio
 
 const defaultDeps: SuggestDeps = {
   loadContext: loadLocationContext,
-  generate: (request) => aiGateway.generate('editorial', request),
+  generate: (request) => llm.generate(request),
 };
 
 async function context(locationId: string, input: SuggestInput, deps: SuggestDeps): Promise<SuggestionContext> {

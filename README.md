@@ -14,7 +14,7 @@ TenPennyNovels is a web-based RPG platform that brings Victorian London to life 
   - Location-based in-character chat
   - Victorian postal system for messages
   - Out-of-character chat for players
-- **AI-powered NPC Bots**: Intelligent NPCs driven by local Ollama models (zero API costs)
+- **AI-powered NPC Bots**: Intelligent NPCs driven by local Ollama models
 - **Rich Document System**: Setting guides, rules, and historical information with semantic search and AI-powered Q&A
 - **Advanced Search**: Hybrid semantic + keyword search with 384D embeddings for intelligent content discovery
 - **Community Forum**: Discuss storylines and coordinate with other players
@@ -32,7 +32,7 @@ TenPennyNovels is a web-based RPG platform that brings Victorian London to life 
 - **Cache/Pub-Sub**: Redis 7 for sessions, caching, and real-time events
 - **Search**: Qdrant (vector DB) + ElasticSearch (full-text) for hybrid semantic search
 - **ML**: Python sentence-transformers for document embeddings
-- **AI**: Ollama (local LLM inference); bot di chat locale in `bot-service/`
+- **AI**: OpenRouter (Bibliotecario, riassunti, SEO); Ollama solo per il bot di chat in `bot-service/`
 - **Authentication**: Custom JWT with HttpOnly cookies
 
 ## Architecture
@@ -81,7 +81,7 @@ flowchart TD
     Embeddings --> Qdrant
     Embeddings --> ES
     Embeddings --> MongoDB
-    Embeddings -->|"RAG /ask (Bibliotecario)"| Ollama
+    Embeddings -->|"Bibliotecario, riassunti, SEO"| OpenRouter
 ```
 
 **Frontend Applications:**
@@ -99,7 +99,7 @@ flowchart TD
 |---------|------|-------------|
 | API Gateway | 8000 | Centralized routing and proxy to unified-backend |
 | Unified Backend | 3001 | All modules: auth, game, admin, documents, tickets, forum, WebSocket |
-| Embeddings Worker | 5001 | HTTP API + Python subprocess + Bull queue for semantic embeddings; RAG Q&A ("Bibliotecario") via Ollama |
+| Embeddings Worker | 5001 | HTTP API + Python subprocess + Bull queue for semantic embeddings; RAG Q&A ("Bibliotecario"), riassunti e SEO via OpenRouter |
 
 **Bot Service (macchina locale, opzionale — non va in produzione):**
 

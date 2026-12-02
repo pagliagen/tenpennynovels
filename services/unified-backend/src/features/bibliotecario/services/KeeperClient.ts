@@ -32,16 +32,15 @@ interface KeeperEnrichment {
 }
 
 export class KeeperClient {
-  // Ollama availability è cachata brevemente: più domande nella stessa
-  // finestra non devono ripetere un ping live a embeddings-worker /health
-  // (e quindi a Ollama) ad ogni singola richiesta.
+  // La disponibilità del modello è cachata brevemente: più domande nella stessa
+  // finestra non devono ripetere un ping a embeddings-worker /health.
   private static aiHealthy: boolean | null = null;
   private static aiHealthCheckedAt = 0;
   private static readonly AI_HEALTH_TTL_MS = 60_000;
 
   /**
    * Whether il path RAG (Bibliotecario) è disponibile, cioè embeddings-worker
-   * è raggiungibile E Ollama è su. Cachato per AI_HEALTH_TTL_MS.
+   * è raggiungibile E il modello è disponibile (chiave e credito). Cachato per AI_HEALTH_TTL_MS.
    */
   static async isAiAvailable(): Promise<boolean> {
     const now = Date.now();
@@ -53,8 +52,8 @@ export class KeeperClient {
       const response = await fetch(`${EMBEDDINGS_SERVICE_URL}/health`, {
         signal: AbortSignal.timeout(3000)
       });
-      const data = await response.json() as { ollama?: boolean };
-      this.aiHealthy = data.ollama === true;
+      const data = await response.json() as { llm?: boolean };
+      this.aiHealthy = data.llm === true;
     } catch {
       this.aiHealthy = false;
     }
@@ -79,6 +78,8 @@ export class KeeperClient {
 
       if (!response.ok) {
         logger.error(`[KeeperClient] /ask error: ${response.status}`);
+        // Può essere il credito appena finito: alla prossima domanda si ricontrolla.
+        this.aiHealthy = null;
         return null;
       }
 

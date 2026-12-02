@@ -12,7 +12,7 @@ import { economia } from './economia/manifest';
 import { oggetti } from './oggetti/manifest';
 import { documenti } from './documenti/manifest';
 import { forum } from './forum/manifest';
-import { fineSessione, fineSessioneAi } from './fineSessione/manifest';
+import { fineSessione } from './fineSessione/manifest';
 import { offGameMessages } from './offGameMessages/manifest';
 import { skillCheck } from './skillCheck/manifest';
 import { statCheck } from './statCheck/manifest';
@@ -22,4 +22,4 @@ import { botChat } from './botChat/manifest';
 import { editorial, editorialAi } from './editorial/manifest';
 import { botAdmin } from './botAdmin/manifest';
 
-export const FEATURES: readonly FeatureManifest[] = [bibliotecario, corporazioni, tickets, occupazioni, economia, oggetti, documenti, forum, fineSessione, fineSessioneAi, offGameMessages, skillCheck, statCheck, itemUse, confronti, botChat, editorial, editorialAi, botAdmin];
+export const FEATURES: readonly FeatureManifest[] = [bibliotecario, corporazioni, tickets, occupazioni, economia, oggetti, documenti, forum, fineSessione, offGameMessages, skillCheck, statCheck, itemUse, confronti, botChat, editorial, editorialAi, botAdmin];

@@ -3,7 +3,7 @@
  * `POST /v1/<servizio>/<azione>` con servizio in questo elenco; tutto il resto è 404.
  * Aggiungere un servizio (o un upstream diverso da bot-service) significa registrarlo qui.
  */
-export const SERVICES = ['editorial', 'character-bot'] as const;
+export const SERVICES = ['character-bot'] as const;
 export type ServiceName = (typeof SERVICES)[number];
 
 const ROUTE = /^\/v1\/([a-z-]+)\/([a-z-]+)$/;

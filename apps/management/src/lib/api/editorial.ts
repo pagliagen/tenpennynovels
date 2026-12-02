@@ -2,7 +2,7 @@
  * Editorial AI API
  *
  * Endpoint /admin/editorial del backend. La revisione di canone è deterministica ed è sempre attiva;
- * le funzioni con il modello (quando ci saranno) dipendono da featureFlagsStore.editorialAiEnabled.
+ * le funzioni con il modello dipendono da featureFlagsStore.editorialAiEnabled.
  */
 
 import { apiClient, withRetry } from './client';
