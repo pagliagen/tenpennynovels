@@ -4,7 +4,7 @@
  */
 'use client';
 
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
 import { CreateTicketModal } from '@/components/tickets/CreateTicketModal';
@@ -43,7 +43,11 @@ const SUMMARY_MESSAGE: Record<SceneSummaryStatus, string> = {
   failed: 'Il riassunto automatico non è riuscito.'
 };
 
-export function Roles({ character, canEditSummary }: { character: CharacterSheetData['character']; canEditSummary: boolean }): JSX.Element {
+export function Roles({ header, character, canEditSummary }: {
+  header: ReactNode;
+  character: CharacterSheetData['character'];
+  canEditSummary: boolean;
+}): JSX.Element {
   const sessions = useCharacterSessions(character._id);
   const scenes = useCharacterChatScenes(character._id);
   const [openKey, setOpenKey] = useState<string | null>(null);
@@ -68,6 +72,7 @@ export function Roles({ character, canEditSummary }: { character: CharacterSheet
         character={character}
         role={current}
         canEditSummary={canEditSummary}
+        position={`Giocata ${roles.length - index} di ${roles.length}`}
         onBack={() => open()}
         // l'elenco è dal più recente: "precedente" è quella giocata prima
         onPrevious={index < roles.length - 1 ? () => open(roles[index + 1]) : undefined}
@@ -76,24 +81,79 @@ export function Roles({ character, canEditSummary }: { character: CharacterSheet
     );
   }
 
-  if (sessions.isLoading || scenes.isLoading) return <Empty>Caricamento…</Empty>;
-
   return (
     <>
+      {header}
+      <p className={styles.meta}>Archivio delle giocate registrate automaticamente</p>
+      {(sessions.isLoading || scenes.isLoading) && <Empty>Caricamento…</Empty>}
       <ErrorNote error={sessions.error ?? scenes.error} />
-      {roles.length === 0 && <Empty>Nessuna role registrata.</Empty>}
-      <ul className={styles.list}>
-        {roles.map((role) => (
-          <li key={`${role.kind}-${role.id}`}>
-            <button type="button" onClick={() => open(role)}>
-              <strong>{role.title}</strong>
-              <time>{formatDay(role.date)}</time>
-              {role.participants.length > 0 && <small>{role.participants.join(', ')}</small>}
-            </button>
-          </li>
-        ))}
-      </ul>
+      {!sessions.isLoading && !scenes.isLoading && roles.length === 0 && <p className={styles.meta}>Nessuna role registrata.</p>}
+      {roles.map((role) => (
+        <RoleCard key={`${role.kind}-${role.id}`} character={character} role={role} onRead={() => open(role)} />
+      ))}
     </>
+  );
+}
+
+/** Scarica e segnala: gli stessi comandi nell'archivio e nel lettore */
+function useRoleActions(character: CharacterSheetData['character'], role: Role) {
+  const [reporting, setReporting] = useState(false);
+  const [error, setError] = useState<unknown>(null);
+
+  const download = async () => {
+    setError(null);
+    try {
+      await (role.kind === 'scene' ? downloadSceneTranscript : downloadSessionTranscript)(character._id, role.id);
+    } catch (e: unknown) {
+      setError(e);
+    }
+  };
+
+  const buttons = (
+    <>
+      <Button quiet onClick={download}>Scarica giocata</Button>
+      <Button quiet onClick={() => setReporting(true)}>Segnala al master</Button>
+    </>
+  );
+
+  const modal = reporting && createPortal(
+    <CreateTicketModal
+      onClose={() => setReporting(false)}
+      initialTitle={`Segnalazione role — ${role.title}`}
+      initialContent={`Segnalo al master la role "${role.title}" del personaggio "${sheetName(character)}".\n\nNota aggiuntiva:\n`}
+    />,
+    document.body
+  );
+
+  return { buttons, modal, error };
+}
+
+function RoleCard({ character, role, onRead }: { character: CharacterSheetData['character']; role: Role; onRead: () => void }): JSX.Element {
+  const actions = useRoleActions(character, role);
+  return (
+    <article className={styles.record}>
+      <h3>{role.title}</h3>
+      <div className={styles.recordMeta}>{[formatDay(role.date), role.participants.join(', ')].filter(Boolean).join(' · ')}</div>
+      <div className={styles.itemActions}>
+        <Button quiet onClick={onRead}>Leggi giocata</Button>
+      </div>
+      <div className={styles.itemActions}>{actions.buttons}</div>
+      <ErrorNote error={actions.error} />
+      {actions.modal}
+    </article>
+  );
+}
+
+/** Il trascritto arriva come testo `[data] Nome: messaggio`; le righe senza intestazione restano nel messaggio sopra */
+function Transcript({ text }: { text: string }): JSX.Element {
+  if (!text.trim()) return <p className={styles.meta}>(nessun messaggio)</p>;
+  return (
+    <div className={styles.transcript}>
+      {text.split(/\n(?=\[)/).map((block, i) => {
+        const [, when, who, what] = block.match(/^\[([^\]]*)\] ([^:]+): ([\s\S]*)$/) ?? [];
+        return who ? <p key={i} title={when}><strong>{who}</strong> — {what}</p> : <p key={i}>{block}</p>;
+      })}
+    </div>
   );
 }
 
@@ -101,12 +161,13 @@ interface ReaderProps {
   character: CharacterSheetData['character'];
   role: Role;
   canEditSummary: boolean;
+  position: string;
   onBack: () => void;
   onPrevious?: () => void;
   onNext?: () => void;
 }
 
-function Reader({ character, role, canEditSummary, onBack, onPrevious, onNext }: ReaderProps): JSX.Element {
+function Reader({ character, role, canEditSummary, position, onBack, onPrevious, onNext }: ReaderProps): JSX.Element {
   const isScene = role.kind === 'scene';
   const sceneTranscript = useSceneTranscript(character._id, isScene ? role.id : undefined);
   const sessionTranscript = useSessionTranscript(character._id, isScene ? undefined : role.id);
@@ -114,8 +175,7 @@ function Reader({ character, role, canEditSummary, onBack, onPrevious, onNext }:
   const summary = useRequestSceneSummary(character._id);
   const update = useUpdateChatScene(character._id);
   const [form, setForm] = useState<{ title: string; summary: string } | null>(null);
-  const [reporting, setReporting] = useState(false);
-  const [downloadError, setDownloadError] = useState<unknown>(null);
+  const actions = useRoleActions(character, role);
   const { mutate: requestSummary } = summary;
   const needsSummary = canEditSummary && isScene && !role.summary;
 
@@ -126,15 +186,6 @@ function Reader({ character, role, canEditSummary, onBack, onPrevious, onNext }:
     const timer = setTimeout(() => requestSummary(role.id), 0);
     return () => clearTimeout(timer);
   }, [needsSummary, role.id, requestSummary]);
-
-  const download = async () => {
-    setDownloadError(null);
-    try {
-      await (isScene ? downloadSceneTranscript : downloadSessionTranscript)(character._id, role.id);
-    } catch (error: unknown) {
-      setDownloadError(error);
-    }
-  };
 
   const save = (event: FormEvent) => {
     event.preventDefault();
@@ -150,59 +201,55 @@ function Reader({ character, role, canEditSummary, onBack, onPrevious, onNext }:
         ? SUMMARY_MESSAGE[summary.data.status]
         : 'Nessun riassunto.';
 
+  if (form) {
+    return (
+      <form onSubmit={save}>
+        <h2 className={styles.formTitle}>Modifica giocata</h2>
+        <label className={styles.field}>
+          <span>Titolo</span>
+          <input value={form.title} maxLength={150} required onChange={(e) => setForm({ ...form, title: e.target.value })} />
+        </label>
+        <label className={styles.field}>
+          <span>Riassunto</span>
+          <textarea value={form.summary} maxLength={10000} rows={8} onChange={(e) => setForm({ ...form, summary: e.target.value })} />
+        </label>
+        <ErrorNote error={update.error} />
+        <div className={styles.formActions}>
+          <Button quiet onClick={() => setForm(null)}>Annulla</Button>
+          <Button type="submit" disabled={update.isPending}>{update.isPending ? 'Salvataggio…' : 'Salva'}</Button>
+        </div>
+      </form>
+    );
+  }
+
   return (
     <article>
-      <div className={styles.row}>
-        <Button quiet onClick={onBack}>← Archivio</Button>
-        <Button quiet onClick={onPrevious} disabled={!onPrevious}>‹ Precedente</Button>
-        <Button quiet onClick={onNext} disabled={!onNext}>Successiva ›</Button>
+      <div className={styles.readerHead}>
+        <Button quiet onClick={onBack}>← Archivio role</Button>
+        <div>
+          {onPrevious && <Button quiet onClick={onPrevious}>‹ Precedente</Button>}
+          {onNext && <Button quiet onClick={onNext}>Successiva ›</Button>}
+        </div>
       </div>
+      <h1 className={`${styles.title} ${styles.readerTitle}`}>{role.title}</h1>
+      <p className={styles.meta}>
+        {[formatDay(role.date), position, role.place].filter(Boolean).join(' · ')}
+        <br />
+        {role.participants.join(', ')}
+      </p>
+      <p className={styles.cardText}>{role.summary || emptySummary}</p>
 
-      {form ? (
-        <form onSubmit={save}>
-          <label className={styles.field}>
-            <span>Titolo</span>
-            <input value={form.title} maxLength={150} required onChange={(e) => setForm({ ...form, title: e.target.value })} />
-          </label>
-          <label className={styles.field}>
-            <span>Riassunto</span>
-            <textarea value={form.summary} maxLength={10000} rows={8} onChange={(e) => setForm({ ...form, summary: e.target.value })} />
-          </label>
-          <ErrorNote error={update.error} />
-          <div className={styles.row}>
-            <Button type="submit" disabled={update.isPending}>{update.isPending ? 'Salvataggio…' : 'Salva'}</Button>
-            <Button quiet onClick={() => setForm(null)}>Annulla</Button>
-          </div>
-        </form>
-      ) : (
-        <>
-          <h2 className={styles.subtitle}>{role.title}</h2>
-          <p className={styles.meta}>
-            {[formatDay(role.date), role.place, role.participants.join(', ')].filter(Boolean).join(' · ')}
-          </p>
-          <p className={styles.cardText}>{role.summary || emptySummary}</p>
-          <div className={styles.row}>
-            <Button onClick={download}>Scarica</Button>
-            <Button quiet onClick={() => setReporting(true)}>Segnala</Button>
-            {isScene && canEditSummary && (
-              <Button quiet onClick={() => setForm({ title: role.title, summary: role.summary ?? '' })}>Modifica</Button>
-            )}
-          </div>
-        </>
-      )}
-
-      <ErrorNote error={transcript.error ?? downloadError} />
+      <ErrorNote error={transcript.error ?? actions.error} />
       {transcript.isLoading && <Empty>Caricamento trascrizione…</Empty>}
-      {transcript.data && <pre className={styles.transcript}>{transcript.data.transcript || '(nessun messaggio)'}</pre>}
+      {transcript.data && <Transcript text={transcript.data.transcript} />}
 
-      {reporting && createPortal(
-        <CreateTicketModal
-          onClose={() => setReporting(false)}
-          initialTitle={`Segnalazione role — ${role.title}`}
-          initialContent={`Segnalo al master la role "${role.title}" del personaggio "${sheetName(character)}".\n\nNota aggiuntiva:\n`}
-        />,
-        document.body
-      )}
+      <div className={styles.readerActions}>
+        {actions.buttons}
+        {isScene && canEditSummary && (
+          <Button quiet onClick={() => setForm({ title: role.title, summary: role.summary ?? '' })}>Modifica</Button>
+        )}
+      </div>
+      {actions.modal}
     </article>
   );
 }

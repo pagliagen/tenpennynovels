@@ -42,6 +42,8 @@ Su redirect cross-origin arriva come query param: leggerlo, salvarlo in `session
 
 **Stili**: solo SCSS Modules (`*.module.scss`). CSS globale solo in `globals.scss`. Variabili CSS in `:root`.
 
+**`apps/game` ha `refetchOnMount: false` globale.** Un elenco smontato mentre è aperto il suo form non si rilegge al ritorno, anche se invalidato: dopo la scrittura serve `invalidateQueries({ queryKey, refetchType: 'all' })` (2026-12-02: note e diario sembravano non salvarsi).
+
 **Error boundary**: ogni app deve averne uno per evitare il crash totale.
 
 ---

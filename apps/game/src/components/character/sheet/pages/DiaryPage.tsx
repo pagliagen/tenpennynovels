@@ -20,17 +20,23 @@ interface DiaryPageProps {
 export function DiaryPage({ character, capabilities }: DiaryPageProps): JSX.Element {
   const [tab, setTab] = useState<Tab>('entries');
 
-  return (
-    <div className={styles.page}>
+  // Form e lettore occupano tutto il pannello: titolo e schede li mostra solo la vista elenco
+  const header = (
+    <>
       <h1 className={`${styles.title} ${styles.sectionTitle}`}>Diario</h1>
       <SubTabs<Tab>
         tabs={[['entries', 'Diario'], ['people', 'Personaggi incontrati'], ['roles', 'Role']]}
         value={tab}
         onChange={setTab}
       />
-      {tab === 'entries' && <DiaryEntries characterId={character._id} canWrite={capabilities.writeDiary} />}
-      {tab === 'people' && <Encounters characterId={character._id} canWrite={capabilities.writeDiary} />}
-      {tab === 'roles' && <Roles character={character} canEditSummary={capabilities.editRoleSummary} />}
+    </>
+  );
+
+  return (
+    <div className={styles.page}>
+      {tab === 'entries' && <DiaryEntries header={header} characterId={character._id} canWrite={capabilities.writeDiary} />}
+      {tab === 'people' && <Encounters header={header} characterId={character._id} canWrite={capabilities.writeDiary} />}
+      {tab === 'roles' && <Roles header={header} character={character} canEditSummary={capabilities.editRoleSummary} />}
     </div>
   );
 }

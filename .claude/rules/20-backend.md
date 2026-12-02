@@ -25,7 +25,7 @@ In PM2 si usa `bootstrap.js` (carica dotenv, poi `dist/index.js`) — non puntar
 
 **Build**: tutti con `tsc`. Il deploy reinstalla le devDependencies prima del build (serve `tsc`) e fa `npm prune --production` dopo.
 
-**Soft delete**: plugin `deletedAt`; le query lo escludono di default, `includeDeleted` per includerlo.
+**Soft delete**: `softDeletePlugin` sposta il record in `DeletedRecord` dentro una transazione, quindi richiede un replica set: il Mongo locale è standalone e `softDelete()` risponde 500 (visto il 2026-12-02; produzione non verificata). Le note master usano un semplice `deletedAt` filtrato a mano.
 
 **Error handling**: `errorHandler` centralizzato, montato **ultimo**, preceduto da `notFoundHandler`. Traduce ValidationError/CastError/duplicate key/JWT in messaggi italiani con codice.
 

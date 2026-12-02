@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import classNames from 'classnames';
+import { useState, type FormEvent, type ReactNode } from 'react';
 
 import {
   useCreateEncounter,
@@ -15,7 +16,7 @@ import { useWindowManagerStore } from '@/store/windowManagerStore';
 
 import { Button, ConfirmButton, displayName, Empty, ErrorNote } from './ui';
 
-export function Encounters({ characterId, canWrite }: { characterId: string; canWrite: boolean }): JSX.Element {
+export function Encounters({ header, characterId, canWrite }: { header: ReactNode; characterId: string; canWrite: boolean }): JSX.Element {
   const { data, isLoading, error } = useEncounters(characterId);
   const remove = useDeleteEncounter(characterId);
   const openWindow = useWindowManagerStore((s) => s.openWindow);
@@ -27,36 +28,34 @@ export function Encounters({ characterId, canWrite }: { characterId: string; can
 
   return (
     <>
-      {canWrite && (
-        <div className={styles.row}>
-          <Button onClick={() => setEditing('new')}>+ Annota un personaggio</Button>
-        </div>
-      )}
+      {header}
+      <div className={styles.toolbar}>
+        <h2>Personaggi incontrati</h2>
+        {canWrite && <Button quiet onClick={() => setEditing('new')}>+ Aggiungi personaggio</Button>}
+      </div>
       {isLoading && <Empty>Caricamento…</Empty>}
       <ErrorNote error={error ?? remove.error} />
-      {data && data.encounters.length === 0 && <Empty>Nessun personaggio annotato.</Empty>}
+      {data && data.encounters.length === 0 && <p className={styles.meta}>Nessun personaggio annotato.</p>}
       {data?.encounters.map((note) => (
-        <article key={note._id} className={styles.person}>
-          <img src={note.targetAvatar || '/images/sidebar/miniavatar_default.png'} alt="" />
+        <article key={note._id} className={classNames(styles.record, styles.withPortrait)}>
+          <img className={styles.portrait} src={note.targetAvatar || '/images/sidebar/miniavatar_default.png'} alt="" />
           <div>
-            <header className={styles.cardHead}>
-              <h2>
-                {note.targetCharacterId ? (
-                  <button
-                    type="button"
-                    className={styles.linkInline}
-                    onClick={() => openWindow('characterSheet', { characterId: note.targetCharacterId!, characterName: note.targetName })}
-                  >
-                    {note.targetName}
-                  </button>
-                ) : note.targetName}
-              </h2>
-            </header>
-            <p className={styles.cardText}>{note.notes}</p>
+            <h3>
+              {note.targetCharacterId ? (
+                <button
+                  type="button"
+                  className={styles.linkInline}
+                  onClick={() => openWindow('characterSheet', { characterId: note.targetCharacterId!, characterName: note.targetName })}
+                >
+                  {note.targetName}
+                </button>
+              ) : note.targetName}
+            </h3>
+            <p>{note.notes}</p>
             {canWrite && (
-              <div className={styles.row}>
+              <div className={styles.itemActions}>
                 <Button quiet onClick={() => setEditing(note)}>Modifica</Button>
-                <ConfirmButton label="Elimina" onConfirm={() => remove.mutate(note._id)} />
+                <ConfirmButton danger label="Rimuovi" onConfirm={() => remove.mutate(note._id)} />
               </div>
             )}
           </div>
@@ -88,8 +87,9 @@ function EncounterForm({ characterId, note, onDone }: { characterId: string; not
 
   return (
     <form onSubmit={submit}>
+      <h2 className={styles.formTitle}>{note ? 'Modifica informazioni' : 'Nuovo personaggio'}</h2>
       {note ? (
-        <h2 className={styles.subtitle}>{note.targetName}</h2>
+        <p className={styles.meta}>{note.targetName}</p>
       ) : (
         <>
           <label className={styles.field}>
@@ -110,13 +110,13 @@ function EncounterForm({ characterId, note, onDone }: { characterId: string; not
         </>
       )}
       <label className={styles.field}>
-        <span>Cosa sa e pensa il tuo personaggio</span>
-        <textarea value={text} maxLength={10000} rows={8} required onChange={(e) => setText(e.target.value)} />
+        <span>Informazioni e legame</span>
+        <textarea value={text} maxLength={10000} rows={6} required onChange={(e) => setText(e.target.value)} />
       </label>
       <ErrorNote error={create.error ?? update.error} />
-      <div className={styles.row}>
-        <Button type="submit" disabled={pending}>{pending ? 'Salvataggio…' : 'Salva'}</Button>
+      <div className={styles.formActions}>
         <Button quiet onClick={onDone}>Annulla</Button>
+        <Button type="submit" disabled={pending}>{pending ? 'Salvataggio…' : 'Salva'}</Button>
       </div>
     </form>
   );

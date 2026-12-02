@@ -1,7 +1,7 @@
 'use client';
 
 import classNames from 'classnames';
-import { useState, type FormEvent } from 'react';
+import { useState, type FormEvent, type ReactNode } from 'react';
 
 import {
   useCreateDiaryEntry,
@@ -15,7 +15,7 @@ import styles from '@/styles/components/character/sheet/Pages.module.scss';
 
 import { Button, ConfirmButton, Empty, ErrorNote, formatDay } from './ui';
 
-export function DiaryEntries({ characterId, canWrite }: { characterId: string; canWrite: boolean }): JSX.Element {
+export function DiaryEntries({ header, characterId, canWrite }: { header: ReactNode; characterId: string; canWrite: boolean }): JSX.Element {
   const { data, isLoading, error } = useDiaryEntries(characterId);
   const toggle = useToggleDiaryFlag(characterId);
   const remove = useDeleteDiaryEntry(characterId);
@@ -28,35 +28,36 @@ export function DiaryEntries({ characterId, canWrite }: { characterId: string; c
 
   return (
     <>
-      {canWrite && (
-        <div className={styles.row}>
-          <Button onClick={() => setEditing('new')}>+ Nuova voce</Button>
-        </div>
-      )}
+      {header}
+      <div className={styles.toolbar}>
+        <h2>Note del personaggio</h2>
+        {canWrite && <Button quiet onClick={() => setEditing('new')}>+ Nuova nota</Button>}
+      </div>
       {isLoading && <Empty>Caricamento…</Empty>}
       <ErrorNote error={error ?? toggle.error ?? remove.error} />
-      {data && data.entries.length === 0 && <Empty>Il diario è ancora bianco.</Empty>}
+      {data && data.entries.length === 0 && <p className={styles.meta}>Il diario è ancora bianco.</p>}
       {data?.entries.map((entry) => (
-        <article key={entry._id} className={styles.card}>
-          <header className={styles.cardHead}>
-            <h2>{entry.title}</h2>
+        <article key={entry._id} className={styles.record}>
+          <h3>{entry.title}</h3>
+          <div className={styles.recordMeta}>
             <time>{formatDay(entry.entryDate)}</time>
             <button
               type="button"
               role="switch"
               aria-checked={!!entry.flag}
+              aria-label="Flag della nota"
               className={classNames(styles.flag, entry.flag && styles.on)}
               disabled={!canWrite}
               onClick={() => toggle.mutate({ entryId: entry._id, flag: !entry.flag })}
             >
               {entry.flag ? 'ON' : 'OFF'}
             </button>
-          </header>
-          <p className={styles.cardText}>{entry.content}</p>
+          </div>
+          <p>{entry.content}</p>
           {canWrite && (
-            <div className={styles.row}>
+            <div className={styles.itemActions}>
               <Button quiet onClick={() => setEditing(entry)}>Modifica</Button>
-              <ConfirmButton label="Elimina" onConfirm={() => remove.mutate(entry._id)} />
+              <ConfirmButton danger label="Elimina" onConfirm={() => remove.mutate(entry._id)} />
             </div>
           )}
         </article>
@@ -86,27 +87,30 @@ function EntryForm({ characterId, entry, onDone }: { characterId: string; entry?
 
   return (
     <form onSubmit={submit}>
+      <h2 className={styles.formTitle}>{entry ? 'Modifica nota' : 'Nuova nota'}</h2>
       <label className={styles.field}>
         <span>Titolo</span>
         <input value={title} maxLength={150} required onChange={(e) => setTitle(e.target.value)} autoFocus />
       </label>
-      <div className={styles.row}>
-        <label className={styles.field}>
-          <span>Data</span>
-          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-        </label>
-        <label className={styles.check}>
-          <input type="checkbox" checked={flag} onChange={(e) => setFlag(e.target.checked)} /> Flag ON
-        </label>
-      </div>
+      <label className={styles.field}>
+        <span>Data</span>
+        <input type="date" className={styles.short} value={date} onChange={(e) => setDate(e.target.value)} />
+      </label>
+      <label className={styles.field}>
+        <span>Flag ON/OFF</span>
+        <select value={flag ? 'on' : 'off'} onChange={(e) => setFlag(e.target.value === 'on')}>
+          <option value="on">ON</option>
+          <option value="off">OFF</option>
+        </select>
+      </label>
       <label className={styles.field}>
         <span>Testo</span>
-        <textarea value={content} maxLength={10000} rows={9} required onChange={(e) => setContent(e.target.value)} />
+        <textarea value={content} maxLength={10000} rows={6} required onChange={(e) => setContent(e.target.value)} />
       </label>
       <ErrorNote error={create.error ?? update.error} />
-      <div className={styles.row}>
-        <Button type="submit" disabled={pending}>{pending ? 'Salvataggio…' : 'Salva'}</Button>
+      <div className={styles.formActions}>
         <Button quiet onClick={onDone}>Annulla</Button>
+        <Button type="submit" disabled={pending}>{pending ? 'Salvataggio…' : 'Salva'}</Button>
       </div>
     </form>
   );

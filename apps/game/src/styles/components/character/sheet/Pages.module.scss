@@ -330,36 +330,6 @@
   font-size: 14px;
 }
 
-.card {
-  margin-bottom: 12px;
-  padding: 14px 16px;
-  border: 1px solid rgba($sheet-gold, 0.25);
-  border-radius: 10px;
-  background: $sheet-ink;
-}
-
-.cardHead {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
-
-  h2 {
-    flex: 1;
-    min-width: 0;
-    margin: 0;
-    color: $sheet-gold;
-    font-family: $sheet-body-font;
-    font-size: 18px;
-    font-weight: 400;
-    overflow-wrap: anywhere;
-  }
-
-  time {
-    color: #8f9085;
-    font-size: 14px;
-  }
-}
-
 .cardText {
   margin: 8px 0 0;
   font-size: 16px;
@@ -368,81 +338,9 @@
   white-space: pre-wrap;
 }
 
-.page .flag {
-  min-width: 48px;
-  padding: 2px 8px;
-  border: 1px solid #6b6c63;
-  border-radius: 10px;
-  color: #8f9085;
-  font-size: 13px;
-
-  &.on {
-    border-color: $sheet-gold;
-    background: $sheet-gold;
-    color: $sheet-ink;
-  }
-}
-
-.person {
-  display: flex;
-  gap: 16px;
-  padding: 14px 0;
-  border-bottom: 1px solid rgba($sheet-gold, 0.25);
-
-  > div {
-    flex: 1;
-    min-width: 0;
-  }
-
-  > img {
-    width: 62px;
-    height: 76px;
-    border-radius: 50%;
-    object-fit: cover;
-  }
-}
-
 .page .linkInline {
   color: inherit;
   text-decoration: underline;
-}
-
-.list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-
-  button {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 4px 12px;
-    width: 100%;
-    padding: 12px 4px;
-    border-bottom: 1px solid rgba($sheet-gold, 0.25);
-    text-align: left;
-
-    strong {
-      color: $sheet-gold;
-      font-weight: 400;
-    }
-
-    small {
-      grid-column: 1 / -1;
-      color: #8f9085;
-    }
-  }
-}
-
-.transcript {
-  margin: 14px 0 0;
-  padding: 14px;
-  border-radius: 8px;
-  background: $sheet-ink;
-  font-family: $sheet-body-font;
-  font-size: 15px;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
 }
 
 .stats {
@@ -559,4 +457,79 @@
   .facts {
     grid-template-columns: 1fr;
   }
+}
+
+.recordMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.page .flag {
+  padding: 3px 7px;
+  border: 1px solid #726143;
+  color: #d5b67e;
+  font-size: 11px;
+
+  &.on {
+    border-color: $sheet-gold-soft;
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+}
+
+.record.withPortrait {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 14px;
+}
+
+.portrait {
+  width: 64px;
+  height: 76px;
+  border: 1px solid #6c5a40;
+  background: #1a1b16;
+  object-fit: cover;
+}
+
+.readerHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 20px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid #6f5c3e;
+
+  > div {
+    display: flex;
+    gap: 7px;
+  }
+}
+
+.page .readerTitle {
+  font-size: 21px;
+}
+
+.transcript {
+  margin: 22px 0;
+  padding-top: 10px;
+  border-top: 1px solid #65553b;
+
+  p {
+    margin: 16px 0;
+    font-size: 17px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+}
+
+.readerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }

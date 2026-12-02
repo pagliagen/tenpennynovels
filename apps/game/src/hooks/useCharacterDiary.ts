@@ -89,7 +89,7 @@ export function useCreateDiaryEntry(characterId: string | undefined) {
   return useMutation({
     mutationFn: (data: { title: string; content: string; entryDate?: string; flag?: boolean }) =>
       unwrap(api.post<{ data: { entry: DiaryEntry } }>(`/game/characters/${characterId}/diary-entries`, data)),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['character', characterId, 'diary-entries'] })
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['character', characterId, 'diary-entries'], refetchType: 'all' })
   });
 }
 
@@ -98,7 +98,7 @@ export function useUpdateDiaryEntry(characterId: string | undefined) {
   return useMutation({
     mutationFn: ({ entryId, ...data }: { entryId: string; title?: string; content?: string; entryDate?: string; flag?: boolean }) =>
       unwrap(api.put<{ data: { entry: DiaryEntry } }>(`/game/characters/${characterId}/diary-entries/${entryId}`, data)),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['character', characterId, 'diary-entries'] })
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['character', characterId, 'diary-entries'], refetchType: 'all' })
   });
 }
 
@@ -106,7 +106,7 @@ export function useDeleteDiaryEntry(characterId: string | undefined) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (entryId: string) => api.delete(`/game/characters/${characterId}/diary-entries/${entryId}`),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['character', characterId, 'diary-entries'] })
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['character', characterId, 'diary-entries'], refetchType: 'all' })
   });
 }
 
@@ -146,7 +146,7 @@ export function useCreateEncounter(characterId: string | undefined) {
   return useMutation({
     mutationFn: (data: { targetName: string; notes: string; targetCharacterId?: string }) =>
       unwrap(api.post<{ data: { encounter: EncounterNote } }>(`/game/characters/${characterId}/encounters`, data)),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['character', characterId, 'encounters'] })
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['character', characterId, 'encounters'], refetchType: 'all' })
   });
 }
 
@@ -155,7 +155,7 @@ export function useUpdateEncounter(characterId: string | undefined) {
   return useMutation({
     mutationFn: ({ encounterId, notes }: { encounterId: string; notes: string }) =>
       unwrap(api.put<{ data: { encounter: EncounterNote } }>(`/game/characters/${characterId}/encounters/${encounterId}`, { notes })),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['character', characterId, 'encounters'] })
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['character', characterId, 'encounters'], refetchType: 'all' })
   });
 }
 
@@ -163,7 +163,7 @@ export function useDeleteEncounter(characterId: string | undefined) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (encounterId: string) => api.delete(`/game/characters/${characterId}/encounters/${encounterId}`),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['character', characterId, 'encounters'] })
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['character', characterId, 'encounters'], refetchType: 'all' })
   });
 }
 
