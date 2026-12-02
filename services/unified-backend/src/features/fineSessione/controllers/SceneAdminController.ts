@@ -56,7 +56,7 @@ export class SceneAdminController {
     }
     try {
       const result = await SceneSplitService.split(sceneId, ids as string[]);
-      auditLogger.logSuccess({
+      void auditLogger.logSuccess({
         action: 'CHAT_SCENE_SPLIT',
         userId: req.user?.userId || 'system',
         username: req.user?.username || 'System',

@@ -153,7 +153,9 @@ export class OpenRouterClient {
   /** Risposta vincolata a uno schema, già interpretata. */
   async generateJson(request: LlmRequest & { schema: Record<string, unknown> }): Promise<LlmResult & { json: unknown }> {
     const result = await this.generate(request);
-    const raw = result.text.match(/\{[\s\S]*\}/)?.[0] ?? result.text;
+    const start = result.text.indexOf('{');
+    const end = result.text.lastIndexOf('}');
+    const raw = start >= 0 && end > start ? result.text.slice(start, end + 1) : result.text;
     try {
       return { ...result, json: JSON.parse(raw) };
     } catch {
