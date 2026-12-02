@@ -6,7 +6,7 @@ async function main(): Promise<void> {
   const config = loadConfig();
   const server = createGatewayServer(config);
   await new Promise<void>((resolve) => server.listen(config.port, config.host, resolve));
-  logger.info('ai-gateway attivo', { listen: `${config.host}:${config.port}`, upstream: config.botServiceUrl });
+  logger.info('ai-gateway attivo', { listen: `${config.host}:${config.port}`, upstream: new URL(config.botServiceUrl).origin });
 
   const shutdown = (): void => {
     logger.info('Arresto');
