@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import { itemImageUrl } from '../utils/itemImage';
 import { Character } from '@core/character/models/Character';
 import { isSheetMaster } from '@core/character/sheet/access';
 import { CharacterInventory, Item } from '../models/Item';
@@ -81,7 +82,7 @@ export class CharacterInventoryActionsController {
           name: entry.customName || def?.name || 'Oggetto sconosciuto',
           description: entry.customDescription || def?.description || '',
           category: def?.category,
-          imageUrl: def?.imageUrl || def?.image,
+          imageUrl: itemImageUrl(def),
           quantity: entry.quantity,
           isEquipped: !!entry.isEquipped,
           isVisible: entry.isVisible !== false

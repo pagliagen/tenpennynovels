@@ -19,7 +19,7 @@ const BY_CATEGORY: Record<string, keyof typeof PATHS> = {
   documents: 'letter'
 };
 
-/** Molte immagini del catalogo non esistono: al loro posto l'icona della categoria */
+/** Se l'immagine manca o non si carica, l'icona della categoria */
 export function ItemIcon({ url, category }: { url?: string; category?: string }): JSX.Element {
   const [broken, setBroken] = useState(false);
 
