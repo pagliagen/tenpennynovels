@@ -72,6 +72,7 @@ export interface CharacterChatScene {
   closedAt: string;
   createdAt: string;
   updatedAt: string;
+  summaryEditedAt?: string;
 }
 
 // --- Diario classico ---

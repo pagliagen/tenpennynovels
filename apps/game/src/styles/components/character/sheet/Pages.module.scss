@@ -533,3 +533,50 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+
+.record .roleTitle {
+  margin: 0 0 4px;
+  color: #d4b481;
+  font-family: $sheet-body-font;
+  font-size: 18px;
+}
+
+/* Titolo modificabile: sembra un titolo finché non ci si passa sopra */
+.page input.inline {
+  width: 100%;
+  padding: 2px 0;
+  border: 0;
+  border-bottom: 1px dashed #726143;
+  border-radius: 0;
+  background: transparent;
+  color: #d4b481;
+  font-family: $sheet-body-font;
+  font-size: 18px;
+
+  &:hover,
+  &:focus {
+    border-bottom-style: solid;
+    border-bottom-color: $sheet-gold-soft;
+  }
+}
+
+.page input.inline.readerTitle {
+  margin-bottom: 10px;
+  color: $sheet-gold;
+  font-size: 21px;
+  text-align: center;
+}
+
+.page .summaryBox {
+  display: block;
+  width: 100%;
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border: 1px solid #5b503a;
+  background: $sheet-field;
+  color: #d9d4c4;
+  font-family: Georgia, serif;
+  font-size: 14px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+}

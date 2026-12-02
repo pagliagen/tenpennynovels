@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { buildTranscript, fallbackTitle, isCopyLocked, planSplit, type SplitCopy } from '../utils/sceneRules';
+import { canFillSummary, buildTranscript, fallbackTitle, isCopyLocked, planSplit, type SplitCopy } from '../utils/sceneRules';
 
 const blank = { title: fallbackTitle('Pub'), summary: '', locationName: 'Pub' };
 const copy = (characterId: string, extra: Partial<SplitCopy> = {}): SplitCopy => ({ _id: `c-${characterId}`, characterId, ...blank, ...extra });
@@ -58,5 +58,16 @@ describe('buildTranscript', () => {
     assert.match(t, /^A: inizio/);
     assert.match(t, /fine$/);
     assert.ok(t.length < 160);
+  });
+});
+
+describe('canFillSummary', () => {
+  it('il riassunto vuoto si riempie anche se il giocatore ha cambiato solo il titolo', () => {
+    assert.equal(canFillSummary({ title: 'Mio', editedAt: new Date() }), true);
+  });
+
+  it('non si riempie se c\'è già un testo o se il giocatore lo ha svuotato', () => {
+    assert.equal(canFillSummary({ title: 'Mio', summary: 'scritto' }), false);
+    assert.equal(canFillSummary({ title: 'Mio', summary: '', summaryEditedAt: new Date() }), false);
   });
 });

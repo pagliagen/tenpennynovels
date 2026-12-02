@@ -1,10 +1,11 @@
 /**
- * Archivio delle giocate e lettore. Il riassunto si genera in differita quando
- * il proprietario apre una giocata che non lo ha (una volta per scena).
+ * Archivio delle giocate e lettore. Quando il proprietario apre la sezione si
+ * generano i riassunti mancanti (una volta per scena); titolo e riassunto
+ * restano sempre modificabili da lui.
  */
 'use client';
 
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 
 import { CreateTicketModal } from '@/components/tickets/CreateTicketModal';
@@ -31,10 +32,18 @@ interface Role {
   date: string;
   place?: string;
   summary?: string;
+  /** Il giocatore ha scritto o svuotato il riassunto: non si chiede più */
+  summaryEdited?: boolean;
   participants: string[];
 }
 
-const SUMMARY_MESSAGE: Record<SceneSummaryStatus, string> = {
+/** Quanti riassunti si chiedono a ogni apertura della sezione: ogni chiamata al modello si paga */
+const MAX_AUTO_SUMMARIES = 5;
+
+type SummaryState = SceneSummaryStatus | 'loading';
+
+const SUMMARY_MESSAGE: Record<SummaryState, string> = {
+  loading: 'Sto preparando il riassunto…',
   ready: '',
   locked: 'Nessun riassunto.',
   pending: 'Il riassunto è in preparazione: riapri la giocata fra poco.',
@@ -57,13 +66,17 @@ export function Roles({ header, character, canEditSummary }: {
       kind: 'session', id: s._id, title: s.title, date: s.sessionDate, summary: s.summary, participants: s.participants ?? []
     })) ?? []),
     ...(scenes.data?.scenes.map((s): Role => ({
-      kind: 'scene', id: s._id, title: s.title, date: s.startedAt, place: s.locationName, summary: s.summary, participants: s.participants ?? []
+      kind: 'scene', id: s._id, title: s.title, date: s.startedAt, place: s.locationName, summary: s.summary,
+      summaryEdited: !!s.summaryEditedAt, participants: s.participants ?? []
     })) ?? [])
   ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
   const index = roles.findIndex((role) => `${role.kind}-${role.id}` === openKey);
   const current = roles[index];
   const open = (role?: Role) => setOpenKey(role ? `${role.kind}-${role.id}` : null);
+  const loaded = !!sessions.data && !!scenes.data;
+  const missing = roles.filter((role) => role.kind === 'scene' && !role.summary && !role.summaryEdited).map((role) => role.id);
+  const summaries = useMissingSummaries(character._id, missing, canEditSummary && loaded);
 
   if (current) {
     return (
@@ -71,6 +84,7 @@ export function Roles({ header, character, canEditSummary }: {
         key={openKey}
         character={character}
         role={current}
+        summaryState={summaries[current.id]}
         canEditSummary={canEditSummary}
         position={`Giocata ${roles.length - index} di ${roles.length}`}
         onBack={() => open()}
@@ -89,9 +103,113 @@ export function Roles({ header, character, canEditSummary }: {
       <ErrorNote error={sessions.error ?? scenes.error} />
       {!sessions.isLoading && !scenes.isLoading && roles.length === 0 && <p className={styles.meta}>Nessuna role registrata.</p>}
       {roles.map((role) => (
-        <RoleCard key={`${role.kind}-${role.id}`} character={character} role={role} onRead={() => open(role)} />
+        <RoleCard
+          key={`${role.kind}-${role.id}`}
+          character={character}
+          role={role}
+          editable={canEditSummary && role.kind === 'scene'}
+          summaryState={summaries[role.id]}
+          onRead={() => open(role)}
+        />
       ))}
     </>
+  );
+}
+
+/** Chiede in fila i riassunti mancanti, a partire dalle giocate più recenti */
+function useMissingSummaries(characterId: string, sceneIds: string[], enabled: boolean): Record<string, SummaryState> {
+  const { mutateAsync } = useRequestSceneSummary(characterId);
+  const [states, setStates] = useState<Record<string, SummaryState>>({});
+  const queue = useRef(sceneIds);
+  queue.current = sceneIds;
+
+  useEffect(() => {
+    if (!enabled) return;
+    let cancelled = false;
+    const run = async () => {
+      for (const id of queue.current.slice(0, MAX_AUTO_SUMMARIES)) {
+        if (cancelled) return;
+        setStates((s) => ({ ...s, [id]: 'loading' }));
+        const status = await mutateAsync(id).then((r) => r.status, () => 'failed' as const);
+        setStates((s) => ({ ...s, [id]: status }));
+      }
+    };
+    // Differita di un tick: in StrictMode l'effetto gira due volte
+    const timer = setTimeout(run, 0);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [enabled, mutateAsync]);
+
+  return states;
+}
+
+/**
+ * Titolo e riassunto di una giocata. Per il proprietario sono campi sempre aperti:
+ * si salva solo ciò che ha toccato, così un riassunto arrivato nel frattempo non si perde.
+ */
+function RoleText({ characterId, role, editable, summaryState, meta, large }: {
+  characterId: string;
+  role: Role;
+  editable: boolean;
+  summaryState?: SummaryState;
+  meta: ReactNode;
+  large?: boolean;
+}): JSX.Element {
+  const update = useUpdateChatScene(characterId);
+  const [draft, setDraft] = useState<{ title?: string; summary?: string }>({});
+  const title = draft.title ?? role.title;
+  const summary = draft.summary ?? role.summary ?? '';
+  const dirty = (draft.title !== undefined && draft.title !== role.title)
+    || (draft.summary !== undefined && draft.summary !== (role.summary ?? ''));
+  const placeholder = (summaryState && SUMMARY_MESSAGE[summaryState]) || 'Nessun riassunto.';
+  const heading = large ? `${styles.title} ${styles.readerTitle}` : styles.roleTitle;
+
+  if (!editable) {
+    return (
+      <>
+        <h3 className={heading}>{role.title}</h3>
+        <div className={styles.recordMeta}>{meta}</div>
+        <p className={styles.summaryBox}>{role.summary || placeholder}</p>
+      </>
+    );
+  }
+
+  const save = (event: FormEvent) => {
+    event.preventDefault();
+    if (!title.trim()) return;
+    update.mutate({ sceneId: role.id, ...draft }, { onSuccess: () => setDraft({}) });
+  };
+
+  return (
+    <form onSubmit={save}>
+      <input
+        className={`${styles.inline} ${heading}`}
+        aria-label="Titolo della giocata"
+        value={title}
+        maxLength={150}
+        required
+        onChange={(e) => setDraft((d) => ({ ...d, title: e.target.value }))}
+      />
+      <div className={styles.recordMeta}>{meta}</div>
+      <textarea
+        className={styles.summaryBox}
+        aria-label="Riassunto della giocata"
+        value={summary}
+        placeholder={placeholder}
+        maxLength={10000}
+        rows={4}
+        onChange={(e) => setDraft((d) => ({ ...d, summary: e.target.value }))}
+      />
+      <ErrorNote error={update.error} />
+      {dirty && (
+        <div className={styles.itemActions}>
+          <Button quiet onClick={() => setDraft({})}>Annulla</Button>
+          <Button type="submit" disabled={update.isPending || !title.trim()}>{update.isPending ? 'Salvataggio…' : 'Salva'}</Button>
+        </div>
+      )}
+    </form>
   );
 }
 
@@ -128,12 +246,23 @@ function useRoleActions(character: CharacterSheetData['character'], role: Role) 
   return { buttons, modal, error };
 }
 
-function RoleCard({ character, role, onRead }: { character: CharacterSheetData['character']; role: Role; onRead: () => void }): JSX.Element {
+function RoleCard({ character, role, editable, summaryState, onRead }: {
+  character: CharacterSheetData['character'];
+  role: Role;
+  editable: boolean;
+  summaryState?: SummaryState;
+  onRead: () => void;
+}): JSX.Element {
   const actions = useRoleActions(character, role);
   return (
     <article className={styles.record}>
-      <h3>{role.title}</h3>
-      <div className={styles.recordMeta}>{[formatDay(role.date), role.participants.join(', ')].filter(Boolean).join(' · ')}</div>
+      <RoleText
+        characterId={character._id}
+        role={role}
+        editable={editable}
+        summaryState={summaryState}
+        meta={[formatDay(role.date), role.participants.join(', ')].filter(Boolean).join(' · ')}
+      />
       <div className={styles.itemActions}>
         <Button quiet onClick={onRead}>Leggi giocata</Button>
       </div>
@@ -161,23 +290,23 @@ interface ReaderProps {
   character: CharacterSheetData['character'];
   role: Role;
   canEditSummary: boolean;
+  summaryState?: SummaryState;
   position: string;
   onBack: () => void;
   onPrevious?: () => void;
   onNext?: () => void;
 }
 
-function Reader({ character, role, canEditSummary, position, onBack, onPrevious, onNext }: ReaderProps): JSX.Element {
+function Reader({ character, role, canEditSummary, summaryState, position, onBack, onPrevious, onNext }: ReaderProps): JSX.Element {
   const isScene = role.kind === 'scene';
   const sceneTranscript = useSceneTranscript(character._id, isScene ? role.id : undefined);
   const sessionTranscript = useSessionTranscript(character._id, isScene ? undefined : role.id);
   const transcript = isScene ? sceneTranscript : sessionTranscript;
   const summary = useRequestSceneSummary(character._id);
-  const update = useUpdateChatScene(character._id);
-  const [form, setForm] = useState<{ title: string; summary: string } | null>(null);
   const actions = useRoleActions(character, role);
   const { mutate: requestSummary } = summary;
-  const needsSummary = canEditSummary && isScene && !role.summary;
+  // Le giocate oltre il limite dell'apertura della sezione si riassumono quando si leggono
+  const needsSummary = canEditSummary && isScene && !role.summary && !role.summaryEdited && !summaryState;
 
   // Differita di un tick: in StrictMode l'effetto gira due volte e una mutazione
   // lanciata al primo giro non aggiorna più il componente.
@@ -187,40 +316,7 @@ function Reader({ character, role, canEditSummary, position, onBack, onPrevious,
     return () => clearTimeout(timer);
   }, [needsSummary, role.id, requestSummary]);
 
-  const save = (event: FormEvent) => {
-    event.preventDefault();
-    if (!form?.title.trim()) return;
-    update.mutate({ sceneId: role.id, title: form.title.trim(), summary: form.summary.trim() }, { onSuccess: () => setForm(null) });
-  };
-
-  const emptySummary = summary.isPending
-    ? 'Sto preparando il riassunto…'
-    : summary.isError
-      ? SUMMARY_MESSAGE.failed
-      : summary.data
-        ? SUMMARY_MESSAGE[summary.data.status]
-        : 'Nessun riassunto.';
-
-  if (form) {
-    return (
-      <form onSubmit={save}>
-        <h2 className={styles.formTitle}>Modifica giocata</h2>
-        <label className={styles.field}>
-          <span>Titolo</span>
-          <input value={form.title} maxLength={150} required onChange={(e) => setForm({ ...form, title: e.target.value })} />
-        </label>
-        <label className={styles.field}>
-          <span>Riassunto</span>
-          <textarea value={form.summary} maxLength={10000} rows={8} onChange={(e) => setForm({ ...form, summary: e.target.value })} />
-        </label>
-        <ErrorNote error={update.error} />
-        <div className={styles.formActions}>
-          <Button quiet onClick={() => setForm(null)}>Annulla</Button>
-          <Button type="submit" disabled={update.isPending}>{update.isPending ? 'Salvataggio…' : 'Salva'}</Button>
-        </div>
-      </form>
-    );
-  }
+  const ownState: SummaryState | undefined = summary.isPending ? 'loading' : summary.isError ? 'failed' : summary.data?.status;
 
   return (
     <article>
@@ -231,24 +327,20 @@ function Reader({ character, role, canEditSummary, position, onBack, onPrevious,
           {onNext && <Button quiet onClick={onNext}>Successiva ›</Button>}
         </div>
       </div>
-      <h1 className={`${styles.title} ${styles.readerTitle}`}>{role.title}</h1>
-      <p className={styles.meta}>
-        {[formatDay(role.date), position, role.place].filter(Boolean).join(' · ')}
-        <br />
-        {role.participants.join(', ')}
-      </p>
-      <p className={styles.cardText}>{role.summary || emptySummary}</p>
+      <RoleText
+        large
+        characterId={character._id}
+        role={role}
+        editable={canEditSummary && isScene}
+        summaryState={ownState ?? summaryState}
+        meta={<span>{[formatDay(role.date), position, role.place, role.participants.join(', ')].filter(Boolean).join(' · ')}</span>}
+      />
 
       <ErrorNote error={transcript.error ?? actions.error} />
       {transcript.isLoading && <Empty>Caricamento trascrizione…</Empty>}
       {transcript.data && <Transcript text={transcript.data.transcript} />}
 
-      <div className={styles.readerActions}>
-        {actions.buttons}
-        {isScene && canEditSummary && (
-          <Button quiet onClick={() => setForm({ title: role.title, summary: role.summary ?? '' })}>Modifica</Button>
-        )}
-      </div>
+      <div className={styles.readerActions}>{actions.buttons}</div>
       {actions.modal}
     </article>
   );

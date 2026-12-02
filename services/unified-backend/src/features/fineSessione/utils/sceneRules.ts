@@ -25,6 +25,7 @@ export interface CopyState {
   locationName?: string | null | undefined;
   summaryGeneratedAt?: Date | null | undefined;
   editedAt?: Date | null | undefined;
+  summaryEditedAt?: Date | null | undefined;
 }
 
 /**
@@ -35,6 +36,19 @@ export function isCopyLocked(copy: CopyState): boolean {
   if (copy.editedAt) return true;
   if (copy.summaryGeneratedAt) return false;
   return !!copy.summary?.trim() || copy.title !== fallbackTitle(copy.locationName ?? undefined);
+}
+
+/**
+ * Chi ha cambiato solo il titolo ha una copia sua, ma il riassunto vuoto si può ancora riempire:
+ * il titolo non si tocca. Se è stato il giocatore a svuotarlo, resta vuoto.
+ */
+export function canFillSummary(copy: CopyState): boolean {
+  return !copy.summaryEditedAt && !copy.summary?.trim();
+}
+
+/** `canFillSummary` come filtro */
+export function emptySummaryFilter(sourceSceneId: string): Record<string, unknown> {
+  return { sourceSceneId, summaryEditedAt: null, summary: { $in: [null, ''] } };
 }
 
 /** La stessa regola come filtro: va nella stessa scrittura, così non si sovrascrive chi salva nel frattempo. */
