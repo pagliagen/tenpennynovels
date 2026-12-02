@@ -80,6 +80,15 @@ describe('sheetCapabilities', () => {
     assert.equal(caps.giveItem, false);
   });
 
+  it('wizard: solo il proprietario di una bozza, anche se è master', () => {
+    assert.equal(sheetCapabilities(owner, 'draft').openWizard, true);
+    assert.equal(sheetCapabilities({ isOwner: true, isMaster: true }, 'draft').openWizard, true);
+    assert.equal(sheetCapabilities(owner, 'pending').openWizard, false);
+    assert.equal(sheetCapabilities(owner, 'approved').openWizard, false);
+    assert.equal(sheetCapabilities(master, 'draft').openWizard, false);
+    assert.equal(sheetCapabilities(outsider, 'draft').openWizard, false);
+  });
+
   it('riconosce il proprietario anche con ObjectId', () => {
     assert.equal(resolveSheetViewer({ toString: () => 'owner' }, 'owner', undefined).isOwner, true);
   });

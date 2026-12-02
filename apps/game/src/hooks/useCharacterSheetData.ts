@@ -59,6 +59,7 @@ export interface CharacterSheetPermissions {
 
 /** Cosa può fare chi guarda: calcolato dal backend (core/character/sheet/access.ts) */
 export interface SheetCapabilities {
+  openWizard: boolean;
   viewPrivate: boolean;
   editAnagraphic: boolean;
   editPublicBackground: boolean;

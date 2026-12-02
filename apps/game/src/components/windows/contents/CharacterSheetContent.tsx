@@ -5,6 +5,7 @@
 
 'use client';
 
+import { useRouter } from 'next/router';
 import { useEffect } from 'react';
 
 import { CharacterSheet } from '@/components/character/sheet/CharacterSheet';
@@ -12,6 +13,7 @@ import { useSheetWindow } from '@/components/character/sheet/SheetWindowContext'
 
 import { useCharacterSheetData } from '@/hooks/useCharacterSheetData';
 import { useAudioManagerStore } from '@/store/audioManagerStore';
+import { useAuthStore } from '@/store/authStore';
 import styles from '@/styles/components/character/sheet/SheetWindow.module.scss';
 
 /**
@@ -49,6 +51,23 @@ export function CharacterSheetContent({ characterId }: CharacterSheetContentProp
     register(character._id, character.audioTheme, character.name);
     return () => unregister(character._id);
   }, [character?._id, character?.audioTheme, character?.name]);
+
+  // La propria bozza non ha una scheda: da qualunque punto la si apra si va al
+  // wizard, che lavora solo sul personaggio con cui si è entrati.
+  const router = useRouter();
+  const { close } = useSheetWindow();
+  const isSelected = useAuthStore((s) => s.selectedCharacter?._id === characterId);
+  const canUseWizard = useAuthStore((s) => s.hasGamePermission('game:character:wizard'));
+  const goToWizard = !!data?.capabilities.openWizard && isSelected && canUseWizard;
+  useEffect(() => {
+    if (!goToWizard) return;
+    close();
+    void router.push('/character/wizard');
+  }, [goToWizard]);
+
+  if (goToWizard) {
+    return <Placeholder message="Apertura del wizard…" />;
+  }
 
   if (isLoading) {
     return <Placeholder message="Caricamento scheda personaggio..." />;

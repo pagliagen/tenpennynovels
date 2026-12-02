@@ -25,6 +25,8 @@ export interface SheetViewer {
  * Proprietario e master si sommano.
  */
 export interface SheetCapabilities {
+  /** Il proprietario di una bozza non ha ancora una scheda: va completata nel wizard */
+  openWizard: boolean;
   /** BG privato, diario, skill, inventario, note master (lettura) */
   viewPrivate: boolean;
   editAnagraphic: boolean;
@@ -72,6 +74,7 @@ export function sheetCapabilities(viewer: SheetViewer, targetStatus: string | un
   const { isOwner, isMaster } = viewer;
   const insider = isOwner || isMaster;
   return {
+    openWizard: isOwner && targetStatus === 'draft',
     viewPrivate: insider,
     editAnagraphic: isMaster,
     editPublicBackground: insider,
