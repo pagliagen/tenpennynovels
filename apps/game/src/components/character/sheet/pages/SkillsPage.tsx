@@ -21,7 +21,7 @@ export function SkillsPage({ character, capabilities }: SkillsPageProps): JSX.El
 
   return (
     <div className={styles.page}>
-      <h1 className={styles.title}>Skill</h1>
+      <h1 className={`${styles.title} ${styles.sectionTitle}`}>Skill</h1>
       <SubTabs<Tab>
         tabs={[['overview', 'Scheda e competenze'], ['growth', 'Crescita e PX']]}
         value={tab}

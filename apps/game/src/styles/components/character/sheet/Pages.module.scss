@@ -15,13 +15,11 @@
 }
 
 .subtitle {
-  margin: 22px 0 6px;
-  color: $sheet-gold;
+  margin: 17px 0 10px;
+  color: #d1b07a;
   font-family: $sheet-body-font;
   font-size: 18px;
   font-weight: 400;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
 }
 
 .kicker {
@@ -61,6 +59,12 @@
   }
 }
 
+.page .sectionTitle {
+  margin: 3px 0 17px;
+  font-size: 21px;
+  text-transform: uppercase;
+}
+
 .empty {
   margin-top: 40px;
   color: #8f9085;
@@ -85,39 +89,169 @@
 }
 
 .page .button {
-  padding: 7px 16px;
-  border: 1px solid $sheet-gold;
-  border-radius: 14px 14px;
-  background: $sheet-gold;
-  color: $sheet-ink;
-  font-size: 15px;
-  letter-spacing: 0.8px;
+  padding: 7px 10px;
+  border: 1px solid $sheet-line;
+  border-radius: 2px;
+  background: $sheet-gold-soft;
+  color: $sheet-card;
+  font-size: 13px;
 
   &.quiet {
-    background: transparent;
-    color: $sheet-gold;
+    background: $sheet-control;
+    color: $sheet-gold-light;
+  }
+
+  &.danger {
+    color: #c3a09a;
+  }
+
+  &:hover:not(:disabled) {
+    background: $sheet-gold-soft;
+    color: $sheet-card;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.42;
   }
 }
 
 .subTabs {
   display: flex;
-  gap: 6px;
-  margin: 0 0 16px;
-  border-bottom: 1px solid rgba($sheet-gold, 0.4);
+  gap: 15px;
+  margin: 0 0 19px;
+  border-bottom: 1px solid #776044;
 
   button {
-    padding: 8px 16px;
-    border-radius: 14px 14px 0 0;
-    background: $sheet-ink;
-    color: $sheet-muted;
+    flex: 1;
+    padding: 9px 3px 12px;
+    border-bottom: 2px solid transparent;
+    color: #b1b1a5;
     font-size: 15px;
-    letter-spacing: 1px;
-    text-transform: uppercase;
+
+    &:hover {
+      border-bottom-color: #9c7948;
+      color: #f0d09a;
+    }
 
     &.active {
-      color: $sheet-gold;
+      border-bottom-color: #be9a62;
+      color: #d9b780;
     }
   }
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 6px 0 12px;
+
+  h2 {
+    margin: 0;
+    color: #d1b07a;
+    font-family: $sheet-body-font;
+    font-size: 18px;
+    font-weight: 400;
+  }
+
+  span {
+    color: #a6a69a;
+    font-size: 13px;
+  }
+}
+
+.item {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 14px;
+  margin: 10px 0;
+  padding: 13px 15px;
+  border: 1px solid #5b503a;
+  background: $sheet-card;
+
+  > div:last-child {
+    min-width: 0;
+  }
+
+  h3 {
+    margin: 0 0 4px;
+    color: #d4b481;
+    font-family: $sheet-body-font;
+    font-size: 18px;
+    font-weight: 400;
+    overflow-wrap: anywhere;
+  }
+
+  p {
+    margin: 6px 0;
+    font-size: 15px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+}
+
+.illustration {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 76px;
+  overflow: hidden;
+  border: 1px solid #6c5a40;
+  background: #1a1b16;
+  color: #c5a46f;
+
+  svg {
+    width: 46px;
+    height: 53px;
+    fill: currentColor;
+  }
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.count {
+  float: right;
+  margin-left: 10px;
+  color: #c9aa76;
+  font-size: 14px;
+}
+
+.itemActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.formTitle {
+  margin: 14px 0 10px;
+  color: #d1b07a;
+  font-family: $sheet-body-font;
+  font-size: 21px;
+  font-weight: 400;
+}
+
+.formActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.page .formActions button {
+  padding: 9px 16px;
+  font-size: 14px;
+}
+
+.page input.short {
+  width: 180px;
 }
 
 .field {
@@ -128,22 +262,20 @@
   margin-bottom: 12px;
 
   > span {
-    color: $sheet-gold;
+    color: #c5baa4;
     font-size: 14px;
-    text-transform: uppercase;
   }
 }
 
 .page input:not([type='checkbox']),
 .page textarea,
 .page select {
-  padding: 9px 11px;
-  border: 1px solid rgba($sheet-gold, 0.5);
-  border-radius: 6px;
-  background: $sheet-ink;
-  color: #e4e4d8;
-  font: inherit;
-  font-size: 16px;
+  padding: 9px 10px;
+  border: 1px solid #726143;
+  background: $sheet-field;
+  color: #d9d4c4;
+  font-family: Georgia, serif;
+  font-size: 15px;
 }
 
 .page textarea {
@@ -222,8 +354,7 @@
   }
 }
 
-.person,
-.item {
+.person {
   display: flex;
   gap: 16px;
   padding: 14px 0;
@@ -242,38 +373,9 @@
   }
 }
 
-.item > img {
-  width: 56px;
-  height: 56px;
-  border-radius: 8px;
-}
-
-.itemIcon {
-  display: grid;
-  flex-shrink: 0;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  border-radius: 8px;
-  background: $sheet-ink;
-  color: $sheet-gold;
-  font-size: 24px;
-}
-
 .page .linkInline {
   color: inherit;
   text-decoration: underline;
-}
-
-.quantity {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 14px;
-
-  input {
-    width: 72px;
-  }
 }
 
 .list {

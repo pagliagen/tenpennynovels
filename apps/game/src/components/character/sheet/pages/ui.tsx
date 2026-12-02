@@ -31,15 +31,16 @@ export function SubTabs<T extends string>({ tabs, value, onChange }: {
   );
 }
 
-export function Button({ children, onClick, disabled, type = 'button', quiet }: {
+export function Button({ children, onClick, disabled, type = 'button', quiet, danger }: {
   children: ReactNode;
   onClick?: () => void;
   disabled?: boolean;
   type?: 'button' | 'submit';
   quiet?: boolean;
+  danger?: boolean;
 }): JSX.Element {
   return (
-    <button type={type} className={classNames(styles.button, quiet && styles.quiet)} onClick={onClick} disabled={disabled}>
+    <button type={type} className={classNames(styles.button, quiet && styles.quiet, danger && styles.danger)} onClick={onClick} disabled={disabled}>
       {children}
     </button>
   );

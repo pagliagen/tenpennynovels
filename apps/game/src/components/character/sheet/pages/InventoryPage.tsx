@@ -1,6 +1,7 @@
+/** Inventario del mockup: due scaffali, un riquadro per oggetto, una vista per azione */
 'use client';
 
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 
 import {
   useCharacterInventory,
@@ -15,9 +16,11 @@ import { useAuthStore } from '@/store/authStore';
 import styles from '@/styles/components/character/sheet/Pages.module.scss';
 
 import { GiveItem } from './GiveItem';
-import { Button, ConfirmButton, displayName, Empty, ErrorNote, sheetName, SubTabs } from './ui';
+import { ItemIcon } from './ItemIcon';
+import { Button, displayName, Empty, ErrorNote, sheetName, SubTabs } from './ui';
 
 type Tab = 'equipped' | 'stored';
+type Action = 'move' | 'give' | 'discard';
 
 interface InventoryPageProps {
   character: CharacterSheetData['character'];
@@ -33,7 +36,7 @@ export function InventoryPage({ character, capabilities }: InventoryPageProps): 
 
   return (
     <div className={styles.page}>
-      <h1 className={styles.title}>Passa oggetto</h1>
+      <h1 className={`${styles.title} ${styles.sectionTitle}`}>Passa oggetto</h1>
       {capabilities.giveItem && viewerId ? (
         <GiveItem viewerId={viewerId} recipientId={character._id} recipientName={sheetName(character)} />
       ) : (
@@ -46,104 +49,107 @@ export function InventoryPage({ character, capabilities }: InventoryPageProps): 
 function OwnInventory({ characterId, canManage }: { characterId: string; canManage: boolean }): JSX.Element {
   const { data, isLoading, error } = useCharacterInventory(characterId);
   const [tab, setTab] = useState<Tab>('equipped');
+  const [open, setOpen] = useState<{ action: Action; item: InventoryItemView } | null>(null);
   const items = (tab === 'equipped' ? data?.equipped : data?.unequipped) ?? [];
+  const units = items.reduce((total, item) => total + item.quantity, 0);
+
+  if (open) {
+    return <ActionForm characterId={characterId} {...open} onDone={() => setOpen(null)} />;
+  }
 
   return (
     <div className={styles.page}>
-      <h1 className={styles.title}>Inventario</h1>
-      <SubTabs<Tab>
-        tabs={[['equipped', `Equipaggiati (${data?.equipped.length ?? 0})`], ['stored', `Inventario (${data?.unequipped.length ?? 0})`]]}
-        value={tab}
-        onChange={setTab}
-      />
+      <h1 className={`${styles.title} ${styles.sectionTitle}`}>Inventario</h1>
+      <SubTabs<Tab> tabs={[['equipped', 'Equipaggiati'], ['stored', 'Inventario']]} value={tab} onChange={setTab} />
+      <div className={styles.toolbar}>
+        <h2>{tab === 'equipped' ? 'Oggetti equipaggiati' : 'Oggetti in inventario'}</h2>
+        {data && <span>{units} unità</span>}
+      </div>
       {isLoading && <Empty>Caricamento…</Empty>}
       <ErrorNote error={error} />
-      {data && items.length === 0 && <Empty>{tab === 'equipped' ? 'Nulla di equipaggiato.' : 'Nessun oggetto riposto.'}</Empty>}
+      {data && items.length === 0 && <p className={styles.meta}>Nessun oggetto in questa sezione.</p>}
       {items.map((item) => (
-        <ItemRow key={item.inventoryItemId} characterId={characterId} item={item} canManage={canManage} />
+        <article key={item.inventoryItemId} className={styles.item}>
+          <ItemIcon url={item.imageUrl} category={item.category} />
+          <div>
+            <span className={styles.count}>× {item.quantity}</span>
+            <h3>{item.name}</h3>
+            {item.description && <p>{item.description}</p>}
+            {canManage && (
+              <div className={styles.itemActions}>
+                <Button quiet onClick={() => setOpen({ action: 'move', item })}>{item.isEquipped ? 'Riponi' : 'Equipaggia'}</Button>
+                <Button quiet onClick={() => setOpen({ action: 'give', item })}>Cedi</Button>
+                <Button quiet danger onClick={() => setOpen({ action: 'discard', item })}>Butta</Button>
+              </div>
+            )}
+          </div>
+        </article>
       ))}
     </div>
   );
 }
 
-function ItemRow({ characterId, item, canManage }: { characterId: string; item: InventoryItemView; canManage: boolean }): JSX.Element {
-  const equip = useSetEquipped(characterId);
-  const discard = useDiscardItem(characterId);
-  const [chosen, setChosen] = useState(item.quantity);
-  const [giving, setGiving] = useState(false);
-  const quantity = Math.min(chosen, item.quantity);
-  const pending = equip.isPending || discard.isPending;
-
-  return (
-    <article className={styles.item}>
-      <ItemImage url={item.imageUrl} />
-      <div>
-        <header className={styles.cardHead}>
-          <h2>{item.name}</h2>
-          <strong>×{item.quantity}</strong>
-        </header>
-        {item.description && <p className={styles.cardText}>{item.description}</p>}
-        {canManage && (
-          <div className={styles.row}>
-            {item.quantity > 1 && (
-              <label className={styles.quantity}>
-                Unità
-                <input
-                  type="number"
-                  min={1}
-                  max={item.quantity}
-                  value={quantity}
-                  onChange={(e) => setChosen(Math.max(1, Math.min(item.quantity, Math.floor(Number(e.target.value)) || 1)))}
-                />
-              </label>
-            )}
-            <Button disabled={pending} onClick={() => equip.mutate({ inventoryItemId: item.inventoryItemId, equip: !item.isEquipped, quantity })}>
-              {item.isEquipped ? 'Riponi' : 'Equipaggia'}
-            </Button>
-            <Button quiet onClick={() => setGiving(!giving)}>{giving ? 'Annulla' : 'Cedi'}</Button>
-            <ConfirmButton label="Butta" confirmLabel={`Butti ×${quantity}?`} disabled={pending} onConfirm={() => discard.mutate({ inventoryItemId: item.inventoryItemId, quantity })} />
-          </div>
-        )}
-        {giving && <RecipientPicker characterId={characterId} item={item} quantity={quantity} onDone={() => setGiving(false)} />}
-        <ErrorNote error={equip.error ?? discard.error} />
-      </div>
-    </article>
-  );
-}
-
-/** Molte immagini del catalogo non esistono: al posto del riquadro rotto, il simbolo */
-function ItemImage({ url }: { url?: string }): JSX.Element {
-  const [broken, setBroken] = useState(false);
-  return url && !broken
-    ? <img src={url} alt="" onError={() => setBroken(true)} />
-    : <span className={styles.itemIcon} aria-hidden="true">❖</span>;
-}
-
-function RecipientPicker({ characterId, item, quantity, onDone }: {
+function ActionForm({ characterId, action, item, onDone }: {
   characterId: string;
+  action: Action;
   item: InventoryItemView;
-  quantity: number;
   onDone: () => void;
 }): JSX.Element {
-  const { data } = usePublicCharacterList();
+  const equip = useSetEquipped(characterId);
+  const discard = useDiscardItem(characterId);
   const transfer = useTransferItem(characterId);
+  const { data } = usePublicCharacterList();
+  const [quantity, setQuantity] = useState(1);
   const [recipientId, setRecipientId] = useState('');
   const candidates = (data?.characters ?? []).filter((c) => c.id !== characterId && c.status === 'approved');
+  const pending = equip.isPending || discard.isPending || transfer.isPending;
+  const valid = quantity >= 1 && quantity <= item.quantity && (action !== 'give' || !!recipientId);
+  const title = action === 'give' ? 'Cedi oggetto' : action === 'discard' ? 'Butta oggetto' : item.isEquipped ? 'Riponi in inventario' : 'Equipaggia';
+  const confirm = action === 'give' ? 'Cedi' : action === 'discard' ? 'Butta' : item.isEquipped ? 'Riponi' : 'Equipaggia';
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    if (!valid) return;
+    const target = { inventoryItemId: item.inventoryItemId, quantity };
+    const done = { onSuccess: onDone };
+    if (action === 'give') transfer.mutate({ ...target, toCharacterId: recipientId }, done);
+    else if (action === 'discard') discard.mutate(target, done);
+    else equip.mutate({ ...target, equip: !item.isEquipped }, done);
+  };
 
   return (
-    <div className={styles.row}>
-      <select className={styles.select} value={recipientId} aria-label="Destinatario" onChange={(e) => setRecipientId(e.target.value)}>
-        <option value="">Destinatario…</option>
-        {candidates.map((c) => (
-          <option key={c.id} value={c.id}>{displayName(c)}</option>
-        ))}
-      </select>
-      <ConfirmButton
-        label={`Cedi ×${quantity}`}
-        disabled={!recipientId || transfer.isPending}
-        onConfirm={() => transfer.mutate({ inventoryItemId: item.inventoryItemId, toCharacterId: recipientId, quantity }, { onSuccess: onDone })}
-      />
-      <ErrorNote error={transfer.error} />
-    </div>
+    <form className={styles.page} onSubmit={submit}>
+      <h2 className={styles.formTitle}>{title}</h2>
+      <p className={styles.meta}>{item.name} × {item.quantity}</p>
+      <label className={styles.field}>
+        <span>Quantità</span>
+        <input
+          type="number"
+          className={styles.short}
+          min={1}
+          max={item.quantity}
+          value={quantity || ''}
+          required
+          autoFocus
+          onChange={(e) => setQuantity(Math.floor(Number(e.target.value)))}
+        />
+      </label>
+      {action === 'give' && (
+        <label className={styles.field}>
+          <span>Personaggio destinatario</span>
+          <select value={recipientId} required onChange={(e) => setRecipientId(e.target.value)}>
+            <option value="">Scegli…</option>
+            {candidates.map((c) => (
+              <option key={c.id} value={c.id}>{displayName(c)}</option>
+            ))}
+          </select>
+        </label>
+      )}
+      <ErrorNote error={equip.error ?? discard.error ?? transfer.error} />
+      <div className={styles.formActions}>
+        <Button quiet onClick={onDone}>Annulla</Button>
+        <Button type="submit" disabled={!valid || pending}>{confirm}</Button>
+      </div>
+    </form>
   );
 }

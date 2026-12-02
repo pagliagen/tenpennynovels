@@ -15,7 +15,7 @@ interface NotesPageProps {
 export function NotesPage({ characterId, canWrite }: NotesPageProps): JSX.Element {
   return (
     <div className={styles.page}>
-      <h1 className={styles.title}>Note master</h1>
+      <h1 className={`${styles.title} ${styles.sectionTitle}`}>Note master</h1>
       <Section characterId={characterId} canWrite={canWrite} category="general" title="Note scritte dal master" />
       <Section characterId={characterId} canWrite={canWrite} category="damage" title="Danni" />
     </div>

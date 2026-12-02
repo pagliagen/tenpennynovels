@@ -22,7 +22,7 @@ export function DiaryPage({ character, capabilities }: DiaryPageProps): JSX.Elem
 
   return (
     <div className={styles.page}>
-      <h1 className={styles.title}>Diario</h1>
+      <h1 className={`${styles.title} ${styles.sectionTitle}`}>Diario</h1>
       <SubTabs<Tab>
         tabs={[['entries', 'Diario'], ['people', 'Personaggi incontrati'], ['roles', 'Role']]}
         value={tab}

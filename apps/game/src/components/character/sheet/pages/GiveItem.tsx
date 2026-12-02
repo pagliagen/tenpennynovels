@@ -23,7 +23,7 @@ export function GiveItem({ viewerId, recipientId, recipientName }: { viewerId: s
   return (
     <>
       <p className={styles.cardText}>Destinatario: <strong>{recipientName}</strong></p>
-      <p className={styles.meta}>L’inventario del destinatario è riservato.</p>
+      <p className={styles.meta}>Seleziona un oggetto in tuo possesso. L’inventario del destinatario è riservato.</p>
       <ErrorNote error={error} />
       {data && items.length === 0 && <Empty>Non hai oggetti da cedere.</Empty>}
       {items.length > 0 && (
@@ -39,7 +39,7 @@ export function GiveItem({ viewerId, recipientId, recipientName }: { viewerId: s
               ))}
             </select>
           </label>
-          {item && item.quantity > 1 && (
+          {item && (
             <label className={styles.field}>
               <span>Quantità</span>
               <select value={quantity} onChange={(e) => setChosen(Number(e.target.value))}>

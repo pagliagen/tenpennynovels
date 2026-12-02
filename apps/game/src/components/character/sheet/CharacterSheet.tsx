@@ -140,7 +140,7 @@ export function CharacterSheet({ data }: { data: CharacterSheetData }): JSX.Elem
       <SheetPlayer characterId={character._id} canEditMusic={capabilities.editMusic} onEditMusic={() => setEditing(true)} />
 
       <section
-        className={styles.panel}
+        className={classNames(styles.panel, page !== 'background' && page !== 'private' && styles.section)}
         // Cliccare il testo accanto al foglio lo mette via
         onClick={() => anagraphicShown && setAnagraphicShown(false)}
       >
