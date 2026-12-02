@@ -23,6 +23,7 @@ import {
 import type { CharacterSheetData } from '@/hooks/useCharacterSheetData';
 import styles from '@/styles/components/character/sheet/Pages.module.scss';
 
+import { PencilIcon } from '../icons';
 import { Button, Empty, ErrorNote, formatDay, sheetName } from './ui';
 
 interface Role {
@@ -145,10 +146,7 @@ function useMissingSummaries(characterId: string, sceneIds: string[], enabled: b
   return states;
 }
 
-/**
- * Titolo e riassunto di una giocata. Per il proprietario sono campi sempre aperti:
- * si salva solo ciò che ha toccato, così un riassunto arrivato nel frattempo non si perde.
- */
+/** Titolo e riassunto di una giocata: si leggono, e il proprietario li modifica con la matita */
 function RoleText({ characterId, role, editable, summaryState, meta, large }: {
   characterId: string;
   role: Role;
@@ -158,57 +156,61 @@ function RoleText({ characterId, role, editable, summaryState, meta, large }: {
   large?: boolean;
 }): JSX.Element {
   const update = useUpdateChatScene(characterId);
-  const [draft, setDraft] = useState<{ title?: string; summary?: string }>({});
-  const title = draft.title ?? role.title;
-  const summary = draft.summary ?? role.summary ?? '';
-  const dirty = (draft.title !== undefined && draft.title !== role.title)
-    || (draft.summary !== undefined && draft.summary !== (role.summary ?? ''));
+  /** `null` in lettura; in modifica solo i campi toccati, così un riassunto arrivato nel frattempo non si perde */
+  const [draft, setDraft] = useState<{ title?: string; summary?: string } | null>(null);
   const placeholder = (summaryState && SUMMARY_MESSAGE[summaryState]) || 'Nessun riassunto.';
   const heading = large ? `${styles.title} ${styles.readerTitle}` : styles.roleTitle;
 
-  if (!editable) {
+  if (!draft) {
     return (
       <>
-        <h3 className={heading}>{role.title}</h3>
+        <div className={styles.roleHead}>
+          <h3 className={heading}>{role.title}</h3>
+          {editable && (
+            <button type="button" className={styles.pencil} aria-label="Modifica titolo e riassunto" onClick={() => setDraft({})}>
+              <PencilIcon />
+            </button>
+          )}
+        </div>
         <div className={styles.recordMeta}>{meta}</div>
         <p className={styles.summaryBox}>{role.summary || placeholder}</p>
       </>
     );
   }
 
+  const title = draft.title ?? role.title;
+  const close = () => {
+    update.reset();
+    setDraft(null);
+  };
   const save = (event: FormEvent) => {
     event.preventDefault();
     if (!title.trim()) return;
-    update.mutate({ sceneId: role.id, ...draft }, { onSuccess: () => setDraft({}) });
+    if (Object.keys(draft).length === 0) close();
+    else update.mutate({ sceneId: role.id, ...draft }, { onSuccess: close });
   };
 
   return (
     <form onSubmit={save}>
-      <input
-        className={`${styles.inline} ${heading}`}
-        aria-label="Titolo della giocata"
-        value={title}
-        maxLength={150}
-        required
-        onChange={(e) => setDraft((d) => ({ ...d, title: e.target.value }))}
-      />
-      <div className={styles.recordMeta}>{meta}</div>
-      <textarea
-        className={styles.summaryBox}
-        aria-label="Riassunto della giocata"
-        value={summary}
-        placeholder={placeholder}
-        maxLength={10000}
-        rows={4}
-        onChange={(e) => setDraft((d) => ({ ...d, summary: e.target.value }))}
-      />
+      <label className={styles.field}>
+        <span>Titolo</span>
+        <input value={title} maxLength={150} required autoFocus onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
+      </label>
+      <label className={styles.field}>
+        <span>Riassunto</span>
+        <textarea
+          value={draft.summary ?? role.summary ?? ''}
+          placeholder={placeholder}
+          maxLength={10000}
+          rows={5}
+          onChange={(e) => setDraft({ ...draft, summary: e.target.value })}
+        />
+      </label>
       <ErrorNote error={update.error} />
-      {dirty && (
-        <div className={styles.itemActions}>
-          <Button quiet onClick={() => setDraft({})}>Annulla</Button>
-          <Button type="submit" disabled={update.isPending || !title.trim()}>{update.isPending ? 'Salvataggio…' : 'Salva'}</Button>
-        </div>
-      )}
+      <div className={styles.itemActions}>
+        <Button quiet onClick={close}>Annulla</Button>
+        <Button type="submit" disabled={update.isPending || !title.trim()}>{update.isPending ? 'Salvataggio…' : 'Salva'}</Button>
+      </div>
     </form>
   );
 }

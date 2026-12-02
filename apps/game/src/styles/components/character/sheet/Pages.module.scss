@@ -541,35 +541,50 @@
   font-size: 18px;
 }
 
-/* Titolo modificabile: sembra un titolo finché non ci si passa sopra */
-.page input.inline {
-  width: 100%;
-  padding: 2px 0;
-  border: 0;
-  border-bottom: 1px dashed #726143;
-  border-radius: 0;
-  background: transparent;
-  color: #d4b481;
-  font-family: $sheet-body-font;
-  font-size: 18px;
+.roleHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
 
-  &:hover,
-  &:focus {
-    border-bottom-style: solid;
-    border-bottom-color: $sheet-gold-soft;
+  > h3 {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 }
 
-.page input.inline.readerTitle {
-  margin-bottom: 10px;
+.page .roleHead > .readerTitle {
+  /* bilancia la matita, così il titolo resta al centro */
+  padding-left: 36px;
   color: $sheet-gold;
   font-size: 21px;
   text-align: center;
 }
 
+.page .pencil {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1px solid $sheet-line;
+  border-radius: 2px;
+  background: $sheet-control;
+  color: $sheet-gold-light;
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  &:hover {
+    background: $sheet-gold-soft;
+    color: $sheet-card;
+  }
+}
+
 .page .summaryBox {
-  display: block;
-  width: 100%;
   margin: 10px 0 0;
   padding: 8px 10px;
   border: 1px solid #5b503a;
