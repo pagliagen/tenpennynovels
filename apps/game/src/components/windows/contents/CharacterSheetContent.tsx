@@ -1,25 +1,18 @@
 /**
- * Character Sheet Content Router
- *
- * Bot characters get a dedicated sheet (CharacterSheetBot). Ogni altro tipo
- * (pg_principale, png, pg_master) usa la stessa scheda completa
- * (CharacterSheetPGPrincipale): le differenze tra i tipi sono nei dati e nei
- * permessi restituiti dal backend, non nella UI.
- *
- * @module components/windows/contents/CharacterSheetContent
- * @since 2.0.0
+ * Carica i dati della scheda e gestisce attesa ed errori. Finché non c'è il
+ * fascicolo, un riquadro con i propri comandi (la finestra non ha cornice).
  */
 
 'use client';
 
 import { useEffect } from 'react';
 
+import { CharacterSheet } from '@/components/character/sheet/CharacterSheet';
+import { useSheetWindow } from '@/components/character/sheet/SheetWindowContext';
+
 import { useCharacterSheetData } from '@/hooks/useCharacterSheetData';
 import { useAudioManagerStore } from '@/store/audioManagerStore';
-import styles from '@/styles/components/character/CharacterSheetContent.module.scss';
-
-import { CharacterSheetBot } from './CharacterSheetBot';
-import { CharacterSheetPGPrincipale } from './CharacterSheetPGPrincipale';
+import styles from '@/styles/components/character/sheet/SheetWindow.module.scss';
 
 /**
  * Character Sheet Content Props
@@ -57,72 +50,28 @@ export function CharacterSheetContent({ characterId }: CharacterSheetContentProp
     return () => unregister(character._id);
   }, [character?._id, character?.audioTheme, character?.name]);
 
-  // Loading state
   if (isLoading) {
+    return <Placeholder message="Caricamento scheda personaggio..." />;
+  }
+
+  if (isError || !data || !character) {
     return (
-      <div className={styles.characterSheetContent}>
-        <div className={styles.loadingState}>
-          <div className={styles.spinner}></div>
-          <p className={styles.loadingText}>Caricamento scheda personaggio...</p>
-        </div>
-      </div>
+      <Placeholder message={error?.message || 'Impossibile caricare la scheda del personaggio.'} onRetry={() => refetch()} />
     );
   }
 
-  // Error state
-  if (isError) {
-    return (
-      <div className={styles.characterSheetContent}>
-        <div className={styles.errorState}>
-          <h2 className={styles.errorTitle}>❌ Errore Caricamento</h2>
-          <p className={styles.errorMessage}>
-            {error?.message || 'Impossibile caricare la scheda del personaggio.'}
-          </p>
-          <button onClick={() => refetch()} className={styles.retryButton}>
-            🔄 Riprova
-          </button>
-        </div>
-      </div>
-    );
-  }
+  return <CharacterSheet data={data} />;
+}
 
-  // No data (il narrowing su `character`, già letto sopra da data?.character, serve perché
-  // è usato dagli hook prima di questo guard: da qui in poi TS lo sa non-undefined)
-  if (!data || !character) {
-    return (
-      <div className={styles.characterSheetContent}>
-        <div className={styles.errorState}>
-          <h2 className={styles.errorTitle}>❌ Dati Mancanti</h2>
-          <p className={styles.errorMessage}>Nessun dato disponibile per questo personaggio.</p>
-        </div>
-      </div>
-    );
-  }
-
-  const { permissions, visibleSkills, visibleEquipment } = data;
-
-  // Bot characters get their own dedicated sheet (takes priority over characterType)
-  if (character.isBot) {
-    return (
-      <CharacterSheetBot
-        character={character}
-        permissions={permissions}
-        visibleSkills={visibleSkills}
-        visibleEquipment={visibleEquipment}
-      />
-    );
-  }
-
-  // pg_principale, png e pg_master condividono la stessa scheda completa (tutti i tab):
-  // le differenze tra i tipi sono nei dati/permessi restituiti dal backend (es. un png
-  // difficilmente avrà punti esperienza), non nella UI, quindi non serve un componente
-  // dedicato per ciascuno — evita di mantenere 3 copie quasi identiche.
+function Placeholder({ message, onRetry }: { message: string; onRetry?: () => void }): JSX.Element {
+  const { close } = useSheetWindow();
   return (
-    <CharacterSheetPGPrincipale
-      character={character}
-      permissions={permissions}
-      visibleSkills={visibleSkills}
-      visibleEquipment={visibleEquipment}
-    />
+    <div className={styles.placeholder} role="status">
+      <p>{message}</p>
+      <div>
+        {onRetry && <button type="button" onClick={onRetry}>Riprova</button>}
+        <button type="button" onClick={close}>Chiudi</button>
+      </div>
+    </div>
   );
 }

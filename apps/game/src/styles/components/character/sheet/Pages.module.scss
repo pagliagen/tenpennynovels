@@ -1,0 +1,77 @@
+@use 'tokens' as *;
+
+.page {
+  padding-right: 4px;
+}
+
+.title {
+  margin: 20px 0 21px;
+  color: $sheet-gold;
+  font-family: $sheet-body-font;
+  font-size: 23px;
+  font-weight: 400;
+  letter-spacing: 2px;
+  text-align: center;
+}
+
+.subtitle {
+  margin: 22px 0 6px;
+  color: $sheet-gold;
+  font-family: $sheet-body-font;
+  font-size: 18px;
+  font-weight: 400;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.kicker {
+  margin: 8px 0 0;
+  color: #8f9085;
+  font-size: 14px;
+  letter-spacing: 1px;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.prose {
+  margin: 0 0 18px;
+  font-size: 18px;
+  line-height: 1.75;
+  text-align: justify;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 24px;
+  margin: 0;
+
+  dt {
+    color: $sheet-gold;
+    font-size: 14px;
+    text-transform: uppercase;
+  }
+
+  dd {
+    margin: 2px 0 0;
+    font-size: 17px;
+    overflow-wrap: anywhere;
+  }
+}
+
+.empty {
+  margin-top: 40px;
+  color: #8f9085;
+  font-size: 18px;
+  text-align: center;
+}
+
+.page .link {
+  display: block;
+  margin: 0 auto 18px;
+  color: $sheet-gold;
+  font-size: 15px;
+  text-decoration: underline;
+}

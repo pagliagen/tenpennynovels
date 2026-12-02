@@ -12,6 +12,7 @@
  * @since 2.0.0
  */
 
+import { getSheetWindowSize } from '@/components/character/sheet/sheetGeometry';
 import { create } from 'zustand';
 import { logger } from '@/lib/logger';
 
@@ -191,7 +192,9 @@ export const useWindowManagerStore = create<WindowManagerStore>()((set) => ({
 
       // Determine window size (custom sizes for specific utilities)
       let windowSize = DEFAULT_SIZES[type];
-      if (type === 'utility' && 'utilityName' in data) {
+      if (type === 'characterSheet') {
+        windowSize = getSheetWindowSize(window.innerWidth, window.innerHeight);
+      } else if (type === 'utility' && 'utilityName' in data) {
         logger.info('data.utilityName', { utilityName: data.utilityName });
         switch (data.utilityName) {
           case 'character-directory':

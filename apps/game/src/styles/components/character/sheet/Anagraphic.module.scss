@@ -1,0 +1,233 @@
+@use 'tokens' as *;
+
+$paper-width: 483px;
+$paper-height: 707px;
+
+.layer {
+  position: absolute;
+  left: 587px;
+  top: 111px;
+  z-index: 8;
+  width: $paper-width;
+  height: $paper-height;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(25px) rotate(1.3deg) scale(0.99);
+  transition: opacity 260ms, transform 370ms, visibility 0s 370ms;
+
+  &.shown {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition: opacity 280ms, transform 430ms cubic-bezier(0.18, 0.75, 0.22, 1);
+    pointer-events: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer,
+  .layer.shown {
+    transition: none;
+  }
+}
+
+.paper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: url('/images/character-sheet/anagraphic-paper.png') center / 100% 100%;
+  color: #222822;
+  font-family: $sheet-body-font;
+
+  button {
+    position: absolute;
+    border: 0;
+    cursor: pointer;
+  }
+}
+
+/* Il foglio ha il timbro già stampato: quello separato serve solo su mobile */
+.seal {
+  display: none;
+}
+
+.mini {
+  position: absolute;
+  left: 189px;
+  top: 19px;
+  width: 102px;
+  height: 127px;
+
+  img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: $sheet-green;
+    object-fit: cover;
+  }
+
+  .photoEdit {
+    right: -2px;
+    bottom: 0;
+    display: grid;
+    place-items: center;
+    width: 29px;
+    height: 29px;
+    padding: 0;
+    border-radius: 50%;
+    background: $sheet-ink;
+    color: $sheet-gold;
+
+    svg {
+      width: 15px;
+      height: 15px;
+    }
+  }
+}
+
+.paper .close {
+  left: 417px;
+  top: 14px;
+  width: 33px;
+  height: 33px;
+  padding: 0;
+  background: transparent;
+  color: #244437;
+  font-size: 26px;
+  line-height: 26px;
+}
+
+.fields {
+  position: absolute;
+  left: 79px;
+  top: 168px;
+  width: 353px;
+  margin: 0;
+}
+
+.field {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  height: 40.9px;
+
+  dt {
+    flex-shrink: 0;
+    color: $sheet-green;
+    font-family: $sheet-title-font;
+    font-size: 25px;
+  }
+
+  dd {
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    font-size: 20px;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.marksTitle {
+  position: absolute;
+  left: 79px;
+  top: 456px;
+  color: $sheet-green;
+  font-family: $sheet-title-font;
+  font-size: 25px;
+}
+
+.marks {
+  position: absolute;
+  left: 79px;
+  top: 508px;
+  width: 326px;
+  height: 114px;
+  padding: 10px;
+  overflow-y: auto;
+  font-size: 18px;
+  line-height: 1.35;
+  white-space: pre-wrap;
+}
+
+.registry {
+  position: absolute;
+  left: 76px;
+  bottom: 54px;
+  width: 328px;
+  color: #5d6253;
+  font-size: 13px;
+  text-align: center;
+}
+
+@media (max-width: 759px) {
+  .layer {
+    position: static;
+    flex-shrink: 0;
+    width: 100%;
+    height: auto;
+    transform: none;
+    transition: none;
+
+    &:not(.shown) {
+      display: none;
+    }
+
+    &.shown {
+      order: -1;
+    }
+  }
+
+  .paper {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 20px;
+    background: $sheet-paper;
+
+    .seal {
+      display: block;
+      position: absolute;
+      right: 16px;
+      top: 20px;
+      width: 88px;
+    }
+
+    .mini,
+    .fields,
+    .marksTitle,
+    .marks,
+    .registry {
+      position: static;
+      width: auto;
+    }
+
+    .mini {
+      position: relative;
+      inset: auto;
+      align-self: center;
+      width: 90px;
+      height: 112px;
+    }
+
+    .close {
+      left: auto;
+      right: 8px;
+      top: 8px;
+      z-index: 1;
+    }
+
+    .field {
+      height: auto;
+
+      dd {
+        white-space: normal;
+      }
+    }
+
+    .marks {
+      height: auto;
+    }
+  }
+}

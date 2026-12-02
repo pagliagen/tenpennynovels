@@ -784,6 +784,9 @@ export class CharacterController {
         return;
       }
 
+      // La musica la sceglie solo il proprietario
+      if (String(character.userId) !== userId) delete updates.audioTheme;
+
       // Filter updates based on character status
       let filteredUpdates = updates;
       const limitedEditableFields = ['avatar', 'profileImage', 'prestavolto', 'audioTheme'];

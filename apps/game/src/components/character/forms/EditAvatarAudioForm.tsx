@@ -29,6 +29,8 @@ import { logger } from '@/lib/logger';
 interface EditAvatarAudioFormProps {
   characterId: string;
   character: CharacterSheetData['character'];
+  /** La musica la carica solo il proprietario */
+  canEditMusic: boolean;
   onSuccess: () => void;
   onCancel: () => void;
 }
@@ -36,6 +38,7 @@ interface EditAvatarAudioFormProps {
 export function EditAvatarAudioForm({
   characterId,
   character,
+  canEditMusic,
   onSuccess,
   onCancel
 }: EditAvatarAudioFormProps): JSX.Element {
@@ -85,20 +88,22 @@ export function EditAvatarAudioForm({
         />
       </div>
 
-      <div className={styles.formGroup}>
-        <label htmlFor="audioTheme" className={styles.label}>
-          Link YouTube musica del personaggio
-        </label>
-        <input
-          type="url"
-          id="audioTheme"
-          value={audioTheme}
-          onChange={(e) => setAudioTheme(e.target.value)}
-          className={styles.input}
-          placeholder="https://www.youtube.com/watch?v=…"
-          maxLength={500}
-        />
-      </div>
+      {canEditMusic && (
+        <div className={styles.formGroup}>
+          <label htmlFor="audioTheme" className={styles.label}>
+            Link YouTube musica del personaggio
+          </label>
+          <input
+            type="url"
+            id="audioTheme"
+            value={audioTheme}
+            onChange={(e) => setAudioTheme(e.target.value)}
+            className={styles.input}
+            placeholder="https://www.youtube.com/watch?v=…"
+            maxLength={500}
+          />
+        </div>
+      )}
 
       <div className={styles.formActions}>
         <button
@@ -109,13 +114,15 @@ export function EditAvatarAudioForm({
         >
           Chiudi
         </button>
-        <button
-          type="submit"
-          className={styles.submitButton}
-          disabled={updateMutation.isPending}
-        >
-          {updateMutation.isPending ? 'Salvataggio...' : 'Salva Link Musica'}
-        </button>
+        {canEditMusic && (
+          <button
+            type="submit"
+            className={styles.submitButton}
+            disabled={updateMutation.isPending}
+          >
+            {updateMutation.isPending ? 'Salvataggio...' : 'Salva Link Musica'}
+          </button>
+        )}
       </div>
     </form>
   );

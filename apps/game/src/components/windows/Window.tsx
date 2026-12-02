@@ -15,8 +15,6 @@
 import { useEffect, useRef, useState, ReactNode } from 'react';
 import classNames from 'classnames';
 
-import { useAudioManagerStore } from '@/store/audioManagerStore';
-import { useCharacterSheetHeaderStore } from '@/store/characterSheetHeaderStore';
 import { useWindowManagerStore } from '@/store/windowManagerStore';
 import styles from '@/styles/components/windows/Window.module.scss';
 import { WindowState } from '@/types/window-manager';
@@ -54,23 +52,6 @@ interface WindowProps {
  */
 export function Window({ windowState, children }: WindowProps): JSX.Element {
   const { updatePosition, focusWindow, minimizeWindow, closeWindow } = useWindowManagerStore();
-
-  // Tasto musica: solo per le schede personaggio che hanno un audioTheme registrato
-  // (vedi CharacterSheetContent → audioManagerStore). Suona solo la scheda in primo piano.
-  const sheetCharacterId = windowState.type === 'characterSheet' && windowState.data.type === 'characterSheet'
-    ? windowState.data.characterId
-    : null;
-  const audioRegistration = useAudioManagerStore((s) => (sheetCharacterId ? s.registrations[sheetCharacterId] : undefined));
-  const isActiveAudioWindow = useAudioManagerStore((s) => !!sheetCharacterId && s.activeCharacterId === sheetCharacterId);
-  const manuallyPaused = useAudioManagerStore((s) => s.manuallyPaused);
-  const togglePause = useAudioManagerStore((s) => s.togglePause);
-  const hasTrack = !!audioRegistration?.audioUrl;
-  const isPlayingHere = isActiveAudioWindow && !manuallyPaused;
-
-  // Tasto "Modifica Scheda": la scheda si registra da sola (CharacterSheetPGPrincipale)
-  // con se il viewer può modificare e il callback che apre il suo modale di edit.
-  const headerRegistration = useCharacterSheetHeaderStore((s) => (sheetCharacterId ? s.registrations[sheetCharacterId] : undefined));
-  const canEditSheet = !!headerRegistration?.canEdit;
 
   const [isDragging, setIsDragging] = useState(false);
   const dragOffsetRef = useRef({ x: 0, y: 0 });
@@ -159,10 +140,6 @@ export function Window({ windowState, children }: WindowProps): JSX.Element {
    */
   const getWindowTitle = (): string => {
     switch (windowState.type) {
-      case 'characterSheet':
-        return windowState.data.type === 'characterSheet'
-          ? windowState.data.characterName || 'Loading...'
-          : 'Character Sheet';
       case 'messageOnGame':
         return windowState.data.type === 'messageOnGame'
           ? windowState.data.conversationTitle || 'Messaggio IN-GAME'
@@ -220,34 +197,6 @@ export function Window({ windowState, children }: WindowProps): JSX.Element {
         <span className={styles.title}>{getWindowTitle()}</span>
 
         <div className={styles.actions}>
-          {canEditSheet && (
-            <button
-              className={styles.minimizeBtn}
-              onClick={(e) => {
-                e.stopPropagation();
-                headerRegistration?.openEdit();
-              }}
-              aria-label="Modifica scheda"
-              title="Modifica scheda"
-            >
-              <span>✏️</span>
-            </button>
-          )}
-
-          {hasTrack && (
-            <button
-              className={styles.minimizeBtn}
-              onClick={(e) => {
-                e.stopPropagation();
-                togglePause();
-              }}
-              aria-label={isPlayingHere ? 'Pausa musica' : 'Riproduci musica'}
-              title={isPlayingHere ? 'Pausa musica' : 'Riproduci musica'}
-            >
-              <span>{isPlayingHere ? '⏸' : '♪'}</span>
-            </button>
-          )}
-
           <button
             className={styles.minimizeBtn}
             onClick={(e) => {
