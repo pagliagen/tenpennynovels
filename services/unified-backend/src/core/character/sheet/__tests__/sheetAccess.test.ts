@@ -31,9 +31,9 @@ const character: Record<string, any> = {
 
 const extras = { skills: { s1: { total: 50 } }, equipment: [{ _id: 'i1' }] };
 
-const outsider = { isOwner: false, isMaster: false };
-const owner = { isOwner: true, isMaster: false };
-const master = { isOwner: false, isMaster: true };
+const outsider = { isOwner: false, isMaster: false, actorApproved: true };
+const owner = { isOwner: true, isMaster: false, actorApproved: true };
+const master = { isOwner: false, isMaster: true, actorApproved: true };
 
 describe('isSheetMaster', () => {
   it('vale per master e gestore approvati', () => {
@@ -65,6 +65,7 @@ describe('sheetCapabilities', () => {
     const enabled = Object.entries(caps).filter(([, v]) => v).map(([k]) => k).sort();
     assert.deepEqual(enabled, ['giveItem', 'sendOffGameMessage']);
     assert.equal(sheetCapabilities(outsider, 'draft').giveItem, false);
+    assert.equal(sheetCapabilities({ ...outsider, actorApproved: false }, 'approved').giveItem, false);
   });
 
   it('proprietario: usa la scheda ma non fa il master', () => {
@@ -87,7 +88,7 @@ describe('sheetCapabilities', () => {
 
   it('wizard: solo il proprietario di una bozza, anche se è master', () => {
     assert.equal(sheetCapabilities(owner, 'draft').openWizard, true);
-    assert.equal(sheetCapabilities({ isOwner: true, isMaster: true }, 'draft').openWizard, true);
+    assert.equal(sheetCapabilities({ isOwner: true, isMaster: true, actorApproved: true }, 'draft').openWizard, true);
     assert.equal(sheetCapabilities(owner, 'pending').openWizard, false);
     assert.equal(sheetCapabilities(owner, 'approved').openWizard, false);
     assert.equal(sheetCapabilities(master, 'draft').openWizard, false);
@@ -103,7 +104,7 @@ describe('buildSheetDto', () => {
   it('altro giocatore: nessun campo riservato né interno', () => {
     const dto = buildSheetDto(character, outsider, extras);
     const keys = Object.keys(dto.character);
-    for (const field of [...PRIVATE_SHEET_FIELDS, 'privateSections', 'privateBackground', 'skills', 'equipment', 'userId', 'gameplayRoles', 'characterPermissions', 'isGestore', 'notes', 'wardrobe']) {
+    for (const field of [...PRIVATE_SHEET_FIELDS, 'privateSections', 'privateBackground', 'skills', 'equipment', 'userId', 'gameplayRoles', 'characterPermissions', 'isGestore', 'notes', 'wardrobe', 'characterType']) {
       assert.equal(keys.includes(field), false, `campo esposto: ${field}`);
     }
     assert.equal(JSON.stringify(dto).includes('Segreto'), false);

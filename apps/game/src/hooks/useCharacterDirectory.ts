@@ -23,10 +23,6 @@ export interface CharacterDirectoryEntry {
   prestavolto?: string;
   currentOccupation?: string;
   lastActive?: string; // ISO date string
-  currentLocation?: {
-    _id: string;
-    name: string;
-  };
   isOnline: boolean; // Computed: lastActive within 5 minutes
 }
 

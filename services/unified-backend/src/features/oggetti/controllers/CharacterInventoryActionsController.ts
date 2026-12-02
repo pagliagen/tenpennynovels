@@ -281,6 +281,12 @@ export class CharacterInventoryActionsController {
         return;
       }
 
+      // Una bozza non è ancora in gioco: i suoi oggetti li sposta solo il master
+      if (character.playerStatus !== 'approved' && !isSheetMaster(req.character)) {
+        res.status(403).json(errorResponse('Solo un personaggio approvato può cedere oggetti', 'CHARACTER_NOT_APPROVED', undefined, 403, getRequestId(req)));
+        return;
+      }
+
       const recipient = await Character.findById(toCharacterId);
       if (!recipient || recipient.playerStatus !== 'approved') {
         res.status(404).json(errorResponse('Personaggio destinatario non trovato o non approvato', 'RECIPIENT_NOT_FOUND', undefined, 404, getRequestId(req)));

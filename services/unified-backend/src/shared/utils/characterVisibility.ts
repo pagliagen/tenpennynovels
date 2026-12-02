@@ -10,7 +10,6 @@ const SYSTEM_PUBLIC_FIELDS: (keyof Character)[] = [
   'publicDescription',
   'socialClass',
   'visibleMarks',
-  'currentLocation',
   'isActive',
   'playerStatus',
   'createdAt',

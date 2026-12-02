@@ -11,7 +11,6 @@ export const PUBLIC_SHEET_FIELDS = [
   'name',
   'firstName',
   'surname',
-  'characterType',
   'playerStatus',
   'avatar',
   'profileImage',
@@ -47,7 +46,9 @@ export const PRIVATE_SHEET_FIELDS = [
   'stats',
   'derived',
   'reviewHistory',
-  'personalityTraits'
+  'personalityTraits',
+  // direbbe agli altri se è un PNG o un personaggio del master
+  'characterType'
 ] as const;
 
 const BACKGROUND_SECTIONS: Array<[key: string, label: string]> = [

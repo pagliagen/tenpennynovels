@@ -43,7 +43,7 @@ export function InventoryPage({ character, capabilities }: InventoryPageProps): 
       {capabilities.giveItem && viewerId ? (
         <GiveItem viewerId={viewerId} recipientId={character._id} recipientName={sheetName(character)} />
       ) : (
-        <Empty>L’inventario di questo personaggio è riservato.</Empty>
+        <Empty>L’inventario di questo personaggio è riservato. Si cedono oggetti solo fra personaggi approvati.</Empty>
       )}
     </div>
   );

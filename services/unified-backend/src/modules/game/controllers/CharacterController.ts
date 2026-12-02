@@ -1373,7 +1373,7 @@ export class CharacterController {
 
       // Fetch characters
       const characters = await Character.find(filter)
-        .select('_id name surname avatar prestavolto occupation currentLocation lastActive')
+        .select('_id name surname avatar prestavolto occupation lastActive')
         .populate('occupation', 'name')
         .sort(sort)
         .skip((page - 1) * pageSize)
@@ -1392,8 +1392,7 @@ export class CharacterController {
         prestavolto: char.prestavolto || '',
         occupation: char.occupation?.name || '',
         isOnline: char.lastActive && char.lastActive >= cutoffTime,
-        lastActive: char.lastActive || null,
-        currentLocation: char.currentLocation ? char.currentLocation.toString() : null
+        lastActive: char.lastActive || null
       }));
 
       logger.info('Character directory requested', {

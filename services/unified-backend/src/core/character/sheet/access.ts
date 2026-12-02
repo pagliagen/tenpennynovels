@@ -18,6 +18,8 @@ export interface SheetViewer {
   isOwner: boolean;
   /** Solo con un personaggio APPROVATO con poteri da master o gestore */
   isMaster: boolean;
+  /** Il personaggio con cui si guarda è approvato: serve per cedergli o cedere oggetti */
+  actorApproved: boolean;
 }
 
 /**
@@ -66,7 +68,8 @@ export function resolveSheetViewer(
 ): SheetViewer {
   return {
     isOwner: String(targetUserId) === viewerUserId,
-    isMaster: isSheetMaster(actor)
+    isMaster: isSheetMaster(actor),
+    actorApproved: actor?.playerStatus === 'approved'
   };
 }
 
@@ -91,6 +94,6 @@ export function sheetCapabilities(viewer: SheetViewer, targetStatus: string | un
     editMusic: isOwner,
     manageWardrobe: insider,
     sendOffGameMessage: !isOwner,
-    giveItem: !insider && targetStatus === 'approved'
+    giveItem: !insider && viewer.actorApproved && targetStatus === 'approved'
   };
 }
