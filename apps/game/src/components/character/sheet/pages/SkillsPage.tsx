@@ -30,7 +30,7 @@ export function SkillsPage({ character, capabilities }: SkillsPageProps): JSX.El
       {tab === 'overview' ? (
         <SkillOverview character={character} />
       ) : (
-        <SkillGrowth characterId={character._id} canSpend={capabilities.spendSkillPoints} isUnrestricted={capabilities.editSkills} />
+        <SkillGrowth characterId={character._id} skills={character.skills} canSpend={capabilities.spendSkillPoints} isUnrestricted={capabilities.editSkills} />
       )}
     </div>
   );

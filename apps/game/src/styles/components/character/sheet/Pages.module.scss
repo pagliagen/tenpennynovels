@@ -343,122 +343,6 @@
   text-decoration: underline;
 }
 
-.stats {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-
-  &.three {
-    grid-template-columns: repeat(3, 1fr);
-  }
-
-  button {
-    display: flex;
-    justify-content: space-between;
-    padding: 10px 14px;
-    border: 1px solid rgba($sheet-gold, 0.3);
-    border-radius: 8px;
-    background: $sheet-ink;
-
-    &[aria-pressed='true'] {
-      border-color: $sheet-gold;
-    }
-
-    span {
-      color: $sheet-gold;
-    }
-  }
-}
-
-.help {
-  min-height: 22px;
-  margin: 8px 0 0;
-  color: #8f9085;
-  font-size: 15px;
-}
-
-.skills,
-.growth {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-
-  li {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 7px 0;
-    border-bottom: 1px solid rgba($sheet-gold, 0.18);
-
-    span {
-      flex: 1;
-      min-width: 0;
-    }
-
-    strong {
-      color: $sheet-gold;
-      font-weight: 400;
-    }
-
-    em {
-      color: #8f9085;
-      font-size: 13px;
-    }
-  }
-}
-
-.skills {
-  columns: 2;
-  column-gap: 28px;
-
-  li {
-    break-inside: avoid;
-  }
-}
-
-.growth input {
-  width: 68px;
-}
-
-.points {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  margin: 0 0 14px;
-
-  div {
-    padding: 10px;
-    border-radius: 8px;
-    background: $sheet-ink;
-    text-align: center;
-  }
-
-  dt {
-    font-size: 13px;
-    text-transform: uppercase;
-  }
-
-  dd {
-    margin: 4px 0 0;
-    color: $sheet-gold;
-    font-size: 24px;
-  }
-}
-
-@media (max-width: 759px) {
-  .stats {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .skills {
-    columns: 1;
-  }
-
-  .facts {
-    grid-template-columns: 1fr;
-  }
-}
-
 .recordMeta {
   display: flex;
   flex-wrap: wrap;
@@ -594,4 +478,171 @@
   font-size: 14px;
   line-height: 1.5;
   white-space: pre-wrap;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+
+  button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    padding: 10px;
+    border: 1px solid #544b38;
+    background: $sheet-card;
+    color: #bdb9ac;
+    font-size: 13px;
+    cursor: help;
+
+    &[aria-expanded='true'] {
+      border-color: #b99a65;
+    }
+  }
+
+  strong {
+    color: #d7b57b;
+    font-family: Georgia, serif;
+    font-size: 16px;
+    font-weight: 400;
+    white-space: nowrap;
+  }
+
+  &.three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.page .help {
+  margin: 9px 0 15px;
+  padding: 10px 12px;
+  border-left: 2px solid #b99a65;
+  background: $sheet-control;
+  color: #d0c8b6;
+  font-size: 14px;
+  line-height: 1.5;
+
+  strong {
+    color: #d5b47d;
+  }
+}
+
+.skills,
+.growth {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    min-height: 38px;
+    border-bottom: 1px solid #514630;
+    font-size: 14px;
+  }
+
+  strong {
+    color: #d4b481;
+    font-family: Georgia, serif;
+    font-size: 16px;
+    font-weight: 400;
+    white-space: nowrap;
+  }
+}
+
+.skills {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 24px;
+
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 0;
+  }
+}
+
+.growth {
+  li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 52px 70px 54px 104px;
+    gap: 9px;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  small {
+    color: #a6a69a;
+    font-size: 12px;
+  }
+
+  em {
+    grid-column: 4 / -1;
+    color: #a6a69a;
+    font-size: 12px;
+    font-style: normal;
+    text-align: center;
+  }
+}
+
+.page .growth input {
+  width: 100%;
+  padding: 5px 4px;
+  font-size: 13px;
+}
+
+.points {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 0 14px;
+  padding: 11px 15px;
+  border: 1px solid #6f5c40;
+  background: #141611;
+
+  dd {
+    margin: 0;
+    color: #d4b481;
+    font-family: Georgia, serif;
+    font-size: 23px;
+  }
+
+  dt {
+    margin-top: 3px;
+    color: #a9aa9b;
+    font-size: 12px;
+  }
+
+  p {
+    margin: 0;
+    color: #8f9085;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+}
+
+@media (max-width: 759px) {
+  .stats,
+  .stats.three {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .skills {
+    grid-template-columns: 1fr;
+  }
+
+  .facts {
+    grid-template-columns: 1fr;
+  }
+
+  .growth li {
+    grid-template-columns: minmax(0, 1fr) 48px 52px 96px;
+  }
+
+  .growth small {
+    display: none;
+  }
 }

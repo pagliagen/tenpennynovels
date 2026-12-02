@@ -6,8 +6,6 @@ import { useState } from 'react';
 import type { CharacterSheetData } from '@/hooks/useCharacterSheetData';
 import styles from '@/styles/components/character/sheet/Pages.module.scss';
 
-import { Empty } from './ui';
-
 type StatKey = keyof NonNullable<CharacterSheetData['character']['stats']>;
 
 const STATS: Array<[StatKey, string, string, string]> = [
@@ -22,60 +20,43 @@ const STATS: Array<[StatKey, string, string, string]> = [
 ];
 
 export function SkillOverview({ character }: { character: CharacterSheetData['character'] }): JSX.Element {
-  const [help, setHelp] = useState<string | null>(null);
   const derived = character.derived ?? {};
   const maxHP = character.maxHP ?? derived.hitPoints;
-  const secondary: Array<[string, string, string]> = [
-    ['PV', `${character.currentHP ?? maxHP ?? '—'} / ${maxHP ?? '—'}`, '(COS + TAG) ÷ 10. A 0 incoscienza; a −2 o meno morte.'],
-    ['BD', String(derived.bonusDamage ?? '—'), 'FOR + TAG, da confrontare con la tabella BD.'],
-    ['SAN', `${derived.sanity ?? '—'}% / ${derived.maxSanity ?? 99}%`, 'Iniziale pari a POT, massimo 99%.']
+  const primary: StatBox[] = STATS.map(([key, short, name, help]) => ({
+    short, name, help, value: character.stats?.[key] === undefined ? '—' : `${character.stats[key]}%`
+  }));
+  const secondary: StatBox[] = [
+    { short: 'PV', name: 'Punti Vita', value: `${character.currentHP ?? maxHP ?? '—'}/${maxHP ?? '—'}`, help: '(COS + TAG) ÷ 10. A 0 incoscienza; a −2 o meno morte.' },
+    { short: 'BD', name: 'Bonus di Danno', value: String(derived.bonusDamage ?? '—'), help: 'FOR + TAG, da confrontare con la tabella BD.' },
+    { short: 'SAN', name: 'Sanità Mentale', value: `${derived.sanity ?? '—'}% / ${derived.maxSanity ?? 99}%`, help: 'Iniziale pari a POT, massimo 99%.' }
   ];
   const acquired = Object.entries(character.skills ?? {})
     .filter(([, skill]) => skill.total > (skill.base ?? 0))
     .sort(([, a], [, b]) => a.name.localeCompare(b.name));
-  const helpText =
-    STATS.find(([, short]) => short === help)?.[3] ?? secondary.find(([label]) => label === help)?.[2];
-
-  const toggle = (key: string) => setHelp(help === key ? null : key);
 
   return (
     <>
-      <div className={styles.stats}>
-        {STATS.map(([key, short, label]) => (
-          <button key={key} type="button" title={label} aria-pressed={help === short} onClick={() => toggle(short)}>
-            <span>{short}</span>
-            <strong>{character.stats?.[key] ?? '—'}%</strong>
-          </button>
-        ))}
-      </div>
+      <div className={styles.toolbar}><h2>Statistiche</h2></div>
+      <StatGrid boxes={primary} />
 
       <h2 className={styles.subtitle}>Valori secondari</h2>
-      <div className={classNames(styles.stats, styles.three)}>
-        {secondary.map(([label, value]) => (
-          <button key={label} type="button" aria-pressed={help === label} onClick={() => toggle(label)}>
-            <span>{label}</span>
-            <strong>{value}</strong>
-          </button>
-        ))}
-      </div>
-      <p className={styles.help} aria-live="polite">{helpText ?? 'Tocca un valore per leggere a cosa serve.'}</p>
+      <StatGrid boxes={secondary} narrow />
 
-      <h2 className={styles.subtitle}>Esperienza pregressa</h2>
-      {character.occupation ? (
-        <>
-          <p className={styles.cardText}>
-            <strong>{character.occupation.name}</strong>
-            {character.occupation.description ? ` — ${character.occupation.description}` : ''}
-          </p>
-          {character.occupation.contacts && <p className={styles.cardText}>✦ Contatti: {character.occupation.contacts}</p>}
-        </>
-      ) : (
-        <Empty>Nessuna esperienza registrata.</Empty>
-      )}
+      <div className={styles.record}>
+        {character.occupation ? (
+          <>
+            <p><strong>Esperienza pregressa:</strong> {character.occupation.name}</p>
+            {/* nel catalogo i contatti sono separati da «|» */}
+            {character.occupation.contacts && <p><strong>✦ Contatti:</strong> {character.occupation.contacts.split('|').join(', ')}</p>}
+          </>
+        ) : (
+          <p>Nessuna esperienza registrata.</p>
+        )}
+      </div>
 
       <h2 className={styles.subtitle}>Skill acquisite</h2>
       {acquired.length === 0 ? (
-        <Empty>Nessuna competenza oltre i valori di base.</Empty>
+        <p className={styles.meta}>Nessuna competenza oltre i valori di base.</p>
       ) : (
         <ul className={styles.skills}>
           {acquired.map(([id, skill]) => (
@@ -85,6 +66,41 @@ export function SkillOverview({ character }: { character: CharacterSheetData['ch
             </li>
           ))}
         </ul>
+      )}
+    </>
+  );
+}
+
+interface StatBox {
+  short: string;
+  name: string;
+  value: string;
+  help: string;
+}
+
+/** Riquadri delle statistiche: un clic apre sotto la spiegazione */
+function StatGrid({ boxes, narrow }: { boxes: StatBox[]; narrow?: boolean }): JSX.Element {
+  const [open, setOpen] = useState<string | null>(null);
+  const current = boxes.find((box) => box.short === open);
+
+  return (
+    <>
+      <div className={classNames(styles.stats, narrow && styles.three)}>
+        {boxes.map((box) => (
+          <button
+            key={box.short}
+            type="button"
+            title={`${box.name} — ${box.help}`}
+            aria-expanded={open === box.short}
+            onClick={() => setOpen(open === box.short ? null : box.short)}
+          >
+            <span>{box.short} <small>ⓘ</small></span>
+            <strong>{box.value}</strong>
+          </button>
+        ))}
+      </div>
+      {current && (
+        <p className={styles.help} aria-live="polite"><strong>{current.name}</strong> — {current.help}</p>
       )}
     </>
   );

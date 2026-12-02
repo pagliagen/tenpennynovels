@@ -3,6 +3,7 @@
 import { useState } from 'react';
 
 import { useCharacterProgression, useImproveSkill, type CatalogSkill } from '@/hooks/useCharacterProgression';
+import type { CharacterSheetData } from '@/hooks/useCharacterSheetData';
 import styles from '@/styles/components/character/sheet/Pages.module.scss';
 
 import { Button, Empty, ErrorNote } from './ui';
@@ -11,12 +12,14 @@ const SKILL_CAP = 99;
 
 interface SkillGrowthProps {
   characterId: string;
+  /** Dalla scheda: serve il valore di base per distinguere le acquisite */
+  skills: CharacterSheetData['character']['skills'];
   canSpend: boolean;
   /** Master: anche abilità bloccate e senza punti disponibili */
   isUnrestricted: boolean;
 }
 
-export function SkillGrowth({ characterId, canSpend, isUnrestricted }: SkillGrowthProps): JSX.Element {
+export function SkillGrowth({ characterId, skills: owned, canSpend, isUnrestricted }: SkillGrowthProps): JSX.Element {
   const { data, isLoading, error } = useCharacterProgression(characterId);
   const improve = useImproveSkill(characterId);
   const [search, setSearch] = useState('');
@@ -30,21 +33,23 @@ export function SkillGrowth({ characterId, canSpend, isUnrestricted }: SkillGrow
   return (
     <>
       <dl className={styles.points}>
-        <div><dt>PX disponibili</dt><dd>{data.availableSkillPoints}</dd></div>
-        <div><dt>PX spesi</dt><dd>{data.totalSkillPointsSpent}</dd></div>
-        <div><dt>PX totali</dt><dd>{data.availableSkillPoints + data.totalSkillPointsSpent}</dd></div>
+        <div><dd>{data.availableSkillPoints}</dd><dt>PX disponibili</dt></div>
+        <div><dd>{data.totalSkillPointsSpent}</dd><dt>PX spesi</dt></div>
+        <div><dd>{data.availableSkillPoints + data.totalSkillPointsSpent}</dd><dt>PX totali</dt></div>
+        <p>Costo<br />1 PX = +1%</p>
       </dl>
       <label className={styles.field}>
-        <span>Cerca abilità (1 punto = +1%)</span>
-        <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <span>Ricerca rapida</span>
+        <input type="search" placeholder="Cerca una skill…" value={search} onChange={(e) => setSearch(e.target.value)} />
       </label>
       <ErrorNote error={improve.error} />
-      {skills.length === 0 && <Empty>Nessuna abilità trovata.</Empty>}
+      {skills.length === 0 && <p className={styles.meta}>Nessuna skill corrispondente.</p>}
       <ul className={styles.growth}>
         {skills.map((skill) => (
           <GrowthRow
             key={skill._id}
             skill={skill}
+            acquired={skill.value > (owned?.[skill._id]?.base ?? skill.value)}
             available={data.availableSkillPoints}
             canSpend={canSpend}
             isUnrestricted={isUnrestricted}
@@ -57,8 +62,9 @@ export function SkillGrowth({ characterId, canSpend, isUnrestricted }: SkillGrow
   );
 }
 
-function GrowthRow({ skill, available, canSpend, isUnrestricted, pending, onBuy }: {
+function GrowthRow({ skill, acquired, available, canSpend, isUnrestricted, pending, onBuy }: {
   skill: CatalogSkill;
+  acquired: boolean;
   available: number;
   canSpend: boolean;
   isUnrestricted: boolean;
@@ -73,9 +79,10 @@ function GrowthRow({ skill, available, canSpend, isUnrestricted, pending, onBuy 
     <li>
       <span>{skill.name}</span>
       <strong>{skill.value}%</strong>
+      <small>{skill.lockedForPlayer ? 'Riservata' : acquired ? 'Acquisita' : 'Base'}</small>
       {locked ? (
         <em>Solo master</em>
-      ) : canSpend && (
+      ) : canSpend ? (
         <>
           <input
             type="number"
@@ -85,8 +92,10 @@ function GrowthRow({ skill, available, canSpend, isUnrestricted, pending, onBuy 
             aria-label={`Punti da spendere in ${skill.name}`}
             onChange={(e) => setPoints(Math.max(1, Math.floor(Number(e.target.value)) || 1))}
           />
-          <Button quiet disabled={!allowed || pending} onClick={() => { onBuy(points); setPoints(1); }}>Acquista</Button>
+          <Button quiet disabled={!allowed || pending} onClick={() => { onBuy(points); setPoints(1); }}>+{points}% · {points} PX</Button>
         </>
+      ) : (
+        <em>—</em>
       )}
     </li>
   );
