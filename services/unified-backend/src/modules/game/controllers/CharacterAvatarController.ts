@@ -1,4 +1,4 @@
-import { Request, Response } from 'express';
+import { NextFunction, Request, Response } from 'express';
 import multer from 'multer';
 import { Character } from '@core/character/models/Character';
 import { isSheetMaster } from '@core/character/sheet/access';
@@ -23,6 +23,17 @@ export const uploadAvatar = multer({
     }
   }
 });
+
+/** Una foto nel campo `file`: tipo sbagliato o file troppo grande sono errori di chi invia (400), non del server */
+export function singleImage(req: Request, res: Response, next: NextFunction): void {
+  uploadAvatar.single('file')(req, res, (error: unknown) => {
+    if (!error) return next();
+    const message = error instanceof multer.MulterError && error.code === 'LIMIT_FILE_SIZE'
+      ? 'La foto supera i 10 MB'
+      : 'Carica una foto JPG, PNG, WebP o GIF';
+    res.status(400).json(errorResponse(message, 'INVALID_FILE', undefined, 400, getRequestId(req)));
+  });
+}
 
 /**
  * Upload avatar/ritratto dalla scheda personaggio (owner o master).

@@ -102,11 +102,28 @@ export interface SheetExtras {
   equipment: Array<{ _id: string }>;
 }
 
+/** L'abito indossato, o niente */
+function activeOutfit(character: Source): Source | undefined {
+  const id = character.activeOutfitId && String(character.activeOutfitId);
+  const outfit = id ? (character.wardrobe ?? []).find((o: Source) => String(o._id) === id) : undefined;
+  return outfit && toOutfit(outfit);
+}
+
+function toOutfit(outfit: Source): Source {
+  return {
+    _id: String(outfit._id),
+    name: outfit.name,
+    imageUrl: outfit.imageUrl,
+    description: outfit.description || undefined
+  };
+}
+
 export function buildSheetDto(character: Source, viewer: SheetViewer, extras: SheetExtras) {
   const insider = viewer.isOwner || viewer.isMaster;
   const publicData: Source = {
     ...pick(character, PUBLIC_SHEET_FIELDS),
-    publicBackground: character.publicDescription || undefined
+    publicBackground: character.publicDescription || undefined,
+    activeOutfit: activeOutfit(character)
   };
 
   if (extras.occupation) {
@@ -124,6 +141,7 @@ export function buildSheetDto(character: Source, viewer: SheetViewer, extras: Sh
       ...publicData,
       ...pick(character, PRIVATE_SHEET_FIELDS),
       ...(extras.occupation ? { occupation: extras.occupation } : {}),
+      wardrobe: (character.wardrobe ?? []).map(toOutfit),
       privateSections,
       privateBackground: privateSections.map((s) => `${s.label}\n${s.text}`).join('\n\n') || undefined,
       skills: extras.skills,

@@ -9,7 +9,8 @@ import { CharacterGameplayController } from '../controllers/CharacterGameplayCon
 import { CharacterSocialController } from '../controllers/CharacterSocialController';
 import { SkillController } from '../controllers/SkillController';
 import { CharacterProgressionController } from '../controllers/CharacterProgressionController';
-import { CharacterAvatarController, uploadAvatar } from '../controllers/CharacterAvatarController';
+import { CharacterAvatarController, singleImage } from '../controllers/CharacterAvatarController';
+import { CharacterWardrobeController } from '../controllers/CharacterWardrobeController';
 
 const router = Router();
 
@@ -125,8 +126,35 @@ router.put('/characters/:characterId/prestavolto',
 router.post('/characters/:characterId/avatar',
   charactersWriteLimiter,
   AuthMiddleware.requireCharacterAuth,
-  uploadAvatar.single('file'),
+  singleImage,
   CharacterAvatarController.uploadAvatar
+);
+
+/**
+ * Guardaroba (owner o master). Foto solo da upload: un URL esterno mostrerebbe
+ * l'IP di chi guarda al sito che la ospita.
+ */
+router.post('/characters/:characterId/wardrobe',
+  charactersWriteLimiter,
+  AuthMiddleware.requireCharacterAuth,
+  singleImage,
+  CharacterWardrobeController.save
+);
+router.patch('/characters/:characterId/wardrobe/:outfitId',
+  charactersWriteLimiter,
+  AuthMiddleware.requireCharacterAuth,
+  singleImage,
+  CharacterWardrobeController.save
+);
+router.post('/characters/:characterId/wardrobe/:outfitId/wear',
+  charactersWriteLimiter,
+  AuthMiddleware.requireCharacterAuth,
+  CharacterWardrobeController.wear
+);
+router.delete('/characters/:characterId/wardrobe/:outfitId',
+  charactersWriteLimiter,
+  AuthMiddleware.requireCharacterAuth,
+  CharacterWardrobeController.remove
 );
 
 /**

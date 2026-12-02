@@ -82,6 +82,13 @@ export interface SheetCapabilities {
 /**
  * Character sheet API response
  */
+export interface Outfit {
+  _id: string;
+  name: string;
+  imageUrl: string;
+  description?: string;
+}
+
 export interface CharacterSheetData {
   character: {
     _id: string;
@@ -169,6 +176,10 @@ export interface CharacterSheetData {
       bonusDamage?: string;
       build?: number;
     };
+
+    /** Abito indossato (visibile a tutti) e guardaroba (solo proprietario e master) */
+    activeOutfit?: Outfit;
+    wardrobe?: Outfit[];
 
     // Skills (Map serialized as object)
     skills?: Record<string, {

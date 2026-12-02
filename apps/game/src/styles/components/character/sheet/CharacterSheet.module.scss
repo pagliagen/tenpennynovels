@@ -234,6 +234,31 @@
   }
 }
 
+/* Linguetta del cappello, a sinistra del ritratto */
+.canvas .outfit {
+  position: absolute;
+  left: 41px;
+  top: 623px;
+  z-index: 7;
+  display: grid;
+  place-items: center;
+  width: 47px;
+  height: 83px;
+  border: 1px solid transparent;
+  border-radius: 29px 0 0 29px;
+  background: $sheet-ink;
+  pointer-events: auto;
+
+  &:hover,
+  &[aria-expanded='true'] {
+    border-color: $sheet-gold transparent $sheet-gold $sheet-gold;
+  }
+
+  img {
+    object-fit: contain;
+  }
+}
+
 /* Schermi stretti: niente disegno, le stesse sezioni in colonna */
 .canvas.mobile {
   display: flex;
@@ -254,6 +279,7 @@
   .portrait,
   .name,
   .feather,
+  .outfit,
   .player,
   .panel,
   .actions {
@@ -305,6 +331,14 @@
   .feather {
     align-self: center;
     margin: 4px 0;
+  }
+
+  .outfit {
+    align-self: center;
+    width: 64px;
+    height: 44px;
+    border-radius: 22px;
+    border-color: $sheet-line;
   }
 
   .player {

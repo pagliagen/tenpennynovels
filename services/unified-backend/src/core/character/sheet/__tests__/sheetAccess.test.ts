@@ -21,7 +21,12 @@ const character: Record<string, any> = {
   characterPermissions: ['x'],
   gameplayRoles: ['player'],
   isGestore: false,
-  notes: 'interne'
+  notes: 'interne',
+  activeOutfitId: 'o2',
+  wardrobe: [
+    { _id: 'o1', name: 'Abito da sera', imageUrl: '/sera.jpg' },
+    { _id: 'o2', name: 'Abito da giorno', imageUrl: '/giorno.jpg' }
+  ]
 };
 
 const extras = { skills: { s1: { total: 50 } }, equipment: [{ _id: 'i1' }] };
@@ -98,7 +103,7 @@ describe('buildSheetDto', () => {
   it('altro giocatore: nessun campo riservato né interno', () => {
     const dto = buildSheetDto(character, outsider, extras);
     const keys = Object.keys(dto.character);
-    for (const field of [...PRIVATE_SHEET_FIELDS, 'privateSections', 'privateBackground', 'skills', 'equipment', 'userId', 'gameplayRoles', 'characterPermissions', 'isGestore', 'notes']) {
+    for (const field of [...PRIVATE_SHEET_FIELDS, 'privateSections', 'privateBackground', 'skills', 'equipment', 'userId', 'gameplayRoles', 'characterPermissions', 'isGestore', 'notes', 'wardrobe']) {
       assert.equal(keys.includes(field), false, `campo esposto: ${field}`);
     }
     assert.equal(JSON.stringify(dto).includes('Segreto'), false);
@@ -106,6 +111,15 @@ describe('buildSheetDto', () => {
     assert.equal(dto.character.publicBackground, 'Testo pubblico');
     assert.deepEqual(dto.visibleSkills, []);
     assert.deepEqual(dto.visibleEquipment, []);
+  });
+
+  it('guardaroba: agli estranei solo l\'abito indossato', () => {
+    const dto = buildSheetDto(character, outsider, extras);
+    assert.equal(dto.character.activeOutfit.name, 'Abito da giorno');
+    assert.equal(JSON.stringify(dto).includes('sera'), false);
+    assert.equal(buildSheetDto(character, owner, extras).character.wardrobe.length, 2);
+    const naked = buildSheetDto({ ...character, activeOutfitId: null }, outsider, extras);
+    assert.equal(naked.character.activeOutfit, undefined);
   });
 
   it('proprietario e master: riservato sì, campi interni no', () => {

@@ -25,6 +25,7 @@ import { SHEET_CANVAS, SHEET_CROP } from './sheetGeometry';
 import { SheetPlayer } from './SheetPlayer';
 import { useSheetWindow } from './SheetWindowContext';
 import { NAV_ITEMS, SIDE_ACTIONS, type SheetPage } from './types';
+import { Wardrobe } from './Wardrobe';
 
 /** Zone della cornice da cui si trascina la finestra: [x, y, larghezza, altezza] */
 const DRAG_GRIPS: Array<[number, number, number, number]> = [
@@ -128,6 +129,8 @@ export function CharacterSheet({ data }: { data: CharacterSheetData }): JSX.Elem
           </button>
         )}
       </div>
+
+      <Wardrobe character={character} canManage={capabilities.manageWardrobe} className={styles.outfit} />
 
       <div className={styles.name} title={fullName}>{fullName}</div>
 

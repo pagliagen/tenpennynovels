@@ -165,6 +165,9 @@ export interface ICharacter extends Document, SoftDeleteMethods {
   avatar?: string; // URL or path to character avatar image (for chat/location lists)
   profileImage?: string; // URL or path to character profile image (for character sheet)
   audioTheme?: string; // URL or path to character theme audio
+  /** Guardaroba: agli estranei arriva solo l'abito indossato (sheet/dto.ts) */
+  wardrobe?: Array<{ _id: Schema.Types.ObjectId; name: string; imageUrl: string; description?: string }>;
+  activeOutfitId?: Schema.Types.ObjectId | null;
   prestavolto?: string; // Famous person/character used as face reference
 
   // Prestavolto approval workflow (face claim management)
@@ -572,6 +575,12 @@ const CharacterSchema = new Schema<ICharacter>({
     trim: true,
     maxlength: 500
   },
+  wardrobe: [{
+    name: { type: String, required: true, trim: true, maxlength: 80 },
+    imageUrl: { type: String, required: true, maxlength: 500 },
+    description: { type: String, trim: true, maxlength: 2000 }
+  }],
+  activeOutfitId: { type: Schema.Types.ObjectId, default: null },
   prestavolto: {
     type: String,
     trim: true,
