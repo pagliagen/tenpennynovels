@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import { Character } from '@core/character/models/Character';
+import { isSheetMaster } from '@core/character/sheet/access';
 import { CharacterProgression, ICharacterProgression } from '@database/models/CharacterProgression';
 import { Skill } from '@database/models/Skill';
 import { logger } from '../logger';
@@ -71,7 +72,7 @@ export class CharacterProgressionController {
       }
 
       const isOwner = character.userId.toString() === userId;
-      const isMaster = req.character?.gameplayRoles?.includes('master') || req.character?.isGestore || false;
+      const isMaster = isSheetMaster(req.character);
       if (!isOwner && !isMaster) {
         res.status(403).json(errorResponse('Accesso negato', 'ACCESS_DENIED', undefined, 403, getRequestId(req)));
         return;
@@ -118,7 +119,7 @@ export class CharacterProgressionController {
       }
 
       const isOwner = character.userId.toString() === userId;
-      const isMaster = req.character?.gameplayRoles?.includes('master') || req.character?.isGestore || false;
+      const isMaster = isSheetMaster(req.character);
       if (!isOwner && !isMaster) {
         res.status(403).json(errorResponse('Accesso negato', 'ACCESS_DENIED', undefined, 403, getRequestId(req)));
         return;
@@ -221,7 +222,7 @@ export class CharacterProgressionController {
   static async grantPoints(req: Request<{ characterId: string }>, res: Response): Promise<void> {
     try {
       const { characterId } = req.params;
-      const isMaster = req.character?.gameplayRoles?.includes('master') || req.character?.isGestore || false;
+      const isMaster = isSheetMaster(req.character);
       if (!isMaster) {
         res.status(403).json(errorResponse('Solo il master può assegnare punti', 'ACCESS_DENIED', undefined, 403, getRequestId(req)));
         return;

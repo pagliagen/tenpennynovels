@@ -150,16 +150,18 @@ export function InformazioniTab({ character, permissions }: InformazioniTabProps
       )}
 
       {/* Stats Preview */}
-      <div className={styles.mtSection}>
-        <h3 className={styles.sectionTitle}>
-          ⚡ Statistiche Rapide
-        </h3>
-        <div className={styles.grid3}>
-          <StatBox label="HP" value={character.derived?.hitPoints || 0} color="#4ade80" />
-          <StatBox label="Sanity" value={character.derived?.sanity || 0} color="#fbbf24" />
-          <StatBox label="MP" value={character.derived?.magicPoints || 0} color="#60a5fa" />
+      {canViewPrivate && (
+        <div className={styles.mtSection}>
+          <h3 className={styles.sectionTitle}>
+            ⚡ Statistiche Rapide
+          </h3>
+          <div className={styles.grid3}>
+            <StatBox label="HP" value={character.derived?.hitPoints || 0} color="#4ade80" />
+            <StatBox label="Sanity" value={character.derived?.sanity || 0} color="#fbbf24" />
+            <StatBox label="MP" value={character.derived?.magicPoints || 0} color="#60a5fa" />
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

@@ -45,7 +45,12 @@ interface TabsProps {
 
   /** Tab change handler */
   onTabChange: (tab: CharacterSheetTab) => void;
+
+  /** Falso per chi guarda la scheda altrui: restano solo le sezioni pubbliche */
+  canViewPrivate: boolean;
 }
+
+const PUBLIC_TABS: CharacterSheetTab[] = ['informazioni', 'background'];
 
 /**
  * Tabs Component
@@ -57,10 +62,12 @@ interface TabsProps {
  * @returns {JSX.Element} Tabs sidebar
  * @since 2.0.0
  */
-export function Tabs({ activeTab, onTabChange }: TabsProps): JSX.Element {
+export function Tabs({ activeTab, onTabChange, canViewPrivate }: TabsProps): JSX.Element {
+  const visibleTabs = canViewPrivate ? TABS : TABS.filter((tab) => PUBLIC_TABS.includes(tab.key));
+
   return (
     <div className={styles.tabsBar}>
-      {TABS.map((tab) => (
+      {visibleTabs.map((tab) => (
         <button
           key={tab.key}
           className={`${styles.tab} ${activeTab === tab.key ? styles.active : ''}`}

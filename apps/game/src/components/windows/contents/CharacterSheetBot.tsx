@@ -107,7 +107,11 @@ export function CharacterSheetBot({
         />
       </div>
 
-      <Tabs activeTab={activeTab} onTabChange={setActiveTab} />
+      <Tabs
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
+        canViewPrivate={permissions.canViewPrivateBackground}
+      />
 
       <CharacterEditModal
         title="✏️ Modifica Scheda"

@@ -7,6 +7,8 @@ import { Item, CharacterInventory } from '@features/oggetti/api';
 import { logger } from '../logger';
 import { successResponse, errorResponse, createResponse, updateResponse, deleteResponse, getRequestId } from '@shared/utils/apiResponse';
 
+import { isSheetMaster, resolveSheetViewer, sheetCapabilities } from '@core/character/sheet/access';
+import { buildSheetDto } from '@core/character/sheet/dto';
 import { CharacterVisibilityFilter } from '@shared/utils/characterVisibility';
 import { escapeRegex, translateMongooseError } from '@shared/utils/validation';
 import { canReadOthersPrivate } from '@config/permissions';
@@ -551,20 +553,18 @@ export class CharacterController {
         ));
       }
 
-      // Determine permissions
-      const isOwner = character.userId.toString() === userId;
-      const isMaster = req.character?.gameplayRoles?.includes('master') ||
-                       req.character?.isGestore || false;
-
-      const isDraft = character.playerStatus === 'draft';
-      const ownerCanEditDraft = isOwner && isDraft;
+      const viewer = resolveSheetViewer(character.userId, userId, req.character);
+      const { isOwner, isMaster } = viewer;
+      const insider = isOwner || isMaster;
+      const capabilities = sheetCapabilities(viewer, character.playerStatus);
+      const ownerCanEditDraft = isOwner && character.playerStatus === 'draft';
 
       const permissions = {
         isOwner,
         isMaster,
-        canViewPrivateBackground: isOwner || isMaster,
-        canViewReviewHistory: isOwner || isMaster,
-        canViewFullInventory: isOwner || isMaster,
+        canViewPrivateBackground: insider,
+        canViewReviewHistory: insider,
+        canViewFullInventory: insider,
         canViewSkillBreakdown: isOwner,
         // Deprecato: mantenuto per compatibilità, equivale a editPermissions.informazioni
         canEdit: ownerCanEditDraft,
@@ -576,148 +576,81 @@ export class CharacterController {
           background: ownerCanEditDraft || isMaster,
           // Statistiche/abilità: il proprietario può sempre spendere px (le skill lockedForPlayer
           // restano bloccate lato endpoint anche se questo flag è true), il master ha sempre accesso.
-          statistiche: isOwner || isMaster,
-          abilita: isOwner || isMaster,
+          statistiche: insider,
+          abilita: insider,
           // Il diario è privato: solo il proprietario scrive le proprie voci.
           diario: isOwner,
           // Note Master: mai in scrittura per il proprietario.
           noteMaster: isMaster,
           // Inventario: equip/disequip/butta/cedi sono azioni del proprietario; il master può correggere.
-          inventario: isOwner || isMaster
+          inventario: insider
         },
         masterOverride: isMaster
       };
 
-      // hiddenMarks and health params are private — strip before serializing
-      // for viewers who are neither the owner nor a master.
-      if (!permissions.canViewPrivateBackground) {
-        delete (character as any).hiddenMarks;
-        delete (character as any).currentHP;
-        delete (character as any).maxHP;
-        // Campi anagrafici "visibile solo ai master" per commento in Character.ts,
-        // finora inviati comunque a qualunque viewer (solo il frontend li nascondeva).
-        delete (character as any).age;
-        delete (character as any).birthDate;
-        delete (character as any).birthPlace;
-        delete (character as any).maritalStatus;
-        delete (character as any).educationTitle;
-        delete (character as any).criminalRecord;
-        delete (character as any).pathologies;
-        delete (character as any).privateDescription;
-      }
-
-      // Serialize skills Map to object
+      // Abilità ed equipaggiamento si leggono solo per chi li può vedere
       let serializedSkills: Record<string, any> = {};
-      if (character.skills) {
-        if (character.skills instanceof Map) {
-          character.skills.forEach((value: any, key: string) => {
-            serializedSkills[key] = value;
-          });
-        } else {
-          serializedSkills = character.skills as Record<string, any>;
+      let equipment: Array<{ _id: string }> = [];
+
+      if (insider) {
+        if (character.skills) {
+          if (character.skills instanceof Map) {
+            character.skills.forEach((value: any, key: string) => {
+              serializedSkills[key] = value;
+            });
+          } else {
+            serializedSkills = character.skills as Record<string, any>;
+          }
         }
+
+        // Fetch skill names from Skill model (filter out dynamic skill name-based keys)
+        const skillIds = Object.keys(serializedSkills).filter(k => k.match(/^[0-9a-f]{24}$/i));
+        const skills = await Skill.find({ _id: { $in: skillIds } }).select('_id name lockedForPlayer').lean();
+
+        // Create skill ID to name/lock mapping
+        const skillNameMap: Record<string, string> = {};
+        const skillLockMap: Record<string, boolean> = {};
+        skills.forEach((skill: any) => {
+          skillNameMap[skill._id.toString()] = skill.name;
+          skillLockMap[skill._id.toString()] = !!skill.lockedForPlayer;
+        });
+
+        // Add skill names + lock flag to serialized skills
+        serializedSkills = Object.fromEntries(
+          Object.entries(serializedSkills).map(([skillId, skillData]) => [
+            skillId,
+            {
+              ...(typeof skillData === 'object' ? skillData : { total: skillData }),
+              name: skillNameMap[skillId] || skillId, // Use skill name from DB or fallback to ID
+              lockedForPlayer: skillLockMap[skillId] || false
+            }
+          ])
+        );
+
+        // Popola l'equipaggiamento unendo il kit iniziale (character.equipment, legacy)
+        // con gli oggetti comprati al mercato (CharacterInventory, fonte autoritativa)
+        equipment = await CharacterController.buildPopulatedEquipment(
+          character._id,
+          character.equipment || []
+        );
       }
 
-      // Fetch skill names from Skill model (filter out dynamic skill name-based keys)
-      const skillIds = Object.keys(serializedSkills).filter(k => k.match(/^[0-9a-f]{24}$/i));
-      const skills = await Skill.find({ _id: { $in: skillIds } }).select('_id name lockedForPlayer').lean();
-
-      // Create skill ID to name/lock mapping
-      const skillNameMap: Record<string, string> = {};
-      const skillLockMap: Record<string, boolean> = {};
-      skills.forEach((skill: any) => {
-        skillNameMap[skill._id.toString()] = skill.name;
-        skillLockMap[skill._id.toString()] = !!skill.lockedForPlayer;
-      });
-
-      // Add skill names + lock flag to serialized skills
-      serializedSkills = Object.fromEntries(
-        Object.entries(serializedSkills).map(([skillId, skillData]) => [
-          skillId,
-          {
-            ...(typeof skillData === 'object' ? skillData : { total: skillData }),
-            name: skillNameMap[skillId] || skillId, // Use skill name from DB or fallback to ID
-            lockedForPlayer: skillLockMap[skillId] || false
-          }
-        ])
-      );
-
-      // Determine visible skills (for non-owners)
-      const visibleSkills: string[] = isOwner
-        ? Object.keys(serializedSkills)
-        : Object.entries(serializedSkills)
-            .filter(([_, skillData]: [string, any]) => {
-              // Show professional skills (occupationBonus > 0) or skills above 40%
-              return (skillData.occupationBonus > 0) || (skillData.total >= 40);
-            })
-            .map(([skillId]) => skillId);
-
-      // Popola l'equipaggiamento unendo il kit iniziale (character.equipment, legacy)
-      // con gli oggetti comprati al mercato (CharacterInventory, fonte autoritativa)
-      (character as any).equipment = await CharacterController.buildPopulatedEquipment(
-        character._id,
-        character.equipment || []
-      );
-
-      // There's no per-item visibility: it's the owner's full inventory or nothing.
-      // Masters (canViewFullInventory) can see it too; other characters see none of it.
-      const visibleEquipment: string[] = permissions.canViewFullInventory
-        ? (character.equipment || []).map((e: any) => e._id.toString())
-        : [];
-
-      // Map background fields to frontend-expected structure
-      const publicBackground = character.background?.briefHistory ||
-                               character.publicDescription ||
-                               undefined;
-
-      const privateBackground = character.background?.significantEvents ||
-                                character.privateDescription ||
-                                undefined;
-
-      const motivations = character.background?.goalsAndMotivations ||
-                          undefined;
-
-      const fears = character.background?.fearsAndPhobias ||
-                    undefined;
-
-      const traumas = undefined; // Not in current schema
-
-      const beliefSystem = character.background?.ideology ||
-                           undefined;
-
-      const bonds = character.background?.importantRelationships ||
-                    undefined;
-
-      const secrets = character.background?.secrets ||
-                      undefined;
-
-      // Build response
       const responseData = {
-        character: {
-          ...character,
-          characterType: character.characterType, // For frontend routing to type-specific sheets
+        ...buildSheetDto(character, viewer, {
+          occupation: character.occupation as any,
           skills: serializedSkills,
-          // Add frontend-expected background fields
-          publicBackground,
-          privateBackground,
-          motivations,
-          fears,
-          traumas,
-          beliefSystem,
-          bonds,
-          secrets
-        },
+          equipment
+        }),
         permissions,
-        visibleSkills,
-        visibleEquipment
+        capabilities
       };
 
       logger.info('Character sheet retrieved', {
         characterId,
         isOwner,
         isMaster,
-        visibleSkillsCount: visibleSkills.length,
-        visibleEquipmentCount: visibleEquipment.length
+        visibleSkillsCount: responseData.visibleSkills.length,
+        visibleEquipmentCount: responseData.visibleEquipment.length
       });
 
       res.status(200).json(successResponse(
@@ -833,8 +766,7 @@ export class CharacterController {
       const userId = req.user!.userId;
       const updates = req.body;
 
-      const isMaster = req.character?.gameplayRoles?.includes('master') ||
-                       req.character?.isGestore || false;
+      const isMaster = isSheetMaster(req.character);
 
       // Il master può correggere qualunque personaggio, non solo i propri
       const character = await Character.findOne(

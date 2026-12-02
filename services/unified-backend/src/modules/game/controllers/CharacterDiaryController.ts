@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import { Character } from '@core/character/models/Character';
+import { isSheetMaster } from '@core/character/sheet/access';
 import { CharacterDiaryEntry } from '@database/models/CharacterDiaryEntry';
 import { CharacterEncounterNote } from '@database/models/CharacterEncounterNote';
 import { GamingSession } from '@database/models/GamingSession';
@@ -29,7 +30,7 @@ export class CharacterDiaryController {
         return;
       }
       const isOwner = character.userId.toString() === userId;
-      const isMaster = req.character?.gameplayRoles?.includes('master') || req.character?.isGestore || false;
+      const isMaster = isSheetMaster(req.character);
       if (!isOwner && !isMaster) {
         res.status(403).json(errorResponse('Accesso negato', 'ACCESS_DENIED', undefined, 403, getRequestId(req)));
         return;
@@ -147,7 +148,7 @@ export class CharacterDiaryController {
         return;
       }
       const isOwner = character.userId.toString() === userId;
-      const isMaster = req.character?.gameplayRoles?.includes('master') || req.character?.isGestore || false;
+      const isMaster = isSheetMaster(req.character);
       if (!isOwner && !isMaster) {
         res.status(403).json(errorResponse('Accesso negato', 'ACCESS_DENIED', undefined, 403, getRequestId(req)));
         return;
@@ -263,7 +264,7 @@ export class CharacterDiaryController {
         return;
       }
       const isOwner = character.userId.toString() === userId;
-      const isMaster = req.character?.gameplayRoles?.includes('master') || req.character?.isGestore || false;
+      const isMaster = isSheetMaster(req.character);
       if (!isOwner && !isMaster) {
         res.status(403).json(errorResponse('Accesso negato', 'ACCESS_DENIED', undefined, 403, getRequestId(req)));
         return;
@@ -303,14 +304,15 @@ export class CharacterDiaryController {
         return;
       }
       const isOwner = character.userId.toString() === userId;
-      const isMaster = req.character?.gameplayRoles?.includes('master') || req.character?.isGestore || false;
+      const isMaster = isSheetMaster(req.character);
       if (!isOwner && !isMaster) {
         res.status(403).json(errorResponse('Accesso negato', 'ACCESS_DENIED', undefined, 403, getRequestId(req)));
         return;
       }
 
       const session = await GamingSession.findById(sessionId).lean();
-      if (!session) {
+      const participated = session?.participants?.some((p: any) => p.characterId?.toString() === characterId);
+      if (!session || (!participated && !isMaster)) {
         res.status(404).json(errorResponse('Sessione non trovata', 'SESSION_NOT_FOUND', undefined, 404, getRequestId(req)));
         return;
       }

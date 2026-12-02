@@ -18,14 +18,10 @@ import styles from '@/styles/components/character/wizard/Step5Background.module.
 import { EyeIcon } from '../EyeIcon';
 import { WarningIcon } from '../WarningIcon';
 
-interface Step5BackgroundProps {
-  fieldVisibility?: Record<string, boolean>;
-}
-
 /**
  * Step 5: Background Component
  */
-export function Step5Background({ fieldVisibility }: Step5BackgroundProps): JSX.Element {
+export function Step5Background(): JSX.Element {
   const { background, updateBackground, creationConfig } = useWizardStore();
 
   // Live validation so errors are visible without clicking "next"
@@ -55,8 +51,8 @@ export function Step5Background({ fieldVisibility }: Step5BackgroundProps): JSX.
     updateBackground({ [field]: value });
   };
 
-  const isPrivate = (configKey: string, defaultIsPublic = true): boolean =>
-    fieldVisibility ? !fieldVisibility[configKey] : !defaultIsPublic;
+  // Tutto il background finisce nel BG privato della scheda (proprietario e master).
+  const isPrivate = (_configKey: string): boolean => true;
 
   return (
     <div className={styles.stepContent} data-step="background">

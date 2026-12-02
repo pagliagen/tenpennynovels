@@ -394,7 +394,7 @@ function WizardContainerInner({ characterId, onSubmittingChange }: WizardContain
       case 2: return <Step2Occupation />;
       case 3: return <Step3Stats />;
       case 4: return <Step4Skills />;
-      case 5: return <Step5Background fieldVisibility={fieldVisibility} />;
+      case 5: return <Step5Background />;
       case 6: return <Step6Review onSubmit={handleSubmit} isSubmitting={isSubmitting} />;
       default: return null;
     }

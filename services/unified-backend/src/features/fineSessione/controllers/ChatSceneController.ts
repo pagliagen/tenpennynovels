@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import { Character } from '@core/character/models/Character';
+import { isSheetMaster } from '@core/character/sheet/access';
 import { logger } from '@modules/game/logger';
 import { successResponse, errorResponse, getRequestId } from '@shared/utils/apiResponse';
 import { isValidObjectId } from '@shared/utils/validation';
@@ -28,7 +29,7 @@ export class ChatSceneController {
       }
 
       const isOwner = character.userId.toString() === userId;
-      const isMaster = req.character?.gameplayRoles?.includes('master') || req.character?.isGestore || false;
+      const isMaster = isSheetMaster(req.character);
       if (!isOwner && !isMaster) {
         res.status(403).json(errorResponse('Accesso negato', 'ACCESS_DENIED', undefined, 403, getRequestId(req)));
         return;
@@ -67,7 +68,7 @@ export class ChatSceneController {
       }
 
       const isOwner = character.userId.toString() === userId;
-      const isMaster = req.character?.gameplayRoles?.includes('master') || req.character?.isGestore || false;
+      const isMaster = isSheetMaster(req.character);
       if (!isOwner && !isMaster) {
         res.status(403).json(errorResponse('Accesso negato', 'ACCESS_DENIED', undefined, 403, getRequestId(req)));
         return;

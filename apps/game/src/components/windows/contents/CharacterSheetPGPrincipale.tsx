@@ -113,7 +113,11 @@ export function CharacterSheetPGPrincipale({
       </div>
 
       {/* Tabs Bar - Vertical Sidebar */}
-      <Tabs activeTab={activeTab} onTabChange={setActiveTab} />
+      <Tabs
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
+        canViewPrivate={permissions.canViewPrivateBackground}
+      />
 
       {/* Modifica Scheda (header): avatar + link musica */}
       <CharacterEditModal
