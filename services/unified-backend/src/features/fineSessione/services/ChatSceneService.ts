@@ -178,7 +178,10 @@ export class ChatSceneService {
 
     const $set: Record<string, unknown> = {};
     if (updates.title !== undefined && updates.title !== copy.title) $set.title = updates.title;
-    if (updates.summary !== undefined && updates.summary !== (copy.summary ?? '')) $set.summary = updates.summary;
+    if (updates.summary !== undefined && updates.summary !== (copy.summary ?? '')) {
+      $set.summary = updates.summary;
+      $set.summaryEditedAt = new Date();
+    }
     if (Object.keys($set).length === 0) return copy.toObject();
 
     return CharacterChatScene.findOneAndUpdate(

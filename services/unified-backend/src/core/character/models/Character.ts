@@ -1,5 +1,6 @@
 import mongoose, { Schema, model, Document } from 'mongoose';
 // Use relative import instead of alias to fix seed script compatibility
+import { usesSimplifiedSave } from '../utils/simplifiedSave';
 import { calculateAllDerivedStats, getCharacterCreationConfig, type CharacterStats, type DerivedStats } from '../../../shared/services/CharacterCreationConfigService';
 import { escapeRegex } from '@shared/utils/validation';
 import { softDeletePlugin, SoftDeleteMethods } from '@database/plugins/softDeletePlugin';
@@ -28,7 +29,6 @@ export interface ICharacter extends Document, SoftDeleteMethods {
 
   // Character basic info
   name: string; // identità di gioco (UNIQUE) - coincide con lo username dell'account, non modificabile dal giocatore
-  firstName?: string; // nome di finzione (RP) - editabile dal giocatore, visibile solo in scheda
   surname?: string; // cognome - opzionale, visibile a tutti
   age?: number; // età reale - visibile solo ai master (opzionale per PNG/Master)
   apparentAge?: number; // età apparente - visibile a tutti (opzionale per PNG/Master)
@@ -164,6 +164,11 @@ export interface ICharacter extends Document, SoftDeleteMethods {
   avatar?: string; // URL or path to character avatar image (for chat/location lists)
   profileImage?: string; // URL or path to character profile image (for character sheet)
   audioTheme?: string; // URL or path to character theme audio
+  /** Guardaroba: agli estranei arriva solo l'abito indossato (sheet/dto.ts) */
+  wardrobe?: Array<{ _id: Schema.Types.ObjectId; name: string; imageUrl: string; description?: string }>;
+  activeOutfitId?: Schema.Types.ObjectId | null;
+  /** Esperienza pregressa e contatti scritti dal master: vincono sul catalogo dell'occupazione */
+  sheetOverrides?: { profession?: string; contacts?: string };
   prestavolto?: string; // Famous person/character used as face reference
 
   // Prestavolto approval workflow (face claim management)
@@ -278,12 +283,6 @@ const CharacterSchema = new Schema<ICharacter>({
   name: {
     type: String,
     required: true,
-    trim: true,
-    maxlength: 50
-  },
-  firstName: {
-    type: String,
-    required: false,
     trim: true,
     maxlength: 50
   },
@@ -570,6 +569,16 @@ const CharacterSchema = new Schema<ICharacter>({
     type: String,
     trim: true,
     maxlength: 500
+  },
+  wardrobe: [{
+    name: { type: String, required: true, trim: true, maxlength: 80 },
+    imageUrl: { type: String, required: true, maxlength: 500 },
+    description: { type: String, trim: true, maxlength: 2000 }
+  }],
+  activeOutfitId: { type: Schema.Types.ObjectId, default: null },
+  sheetOverrides: {
+    profession: { type: String, trim: true, maxlength: 100 },
+    contacts: { type: String, trim: true, maxlength: 1000 }
   },
   prestavolto: {
     type: String,
@@ -870,16 +879,21 @@ CharacterSchema.pre('save', async function(this: ICharacter) {
     throw new Error('PG principale cannot have referentCharacterId (only PNG/Master can reference a player character)');
   }
 
-  // Validation 3: Simplified schema for PNG and PG Master - skip full validation
-  if (this.characterType === 'png' || this.characterType === 'pg_master') {
+  // Validation 3: Simplified schema for PNG and approved PG Master - skip full validation
+  if (usesSimplifiedSave({
+    characterType: this.characterType,
+    playerStatus: this.playerStatus,
+    isNew: this.isNew,
+    statusModified: this.isModified('playerStatus')
+  })) {
     // PNG/Master require only: name
     if (!this.name || this.name.trim().length < 2) {
       throw new Error('Character name required (min 2 chars)');
     }
 
-    // Clear unnecessary fields for PNG/Master
+    // Niente azzeramento dell'occupazione: un master approvato dopo il wizard
+    // la perdeva al primo salvataggio.
     this.skills = this.skills || {};
-    this.occupation = undefined;
 
     // Skip full stats validation for PNG/Master - they don't need complete stats
     return; // Exit early - no need to calculate derived stats for PNG/Master

@@ -9,7 +9,9 @@ import { CharacterGameplayController } from '../controllers/CharacterGameplayCon
 import { CharacterSocialController } from '../controllers/CharacterSocialController';
 import { SkillController } from '../controllers/SkillController';
 import { CharacterProgressionController } from '../controllers/CharacterProgressionController';
-import { CharacterAvatarController, uploadAvatar } from '../controllers/CharacterAvatarController';
+import { CharacterAvatarController, singleImage } from '../controllers/CharacterAvatarController';
+import { CharacterSheetMasterController } from '../controllers/CharacterSheetMasterController';
+import { CharacterWardrobeController } from '../controllers/CharacterWardrobeController';
 
 const router = Router();
 
@@ -46,7 +48,7 @@ router.get('/characters/my',
 
 router.get('/characters/public-list',
   charactersReadLimiter,
-  AuthMiddleware.requireUserAuth,
+  AuthMiddleware.requireCharacterAuth,
   requireGamePermission(GamePermissions.CHARACTER_READ_OTHERS_PUBLIC),
   CharacterController.getPublicCharactersList
 );
@@ -125,9 +127,49 @@ router.put('/characters/:characterId/prestavolto',
 router.post('/characters/:characterId/avatar',
   charactersWriteLimiter,
   AuthMiddleware.requireCharacterAuth,
-  uploadAvatar.single('file'),
+  singleImage,
   CharacterAvatarController.uploadAvatar
 );
+
+/**
+ * Guardaroba (owner o master). Foto solo da upload: un URL esterno mostrerebbe
+ * l'IP di chi guarda al sito che la ospita.
+ */
+router.post('/characters/:characterId/wardrobe',
+  charactersWriteLimiter,
+  AuthMiddleware.requireCharacterAuth,
+  singleImage,
+  CharacterWardrobeController.save
+);
+router.patch('/characters/:characterId/wardrobe/:outfitId',
+  charactersWriteLimiter,
+  AuthMiddleware.requireCharacterAuth,
+  singleImage,
+  CharacterWardrobeController.save
+);
+router.post('/characters/:characterId/wardrobe/:outfitId/wear',
+  charactersWriteLimiter,
+  AuthMiddleware.requireCharacterAuth,
+  CharacterWardrobeController.wear
+);
+router.delete('/characters/:characterId/wardrobe/:outfitId',
+  charactersWriteLimiter,
+  AuthMiddleware.requireCharacterAuth,
+  CharacterWardrobeController.remove
+);
+
+/** Correzioni del master sulla scheda: il controller richiede un master approvato */
+const sheetEdits = [
+  ['patch', 'anagraphic', CharacterSheetMasterController.anagraphic],
+  ['patch', 'private', CharacterSheetMasterController.privateBackground],
+  ['patch', 'stats', CharacterSheetMasterController.stats],
+  ['patch', 'experience', CharacterSheetMasterController.experience],
+  ['put', 'skills/:skillId', CharacterSheetMasterController.skill],
+  ['put', 'progression', CharacterSheetMasterController.progression]
+] as const;
+for (const [method, path, handler] of sheetEdits) {
+  router[method](`/characters/:characterId/sheet/${path}`, charactersWriteLimiter, AuthMiddleware.requireCharacterAuth, handler);
+}
 
 /**
  * @route GET /characters/:characterId/progression

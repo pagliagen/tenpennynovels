@@ -11,7 +11,15 @@ export interface ICharacterMasterNote extends Document {
   authorId: Schema.Types.ObjectId;
   authorName: string;
   category: 'general' | 'damage';
+  /** Solo note generali (assente in quelle più vecchie) */
+  title?: string;
+  noteDate?: Date;
+  /** Solo danni */
+  damageType?: 'physical' | 'mental';
   content: string;
+  /** Eliminata: resta nel database ma non si legge più. Niente archivio transazionale, il Mongo non è un replica set */
+  deletedAt?: Date;
+  deletedBy?: Schema.Types.ObjectId;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -37,11 +45,30 @@ const CharacterMasterNoteSchema = new Schema<ICharacterMasterNote>({
     enum: ['general', 'damage'],
     default: 'general'
   },
+  title: {
+    type: String,
+    trim: true,
+    maxlength: 120
+  },
+  noteDate: {
+    type: Date
+  },
+  damageType: {
+    type: String,
+    enum: ['physical', 'mental']
+  },
   content: {
     type: String,
     required: true,
     trim: true,
     maxlength: 10000
+  },
+  deletedAt: {
+    type: Date
+  },
+  deletedBy: {
+    type: Schema.Types.ObjectId,
+    ref: 'Character'
   }
 }, {
   timestamps: true,

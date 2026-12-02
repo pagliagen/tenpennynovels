@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { Skill } from '@database/models/Skill';
 import { Character, SkillBreakdown } from '@core/character/models/Character';
+import { isSheetMaster } from '@core/character/sheet/access';
 import { logger } from '../logger';
 import {
   translateCategory,
@@ -60,8 +61,7 @@ export class SkillController {
       // Verify ownership or master access
       const userId = req.user.userId;
       const isOwner = character.userId.toString() === userId;
-      const isMaster = req.character?.gameplayRoles?.includes('master') || 
-                       req.character?.isGestore || false;
+      const isMaster = isSheetMaster(req.character);
       
       if (!isOwner && !isMaster) {
         res.status(403).json(errorResponse(

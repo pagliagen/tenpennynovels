@@ -1,14 +1,31 @@
 import { Request, Response } from 'express';
+import { itemImageUrl } from '../utils/itemImage';
 import { Character } from '@core/character/models/Character';
+import { isSheetMaster } from '@core/character/sheet/access';
+import { itemEditSchema, toFieldUpdate } from '@core/character/sheet/masterEdit';
 import { CharacterInventory, Item } from '../models/Item';
 import { logger } from '@modules/game/logger';
 import { successResponse, errorResponse, getRequestId } from '@shared/utils/apiResponse';
 import { isValidObjectId } from '@shared/utils/validation';
+import { isSameStack, parseQuantity, planEquip } from '../utils/inventoryRows';
 
-async function assertOwner(characterId: string, userId: string) {
-  const character = await Character.findById(characterId);
-  if (!character) return { character: null, isOwner: false };
-  return { character, isOwner: character.userId.toString() === userId };
+/** Chi agisce sull'inventario: il proprietario o un master */
+async function resolveManager(characterId: string, req: Request) {
+  const character = isValidObjectId(characterId) ? await Character.findById(characterId) : null;
+  if (!character) return { character: null, canManage: false };
+  const isOwner = character.userId.toString() === req.user!.userId;
+  return { character, canManage: isOwner || isSheetMaster(req.character) };
+}
+
+/** Salvataggio con controllo di versione: due click insieme non duplicano oggetti */
+async function saveInventory(inventory: { increment(): unknown; save(): Promise<unknown>; lastUpdated?: Date }) {
+  inventory.lastUpdated = new Date();
+  inventory.increment();
+  await inventory.save();
+}
+
+function isVersionError(error: unknown): boolean {
+  return error instanceof Error && error.name === 'VersionError';
 }
 
 export class CharacterInventoryActionsController {
@@ -31,7 +48,7 @@ export class CharacterInventoryActionsController {
         return;
       }
       const isOwner = character.userId.toString() === userId;
-      const isMaster = req.character?.gameplayRoles?.includes('master') || req.character?.isGestore || false;
+      const isMaster = isSheetMaster(req.character);
       if (!isOwner && !isMaster) {
         res.status(403).json(errorResponse('Accesso negato', 'ACCESS_DENIED', undefined, 403, getRequestId(req)));
         return;
@@ -66,7 +83,7 @@ export class CharacterInventoryActionsController {
           name: entry.customName || def?.name || 'Oggetto sconosciuto',
           description: entry.customDescription || def?.description || '',
           category: def?.category,
-          imageUrl: def?.imageUrl || def?.image,
+          imageUrl: itemImageUrl(def),
           quantity: entry.quantity,
           isEquipped: !!entry.isEquipped,
           isVisible: entry.isVisible !== false
@@ -84,6 +101,49 @@ export class CharacterInventoryActionsController {
   }
 
   /**
+   * PATCH /characters/:characterId/inventory/:inventoryItemId
+   * body: { name?, description?, quantity? } — correzione del master su una riga;
+   * nome o descrizione vuoti tornano a quelli del catalogo
+   */
+  static async editItem(req: Request<{ characterId: string; inventoryItemId: string }>, res: Response): Promise<void> {
+    try {
+      const { characterId, inventoryItemId } = req.params;
+      if (!isSheetMaster(req.character)) {
+        res.status(403).json(errorResponse('Solo un master può modificare un oggetto', 'ACCESS_DENIED', undefined, 403, getRequestId(req)));
+        return;
+      }
+      const parsed = itemEditSchema.safeParse(req.body ?? {});
+      if (!parsed.success) {
+        res.status(400).json(errorResponse(parsed.error.issues[0]!.message, 'VALIDATION_ERROR', undefined, 400, getRequestId(req)));
+        return;
+      }
+
+      const inventory = isValidObjectId(characterId) ? await CharacterInventory.findOne({ characterId }) : null;
+      const item = inventory?.items.id(inventoryItemId);
+      if (!inventory || !item) {
+        res.status(404).json(errorResponse('Oggetto non trovato nell\'inventario', 'INVENTORY_ITEM_NOT_FOUND', undefined, 404, getRequestId(req)));
+        return;
+      }
+
+      const { name, description, quantity } = parsed.data;
+      const update = toFieldUpdate({ customName: name, customDescription: description, quantity });
+      for (const [field, value] of Object.entries(update.$set)) item.set(field, value);
+      for (const field of Object.keys(update.$unset)) item.set(field, undefined);
+      await saveInventory(inventory);
+
+      logger.info('Item edited by master', { characterId, byUserId: req.user!.userId, byCharacterId: req.character?.characterId, itemId: item.itemId.toString(), fields: Object.keys(parsed.data) });
+      res.json(successResponse({}, 'Oggetto aggiornato', getRequestId(req)));
+    } catch (error: unknown) {
+      if (isVersionError(error)) {
+        res.status(409).json(errorResponse('L\'inventario è appena cambiato: riprova', 'INVENTORY_CONFLICT', undefined, 409, getRequestId(req)));
+        return;
+      }
+      logger.error('Error editing inventory item:', error);
+      res.status(500).json(errorResponse('Errore interno del server', 'INTERNAL_SERVER_ERROR', undefined, 500, getRequestId(req)));
+    }
+  }
+
+  /**
    * PATCH /characters/:characterId/inventory/:inventoryItemId/equip
    * body: { equip: boolean }
    */
@@ -91,15 +151,14 @@ export class CharacterInventoryActionsController {
     try {
       const { characterId, inventoryItemId } = req.params;
       const equip = !!req.body?.equip;
-      const userId = req.user!.userId;
 
-      const { character, isOwner } = await assertOwner(characterId, userId);
+      const { character, canManage } = await resolveManager(characterId, req);
       if (!character) {
         res.status(404).json(errorResponse('Personaggio non trovato', 'CHARACTER_NOT_FOUND', undefined, 404, getRequestId(req)));
         return;
       }
-      if (!isOwner) {
-        res.status(403).json(errorResponse('Solo il proprietario può equipaggiare i propri oggetti', 'ACCESS_DENIED', undefined, 403, getRequestId(req)));
+      if (!canManage) {
+        res.status(403).json(errorResponse('Non puoi equipaggiare questi oggetti', 'ACCESS_DENIED', undefined, 403, getRequestId(req)));
         return;
       }
 
@@ -110,12 +169,32 @@ export class CharacterInventoryActionsController {
         return;
       }
 
-      item.isEquipped = equip;
-      inventory.lastUpdated = new Date();
-      await inventory.save();
+      const quantity = parseQuantity(req.body?.quantity, item.quantity);
+      if (quantity === null) {
+        res.status(400).json(errorResponse('Quantità non valida', 'INVALID_QUANTITY', undefined, 400, getRequestId(req)));
+        return;
+      }
 
-      res.json(successResponse({ inventoryItemId, isEquipped: item.isEquipped }, undefined, getRequestId(req)));
+      const plan = planEquip<any>(inventory.items, item, equip, quantity);
+      if (plan.kind === 'flip') {
+        item.isEquipped = equip;
+      } else if (plan.kind === 'split') {
+        const { _id, id: _legacyId, ...copy } = item.toObject();
+        item.quantity -= quantity;
+        inventory.items.push({ ...copy, quantity, isEquipped: equip });
+      } else if (plan.kind === 'merge') {
+        plan.into.quantity += quantity;
+        if (plan.removeSource) inventory.items.pull(inventoryItemId);
+        else item.quantity -= quantity;
+      }
+      if (plan.kind !== 'none') await saveInventory(inventory);
+
+      res.json(successResponse({ inventoryItemId, isEquipped: equip, quantity }, undefined, getRequestId(req)));
     } catch (error: unknown) {
+      if (isVersionError(error)) {
+        res.status(409).json(errorResponse('L\'inventario è appena cambiato: riprova', 'INVENTORY_CONFLICT', undefined, 409, getRequestId(req)));
+        return;
+      }
       logger.error('Error toggling item equip state:', error);
       res.status(500).json(errorResponse('Errore interno del server', 'INTERNAL_SERVER_ERROR', undefined, 500, getRequestId(req)));
     }
@@ -128,34 +207,39 @@ export class CharacterInventoryActionsController {
   static async discardItem(req: Request<{ characterId: string; inventoryItemId: string }>, res: Response): Promise<void> {
     try {
       const { characterId, inventoryItemId } = req.params;
-      const quantity = Number(req.body?.quantity) || undefined;
-      const userId = req.user!.userId;
 
-      const { character, isOwner } = await assertOwner(characterId, userId);
+      const { character, canManage } = await resolveManager(characterId, req);
       if (!character) {
         res.status(404).json(errorResponse('Personaggio non trovato', 'CHARACTER_NOT_FOUND', undefined, 404, getRequestId(req)));
         return;
       }
-      if (!isOwner) {
-        res.status(403).json(errorResponse('Solo il proprietario può disfarsi dei propri oggetti', 'ACCESS_DENIED', undefined, 403, getRequestId(req)));
+      if (!canManage) {
+        res.status(403).json(errorResponse('Non puoi disfarti di questi oggetti', 'ACCESS_DENIED', undefined, 403, getRequestId(req)));
         return;
       }
 
       const inventory = await CharacterInventory.findOne({ characterId });
-      if (!inventory) {
-        res.status(404).json(errorResponse('Inventario non trovato', 'INVENTORY_NOT_FOUND', undefined, 404, getRequestId(req)));
-        return;
-      }
-
-      const removed = (inventory as any).removeItem(inventoryItemId, quantity ?? 1e9);
-      if (!removed) {
+      const item = inventory?.items.id(inventoryItemId);
+      if (!inventory || !item) {
         res.status(404).json(errorResponse('Oggetto non trovato nell\'inventario', 'INVENTORY_ITEM_NOT_FOUND', undefined, 404, getRequestId(req)));
         return;
       }
-      await inventory.save();
+      const quantity = parseQuantity(req.body?.quantity, item.quantity);
+      if (quantity === null) {
+        res.status(400).json(errorResponse('Quantità non valida', 'INVALID_QUANTITY', undefined, 400, getRequestId(req)));
+        return;
+      }
 
-      res.json(successResponse({ discarded: true }, undefined, getRequestId(req)));
+      (inventory as any).removeItem(inventoryItemId, quantity);
+      await saveInventory(inventory);
+
+      logger.info('Item discarded', { characterId, by: req.character?.characterId, itemId: item.itemId.toString(), quantity });
+      res.json(successResponse({ discarded: true, quantity }, undefined, getRequestId(req)));
     } catch (error: unknown) {
+      if (isVersionError(error)) {
+        res.status(409).json(errorResponse('L\'inventario è appena cambiato: riprova', 'INVENTORY_CONFLICT', undefined, 409, getRequestId(req)));
+        return;
+      }
       logger.error('Error discarding item:', error);
       res.status(500).json(errorResponse('Errore interno del server', 'INTERNAL_SERVER_ERROR', undefined, 500, getRequestId(req)));
     }
@@ -170,8 +254,7 @@ export class CharacterInventoryActionsController {
     try {
       const { characterId, inventoryItemId } = req.params;
       const { toCharacterId } = req.body || {};
-      const quantity = Number(req.body?.quantity) || 1;
-      const userId = req.user!.userId;
+      const requested = req.body?.quantity ?? 1;
 
       if (!toCharacterId) {
         res.status(400).json(errorResponse('Destinatario mancante', 'MISSING_RECIPIENT', undefined, 400, getRequestId(req)));
@@ -188,13 +271,19 @@ export class CharacterInventoryActionsController {
         return;
       }
 
-      const { character, isOwner } = await assertOwner(characterId, userId);
+      const { character, canManage } = await resolveManager(characterId, req);
       if (!character) {
         res.status(404).json(errorResponse('Personaggio non trovato', 'CHARACTER_NOT_FOUND', undefined, 404, getRequestId(req)));
         return;
       }
-      if (!isOwner) {
-        res.status(403).json(errorResponse('Solo il proprietario può cedere i propri oggetti', 'ACCESS_DENIED', undefined, 403, getRequestId(req)));
+      if (!canManage) {
+        res.status(403).json(errorResponse('Non puoi cedere questi oggetti', 'ACCESS_DENIED', undefined, 403, getRequestId(req)));
+        return;
+      }
+
+      // Una bozza non è ancora in gioco: i suoi oggetti li sposta solo il master
+      if (character.playerStatus !== 'approved' && !isSheetMaster(req.character)) {
+        res.status(403).json(errorResponse('Solo un personaggio approvato può cedere oggetti', 'CHARACTER_NOT_APPROVED', undefined, 403, getRequestId(req)));
         return;
       }
 
@@ -210,7 +299,8 @@ export class CharacterInventoryActionsController {
         res.status(404).json(errorResponse('Oggetto non trovato nell\'inventario', 'INVENTORY_ITEM_NOT_FOUND', undefined, 404, getRequestId(req)));
         return;
       }
-      if (sourceItem.quantity < quantity) {
+      const quantity = parseQuantity(requested, sourceItem.quantity);
+      if (quantity === null) {
         res.status(400).json(errorResponse('Quantità insufficiente', 'INSUFFICIENT_QUANTITY', undefined, 400, getRequestId(req)));
         return;
       }
@@ -226,21 +316,39 @@ export class CharacterInventoryActionsController {
         recipientInventory = new CharacterInventory({ characterId: toCharacterId, items: [], lastUpdated: new Date() });
       }
 
-      // Rimuovi dal cedente
-      (sourceInventory as any).removeItem(inventoryItemId, quantity);
-      // Aggiungi al destinatario (si accumula se già presente e stackabile, come da comportamento addItem esistente)
-      (recipientInventory as any).addItem(sourceItem.itemId, quantity, 'trade', {
+      // Il destinatario riceve nell'inventario, mai già equipaggiato
+      const incoming = {
+        itemId: sourceItem.itemId,
+        quantity,
+        isEquipped: false,
+        condition: sourceItem.condition,
         customName: sourceItem.customName,
-        acquiredFrom: characterId
-      });
+        customDescription: sourceItem.customDescription
+      };
+      const stack = recipientInventory.items.find((row: any) => isSameStack(row, incoming));
 
-      await sourceInventory.save();
-      await recipientInventory.save();
+      // Prima si toglie (con controllo di versione), poi si consegna
+      (sourceInventory as any).removeItem(inventoryItemId, quantity);
+      await saveInventory(sourceInventory);
+
+      if (stack) stack.quantity += quantity;
+      else recipientInventory.items.push({ ...incoming, acquiredAt: new Date(), acquiredThrough: 'trade', acquiredFrom: characterId });
+      recipientInventory.lastUpdated = new Date();
+      try {
+        await recipientInventory.save();
+      } catch (error: unknown) {
+        logger.error('Item removed but not delivered', { fromCharacterId: characterId, toCharacterId, itemId: sourceItem.itemId.toString(), quantity, error });
+        throw error;
+      }
 
       logger.info('Item transferred between characters', { fromCharacterId: characterId, toCharacterId, itemId: sourceItem.itemId.toString(), quantity });
 
       res.json(successResponse({ transferred: true, itemName: item.name, quantity, toCharacterName: recipient.name }, undefined, getRequestId(req)));
     } catch (error: unknown) {
+      if (isVersionError(error)) {
+        res.status(409).json(errorResponse('L\'inventario è appena cambiato: riprova', 'INVENTORY_CONFLICT', undefined, 409, getRequestId(req)));
+        return;
+      }
       logger.error('Error transferring item:', error);
       res.status(500).json(errorResponse('Errore interno del server', 'INTERNAL_SERVER_ERROR', undefined, 500, getRequestId(req)));
     }

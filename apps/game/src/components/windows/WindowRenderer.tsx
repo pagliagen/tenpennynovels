@@ -16,6 +16,7 @@ import { CharacterSheetContent } from './contents/CharacterSheetContent';
 import { MessageOffGameContent } from './contents/MessageOffGameContent';
 import { MessageOnGameContent } from './contents/MessageOnGameContent';
 import { UtilityContent } from './contents/UtilityContent';
+import { SheetWindow } from './SheetWindow';
 import { Window } from './Window';
 
 /**
@@ -37,8 +38,9 @@ import { Window } from './Window';
 export function WindowRenderer(): JSX.Element | null {
   const { windows } = useWindowManagerStore();
 
-  // Only render non-minimized windows
-  const visibleWindows = windows.filter((w) => !w.isMinimized);
+  // Le finestre ridotte a icona si smontano; la scheda personaggio resta montata (nascosta)
+  // per non perdere pagina aperta e testi non salvati.
+  const visibleWindows = windows.filter((w) => !w.isMinimized || w.type === 'characterSheet');
 
   if (visibleWindows.length === 0) {
     return null;
@@ -46,13 +48,13 @@ export function WindowRenderer(): JSX.Element | null {
 
   return (
     <>
-      {visibleWindows.map((window) => (
+      {visibleWindows.map((window) => window.type === 'characterSheet' && window.data.type === 'characterSheet' ? (
+        <SheetWindow key={window.id} windowState={window}>
+          <CharacterSheetContent characterId={window.data.characterId} />
+        </SheetWindow>
+      ) : (
         <Window key={window.id} windowState={window}>
           {/* Route content based on window type */}
-          {window.type === 'characterSheet' && window.data.type === 'characterSheet' && (
-            <CharacterSheetContent characterId={window.data.characterId} />
-          )}
-
           {window.type === 'messageOnGame' && window.data.type === 'messageOnGame' && (
             <MessageOnGameContent
               conversationId={window.data.conversationId}

@@ -57,15 +57,43 @@ export interface CharacterSheetPermissions {
   masterOverride: boolean;
 }
 
+/** Cosa può fare chi guarda: calcolato dal backend (core/character/sheet/access.ts) */
+export interface SheetCapabilities {
+  openWizard: boolean;
+  viewPrivate: boolean;
+  editAnagraphic: boolean;
+  editPublicBackground: boolean;
+  editPrivateBackground: boolean;
+  editStats: boolean;
+  spendSkillPoints: boolean;
+  editSkills: boolean;
+  writeDiary: boolean;
+  editRoleSummary: boolean;
+  manageInventory: boolean;
+  editItems: boolean;
+  writeMasterNotes: boolean;
+  editImages: boolean;
+  editMusic: boolean;
+  manageWardrobe: boolean;
+  sendOffGameMessage: boolean;
+  giveItem: boolean;
+}
+
 /**
  * Character sheet API response
  */
+export interface Outfit {
+  _id: string;
+  name: string;
+  imageUrl: string;
+  description?: string;
+}
+
 export interface CharacterSheetData {
   character: {
     _id: string;
     name: string;
     /** Nome di finzione (RP) — editabile solo nel wizard, visibile in scheda (Character.ts) */
-    firstName?: string;
     /** Cognome — opzionale, visibile a tutti (Character.ts) */
     surname?: string;
     characterType: 'pg_principale' | 'pg_master' | 'png';
@@ -80,6 +108,8 @@ export interface CharacterSheetData {
       _id: string;
       name: string;
       description?: string;
+      /** Solo proprietario e master */
+      contacts?: string;
     };
     /** Occupazione attuale, campo libero distinto dal riferimento a Occupation (Character.ts) */
     currentOccupation?: string;
@@ -108,9 +138,12 @@ export interface CharacterSheetData {
     criminalRecord?: string;
     pathologies?: string;
     privateDescription?: string;
+    /** Campi del wizard, uno per sezione */
+    background?: Record<string, string | undefined>;
 
     // Private fields (visible only to owner/game masters)
     privateBackground?: string;
+    privateSections?: Array<{ key: string; label: string; text: string }>;
     motivations?: string;
     fears?: string;
     traumas?: string;
@@ -144,6 +177,10 @@ export interface CharacterSheetData {
       bonusDamage?: string;
       build?: number;
     };
+
+    /** Abito indossato (visibile a tutti) e guardaroba (solo proprietario e master) */
+    activeOutfit?: Outfit;
+    wardrobe?: Outfit[];
 
     // Skills (Map serialized as object)
     skills?: Record<string, {
@@ -202,6 +239,8 @@ export interface CharacterSheetData {
   };
 
   permissions: CharacterSheetPermissions;
+
+  capabilities: SheetCapabilities;
 
   /** Skill IDs visible to this viewer */
   visibleSkills: string[];

@@ -188,7 +188,6 @@ export function CharacterDirectoryContent(): JSX.Element {
                   <th className={styles.thOccupation}>Occupazione</th>
                   <th className={styles.thStatus}>Status</th>
                   <th className={styles.thLastActive}>Ultima Presenza</th>
-                  <th className={styles.thLocation}>Luogo Attuale</th>
                 </tr>
               </thead>
               <tbody>
@@ -250,9 +249,6 @@ export function CharacterDirectoryContent(): JSX.Element {
 
                       {/* Last Active */}
                       <td className={styles.tdLastActive}>{formatRelativeTime(character.lastActive)}</td>
-
-                      {/* Current Location */}
-                      <td className={styles.tdLocation}>{character.currentLocation?.name || '—'}</td>
                     </tr>
                   ))
                 )}

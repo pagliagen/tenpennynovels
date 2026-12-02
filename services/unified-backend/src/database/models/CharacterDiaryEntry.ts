@@ -9,6 +9,8 @@ export interface ICharacterDiaryEntry extends Document {
   characterId: Schema.Types.ObjectId;
   title: string;
   content: string;
+  /** Interruttore ON/OFF che il giocatore mette sulle proprie voci */
+  flag: boolean;
   entryDate: Date;
   createdAt: Date;
   updatedAt: Date;
@@ -31,6 +33,10 @@ const CharacterDiaryEntrySchema = new Schema<ICharacterDiaryEntry>({
     required: true,
     trim: true,
     maxlength: 10000
+  },
+  flag: {
+    type: Boolean,
+    default: false
   },
   entryDate: {
     type: Date,

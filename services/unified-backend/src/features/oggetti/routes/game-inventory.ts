@@ -40,6 +40,12 @@ router.patch(
   AuthMiddleware.requireCharacterAuth,
   CharacterInventoryActionsController.setEquipped
 );
+router.patch(
+  '/characters/:characterId/inventory/:inventoryItemId',
+  inventoryWriteLimiter,
+  AuthMiddleware.requireCharacterAuth,
+  CharacterInventoryActionsController.editItem
+);
 router.delete(
   '/characters/:characterId/inventory/:inventoryItemId',
   inventoryWriteLimiter,

@@ -22,7 +22,15 @@ async function unwrap<T>(promise: Promise<{ data: T }>): Promise<T> {
   return result.data;
 }
 
+export interface CatalogSkill {
+  _id: string;
+  name: string;
+  value: number;
+  lockedForPlayer: boolean;
+}
+
 export interface CharacterProgressionData {
+  catalog: CatalogSkill[];
   availableExperiencePoints: number;
   availableSkillPoints: number;
   totalExperienceEarned: number;

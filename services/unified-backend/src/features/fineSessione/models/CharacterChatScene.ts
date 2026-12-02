@@ -20,6 +20,8 @@ export interface ICharacterChatScene extends Document {
   summaryGeneratedAt?: Date;
   /** Quando il giocatore ha modificato la propria copia: da allora l'AI non la tocca. */
   editedAt?: Date;
+  /** Il giocatore ha scritto (o svuotato) il riassunto: da allora l'AI non lo riempie più. */
+  summaryEditedAt?: Date;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -62,7 +64,8 @@ const CharacterChatSceneSchema = new Schema<ICharacterChatScene>({
     required: true
   },
   summaryGeneratedAt: Date,
-  editedAt: Date
+  editedAt: Date,
+  summaryEditedAt: Date
 }, {
   timestamps: true,
   collection: 'character_chat_scenes'

@@ -209,7 +209,6 @@ export class CharacterCreationConfigService {
         damageBonus: configs['character_creation_formulas_damage_bonus'] || this.getDefaultDamageBonus(),
       },
       fieldVisibility: configs['character_creation_field_visibility'] || {
-        firstName: true,
         surname: true,
         apparentAge: true,
         gender: true,
@@ -651,7 +650,6 @@ export class CharacterCreationConfigService {
         damageBonus: this.getDefaultDamageBonus()
       },
       fieldVisibility: {
-        firstName: true,
         surname: true,
         apparentAge: true,
         gender: true,

@@ -10,7 +10,6 @@ const SYSTEM_PUBLIC_FIELDS: (keyof Character)[] = [
   'publicDescription',
   'socialClass',
   'visibleMarks',
-  'currentLocation',
   'isActive',
   'playerStatus',
   'createdAt',
@@ -18,16 +17,16 @@ const SYSTEM_PUBLIC_FIELDS: (keyof Character)[] = [
 ];
 
 /**
- * Campi background (sotto character.background) la cui visibilità
- * è configurabile tramite fieldVisibility.
+ * Il background è sempre riservato (proprietario e master): la scheda lo mostra solo nel
+ * BG privato, quindi non è rendibile pubblico dalla configurazione fieldVisibility.
  */
-const BACKGROUND_SUBFIELDS = [
-  'briefHistory',
-  'significantEvents',
-  'importantRelationships',
-  'personality',
-  'ideology',
-] as const;
+const NEVER_PUBLIC_FIELDS = [
+  'background',
+  'privateDescription',
+  'hiddenMarks',
+  // campo rimosso: nei documenti vecchi c'è ancora un nome scelto dal giocatore
+  'firstName',
+];
 
 /**
  * Utility per filtrare i dati del personaggio in base ai permessi dell'utente
@@ -55,32 +54,14 @@ export class CharacterVisibilityFilter {
     if (fieldVisibility) {
       // Campi top-level configurabili
       for (const [field, isPublic] of Object.entries(fieldVisibility)) {
-        if (!isPublic) continue;
-        if (BACKGROUND_SUBFIELDS.includes(field as any)) continue;
+        if (!isPublic || NEVER_PUBLIC_FIELDS.includes(field)) continue;
 
         if ((character as any)[field] !== undefined) {
           (result as any)[field] = (character as any)[field];
         }
       }
-
-      // Background: includi i sotto-campi pubblici
-      const publicBackgroundFields = BACKGROUND_SUBFIELDS.filter(
-        (f) => fieldVisibility[f] === true
-      );
-      if (publicBackgroundFields.length > 0 && character.background) {
-        const partialBackground: Record<string, any> = {};
-        for (const f of publicBackgroundFields) {
-          if ((character.background as any)[f] !== undefined) {
-            partialBackground[f] = (character.background as any)[f];
-          }
-        }
-        if (Object.keys(partialBackground).length > 0) {
-          (result as any).background = partialBackground;
-        }
-      }
     } else {
       // Fallback: lista hardcoded (retrocompatibilità)
-      result.firstName = character.firstName;
       result.apparentAge = character.apparentAge;
       result.occupation = character.occupation;
     }

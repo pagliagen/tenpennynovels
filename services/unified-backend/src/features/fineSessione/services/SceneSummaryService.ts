@@ -5,7 +5,7 @@ import { logger } from '@modules/game/logger';
 import { ChatScene } from '../models/ChatScene';
 import { CharacterChatScene } from '../models/CharacterChatScene';
 import {
-  buildTranscript, isCopyLocked, revisionFilter, SUMMARY_LOCK_MS, SUMMARY_RETRY_MS, unlockedCopyFilter, VISIBLE_MESSAGE_FILTER,
+  buildTranscript, canFillSummary, emptySummaryFilter, isCopyLocked, revisionFilter, SUMMARY_LOCK_MS, SUMMARY_RETRY_MS, unlockedCopyFilter, VISIBLE_MESSAGE_FILTER,
 } from '../utils/sceneRules';
 
 /**
@@ -30,8 +30,8 @@ export class SceneSummaryService {
   }
 
   private static async resolve(copy: Parameters<typeof isCopyLocked>[0] & { sourceSceneId: string }): Promise<SummaryStatus> {
-    if (isCopyLocked(copy)) return 'locked';
-    if (copy.summaryGeneratedAt && copy.summary) return 'ready';
+    if (copy.summaryGeneratedAt && copy.summary && !isCopyLocked(copy)) return 'ready';
+    if (isCopyLocked(copy) && !canFillSummary(copy)) return 'locked';
 
     const scene = await ChatScene.findById(copy.sourceSceneId).lean();
     if (!scene || scene.status !== 'closed') return 'unavailable';
@@ -93,5 +93,6 @@ export class SceneSummaryService {
 
   private static async fanOut(sceneId: string, locationName: string | undefined, title: string, summary: string): Promise<void> {
     await CharacterChatScene.updateMany(unlockedCopyFilter(sceneId, locationName), { $set: { title, summary, summaryGeneratedAt: new Date() } });
+    await CharacterChatScene.updateMany(emptySummaryFilter(sceneId), { $set: { summary, summaryGeneratedAt: new Date() } });
   }
 }

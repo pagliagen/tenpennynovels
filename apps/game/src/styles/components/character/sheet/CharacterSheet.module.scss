@@ -1,0 +1,367 @@
+@use 'tokens' as *;
+
+/* Misure in unità del canvas 1438×870 del mockup */
+.canvas {
+  position: relative;
+  transform-origin: 0 0;
+  font-family: $sheet-body-font;
+  color: $sheet-text;
+
+  button {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    pointer-events: auto;
+
+    &:disabled {
+      cursor: default;
+      opacity: 0.45;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $sheet-gold;
+      outline-offset: 2px;
+    }
+  }
+}
+
+.frame {
+  position: absolute;
+  left: 41px;
+  top: 40px;
+  width: 1356px;
+  height: 779px;
+  user-select: none;
+}
+
+.grip {
+  position: absolute;
+  z-index: 5;
+  cursor: grab;
+  pointer-events: auto;
+}
+
+.windowControls {
+  position: absolute;
+  left: 1285px;
+  top: 60px;
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  width: 54px;
+
+  button {
+    width: 25px;
+    height: 35px;
+    color: #151c15;
+    font-size: 25px;
+    line-height: 25px;
+  }
+}
+
+.nav {
+  position: absolute;
+  left: 624px;
+  top: 40px;
+  z-index: 6;
+  display: flex;
+  gap: 5px;
+  width: 661px;
+  height: 62px;
+  padding: 7.5px 7.5px 5px;
+  border-radius: 26px 26px 0 0;
+  background: $sheet-ink;
+  pointer-events: auto;
+
+  button {
+    flex: 1;
+    border-top: 1px solid transparent;
+    border-radius: 19px 19px 0 0;
+    background: $sheet-well;
+    color: $sheet-muted;
+    font-size: 20px;
+    letter-spacing: 1.9px;
+    text-transform: uppercase;
+
+    &:hover,
+    &.selected {
+      border-top-color: $sheet-gold;
+      color: $sheet-gold;
+    }
+  }
+}
+
+.portrait {
+  position: absolute;
+  left: 102px;
+  top: 127px;
+  width: 454px;
+  height: 602px;
+  background: $sheet-well;
+  pointer-events: auto;
+
+  > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .portraitEdit {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: $sheet-ink;
+    color: $sheet-gold;
+
+    svg {
+      width: 18px;
+      height: 18px;
+    }
+  }
+}
+
+.name {
+  position: absolute;
+  left: 180px;
+  top: 755px;
+  z-index: 6;
+  width: 287px;
+  overflow: hidden;
+  color: $sheet-gold;
+  font-family: $sheet-title-font;
+  font-size: 26px;
+  line-height: 38px;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: auto;
+}
+
+.canvas .feather {
+  position: absolute;
+  left: 469px;
+  top: 757px;
+  z-index: 7;
+  width: 30px;
+  height: 30px;
+  color: $sheet-gold;
+
+  svg {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.player {
+  position: absolute;
+  left: 125px;
+  top: 777px;
+  z-index: 6;
+  display: flex;
+  gap: 2px;
+  color: #203b30;
+  transform: rotate(-2.2deg);
+
+  button {
+    width: 28px;
+    height: 29px;
+    padding: 4px;
+  }
+
+  svg {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.panel {
+  position: absolute;
+  left: 585px;
+  top: 121px;
+  z-index: 2;
+  width: 750px;
+  height: 618px;
+  padding: 25px 48px 35px;
+  background: $sheet-well;
+  pointer-events: auto;
+}
+
+.panel.section {
+  padding: 18px 26px;
+}
+
+.scroll {
+  height: 100%;
+  overflow-y: auto;
+  scrollbar-color: $sheet-gold transparent;
+  scrollbar-width: thin;
+}
+
+.actions {
+  position: absolute;
+  left: 1340px;
+  top: 395px;
+  z-index: 7;
+  display: flex;
+  flex-direction: column;
+  gap: 19px;
+
+  button {
+    display: grid;
+    place-items: center;
+    width: 57px;
+    height: 83px;
+    border-top: 1px solid transparent;
+    border-radius: 0 34px 34px 0;
+    background: $sheet-ink;
+
+    &:hover,
+    &.selected {
+      border-top-color: $sheet-gold;
+    }
+
+    img {
+      object-fit: contain;
+    }
+  }
+}
+
+/* Linguetta del cappello, a sinistra del ritratto */
+.canvas .outfit {
+  position: absolute;
+  left: 41px;
+  top: 623px;
+  z-index: 7;
+  display: grid;
+  place-items: center;
+  width: 47px;
+  height: 83px;
+  border: 1px solid transparent;
+  border-radius: 29px 0 0 29px;
+  background: $sheet-ink;
+  pointer-events: auto;
+
+  &:hover,
+  &[aria-expanded='true'] {
+    border-color: $sheet-gold transparent $sheet-gold $sheet-gold;
+  }
+
+  img {
+    object-fit: contain;
+  }
+}
+
+/* Schermi stretti: niente disegno, le stesse sezioni in colonna */
+.canvas.mobile {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  /* spazio per la barra di navigazione del gioco, che sta sopra */
+  padding-bottom: 72px;
+  background: $sheet-ink;
+
+  .frame {
+    display: none;
+  }
+
+  .windowControls,
+  .nav,
+  .portrait,
+  .name,
+  .feather,
+  .outfit,
+  .player,
+  .panel,
+  .actions {
+    position: static;
+    flex-shrink: 0;
+    inset: auto;
+    width: auto;
+    transform: none;
+  }
+
+  /* Il foglio anagrafico (order -1) va subito sotto le linguette */
+  .windowControls,
+  .nav {
+    order: -2;
+  }
+
+  .windowControls {
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 8px 12px;
+
+    button {
+      color: $sheet-gold;
+    }
+  }
+
+  .nav {
+    height: 52px;
+    border-radius: 0;
+
+    button {
+      font-size: 13px;
+      letter-spacing: 0.5px;
+    }
+  }
+
+  .portrait {
+    position: relative;
+    align-self: center;
+    width: 220px;
+    height: 292px;
+  }
+
+  .name {
+    align-self: center;
+    max-width: 100%;
+  }
+
+  .feather {
+    align-self: center;
+    margin: 4px 0;
+  }
+
+  .outfit {
+    align-self: center;
+    width: 64px;
+    height: 44px;
+    border-radius: 22px;
+    border-color: $sheet-line;
+  }
+
+  .player {
+    align-self: center;
+    color: $sheet-gold;
+  }
+
+  .panel {
+    height: auto;
+    padding: 16px;
+  }
+
+  .scroll {
+    height: auto;
+  }
+
+  .actions {
+    flex-direction: row;
+    justify-content: center;
+    padding: 12px;
+
+    button {
+      border-radius: 16px;
+    }
+  }
+}

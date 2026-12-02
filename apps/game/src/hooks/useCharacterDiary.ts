@@ -29,6 +29,7 @@ export interface DiaryEntry {
   characterId: string;
   title: string;
   content: string;
+  flag?: boolean;
   entryDate: string;
   createdAt: string;
   updatedAt: string;
@@ -39,6 +40,7 @@ export interface EncounterNote {
   ownerCharacterId: string;
   targetCharacterId?: string;
   targetName: string;
+  targetAvatar?: string;
   notes: string;
   createdAt: string;
   updatedAt: string;
@@ -54,6 +56,7 @@ export interface CharacterGamingSession {
   endTime?: string;
   status: string;
   summary?: string;
+  participants?: string[];
 }
 
 export interface CharacterChatScene {
@@ -64,10 +67,12 @@ export interface CharacterChatScene {
   locationName?: string;
   title: string;
   summary?: string;
+  participants?: string[];
   startedAt: string;
   closedAt: string;
   createdAt: string;
   updatedAt: string;
+  summaryEditedAt?: string;
 }
 
 // --- Diario classico ---
@@ -83,18 +88,18 @@ export function useDiaryEntries(characterId: string | undefined) {
 export function useCreateDiaryEntry(characterId: string | undefined) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (data: { title: string; content: string; entryDate?: string }) =>
+    mutationFn: (data: { title: string; content: string; entryDate?: string; flag?: boolean }) =>
       unwrap(api.post<{ data: { entry: DiaryEntry } }>(`/game/characters/${characterId}/diary-entries`, data)),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['character', characterId, 'diary-entries'] })
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['character', characterId, 'diary-entries'], refetchType: 'all' })
   });
 }
 
 export function useUpdateDiaryEntry(characterId: string | undefined) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ entryId, ...data }: { entryId: string; title?: string; content?: string; entryDate?: string }) =>
+    mutationFn: ({ entryId, ...data }: { entryId: string; title?: string; content?: string; entryDate?: string; flag?: boolean }) =>
       unwrap(api.put<{ data: { entry: DiaryEntry } }>(`/game/characters/${characterId}/diary-entries/${entryId}`, data)),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['character', characterId, 'diary-entries'] })
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['character', characterId, 'diary-entries'], refetchType: 'all' })
   });
 }
 
@@ -102,7 +107,28 @@ export function useDeleteDiaryEntry(characterId: string | undefined) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (entryId: string) => api.delete(`/game/characters/${characterId}/diary-entries/${entryId}`),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['character', characterId, 'diary-entries'] })
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['character', characterId, 'diary-entries'], refetchType: 'all' })
+  });
+}
+
+/** Interruttore della voce: aggiornamento ottimistico, senza rilettura (vedi regole) */
+export function useToggleDiaryFlag(characterId: string) {
+  const queryClient = useQueryClient();
+  const queryKey = ['character', characterId, 'diary-entries'];
+  return useMutation({
+    mutationFn: ({ entryId, flag }: { entryId: string; flag: boolean }) =>
+      api.put(`/game/characters/${characterId}/diary-entries/${entryId}`, { flag }),
+    onMutate: async ({ entryId, flag }) => {
+      await queryClient.cancelQueries({ queryKey });
+      const previous = queryClient.getQueryData<{ entries: DiaryEntry[] }>(queryKey);
+      if (previous) {
+        queryClient.setQueryData(queryKey, {
+          entries: previous.entries.map((entry) => (entry._id === entryId ? { ...entry, flag } : entry))
+        });
+      }
+      return { previous };
+    },
+    onError: (_error, _variables, context) => queryClient.setQueryData(queryKey, context?.previous)
   });
 }
 
@@ -121,7 +147,16 @@ export function useCreateEncounter(characterId: string | undefined) {
   return useMutation({
     mutationFn: (data: { targetName: string; notes: string; targetCharacterId?: string }) =>
       unwrap(api.post<{ data: { encounter: EncounterNote } }>(`/game/characters/${characterId}/encounters`, data)),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['character', characterId, 'encounters'] })
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['character', characterId, 'encounters'], refetchType: 'all' })
+  });
+}
+
+export function useUpdateEncounter(characterId: string | undefined) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ encounterId, notes }: { encounterId: string; notes: string }) =>
+      unwrap(api.put<{ data: { encounter: EncounterNote } }>(`/game/characters/${characterId}/encounters/${encounterId}`, { notes })),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['character', characterId, 'encounters'], refetchType: 'all' })
   });
 }
 
@@ -129,7 +164,7 @@ export function useDeleteEncounter(characterId: string | undefined) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async (encounterId: string) => api.delete(`/game/characters/${characterId}/encounters/${encounterId}`),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['character', characterId, 'encounters'] })
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['character', characterId, 'encounters'], refetchType: 'all' })
   });
 }
 
@@ -140,6 +175,16 @@ export function useCharacterSessions(characterId: string | undefined) {
     queryKey: ['character', characterId, 'sessions'],
     queryFn: () => unwrap(api.get<{ data: { sessions: CharacterGamingSession[] } }>(`/game/characters/${characterId}/sessions`)),
     enabled: !!characterId
+  });
+}
+
+export function useSessionTranscript(characterId: string, sessionId: string | undefined) {
+  return useQuery({
+    queryKey: ['character', characterId, 'sessions', sessionId, 'transcript'],
+    queryFn: () => unwrap(api.get<{ data: { transcript: string; messageCount: number } }>(
+      `/game/characters/${characterId}/sessions/${sessionId}/transcript`
+    )),
+    enabled: !!sessionId
   });
 }
 
@@ -170,8 +215,9 @@ export function useUpdateChatScene(characterId: string | undefined) {
   });
 }
 
-export function useSceneTranscript(characterId: string, sceneId: string) {
+export function useSceneTranscript(characterId: string, sceneId: string | undefined) {
   return useQuery({
+    enabled: !!sceneId,
     queryKey: ['character', characterId, 'chat-scenes', sceneId, 'transcript'],
     queryFn: () => unwrap(api.get<{ data: { transcript: string; messageCount: number } }>(
       `/game/characters/${characterId}/chat-scenes/${sceneId}/transcript`
