@@ -102,7 +102,7 @@ docker compose up -d unified-backend      # ✅ nuovo container con la nuova imm
 `restart` riavvia il container esistente con l'**immagine vecchia**: le modifiche non vengono applicate.
 Incidente 2026-02-23 su embeddings-worker: modifiche apparentemente ignorate per questo motivo.
 
-**Qdrant**: nei `depends_on` usa `service_started`, non `service_healthy` — l'healthcheck è lento a passare mentre il servizio è già operativo, e `service_healthy` causa timeout.
+**Qdrant**: nei `depends_on` usa `service_started`, non `service_healthy`. L'immagine non ha `nc` né `curl`: l'healthcheck passa da `/dev/tcp` di bash (fino al 2026-12-02 usava `nc` e risultava sempre `unhealthy`).
 
 **embeddings-worker/Dockerfile**: `FROM python:3.12-slim`, non Node (vedi `20-backend.md`).
 
