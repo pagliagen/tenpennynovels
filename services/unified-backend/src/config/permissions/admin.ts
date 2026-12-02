@@ -69,6 +69,7 @@ export const AdminPermissions = {
   CHAT_VIEW_ACTIVITY: 'chat.view_activity',
   CHAT_VIEW_MODERATION: 'chat.view_moderation',
   CHAT_VIEW_REPORTS: 'chat.view_reports',
+  CHAT_SCENES_MANAGE: 'chat.scenes.manage',
 
   // Items (5)
   ITEMS_ACCESS: 'items.access',
@@ -131,6 +132,7 @@ export const AdminRolePermissions: Record<string, AdminPermission[]> = {
     AdminPermissions.CHAT_VIEW_ACTIVITY,
     AdminPermissions.CHAT_VIEW_MODERATION,
     AdminPermissions.CHAT_VIEW_REPORTS,
+    AdminPermissions.CHAT_SCENES_MANAGE,
     AdminPermissions.FORUM_LIST,
     AdminPermissions.FORUM_MANAGE,
     AdminPermissions.MESSAGING_ACCESS,
@@ -200,6 +202,7 @@ export const AdminRolePermissions: Record<string, AdminPermission[]> = {
     AdminPermissions.CHAT_VIEW_ACTIVITY,
     AdminPermissions.CHAT_VIEW_MODERATION,
     AdminPermissions.CHAT_VIEW_REPORTS,
+    AdminPermissions.CHAT_SCENES_MANAGE,
     AdminPermissions.FORUM_ACCESS,
     AdminPermissions.FORUM_LIST,
     AdminPermissions.FORUM_MANAGE,

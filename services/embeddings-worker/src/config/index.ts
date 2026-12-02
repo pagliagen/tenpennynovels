@@ -36,27 +36,20 @@ export const config = {
     python: {
       path: process.env.PYTHON_PATH || 'python3',
     },
-    ollama: {
-      url: process.env.OLLAMA_URL || 'http://localhost:11434',
-      model: process.env.OLLAMA_MODEL || 'qwen3:8b',
-      // I modelli reasoning (qwen3) emettono un blocco <think> prima della risposta:
-      // su inferenza CPU-only consuma l'intero budget di num_predict prima del primo
-      // token utile. Disattivato di default, riattivabile via env per confronti.
-      think: process.env.OLLAMA_THINK === 'true',
-      // Context window esplicita: senza questo Ollama applica il proprio default
-      // (2048/4096 a seconda della versione) e tronca il prompt in silenzio.
-      numCtx: Number.parseInt(process.env.OLLAMA_NUM_CTX || '4096', 10),
-      // Quanto il modello resta in RAM dopo l'ultima richiesta. Con -1 il runner
-      // del 4b è arrivato a 7 GB residenti in 6 ore (VPS da 11 GB, niente swap):
-      // il Bibliotecario è opzionale e non deve mettere a rischio Mongo/ES. Costo:
-      // dopo una pausa la prima risposta paga ~10s di caricamento.
-      keepAlive: process.env.OLLAMA_KEEP_ALIVE || '15m',
+    // Modello (OpenRouter): Bibliotecario, riassunto delle scene e funzioni editoriali. Senza chiave l'AI
+    // è spenta e tutto ripiega sul manuale.
+    openrouter: {
+      apiKey: process.env.OPENROUTER_API_KEY || undefined,
+      model: process.env.OPENROUTER_MODEL || 'google/gemma-4-26b-a4b-it',
+      // Deve stare sotto i timeout di chi chiama (30s sul proxy /admin dell'api-gateway).
+      timeoutMs: Number.parseInt(process.env.OPENROUTER_TIMEOUT_MS || '25000', 10),
+      okTtlMs: 60_000,
+      failTtlMs: 30_000,
+      noCreditCooldownMs: 5 * 60_000,
     },
   },
 
-  // RAG "Bibliotecario" — budget di prompt e risposta.
-  // Vincolo a monte: unified-backend aborta /ask dopo 60s (AbortSignal.timeout),
-  // quindi prefill + decode devono stare sotto quella soglia su hardware CPU-only.
+  // RAG "Bibliotecario" — budget di prompt e risposta (la lunghezza decide anche la spesa).
   qa: {
     maxAnswerTokens: Number.parseInt(process.env.QA_MAX_ANSWER_TOKENS || '250', 10),
     maxContextChars: Number.parseInt(process.env.QA_MAX_CONTEXT_CHARS || '6000', 10),

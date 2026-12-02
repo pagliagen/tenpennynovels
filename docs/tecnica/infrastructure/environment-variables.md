@@ -803,3 +803,7 @@ MONGODB_URI=mongodb://...@mongodb:27017/tenpennynovels?authSource=admin
 **Copy Template**: `cp .env.example .env`
 **Validate**: `curl http://localhost:3001/health`
 **Security**: Never commit `.env`, rotate secrets every 90 days, URL-encode special chars
+
+## AI del gioco (OpenRouter)
+
+Solo `embeddings-worker`: `OPENROUTER_API_KEY` (segreto), `OPENROUTER_MODEL` (default `google/gemma-4-26b-a4b-it`), `OPENROUTER_TIMEOUT_MS` (25000). Senza chiave o senza credito l'AI è spenta. Le vecchie `OLLAMA_*` del worker non sono più lette.

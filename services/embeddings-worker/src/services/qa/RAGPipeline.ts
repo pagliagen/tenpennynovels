@@ -1,4 +1,4 @@
-import { OllamaChat } from './OllamaChat';
+import { llm } from '../llm';
 import { logger } from '../../utils/logger';
 import { config } from '../../config';
 
@@ -14,7 +14,10 @@ interface RAGResult {
   metadata: { model: string; tokensUsed: number };
 }
 
-const ollamaChat = new OllamaChat();
+const TEMPERATURE = 0.3;
+
+/** Il modello a volte lascia riferimenti numerici fra parentesi quadre. */
+const cleanAnswer = (text: string): string => text.replace(/\[\d+\]/g, '').replace(/  +/g, ' ').trim();
 
 /**
  * Taglia a fine frase (o a fine parola) entro il limite, così il modello non
@@ -34,7 +37,7 @@ function truncateAtBoundary(text: string, maxChars: number): string {
 /**
  * Budget di parole da dichiarare nel prompt. Il limite non si impone tagliando
  * l'output (una risposta troncata a metà frase è peggio di una corta): lo si
- * chiede al modello, a metà di num_predict per lasciare margine. Per l'italiano
+ * chiede al modello, a metà del tetto di token per lasciare margine. Per l'italiano
  * con questi modelli ~1.7 token/parola (misurato: 125 token ≈ 70 parole).
  */
 const TOKENS_PER_WORD = 1.7;
@@ -43,10 +46,8 @@ function answerWordBudget(maxTokens: number): number {
 }
 
 /**
- * I chunk sono sezioni H2/H3 di documento, di lunghezza non limitata: cinque
- * sezioni lunghe sfondano la context window e vengono troncate in silenzio da
- * Ollama, con il doppio costo di un prefill lento e di un contesto mutilato in
- * un punto arbitrario. Qui il budget è esplicito: cap per singolo chunk, poi
+ * I chunk sono sezioni H2/H3 di documento, di lunghezza non limitata: senza un
+ * tetto ogni domanda costerebbe quanto la sezione più lunga. Il budget è esplicito: cap per singolo chunk, poi
  * cap complessivo, scartando i chunk meno rilevanti (arrivano già ordinati per
  * score dalla ricerca semantica) invece di tagliare l'ultimo a metà.
  */
@@ -109,28 +110,19 @@ Rispondi in ${lang}.`;
     ? `Documenti di contesto:\n${contextText}\n\nDomanda del giocatore: ${question}`
     : `Domanda del giocatore: ${question}`;
 
-  const startMs = Date.now();
-  const { text, tokensUsed, metrics, truncated } = await ollamaChat.chat(systemPrompt, userMessage, maxTokens);
-  const elapsed = Date.now() - startMs;
+  const result = await llm.generate({ system: systemPrompt, user: userMessage, maxTokens, temperature: TEMPERATURE });
 
-  // Prefill e decode vanno letti separati: sono i due numeri che dicono se il
-  // limite è la lunghezza del prompt o la velocità di generazione.
   logger.info('RAG answer generated', {
-    elapsedMs: elapsed,
-    tokensUsed,
+    elapsedMs: result.ms,
+    tokensUsed: result.tokensUsed,
     contextChunks: kept.length,
     droppedChunks,
     contextChars: contextText.length,
-    promptTokens: metrics.promptTokens,
-    answerTokens: metrics.answerTokens,
-    promptEvalMs: metrics.promptEvalMs,
-    evalMs: metrics.evalMs,
-    tokensPerSecond: metrics.answerTokensPerSecond,
     // Se compare, il prompt non sta contenendo la lunghezza: ridurre wordBudget.
-    truncated,
+    truncated: result.truncated,
   });
 
-  const answer = text.replace(/\[\d+\]/g, '').replace(/  +/g, ' ').trim();
+  const answer = cleanAnswer(result.text);
 
   const seen = new Set<string>();
   const sources = kept
@@ -152,8 +144,8 @@ Rispondi in ${lang}.`;
     answer,
     sources,
     metadata: {
-      model: config.services.ollama.model,
-      tokensUsed,
+      model: result.model,
+      tokensUsed: result.tokensUsed,
     },
   };
 }
@@ -203,27 +195,22 @@ Fonte aggiuntiva da valutare:
 ${chunk.heading}
 ${content}`;
 
-  const startMs = Date.now();
-  const { text, tokensUsed, metrics } = await ollamaChat.chat(systemPrompt, userMessage, maxTokens);
-  const elapsed = Date.now() - startMs;
-
-  const cleaned = text.replace(/\[\d+\]/g, '').replace(/  +/g, ' ').trim();
+  const result = await llm.generate({ system: systemPrompt, user: userMessage, maxTokens, temperature: TEMPERATURE });
+  const cleaned = cleanAnswer(result.text);
   const isNothingNew = cleaned.toUpperCase().includes(NOTHING_NEW_MARKER);
 
   logger.info('RAG enrichment generated', {
-    elapsedMs: elapsed,
-    tokensUsed,
+    elapsedMs: result.ms,
+    tokensUsed: result.tokensUsed,
     heading: chunk.heading,
     isNothingNew,
-    promptTokens: metrics.promptTokens,
-    answerTokens: metrics.answerTokens,
   });
 
   return {
     enrichment: isNothingNew ? null : cleaned,
     metadata: {
-      model: config.services.ollama.model,
-      tokensUsed,
+      model: result.model,
+      tokensUsed: result.tokensUsed,
     },
   };
 }

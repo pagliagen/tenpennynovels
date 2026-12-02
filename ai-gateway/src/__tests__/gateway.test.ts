@@ -24,7 +24,7 @@ const close = (server: Server): Promise<void> => new Promise((r) => { server.clo
 function fakeBotService(over: { health?: () => { status: number; body: string } } = {}): Handler {
   return (req, res) => {
     if (req.url === '/health') {
-      const h = over.health?.() ?? { status: 200, body: JSON.stringify({ services: ['editorial'], down: [] }) };
+      const h = over.health?.() ?? { status: 200, body: JSON.stringify({ services: ['character-bot'], down: [] }) };
       res.writeHead(h.status, { 'Content-Type': 'application/json' });
       return void res.end(h.body);
     }
@@ -61,9 +61,9 @@ test('segreto: solo il valore esatto passa; assente, vuoto, sbagliato o di altra
 });
 
 test('registro: solo POST /v1/<servizio>/<azione> con servizio noto', () => {
-  assert.deepEqual(resolveRoute('/v1/editorial/generate'), { service: 'editorial', action: 'generate' });
+  assert.deepEqual(resolveRoute('/v1/character-bot/generate'), { service: 'character-bot', action: 'generate' });
   assert.deepEqual(resolveRoute('/v1/character-bot/events'), { service: 'character-bot', action: 'events' });
-  for (const p of ['/v1/ollama/generate', '/v1/editorial', '/v1/editorial/a/b', '/api/tags', '/v1/../health', '/']) assert.equal(resolveRoute(p), null, p);
+  for (const p of ['/v1/ollama/generate', '/v1/editorial/generate', '/v1/character-bot', '/v1/character-bot/a/b', '/api/tags', '/v1/../health', '/']) assert.equal(resolveRoute(p), null, p);
 });
 
 test('rate limit: finestra mobile di 60 s', () => {
@@ -77,7 +77,7 @@ test('rate limit: finestra mobile di 60 s', () => {
 test('senza segreto è 401 identico per /health, azioni e percorsi inesistenti: non si scopre nulla', async () => {
   await withGateway(fakeBotService(), {}, async (base) => {
     const responses = await Promise.all([
-      fetch(`${base}/health`), post(base, '/v1/editorial/generate', {}, {}), fetch(`${base}/qualcosa`), fetch(`${base}/health`, { headers: { [SECRET_HEADER]: 'sbagliato' } }),
+      fetch(`${base}/health`), post(base, '/v1/character-bot/generate', {}, {}), fetch(`${base}/qualcosa`), fetch(`${base}/health`, { headers: { [SECRET_HEADER]: 'sbagliato' } }),
     ]);
     for (const r of responses) {
       assert.equal(r.status, 401);
@@ -87,17 +87,17 @@ test('senza segreto è 401 identico per /health, azioni e percorsi inesistenti: 
 });
 
 test('/health con segreto: i servizi attivi dal bot-service, e niente di più', async () => {
-  const noisy = () => ({ status: 200, body: JSON.stringify({ services: ['editorial', 'character-bot'], down: [{ name: 'x', reason: 'r' }], segreti: 'NO', prompt: 'NO' }) });
+  const noisy = () => ({ status: 200, body: JSON.stringify({ services: ['character-bot', 'altro'], down: [{ name: 'x', reason: 'r' }], segreti: 'NO', prompt: 'NO' }) });
   await withGateway(fakeBotService({ health: noisy }), {}, async (base) => {
     const res = await fetch(`${base}/health`, { headers: authed });
     assert.equal(res.status, 200);
-    assert.deepEqual(await res.json(), { services: ['editorial', 'character-bot'], down: [{ name: 'x', reason: 'r' }] });
+    assert.deepEqual(await res.json(), { services: ['character-bot', 'altro'], down: [{ name: 'x', reason: 'r' }] });
   });
 });
 
 test('/health: nessun servizio sano, risposta sbagliata o bot-service giù = 503 con services vuoto', async () => {
   const cases: [string, (() => { status: number; body: string }) | null][] = [
-    ['nessun sano', () => ({ status: 503, body: JSON.stringify({ services: [], down: [{ name: 'editorial', reason: 'Ollama non raggiungibile' }] }) })],
+    ['nessun sano', () => ({ status: 503, body: JSON.stringify({ services: [], down: [{ name: 'character-bot', reason: 'Ollama non raggiungibile' }] }) })],
     ['non JSON', () => ({ status: 200, body: '<html>pagina ngrok</html>' })],
     ['forma sbagliata', () => ({ status: 200, body: JSON.stringify({ ok: true }) })],
     ['servizi non stringhe', () => ({ status: 200, body: JSON.stringify({ services: [1, 2] }) })],
@@ -118,9 +118,9 @@ test('/health: nessun servizio sano, risposta sbagliata o bot-service giù = 503
 
 test('inoltra a bot-service il corpo e restituisce lo stato dell\'upstream', async () => {
   await withGateway(fakeBotService(), {}, async (base) => {
-    const res = await post(base, '/v1/editorial/generate', { system: 's', user: 'u' });
+    const res = await post(base, '/v1/character-bot/generate', { system: 's', user: 'u' });
     assert.equal(res.status, 200);
-    assert.deepEqual(await res.json(), { path: '/v1/editorial/generate', got: '{"system":"s","user":"u"}' });
+    assert.deepEqual(await res.json(), { path: '/v1/character-bot/generate', got: '{"system":"s","user":"u"}' });
   });
 });
 
@@ -128,15 +128,15 @@ test('non è un proxy aperto: servizi e percorsi fuori registro, o metodi divers
   await withGateway(fakeBotService(), {}, async (base) => {
     assert.equal((await post(base, '/v1/ollama/generate', {})).status, 404);
     assert.equal((await post(base, '/api/generate', {})).status, 404);
-    assert.equal((await fetch(`${base}/v1/editorial/generate`, { headers: authed })).status, 404, 'GET non è un\'azione');
-    assert.equal((await fetch(`${base}/v1/editorial/generate`, { method: 'DELETE', headers: authed })).status, 404);
+    assert.equal((await fetch(`${base}/v1/character-bot/generate`, { headers: authed })).status, 404, 'GET non è un\'azione');
+    assert.equal((await fetch(`${base}/v1/character-bot/generate`, { method: 'DELETE', headers: authed })).status, 404);
   });
 });
 
 test('corpo oltre il limite = 413 senza arrivare all\'upstream', async () => {
   let reached = false;
   await withGateway((req, res) => { reached = true; fakeBotService()(req, res); }, {}, async (base) => {
-    const res = await post(base, '/v1/editorial/generate', { x: 'a'.repeat(5000) });
+    const res = await post(base, '/v1/character-bot/generate', { x: 'a'.repeat(5000) });
     assert.equal(res.status, 413);
   });
   assert.equal(reached, false);
@@ -153,11 +153,11 @@ test('rate limit: oltre il tetto 429; le richieste senza segreto non consumano l
 
 test('upstream lento = 504, upstream irraggiungibile = 502, mai dettagli tecnici', async () => {
   await withGateway((_req, _res) => { /* non risponde mai */ }, { upstreamTimeoutMs: 300 }, async (base) => {
-    const res = await post(base, '/v1/editorial/generate', {});
+    const res = await post(base, '/v1/character-bot/generate', {});
     assert.equal(res.status, 504);
   });
   await withGateway(null, {}, async (base) => {
-    const res = await post(base, '/v1/editorial/generate', {});
+    const res = await post(base, '/v1/character-bot/generate', {});
     assert.equal(res.status, 502);
     assert.doesNotMatch(JSON.stringify(await res.json()), /ECONNREFUSED|127\.0\.0\.1/);
   });
@@ -166,6 +166,6 @@ test('upstream lento = 504, upstream irraggiungibile = 502, mai dettagli tecnici
 test('l\'URL verso bot-service ha l\'host della configurazione e solo due segmenti dal registro', async () => {
   const { upstreamUrl } = await import('../upstream');
   assert.equal(upstreamUrl('http://127.0.0.1:8788/', { kind: 'health' }), 'http://127.0.0.1:8788/health');
-  assert.equal(upstreamUrl('http://127.0.0.1:8788', { kind: 'route', service: 'editorial', action: 'generate' }), 'http://127.0.0.1:8788/v1/editorial/generate');
-  assert.equal(upstreamUrl('http://127.0.0.1:8788', { kind: 'route', service: 'editorial', action: '../@evil.com' }), 'http://127.0.0.1:8788/v1/editorial/..%2F%40evil.com');
+  assert.equal(upstreamUrl('http://127.0.0.1:8788', { kind: 'route', service: 'character-bot', action: 'generate' }), 'http://127.0.0.1:8788/v1/character-bot/generate');
+  assert.equal(upstreamUrl('http://127.0.0.1:8788', { kind: 'route', service: 'character-bot', action: '../@evil.com' }), 'http://127.0.0.1:8788/v1/character-bot/..%2F%40evil.com');
 });

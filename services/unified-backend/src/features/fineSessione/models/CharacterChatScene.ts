@@ -16,6 +16,10 @@ export interface ICharacterChatScene extends Document {
   summary?: string;
   startedAt: Date;
   closedAt: Date;
+  /** Quando titolo e riassunto sono stati scritti dall'AI. */
+  summaryGeneratedAt?: Date;
+  /** Quando il giocatore ha modificato la propria copia: da allora l'AI non la tocca. */
+  editedAt?: Date;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -56,13 +60,16 @@ const CharacterChatSceneSchema = new Schema<ICharacterChatScene>({
   closedAt: {
     type: Date,
     required: true
-  }
+  },
+  summaryGeneratedAt: Date,
+  editedAt: Date
 }, {
   timestamps: true,
   collection: 'character_chat_scenes'
 });
 
 CharacterChatSceneSchema.index({ characterId: 1, startedAt: -1 });
+CharacterChatSceneSchema.index({ sourceSceneId: 1 });
 
 export const CharacterChatScene = mongoose.models.CharacterChatScene ||
   model<ICharacterChatScene>('CharacterChatScene', CharacterChatSceneSchema);

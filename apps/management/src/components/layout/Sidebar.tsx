@@ -104,6 +104,7 @@ const NAV_ITEMS: NavItem[] = [
     label: 'Moderazione',
     icon: '🛡️',
     children: [
+      { key: 'chat-scenes', label: 'Scene di gioco', href: '/moderation/chat-scenes', permission: 'chat.scenes.manage' },
       { key: 'chat-moderation', label: 'Moderazione Chat AI', href: '/moderation/chat-moderation', permission: 'moderation.chat_ai' },
       { key: 'forum-moderation', label: 'Moderazione Forum AI', href: '/moderation/forum-moderation', permission: 'moderation.forum_ai' },
       { key: 'forum-discussions-moderation', label: 'Moderazione Discussioni Forum', href: '/moderation/forum-discussions', permission: 'forum.manage' },

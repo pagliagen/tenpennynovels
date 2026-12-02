@@ -3,37 +3,24 @@ import { Chat } from '@core/chat/models/Chat';
 import { ChatScene, type IChatScene } from '../models/ChatScene';
 import { CharacterChatScene } from '../models/CharacterChatScene';
 import { logger } from '@modules/game/logger';
-import { EmbeddingService } from '@features/documenti/api';
-import { FeatureFlagService } from '@core/features/flags';
+import { fallbackTitle, SCENE_TIMEOUT_MS, VISIBLE_MESSAGE_FILTER } from '../utils/sceneRules';
 
 /**
- * Segmenta la chat "standard" di una location in scene narrative per
- * personaggio. Al più UNA scena può essere aperta per location alla volta.
- * Si chiude deterministicamente dopo SCENE_TIMEOUT_MS di silenzio
- * (closeStaleScenes, via cron), oppure subito quando un personaggio nuovo
- * scrive un messaggio classificato come narrativamente indipendente da
- * quella in corso — in tal caso la vecchia scena si chiude immediatamente
- * (non resta aperta in parallelo) e se ne apre una nuova per il messaggio
- * indipendente. Le sottoposizioni (Chat.position) sono cosmetiche e non
- * intervengono qui.
+ * Raggruppa la chat "standard" di una location in scene. Una sola scena aperta
+ * per location: ogni messaggio vi entra, e si chiude dopo SCENE_TIMEOUT_MS di
+ * silenzio (cron `closeStaleScenes`). Nessuna AI qui: il vecchio classificatore
+ * «continua / indipendente» chiudeva la scena altrui a ogni dubbio o errore.
+ * Giocate intrecciate le divide un moderatore (SceneSplitService).
  *
  * `ChatScene.participantCharacterIds` NON viene mantenuto incrementalmente:
- * all'apertura la scena è "battezzata" (solo id/location/orari), alla
- * chiusura viene "popolata" derivando i partecipanti direttamente dai
- * messaggi taggati (Chat.chatSceneId) — Chat resta l'unica fonte di verità,
- * niente push concorrenti su un array da mantenere a mano.
+ * alla chiusura si deriva dai messaggi taggati (Chat.chatSceneId), unica fonte
+ * di verità.
  *
- * Alla chiusura, `ChatScene` fa anche da "ancora" condivisa per il fork in
- * copie personali (`CharacterChatScene`, una per personaggio partecipante):
- * titolo e riassunto sono soggettivi, quindi non possono vivere su un unico
- * documento condiviso. La ChatScene originale resta in collezione per
- * sempre come riferimento stabile (Chat.chatSceneId continua a puntarci),
- * ma non viene più esposta al frontend dopo la chiusura.
+ * Alla chiusura `ChatScene` fa da "ancora" per le copie personali
+ * (`CharacterChatScene`, una per partecipante), con titolo di ripiego e
+ * riassunto vuoto: il riassunto AI nasce solo quando qualcuno apre la giocata
+ * (SceneSummaryService).
  */
-
-const SCENE_TIMEOUT_MS = 60 * 60 * 1000; // 60 minuti
-const CONTEXT_MESSAGES_PER_SCENE = 15;
-const MIN_CONFIDENCE = 0.5;
 
 interface HandleStandardMessageInput {
   chatMessageId: string;
@@ -54,49 +41,22 @@ export class ChatSceneService {
   static async handleStandardMessage(input: HandleStandardMessageInput): Promise<void> {
     const { chatMessageId, locationId, locationName, characterId, characterName, content, timestamp } = input;
 
-    const openScene = await ChatScene.findOne({ locationId: { $eq: locationId }, status: 'open' });
+    let openScene = await ChatScene.findOne({ locationId: { $eq: locationId }, status: 'open' });
 
-    if (!openScene) {
-      const scene = await ChatSceneService.openScene(locationId, locationName, timestamp);
-      await ChatSceneService.tagMessage(chatMessageId, scene._id.toString());
-      return;
+    // Il cron gira ogni 5 minuti: una scena già scaduta non deve accogliere il messaggio.
+    if (openScene && timestamp.getTime() - openScene.lastActivityAt.getTime() > SCENE_TIMEOUT_MS) {
+      await ChatSceneService.closeScene(openScene);
+      openScene = null;
     }
 
-    const alreadyIn = await Chat.exists({
-      chatSceneId: { $eq: openScene._id.toString() },
-      characterId: { $eq: characterId }
-    });
-
-    if (alreadyIn) {
+    if (openScene) {
       openScene.lastActivityAt = timestamp;
       await openScene.save();
-      await ChatSceneService.tagMessage(chatMessageId, openScene._id.toString());
-      return;
+    } else {
+      openScene = await ChatSceneService.openScene(locationId, locationName, timestamp);
     }
 
-    // Unico ramo IA: personaggio nuovo, una scena è già aperta in questa location.
-    // Flag fineSessioneAi spento => nessuna chiamata AI, si tratta subito come
-    // indipendente: stesso fallback già usato oggi per errore/timeout (vedi
-    // il catch di classifyContinuation), raggiunto qui per una via diversa.
-    const aiEnabled = await FeatureFlagService.isEnabled('fineSessioneAi');
-    const continuesOpenScene = aiEnabled
-      ? await ChatSceneService.classifyContinuation(openScene, characterName, content)
-      : false;
-
-    if (continuesOpenScene) {
-      openScene.lastActivityAt = timestamp;
-      await openScene.save();
-      await ChatSceneService.tagMessage(chatMessageId, openScene._id.toString());
-      return;
-    }
-
-    // Indipendente (o errore/timeout della classificazione — si preferisce
-    // sempre il rischio di spezzettare una conversazione unica piuttosto che
-    // fondere RP di gruppi diversi): la scena in corso si chiude SUBITO — al
-    // più una sola scena aperta per location — e se ne apre una nuova.
-    await ChatSceneService.closeScene(openScene);
-    const newScene = await ChatSceneService.openScene(locationId, locationName, timestamp);
-    await ChatSceneService.tagMessage(chatMessageId, newScene._id.toString());
+    await ChatSceneService.tagMessage(chatMessageId, openScene._id.toString());
   }
 
   private static async openScene(
@@ -134,14 +94,13 @@ export class ChatSceneService {
     if (!claimed) return; // già chiusa da un altro caller concorrente
 
     const participantCharacterIds = await Chat.distinct('characterId', {
-      chatSceneId: claimed._id.toString()
+      chatSceneId: claimed._id.toString(),
+      ...VISIBLE_MESSAGE_FILTER
     });
     claimed.participantCharacterIds = participantCharacterIds;
     await claimed.save();
 
     if (participantCharacterIds.length === 0) return;
-
-    const { title, summary } = await ChatSceneService.generateTitleAndSummary(claimed);
 
     await CharacterChatScene.insertMany(
       participantCharacterIds.map((characterId) => ({
@@ -149,47 +108,11 @@ export class ChatSceneService {
         sourceSceneId: claimed._id.toString(),
         locationId: claimed.locationId,
         locationName: claimed.locationName,
-        title,
-        summary: summary || undefined,
+        title: fallbackTitle(claimed.locationName),
         startedAt: claimed.startedAt,
         closedAt: claimed.closedAt as Date
       }))
     );
-  }
-
-  /**
-   * Titolo + riassunto generati dall'AI (embeddings-worker /summarize/scene),
-   * seme comune per tutte le copie personali (poi ciascun personaggio le
-   * corregge/riscrive per conto proprio - non sono N generazioni separate).
-   * Se l'AI non è disponibile o fallisce, fallback sul titolo calcolato
-   * client-side di prima e riassunto vuoto: la chiusura scena non deve mai
-   * bloccarsi o fallire per un problema del servizio AI (path fire-and-forget,
-   * chiamato dal cron ogni 5 minuti).
-   */
-  private static async generateTitleAndSummary(scene: HydratedDocument<IChatScene>): Promise<{ title: string; summary: string }> {
-    const fallbackTitle = `Giocata a ${scene.locationName || 'location sconosciuta'}`;
-
-    try {
-      const messages = await Chat.find({ chatSceneId: { $eq: scene._id.toString() } })
-        .sort({ timestamp: 1 })
-        .lean();
-
-      if (messages.length === 0) return { title: fallbackTitle, summary: '' };
-
-      const transcript = messages
-        .map((m) => `${m.characterName}: ${m.content}`)
-        .join('\n');
-
-      const result = await EmbeddingService.summarizeScene({ transcript, locationName: scene.locationName });
-      if (!result?.success || !result.title) {
-        return { title: fallbackTitle, summary: '' };
-      }
-
-      return { title: result.title, summary: result.summary || '' };
-    } catch (error) {
-      logger.error('[ChatScene] Summarization failed, using fallback title/empty summary', { error });
-      return { title: fallbackTitle, summary: '' };
-    }
   }
 
   private static async tagMessage(chatMessageId: string, chatSceneId: string): Promise<void> {
@@ -197,39 +120,6 @@ export class ChatSceneService {
     // il documento PRE-update e specchia su ChatBackup il chatSceneId vecchio,
     // disallineando le due tabelle (vedi Chat.ts:571-619).
     await Chat.findByIdAndUpdate(chatMessageId, { chatSceneId }, { new: true });
-  }
-
-  private static async classifyContinuation(
-    openScene: HydratedDocument<IChatScene>,
-    newCharacterName: string,
-    newContent: string
-  ): Promise<boolean> {
-    try {
-      const recent = await Chat.find({ chatSceneId: { $eq: openScene._id.toString() } })
-        .sort({ timestamp: -1 })
-        .limit(CONTEXT_MESSAGES_PER_SCENE)
-        .select('characterName content')
-        .lean();
-
-      const candidateScenes = [{
-        sceneId: openScene._id.toString(),
-        recentMessages: recent
-          .reverse()
-          .map((m) => ({ characterName: m.characterName, content: m.content }))
-      }];
-
-      const response = await EmbeddingService.classifySceneContinuation(
-        { characterName: newCharacterName, content: newContent },
-        candidateScenes
-      );
-
-      const matchedSceneId = response?.result?.matchedSceneId;
-      const confidence = response?.result?.confidence ?? 0;
-      return !!response?.success && matchedSceneId === openScene._id.toString() && confidence >= MIN_CONFIDENCE;
-    } catch (error) {
-      logger.error('[ChatScene] Classification failed, treating as independent', { error });
-      return false;
-    }
   }
 
   /**
@@ -267,7 +157,7 @@ export class ChatSceneService {
     const scene = await CharacterChatScene.findOne({ _id: sceneId, characterId: { $eq: characterId } }).lean();
     if (!scene) return null;
 
-    const messages = await Chat.find({ chatSceneId: { $eq: scene.sourceSceneId } })
+    const messages = await Chat.find({ chatSceneId: { $eq: scene.sourceSceneId }, ...VISIBLE_MESSAGE_FILTER })
       .sort({ timestamp: 1 })
       .lean();
 
@@ -278,15 +168,22 @@ export class ChatSceneService {
     return { scene, transcript, messageCount: messages.length };
   }
 
-  /** Aggiorna titolo/riassunto della copia personale. Ritorna null se non esiste o non è del personaggio. */
+  /**
+   * Aggiorna titolo/riassunto della copia personale. Se qualcosa cambia davvero, la copia diventa del
+   * giocatore (`editedAt`) e l'AI non la riscrive più. Ritorna null se non esiste o non è del personaggio.
+   */
   static async updateScene(sceneId: string, characterId: string, updates: { title?: string; summary?: string }) {
-    const $set: Record<string, string> = {};
-    if (updates.title !== undefined) $set.title = updates.title;
-    if (updates.summary !== undefined) $set.summary = updates.summary;
+    const copy = await CharacterChatScene.findOne({ _id: sceneId, characterId: { $eq: characterId } });
+    if (!copy) return null;
+
+    const $set: Record<string, unknown> = {};
+    if (updates.title !== undefined && updates.title !== copy.title) $set.title = updates.title;
+    if (updates.summary !== undefined && updates.summary !== (copy.summary ?? '')) $set.summary = updates.summary;
+    if (Object.keys($set).length === 0) return copy.toObject();
 
     return CharacterChatScene.findOneAndUpdate(
       { _id: sceneId, characterId: { $eq: characterId } },
-      { $set },
+      { $set: { ...$set, editedAt: new Date() } },
       { new: true }
     ).lean();
   }

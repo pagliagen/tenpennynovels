@@ -3,9 +3,9 @@ import mongoose, { Schema, model, Document } from 'mongoose';
 /**
  * Segmento narrativo di chat "standard" in una location: si apre al primo
  * messaggio di un gruppo di personaggi e si chiude deterministicamente dopo
- * 60' di silenzio (vedi ChatSceneService.closeStaleScenes). Più scene possono
- * restare aperte in parallelo nella stessa location — le sottoposizioni
- * (Chat.position) sono cosmetiche e non incidono su questo confine.
+ * 60' di silenzio (vedi ChatSceneService.closeStaleScenes). Una sola scena aperta
+ * per location; se due giocate si sono intrecciate le divide un moderatore dal
+ * gestionale (SceneSplitService).
  */
 export interface IChatScene extends Document {
   locationId: string;
@@ -15,6 +15,14 @@ export interface IChatScene extends Document {
   lastActivityAt: Date;
   status: 'open' | 'closed';
   closedAt?: Date;
+  /** Titolo e riassunto generati una volta per tutti, alla prima apertura di un partecipante. */
+  summaryTitle?: string;
+  summaryText?: string;
+  summaryGeneratedAt?: Date;
+  summaryLockUntil?: Date;
+  summaryFailedAt?: Date;
+  /** Cresce quando la scena viene divisa: un riassunto chiesto prima non si salva più. */
+  revision?: number;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -47,7 +55,13 @@ const ChatSceneSchema = new Schema<IChatScene>({
     enum: ['open', 'closed'],
     default: 'open'
   },
-  closedAt: Date
+  closedAt: Date,
+  summaryTitle: String,
+  summaryText: String,
+  summaryGeneratedAt: Date,
+  summaryLockUntil: Date,
+  summaryFailedAt: Date,
+  revision: { type: Number, default: 0 }
 }, {
   timestamps: true,
   collection: 'chat_scenes'

@@ -11,7 +11,8 @@
     "build": "tsc",
     "start": "node dist/index.js",
     "watch": "tsx watch -r dotenv/config src/index.ts",
-    "type-check": "tsc --noEmit"
+    "type-check": "tsc --noEmit",
+    "test": "tsx --test src/services/llm/__tests__/*.test.ts"
   },
   "dependencies": {
     "@elastic/elasticsearch": "^8.15.0",
@@ -21,7 +22,6 @@
     "express": "^4.21.2",
     "ioredis": "^5.11.1",
     "mongoose": "^9.12.1",
-    "ollama": "^0.6.3",
     "redis": "^6.1.0",
     "slugify": "^1.6.9"
   },

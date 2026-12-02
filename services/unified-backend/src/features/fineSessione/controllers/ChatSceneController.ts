@@ -4,6 +4,7 @@ import { logger } from '@modules/game/logger';
 import { successResponse, errorResponse, getRequestId } from '@shared/utils/apiResponse';
 import { isValidObjectId } from '@shared/utils/validation';
 import { ChatSceneService } from '../services/ChatSceneService';
+import { SceneSummaryService } from '../services/SceneSummaryService';
 
 export class ChatSceneController {
   /**
@@ -149,6 +150,35 @@ export class ChatSceneController {
       res.json(successResponse({ scene }, undefined, getRequestId(req)));
     } catch (error: unknown) {
       logger.error('Error updating chat scene:', error);
+      res.status(500).json(errorResponse('Errore interno del server', 'INTERNAL_SERVER_ERROR', undefined, 500, getRequestId(req)));
+    }
+  }
+
+  /**
+   * POST /characters/:characterId/chat-scenes/:sceneId/summary
+   * Il giocatore ha aperto la propria giocata: se manca il riassunto lo si genera (per tutti). Solo il
+   * proprietario: un master che consulta la scheda altrui non fa partire nulla.
+   */
+  static async requestSummary(req: Request<{ characterId: string; sceneId: string }>, res: Response): Promise<void> {
+    try {
+      const { characterId, sceneId } = req.params;
+      if (typeof characterId !== 'string' || !isValidObjectId(characterId) || typeof sceneId !== 'string' || !isValidObjectId(sceneId)) {
+        res.status(400).json(errorResponse('ID non valido', 'INVALID_SCENE_ID', undefined, 400, getRequestId(req)));
+        return;
+      }
+      const character = await Character.findById(characterId);
+      if (!character || character.userId.toString() !== req.user!.userId) {
+        res.status(403).json(errorResponse('Solo il proprietario può richiedere il riassunto', 'ACCESS_DENIED', undefined, 403, getRequestId(req)));
+        return;
+      }
+      const result = await SceneSummaryService.request(sceneId, characterId);
+      if (!result) {
+        res.status(404).json(errorResponse('Scena non trovata per questo personaggio', 'SCENE_NOT_FOUND', undefined, 404, getRequestId(req)));
+        return;
+      }
+      res.json(successResponse(result, undefined, getRequestId(req)));
+    } catch (error: unknown) {
+      logger.error('Error requesting chat scene summary:', error);
       res.status(500).json(errorResponse('Errore interno del server', 'INTERNAL_SERVER_ERROR', undefined, 500, getRequestId(req)));
     }
   }

@@ -1,10 +1,10 @@
 /**
  * Un servizio AI ospitato da bot-service. Ogni servizio vive nella sua cartella
- * (`editorial/`, `character-bot/`) e il launcher (`src/index.ts`) avvia solo quelli
+ * (oggi solo `character-bot/`) e il launcher (`src/index.ts`) avvia solo quelli
  * elencati in `ENABLED_SERVICES`.
  */
 
-export const SERVICE_NAMES = ['editorial', 'character-bot'] as const;
+export const SERVICE_NAMES = ['character-bot'] as const;
 export type ServiceName = (typeof SERVICE_NAMES)[number];
 
 export interface ServiceHealth {
@@ -30,7 +30,7 @@ export interface AiService {
   readonly routes?: Readonly<Record<string, RouteHandler>>;
 }
 
-/** `ENABLED_SERVICES=editorial,character-bot`: vuoto = niente attivo. Un nome sconosciuto è un errore. */
+/** `ENABLED_SERVICES=character-bot`: vuoto = niente attivo. Un nome sconosciuto è un errore. */
 export function parseEnabledServices(raw: string | undefined): ServiceName[] {
   const names = (raw ?? '').split(',').map((s) => s.trim()).filter(Boolean);
   const unknown = names.filter((n) => !(SERVICE_NAMES as readonly string[]).includes(n));

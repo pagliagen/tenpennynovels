@@ -20,24 +20,20 @@ export const editorial: FeatureManifest = {
 };
 
 /**
- * Funzioni editoriali che usano il modello (bozze di descrizioni, dicerie). Sono attive SOLO se
- * `ENABLE_IA_EDITORIAL=true` **e** il gateway AI (`core/ai`, `AI_GATEWAY_URL`) dichiara attivo e sano
- * il servizio `editorial`: la variabile dice «l'AI è abilitata», il gateway dice «c'è davvero». Con la
- * variabile spenta il gateway non viene nemmeno interrogato; con il gateway giù le route AI rispondono
- * 404, `GET /admin/system/feature-flags` dà `editorialAiEnabled: false` e il gestionale non mostra i
- * pulsanti AI. Non è commutabile dal gestionale: la variabile richiede un riavvio, il gateway no.
- * I suggerimenti non salvano mai da soli.
- *
- * Route: `/admin/editorial/ai/*` (suggerimenti di descrizione e tag per le location). Gated: 404 se la
- * feature non è attiva. Stesso schema di `fineSessione` / `fineSessioneAi`.
+ * Funzioni editoriali che usano il modello (descrizioni SEO, suggerimenti per le location). Sono attive SOLO se
+ * `ENABLE_IA_EDITORIAL=true` **e** il modello è disponibile (chiave e credito, `core/ai` → embeddings-worker):
+ * la variabile dice «l'AI è abilitata», il controllo dice «c'è davvero». Altrimenti le route AI rispondono 404,
+ * `GET /admin/system/feature-flags` dà `editorialAiEnabled: false` e nel gestionale restano i soli campi manuali.
+ * I suggerimenti per le location non salvano mai da soli; la descrizione SEO si genera su richiesta e si salva
+ * solo se supera tutti i controlli. Stesso schema di `fineSessione`.
  */
 export const editorialAi: FeatureManifest = {
   key: 'editorialAi',
   title: 'Editoriale con AI',
-  description: 'Bozze di contenuti con il modello (solo ambienti con ENABLE_IA_EDITORIAL=true)',
+  description: 'Bozze di contenuti con il modello (ENABLE_IA_EDITORIAL=true e credito disponibile)',
   // Come `editorial`: l'ambientazione pubblica da cui ancorare le bozze. Il checker di confini legge un solo
   // dependsOn per directory (l'ultimo): vanno tenuti uguali.
   dependsOn: ['documenti'],
-  flag: { source: 'env', envVar: 'ENABLE_IA_EDITORIAL', label: 'Editoriale con AI (ENABLE_IA_EDITORIAL)', requiresAiService: 'editorial' },
+  flag: { source: 'env', envVar: 'ENABLE_IA_EDITORIAL', label: 'Editoriale con AI (ENABLE_IA_EDITORIAL)', requiresAiService: 'llm' },
   routes: [{ scope: 'admin', path: '/editorial/ai', router: aiRoutes }],
 };

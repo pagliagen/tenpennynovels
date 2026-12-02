@@ -13,11 +13,11 @@ Monorepo TypeScript/Node.js per un gioco di ruolo vittoriano multiplayer con AI 
 ```
 apps/          4 frontend Next.js: landing(4000) game(4001) documents(4002) management(4003)
 services/      3 backend: api-gateway(8000) unified-backend(3001) embeddings-worker(5001)
-bot-service/  servizi AI (oggi sul Mac, domani un server dedicato; non deployati), uno per cartella: character-bot (bot di chat via Ollama: il gioco lo chiama e lui risponde su /bot-api) ed editorial (bozze per il gestionale); HTTP interno 8788
+bot-service/  servizi AI (oggi sul Mac, domani un server dedicato; non deployati), oggi solo character-bot (bot di chat via Ollama: il gioco lo chiama e lui risponde su /bot-api); HTTP interno 8788
 ai-gateway/   ingresso dei servizi AI (8787): segreto, limiti, smista verso bot-service; oggi dietro ngrok, domani su un server dedicato
 ```
 
-**Stack**: Next.js 16 Pages Router · React 18 · Express 5 (v4 in embeddings-worker) · MongoDB/Mongoose · Redis · Socket.IO · BullMQ · Ollama · Qdrant · PM2 · Docker
+**Stack**: Next.js 16 Pages Router · React 18 · Express 5 (v4 in embeddings-worker) · MongoDB/Mongoose · Redis · Socket.IO · BullMQ · OpenRouter · Ollama (solo bot) · Qdrant · PM2 · Docker
 
 **Node**: `.nvmrc` è source of truth (`v24.18.0`). **Nessun npm workspace**: ogni app/service ha il proprio `node_modules`, si installa con `cd <dir> && npm install`.
 
@@ -78,7 +78,9 @@ Se rules e `docs/` divergono, **il codice decide**. Correggi quello che è sbagl
 | documents | 4002 | embeddings-worker | 5001 | Qdrant | 6333 |
 | management | 4003 | | | | |
 
-**AI (fuori dal gioco)**: ai-gateway 8787 · bot-service 8788 (solo loopback) · Ollama 11434. Il gioco le raggiunge solo con la configurazione completa (`ENABLE_IA_EDITORIAL`, `ENABLE_BOT_CHARACTERS`, `ENABLE_BOT_CHAT`, gateway): vedi `30-ai-services.md`.
+**AI nel gioco** (Bibliotecario, riassunto scene, SEO, suggerimenti location): OpenRouter, solo da `embeddings-worker` (`OPENROUTER_API_KEY`); senza credito si compila a mano.
+
+**AI dei bot (fuori dal gioco)**: ai-gateway 8787 · bot-service 8788 (solo loopback) · Ollama 11434. Il gioco le raggiunge solo con la configurazione completa (`ENABLE_BOT_CHARACTERS`, `ENABLE_BOT_CHAT`, gateway): vedi `30-ai-services.md`.
 
 **Produzione**: `tenpennynovels.com` (landing) · `game.` · `documenti.` · `gestione.` · `api.` · `ws.`
 

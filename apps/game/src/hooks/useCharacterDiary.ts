@@ -170,6 +170,32 @@ export function useUpdateChatScene(characterId: string | undefined) {
   });
 }
 
+export function useSceneTranscript(characterId: string, sceneId: string) {
+  return useQuery({
+    queryKey: ['character', characterId, 'chat-scenes', sceneId, 'transcript'],
+    queryFn: () => unwrap(api.get<{ data: { transcript: string; messageCount: number } }>(
+      `/game/characters/${characterId}/chat-scenes/${sceneId}/transcript`
+    )),
+    // Un moderatore può dividere la scena: alla riapertura si rilegge.
+    staleTime: 0
+  });
+}
+
+/** `ready` il riassunto c'è; negli altri casi il campo si compila a mano. */
+export type SceneSummaryStatus = 'ready' | 'locked' | 'pending' | 'private' | 'unavailable' | 'failed';
+
+/** Chiede il riassunto di una giocata aperta: il primo partecipante che la apre lo genera per tutti. */
+export function useRequestSceneSummary(characterId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (sceneId: string) =>
+      unwrap(api.post<{ data: { status: SceneSummaryStatus; scene: CharacterChatScene } }>(
+        `/game/characters/${characterId}/chat-scenes/${sceneId}/summary`
+      )),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['character', characterId, 'chat-scenes'], exact: true })
+  });
+}
+
 export async function downloadSceneTranscript(characterId: string, sceneId: string) {
   const result = await unwrap(api.get<{ data: { locationName?: string; startedAt: string; messageCount: number; transcript: string } }>(
     `/game/characters/${characterId}/chat-scenes/${sceneId}/transcript`

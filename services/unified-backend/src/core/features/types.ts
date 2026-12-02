@@ -73,8 +73,8 @@ export interface EnvFeatureFlagSpec {
   envVar: string;
   label: string;
   /**
-   * Nome di un servizio AI del gateway (`core/ai`): la feature è attiva solo se la variabile vale
-   * `'true'` E il gateway dichiara quel servizio attivo e sano. Senza, basta la variabile.
+   * Servizio AI da cui dipende (`core/ai`): `llm` (il modello, chiave e credito) oppure il nome di un servizio
+   * del gateway. La feature è attiva solo se la variabile vale `'true'` E il servizio è disponibile.
    */
   requiresAiService?: string;
 }
