@@ -15,12 +15,15 @@ import type { CharacterSheetData, SheetCapabilities } from '@/hooks/useCharacter
 import { useAuthStore } from '@/store/authStore';
 import styles from '@/styles/components/character/sheet/Pages.module.scss';
 
+import { ItemForm } from '../MasterForms';
+
 import { GiveItem } from './GiveItem';
 import { ItemIcon } from './ItemIcon';
 import { Button, displayName, Empty, ErrorNote, sheetName, SubTabs } from './ui';
 
 type Tab = 'equipped' | 'stored';
 type Action = 'move' | 'give' | 'discard';
+type OpenAction = { action: Action | 'edit'; item: InventoryItemView };
 
 interface InventoryPageProps {
   character: CharacterSheetData['character'];
@@ -31,7 +34,7 @@ export function InventoryPage({ character, capabilities }: InventoryPageProps): 
   const viewerId = useAuthStore((s) => s.selectedCharacter?._id);
 
   if (capabilities.viewPrivate) {
-    return <OwnInventory characterId={character._id} canManage={capabilities.manageInventory} />;
+    return <OwnInventory characterId={character._id} canManage={capabilities.manageInventory} canEdit={capabilities.editItems} />;
   }
 
   return (
@@ -46,15 +49,18 @@ export function InventoryPage({ character, capabilities }: InventoryPageProps): 
   );
 }
 
-function OwnInventory({ characterId, canManage }: { characterId: string; canManage: boolean }): JSX.Element {
+function OwnInventory({ characterId, canManage, canEdit }: { characterId: string; canManage: boolean; canEdit: boolean }): JSX.Element {
   const { data, isLoading, error } = useCharacterInventory(characterId);
   const [tab, setTab] = useState<Tab>('equipped');
-  const [open, setOpen] = useState<{ action: Action; item: InventoryItemView } | null>(null);
+  const [open, setOpen] = useState<OpenAction | null>(null);
   const items = (tab === 'equipped' ? data?.equipped : data?.unequipped) ?? [];
   const units = items.reduce((total, item) => total + item.quantity, 0);
 
   if (open) {
-    return <ActionForm characterId={characterId} {...open} onDone={() => setOpen(null)} />;
+    const done = () => setOpen(null);
+    return open.action === 'edit'
+      ? <ItemForm characterId={characterId} item={open.item} onDone={done} />
+      : <ActionForm characterId={characterId} action={open.action} item={open.item} onDone={done} />;
   }
 
   return (
@@ -80,6 +86,7 @@ function OwnInventory({ characterId, canManage }: { characterId: string; canMana
                 <Button quiet onClick={() => setOpen({ action: 'move', item })}>{item.isEquipped ? 'Riponi' : 'Equipaggia'}</Button>
                 <Button quiet onClick={() => setOpen({ action: 'give', item })}>Cedi</Button>
                 <Button quiet danger onClick={() => setOpen({ action: 'discard', item })}>Butta</Button>
+                {canEdit && <Button quiet onClick={() => setOpen({ action: 'edit', item })}>Modifica</Button>}
               </div>
             )}
           </div>

@@ -139,6 +139,8 @@ export interface CharacterSheetData {
     criminalRecord?: string;
     pathologies?: string;
     privateDescription?: string;
+    /** Campi del wizard, uno per sezione */
+    background?: Record<string, string | undefined>;
 
     // Private fields (visible only to owner/game masters)
     privateBackground?: string;

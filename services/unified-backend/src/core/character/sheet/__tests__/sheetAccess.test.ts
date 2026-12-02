@@ -113,6 +113,17 @@ describe('buildSheetDto', () => {
     assert.deepEqual(dto.visibleEquipment, []);
   });
 
+  it('PV da combat; esperienza e contatti del master vincono sul catalogo', () => {
+    const edited = { ...character, combat: { currentHP: 4, maxHP: 10 }, sheetOverrides: { profession: 'Spia', contacts: 'informatori' } };
+    const occupation = { _id: 'o', name: 'Medico', description: 'cura', contacts: 'colleghi' };
+    const dto = buildSheetDto(edited, owner, { ...extras, occupation });
+    assert.equal(dto.character.currentHP, 4);
+    assert.deepEqual([dto.character.occupation.name, dto.character.occupation.contacts], ['Spia', 'informatori']);
+    const seen = buildSheetDto(edited, outsider, { ...extras, occupation });
+    assert.equal(JSON.stringify(seen).includes('informatori'), false);
+    assert.equal('currentHP' in seen.character, false);
+  });
+
   it('guardaroba: agli estranei solo l\'abito indossato', () => {
     const dto = buildSheetDto(character, outsider, extras);
     assert.equal(dto.character.activeOutfit.name, 'Abito da giorno');

@@ -15,6 +15,7 @@ import styles from '@/styles/components/character/sheet/CharacterSheet.module.sc
 
 import { AnagraphicCover } from './AnagraphicCover';
 import { FeatherIcon, PencilIcon } from './icons';
+import { AnagraphicForm } from './MasterForms';
 import { BackgroundPage } from './pages/BackgroundPage';
 import { DiaryPage } from './pages/DiaryPage';
 import { InventoryPage } from './pages/InventoryPage';
@@ -46,11 +47,19 @@ export function CharacterSheet({ data }: { data: CharacterSheetData }): JSX.Elem
   const [page, setPage] = useState<SheetPage>('background');
   const [anagraphicShown, setAnagraphicShown] = useState(true);
   const [editing, setEditing] = useState(false);
+  // Il modulo anagrafico prende il posto del foglio e occupa il pannello
+  const [editingAnagraphic, setEditingAnagraphic] = useState(false);
 
   const fullName = [character.firstName, character.surname].filter(Boolean).join(' ') || character.name;
   const navItems = NAV_ITEMS.filter((item) => !item.privateOnly || capabilities.viewPrivate);
 
+  const showAnagraphic = () => {
+    setEditingAnagraphic(false);
+    setAnagraphicShown(true);
+  };
+
   const showPage = (next: SheetPage) => {
+    setEditingAnagraphic(false);
     setPage(next);
     setAnagraphicShown(false);
   };
@@ -65,6 +74,7 @@ export function CharacterSheet({ data }: { data: CharacterSheetData }): JSX.Elem
     });
 
   const renderPage = () => {
+    if (editingAnagraphic && capabilities.editAnagraphic) return <AnagraphicForm character={character} onDone={showAnagraphic} />;
     // L'estraneo non ha pagine riservate, qualunque sia lo stato locale
     if (page === 'inventory') return <InventoryPage character={character} capabilities={capabilities} />;
     const background = <BackgroundPage character={character} canEdit={capabilities.editPublicBackground} />;
@@ -113,7 +123,7 @@ export function CharacterSheet({ data }: { data: CharacterSheetData }): JSX.Elem
               type="button"
               className={classNames(selected && styles.selected)}
               aria-current={selected ? 'page' : undefined}
-              onClick={() => (item.key === 'anagraphic' ? setAnagraphicShown(true) : showPage(item.key))}
+              onClick={() => (item.key === 'anagraphic' ? showAnagraphic() : showPage(item.key))}
             >
               {item.label}
             </button>
@@ -143,11 +153,11 @@ export function CharacterSheet({ data }: { data: CharacterSheetData }): JSX.Elem
       <SheetPlayer characterId={character._id} canEditMusic={capabilities.editMusic} onEditMusic={() => setEditing(true)} />
 
       <section
-        className={classNames(styles.panel, page !== 'background' && page !== 'private' && styles.section)}
+        className={classNames(styles.panel, (editingAnagraphic || (page !== 'background' && page !== 'private')) && styles.section)}
         // Cliccare il testo accanto al foglio lo mette via
         onClick={() => anagraphicShown && setAnagraphicShown(false)}
       >
-        <div key={page} className={styles.scroll}>{renderPage()}</div>
+        <div key={editingAnagraphic ? 'anagraphic-form' : page} className={styles.scroll}>{renderPage()}</div>
       </section>
 
       {capabilities.viewPrivate && (
@@ -172,6 +182,7 @@ export function CharacterSheet({ data }: { data: CharacterSheetData }): JSX.Elem
         shown={anagraphicShown}
         canEditImages={capabilities.editImages}
         onEditImages={() => setEditing(true)}
+        onEdit={capabilities.editAnagraphic ? () => { setEditingAnagraphic(true); setAnagraphicShown(false); } : undefined}
         onClose={() => setAnagraphicShown(false)}
       />
 

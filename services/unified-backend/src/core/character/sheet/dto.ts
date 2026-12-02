@@ -44,8 +44,6 @@ export const PRIVATE_SHEET_FIELDS = [
   'hiddenMarks',
   'privateDescription',
   'background',
-  'currentHP',
-  'maxHP',
   'stats',
   'derived',
   'reviewHistory',
@@ -118,6 +116,19 @@ function toOutfit(outfit: Source): Source {
   };
 }
 
+/** Occupazione del catalogo, corretta da ciò che il master ha scritto sul personaggio */
+function sheetOccupation(character: Source, catalog: SheetExtras['occupation']): Source | undefined {
+  const { profession, contacts } = character.sheetOverrides ?? {};
+  if (!catalog && !profession && !contacts) return undefined;
+  return {
+    _id: catalog?._id,
+    name: profession || catalog?.name,
+    // la descrizione del catalogo parlerebbe del mestiere sostituito
+    description: profession ? undefined : catalog?.description,
+    contacts: contacts || catalog?.contacts
+  };
+}
+
 export function buildSheetDto(character: Source, viewer: SheetViewer, extras: SheetExtras) {
   const insider = viewer.isOwner || viewer.isMaster;
   const publicData: Source = {
@@ -126,8 +137,9 @@ export function buildSheetDto(character: Source, viewer: SheetViewer, extras: Sh
     activeOutfit: activeOutfit(character)
   };
 
-  if (extras.occupation) {
-    const { _id, name, description } = extras.occupation;
+  const occupation = sheetOccupation(character, extras.occupation);
+  if (occupation?.name) {
+    const { _id, name, description } = occupation;
     publicData.occupation = { _id, name, description };
   }
 
@@ -140,7 +152,10 @@ export function buildSheetDto(character: Source, viewer: SheetViewer, extras: Sh
     character: {
       ...publicData,
       ...pick(character, PRIVATE_SHEET_FIELDS),
-      ...(extras.occupation ? { occupation: extras.occupation } : {}),
+      ...(occupation ? { occupation } : {}),
+      // I PV veri stanno in `combat`, dove li scrivono i confronti
+      currentHP: character.combat?.currentHP,
+      maxHP: character.combat?.maxHP,
       wardrobe: (character.wardrobe ?? []).map(toOutfit),
       privateSections,
       privateBackground: privateSections.map((s) => `${s.label}\n${s.text}`).join('\n\n') || undefined,

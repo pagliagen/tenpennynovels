@@ -3,28 +3,12 @@ import { Character } from '@core/character/models/Character';
 import { isSheetMaster } from '@core/character/sheet/access';
 import { CharacterProgression, ICharacterProgression } from '@database/models/CharacterProgression';
 import { Skill } from '@database/models/Skill';
-import { applySkillPoints, SKILL_CAP, type SkillBreakdownLike } from '@core/character/sheet/skillSpend';
+import { applySkillPoints, calculateSkillBaseValue, SKILL_CAP, type SkillBreakdownLike } from '@core/character/sheet/skillSpend';
 import { isValidObjectId } from '@shared/utils/validation';
 import { logger } from '../logger';
 import { successResponse, errorResponse, getRequestId } from '@shared/utils/apiResponse';
 
-function calculateSkillBaseValue(skill: any, character: any): number {
-  if (typeof skill.baseValue === 'number') {
-    return skill.baseValue;
-  }
-  if (typeof skill.baseValue === 'string') {
-    if (skill.baseValue.startsWith('VALUE:')) {
-      return Number.parseInt(skill.baseValue.replace('VALUE:', '')) || 0;
-    }
-    if (skill.baseValue.startsWith('FORMULA:')) {
-      const characteristic = skill.baseValue.replace('FORMULA:', '');
-      return character.stats?.[characteristic.toLowerCase()] || character.currentStats?.[characteristic.toLowerCase()] || 0;
-    }
-  }
-  return 0;
-}
-
-async function getOrCreateProgression(characterId: string): Promise<ICharacterProgression> {
+export async function getOrCreateProgression(characterId: string): Promise<ICharacterProgression> {
   let progression = await CharacterProgression.findOne({ characterId });
   if (!progression) {
     progression = await CharacterProgression.create({

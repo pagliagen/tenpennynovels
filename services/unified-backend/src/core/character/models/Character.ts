@@ -168,6 +168,8 @@ export interface ICharacter extends Document, SoftDeleteMethods {
   /** Guardaroba: agli estranei arriva solo l'abito indossato (sheet/dto.ts) */
   wardrobe?: Array<{ _id: Schema.Types.ObjectId; name: string; imageUrl: string; description?: string }>;
   activeOutfitId?: Schema.Types.ObjectId | null;
+  /** Esperienza pregressa e contatti scritti dal master: vincono sul catalogo dell'occupazione */
+  sheetOverrides?: { profession?: string; contacts?: string };
   prestavolto?: string; // Famous person/character used as face reference
 
   // Prestavolto approval workflow (face claim management)
@@ -581,6 +583,10 @@ const CharacterSchema = new Schema<ICharacter>({
     description: { type: String, trim: true, maxlength: 2000 }
   }],
   activeOutfitId: { type: Schema.Types.ObjectId, default: null },
+  sheetOverrides: {
+    profession: { type: String, trim: true, maxlength: 100 },
+    contacts: { type: String, trim: true, maxlength: 1000 }
+  },
   prestavolto: {
     type: String,
     trim: true,

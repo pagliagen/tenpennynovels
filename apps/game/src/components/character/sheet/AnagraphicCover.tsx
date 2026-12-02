@@ -13,6 +13,8 @@ interface AnagraphicCoverProps {
   shown: boolean;
   canEditImages: boolean;
   onEditImages: () => void;
+  /** Solo master */
+  onEdit?: () => void;
   onClose: () => void;
 }
 
@@ -20,7 +22,7 @@ function formatDate(value?: string): string {
   return value ? new Date(value).toLocaleDateString('it-IT') : '—';
 }
 
-export function AnagraphicCover({ character, shown, canEditImages, onEditImages, onClose }: AnagraphicCoverProps): JSX.Element {
+export function AnagraphicCover({ character, shown, canEditImages, onEditImages, onEdit, onClose }: AnagraphicCoverProps): JSX.Element {
   const fullName = [character.firstName, character.surname].filter(Boolean).join(' ') || character.name;
   const fields: Array<[string, string | number | undefined]> = [
     ['Nome', fullName],
@@ -47,6 +49,12 @@ export function AnagraphicCover({ character, shown, canEditImages, onEditImages,
             </button>
           )}
         </div>
+
+        {onEdit && (
+          <button type="button" className={styles.edit} onClick={onEdit} aria-label="Modifica anagrafica" title="Modifica anagrafica">
+            <PencilIcon />
+          </button>
+        )}
 
         <button type="button" className={styles.close} onClick={onClose} aria-label="Chiudi anagrafica">×</button>
 

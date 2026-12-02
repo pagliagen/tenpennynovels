@@ -10,6 +10,7 @@ import { CharacterSocialController } from '../controllers/CharacterSocialControl
 import { SkillController } from '../controllers/SkillController';
 import { CharacterProgressionController } from '../controllers/CharacterProgressionController';
 import { CharacterAvatarController, singleImage } from '../controllers/CharacterAvatarController';
+import { CharacterSheetMasterController } from '../controllers/CharacterSheetMasterController';
 import { CharacterWardrobeController } from '../controllers/CharacterWardrobeController';
 
 const router = Router();
@@ -156,6 +157,19 @@ router.delete('/characters/:characterId/wardrobe/:outfitId',
   AuthMiddleware.requireCharacterAuth,
   CharacterWardrobeController.remove
 );
+
+/** Correzioni del master sulla scheda: il controller richiede un master approvato */
+const sheetEdits = [
+  ['patch', 'anagraphic', CharacterSheetMasterController.anagraphic],
+  ['patch', 'private', CharacterSheetMasterController.privateBackground],
+  ['patch', 'stats', CharacterSheetMasterController.stats],
+  ['patch', 'experience', CharacterSheetMasterController.experience],
+  ['put', 'skills/:skillId', CharacterSheetMasterController.skill],
+  ['put', 'progression', CharacterSheetMasterController.progression]
+] as const;
+for (const [method, path, handler] of sheetEdits) {
+  router[method](`/characters/:characterId/sheet/${path}`, charactersWriteLimiter, AuthMiddleware.requireCharacterAuth, handler);
+}
 
 /**
  * @route GET /characters/:characterId/progression

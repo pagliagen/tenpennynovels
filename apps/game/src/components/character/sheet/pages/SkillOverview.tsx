@@ -6,6 +6,9 @@ import { useState } from 'react';
 import type { CharacterSheetData } from '@/hooks/useCharacterSheetData';
 import styles from '@/styles/components/character/sheet/Pages.module.scss';
 
+import type { SkillEdit } from './SkillsPage';
+import { Button } from './ui';
+
 type StatKey = keyof NonNullable<CharacterSheetData['character']['stats']>;
 
 const STATS: Array<[StatKey, string, string, string]> = [
@@ -19,7 +22,11 @@ const STATS: Array<[StatKey, string, string, string]> = [
   ['education', 'EDU', 'Educazione', 'Istruzione ed esperienza; EDU × 4 punti professionali.']
 ];
 
-export function SkillOverview({ character }: { character: CharacterSheetData['character'] }): JSX.Element {
+export function SkillOverview({ character, onEdit }: {
+  character: CharacterSheetData['character'];
+  /** Solo master */
+  onEdit?: (edit: SkillEdit) => void;
+}): JSX.Element {
   const derived = character.derived ?? {};
   const maxHP = character.maxHP ?? derived.hitPoints;
   const primary: StatBox[] = STATS.map(([key, short, name, help]) => ({
@@ -36,7 +43,10 @@ export function SkillOverview({ character }: { character: CharacterSheetData['ch
 
   return (
     <>
-      <div className={styles.toolbar}><h2>Statistiche</h2></div>
+      <div className={styles.toolbar}>
+        <h2>Statistiche</h2>
+        {onEdit && <Button quiet onClick={() => onEdit({ kind: 'stats' })}>Modifica</Button>}
+      </div>
       <StatGrid boxes={primary} />
 
       <h2 className={styles.subtitle}>Valori secondari</h2>
@@ -51,6 +61,11 @@ export function SkillOverview({ character }: { character: CharacterSheetData['ch
           </>
         ) : (
           <p>Nessuna esperienza registrata.</p>
+        )}
+        {onEdit && (
+          <div className={styles.itemActions}>
+            <Button quiet onClick={() => onEdit({ kind: 'experience' })}>Modifica</Button>
+          </div>
         )}
       </div>
 

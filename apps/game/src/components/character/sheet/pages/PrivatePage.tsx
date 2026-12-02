@@ -7,6 +7,10 @@ import { CreateTicketModal } from '@/components/tickets/CreateTicketModal';
 import type { CharacterSheetData } from '@/hooks/useCharacterSheetData';
 import styles from '@/styles/components/character/sheet/Pages.module.scss';
 
+import { PrivateForm } from '../MasterForms';
+
+import { Button } from './ui';
+
 interface PrivatePageProps {
   character: CharacterSheetData['character'];
   canEdit: boolean;
@@ -27,11 +31,19 @@ export function PrivatePage({ character, canEdit }: PrivatePageProps): JSX.Eleme
   const filled = reserved.filter(([, value]) => value);
   const sections = character.privateSections ?? [];
   const [requesting, setRequesting] = useState(false);
+  const [editing, setEditing] = useState(false);
+
+  if (editing) return <PrivateForm character={character} onDone={() => setEditing(false)} />;
 
   return (
     <article className={styles.page}>
       <p className={styles.kicker}>Documento riservato · {canEdit ? 'modificabile dal master' : 'sola lettura'}</p>
       <h1 className={styles.title}>Background privato</h1>
+      {canEdit && (
+        <div className={styles.corner}>
+          <Button quiet onClick={() => setEditing(true)}>✎ Modifica</Button>
+        </div>
+      )}
       {!canEdit && (
         <button type="button" className={styles.link} onClick={() => setRequesting(true)}>
           Richiedi una modifica al master

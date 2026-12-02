@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import { itemImageUrl } from '../utils/itemImage';
 import { Character } from '@core/character/models/Character';
 import { isSheetMaster } from '@core/character/sheet/access';
+import { itemEditSchema, toFieldUpdate } from '@core/character/sheet/masterEdit';
 import { CharacterInventory, Item } from '../models/Item';
 import { logger } from '@modules/game/logger';
 import { successResponse, errorResponse, getRequestId } from '@shared/utils/apiResponse';
@@ -95,6 +96,49 @@ export class CharacterInventoryActionsController {
       }, undefined, getRequestId(req)));
     } catch (error: unknown) {
       logger.error('Error listing character inventory:', error);
+      res.status(500).json(errorResponse('Errore interno del server', 'INTERNAL_SERVER_ERROR', undefined, 500, getRequestId(req)));
+    }
+  }
+
+  /**
+   * PATCH /characters/:characterId/inventory/:inventoryItemId
+   * body: { name?, description?, quantity? } — correzione del master su una riga;
+   * nome o descrizione vuoti tornano a quelli del catalogo
+   */
+  static async editItem(req: Request<{ characterId: string; inventoryItemId: string }>, res: Response): Promise<void> {
+    try {
+      const { characterId, inventoryItemId } = req.params;
+      if (!isSheetMaster(req.character)) {
+        res.status(403).json(errorResponse('Solo un master può modificare un oggetto', 'ACCESS_DENIED', undefined, 403, getRequestId(req)));
+        return;
+      }
+      const parsed = itemEditSchema.safeParse(req.body ?? {});
+      if (!parsed.success) {
+        res.status(400).json(errorResponse(parsed.error.issues[0]!.message, 'VALIDATION_ERROR', undefined, 400, getRequestId(req)));
+        return;
+      }
+
+      const inventory = isValidObjectId(characterId) ? await CharacterInventory.findOne({ characterId }) : null;
+      const item = inventory?.items.id(inventoryItemId);
+      if (!inventory || !item) {
+        res.status(404).json(errorResponse('Oggetto non trovato nell\'inventario', 'INVENTORY_ITEM_NOT_FOUND', undefined, 404, getRequestId(req)));
+        return;
+      }
+
+      const { name, description, quantity } = parsed.data;
+      const update = toFieldUpdate({ customName: name, customDescription: description, quantity });
+      for (const [field, value] of Object.entries(update.$set)) item.set(field, value);
+      for (const field of Object.keys(update.$unset)) item.set(field, undefined);
+      await saveInventory(inventory);
+
+      logger.info('Item edited by master', { characterId, byUserId: req.user!.userId, byCharacterId: req.character?.characterId, itemId: item.itemId.toString(), fields: Object.keys(parsed.data) });
+      res.json(successResponse({}, 'Oggetto aggiornato', getRequestId(req)));
+    } catch (error: unknown) {
+      if (isVersionError(error)) {
+        res.status(409).json(errorResponse('L\'inventario è appena cambiato: riprova', 'INVENTORY_CONFLICT', undefined, 409, getRequestId(req)));
+        return;
+      }
+      logger.error('Error editing inventory item:', error);
       res.status(500).json(errorResponse('Errore interno del server', 'INTERNAL_SERVER_ERROR', undefined, 500, getRequestId(req)));
     }
   }

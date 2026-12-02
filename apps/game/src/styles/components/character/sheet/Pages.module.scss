@@ -646,3 +646,27 @@
     display: none;
   }
 }
+
+/* Righe del master: una colonna in più per la correzione del valore */
+.growth.master li {
+  grid-template-columns: minmax(0, 1fr) 44px 62px 48px 98px 78px;
+
+  em {
+    grid-column: 4 / 6;
+  }
+}
+
+.corner {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 759px) {
+  .growth.master li {
+    grid-template-columns: minmax(0, 1fr) 44px 48px 96px 78px;
+  }
+
+  .growth.master li em {
+    grid-column: 3 / 5;
+  }
+}
