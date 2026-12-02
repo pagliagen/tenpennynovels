@@ -92,7 +92,12 @@
     },
     "@istanbuljs/load-nyc-config": {
       "js-yaml": "^3.15.1"
-    }
+    },
+    "minimatch@^9": "^11.0.10",
+    "minimatch@^10": "^11.0.10",
+    "glob@^10": "^14.0.7",
+    "glob@^13": "^14.0.7",
+    "ws@~8.21.0": "^8.23.1"
   },
   "engines": {
     "node": ">=24.18.0"
