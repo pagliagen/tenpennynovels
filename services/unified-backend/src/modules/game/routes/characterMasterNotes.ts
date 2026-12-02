@@ -30,5 +30,7 @@ const masterNotesWriteLimiter = rateLimit({
 
 router.get('/characters/:characterId/master-notes', masterNotesReadLimiter, AuthMiddleware.requireCharacterAuth, CharacterMasterNoteController.listNotes);
 router.post('/characters/:characterId/master-notes', masterNotesWriteLimiter, AuthMiddleware.requireCharacterAuth, CharacterMasterNoteController.createNote);
+router.patch('/characters/:characterId/master-notes/:noteId', masterNotesWriteLimiter, AuthMiddleware.requireCharacterAuth, CharacterMasterNoteController.updateNote);
+router.delete('/characters/:characterId/master-notes/:noteId', masterNotesWriteLimiter, AuthMiddleware.requireCharacterAuth, CharacterMasterNoteController.deleteNote);
 
 export default router;

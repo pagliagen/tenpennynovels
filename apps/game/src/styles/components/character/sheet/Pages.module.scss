@@ -223,6 +223,35 @@
   font-size: 14px;
 }
 
+.record {
+  margin: 10px 0;
+  padding: 13px 15px;
+  border: 1px solid #5b503a;
+  background: $sheet-card;
+
+  h3 {
+    margin: 0 0 4px;
+    color: #d4b481;
+    font-family: $sheet-body-font;
+    font-size: 18px;
+    font-weight: 400;
+    overflow-wrap: anywhere;
+  }
+
+  p {
+    margin: 6px 0 0;
+    font-size: 15px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+}
+
+.recordMeta {
+  color: #a8a99b;
+  font-size: 12px;
+}
+
 .itemActions {
   display: flex;
   justify-content: flex-end;

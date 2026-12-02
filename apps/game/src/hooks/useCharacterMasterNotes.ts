@@ -23,12 +23,21 @@ async function unwrap<T>(promise: Promise<{ data: T }>): Promise<T> {
   return result.data;
 }
 
+export type DamageType = 'physical' | 'mental';
+
+export type MasterNoteInput =
+  | { category: 'general'; title: string; noteDate: string; content: string }
+  | { category: 'damage'; damageType: DamageType; content: string };
+
 export interface MasterNote {
   _id: string;
   characterId: string;
   authorId: string;
   authorName: string;
   category: 'general' | 'damage';
+  title?: string;
+  noteDate?: string;
+  damageType?: DamageType;
   content: string;
   createdAt: string;
   updatedAt: string;
@@ -45,13 +54,25 @@ export function useMasterNotes(characterId: string | undefined, category?: 'gene
   });
 }
 
-export function useCreateMasterNote(characterId: string | undefined) {
+/** Crea (senza `noteId`) o modifica una nota */
+export function useSaveMasterNote(characterId: string | undefined) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (data: { content: string; category: 'general' | 'damage' }) =>
-      unwrap(api.post<{ data: { note: MasterNote } }>(`/game/characters/${characterId}/master-notes`, data)),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['character', characterId, 'master-notes'] });
-    }
+    mutationFn: ({ noteId, input }: { noteId?: string; input: MasterNoteInput }) => {
+      const base = `/game/characters/${characterId}/master-notes`;
+      return unwrap(noteId
+        ? api.patch<{ data: { note: MasterNote } }>(`${base}/${noteId}`, input)
+        : api.post<{ data: { note: MasterNote } }>(base, input));
+    },
+    // L'elenco è smontato mentre il form è aperto e l'app ha refetchOnMount: false
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['character', characterId, 'master-notes'], refetchType: 'all' })
+  });
+}
+
+export function useDeleteMasterNote(characterId: string | undefined) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (noteId: string) => unwrap(api.delete<{ data: { _id: string } }>(`/game/characters/${characterId}/master-notes/${noteId}`)),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['character', characterId, 'master-notes'] })
   });
 }

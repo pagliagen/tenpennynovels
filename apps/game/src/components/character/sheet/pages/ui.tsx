@@ -47,11 +47,12 @@ export function Button({ children, onClick, disabled, type = 'button', quiet, da
 }
 
 /** Azione irreversibile: il primo click chiede conferma, il secondo esegue */
-export function ConfirmButton({ label, confirmLabel = 'Confermi?', onConfirm, disabled }: {
+export function ConfirmButton({ label, confirmLabel = 'Confermi?', onConfirm, disabled, danger }: {
   label: string;
   confirmLabel?: string;
   onConfirm: () => void;
   disabled?: boolean;
+  danger?: boolean;
 }): JSX.Element {
   const [armed, setArmed] = useState(false);
   useEffect(() => {
@@ -63,6 +64,7 @@ export function ConfirmButton({ label, confirmLabel = 'Confermi?', onConfirm, di
   return (
     <Button
       quiet
+      danger={danger}
       disabled={disabled}
       onClick={() => {
         if (armed) onConfirm();
