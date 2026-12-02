@@ -15,7 +15,8 @@ interface PrivatePageProps {
 export function PrivatePage({ character, canEdit }: PrivatePageProps): JSX.Element {
   const reserved: Array<[string, string | number | undefined]> = [
     ['Età reale', character.age],
-    ['Data di nascita', character.birthDate ? new Date(character.birthDate).toLocaleDateString('it-IT') : undefined],
+    // Il modello la salva già come testo gg/mm/aaaa: new Date() non lo legge
+    ['Data di nascita', character.birthDate],
     ['Luogo di nascita', character.birthPlace],
     ['Stato civile', character.maritalStatus],
     ['Titolo di studio', character.educationTitle],
