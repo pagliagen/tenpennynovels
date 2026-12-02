@@ -298,6 +298,39 @@ export function Step1BasicInfo({ fieldVisibility }: Step1BasicInfoProps): JSX.El
             </div>
           </div>
 
+          {/* OCCHI + CAPELLI (stessa riga, pubblici in scheda) */}
+          <div className={styles.formRow}>
+            <div className={styles.formGroup}>
+              <label htmlFor="eyeColor" className={styles.label}>
+                OCCHI
+              </label>
+              <input
+                type="text"
+                id="eyeColor"
+                value={basicInfo.eyeColor}
+                onChange={(e) => handleChange('eyeColor', e.target.value)}
+                className={styles.input}
+                maxLength={50}
+                placeholder="es. Azzurri"
+              />
+            </div>
+
+            <div className={styles.formGroup}>
+              <label htmlFor="hairColor" className={styles.label}>
+                CAPELLI
+              </label>
+              <input
+                type="text"
+                id="hairColor"
+                value={basicInfo.hairColor}
+                onChange={(e) => handleChange('hairColor', e.target.value)}
+                className={styles.input}
+                maxLength={50}
+                placeholder="es. Castani"
+              />
+            </div>
+          </div>
+
           {/* SEGNI PARTICOLARI NON VISIBILI */}
           <div className={styles.formGroupFull}>
             <label htmlFor="hiddenMarks" className={styles.label}>
