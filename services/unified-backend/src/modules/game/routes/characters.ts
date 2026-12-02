@@ -46,7 +46,7 @@ router.get('/characters/my',
 
 router.get('/characters/public-list',
   charactersReadLimiter,
-  AuthMiddleware.requireUserAuth,
+  AuthMiddleware.requireCharacterAuth,
   requireGamePermission(GamePermissions.CHARACTER_READ_OTHERS_PUBLIC),
   CharacterController.getPublicCharactersList
 );

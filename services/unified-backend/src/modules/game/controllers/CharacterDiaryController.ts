@@ -5,14 +5,20 @@ import { CharacterDiaryEntry } from '@database/models/CharacterDiaryEntry';
 import { CharacterEncounterNote } from '@database/models/CharacterEncounterNote';
 import { GamingSession } from '@database/models/GamingSession';
 import { Chat } from '@core/chat/models/Chat';
+import { isValidObjectId } from '@shared/utils/validation';
 import { logger } from '../logger';
 import { successResponse, errorResponse, getRequestId } from '@shared/utils/apiResponse';
 
-async function resolveViewer(characterId: string, userId: string) {
-  const character = await Character.findById(characterId);
-  if (!character) return { character: null, isOwner: false, isMaster: false };
-  const isOwner = character.userId.toString() === userId;
-  return { character, isOwner, isMaster: false };
+/** Il diario lo scrivono il proprietario e il master */
+async function resolveWriter(characterId: string, req: Request) {
+  const character = isValidObjectId(characterId) ? await Character.findById(characterId) : null;
+  if (!character) return { character: null, canWrite: false };
+  const isOwner = character.userId.toString() === req.user!.userId;
+  const canWrite = isOwner || isSheetMaster(req.character);
+  if (canWrite && !isOwner) {
+    logger.info('Master writing on another character diary', { characterId, by: req.character?.characterId, method: req.method, path: req.path });
+  }
+  return { character, canWrite };
 }
 
 export class CharacterDiaryController {
@@ -47,21 +53,20 @@ export class CharacterDiaryController {
   static async createDiaryEntry(req: Request<{ characterId: string }>, res: Response): Promise<void> {
     try {
       const { characterId } = req.params;
-      const userId = req.user!.userId;
-      const { title, content, entryDate } = req.body || {};
+      const { title, content, entryDate, flag } = req.body || {};
 
       if (!title?.trim() || !content?.trim()) {
         res.status(400).json(errorResponse('Titolo e contenuto sono obbligatori', 'MISSING_FIELDS', undefined, 400, getRequestId(req)));
         return;
       }
 
-      const { character, isOwner } = await resolveViewer(characterId, userId);
+      const { character, canWrite } = await resolveWriter(characterId, req);
       if (!character) {
         res.status(404).json(errorResponse('Personaggio non trovato', 'CHARACTER_NOT_FOUND', undefined, 404, getRequestId(req)));
         return;
       }
-      if (!isOwner) {
-        res.status(403).json(errorResponse('Solo il proprietario può scrivere nel proprio diario', 'ACCESS_DENIED', undefined, 403, getRequestId(req)));
+      if (!canWrite) {
+        res.status(403).json(errorResponse('Accesso negato', 'ACCESS_DENIED', undefined, 403, getRequestId(req)));
         return;
       }
 
@@ -69,6 +74,7 @@ export class CharacterDiaryController {
         characterId,
         title: title.trim(),
         content: content.trim(),
+        flag: flag === true,
         entryDate: entryDate ? new Date(entryDate) : new Date()
       });
 
@@ -82,16 +88,15 @@ export class CharacterDiaryController {
   static async updateDiaryEntry(req: Request<{ characterId: string; entryId: string }>, res: Response): Promise<void> {
     try {
       const { characterId, entryId } = req.params;
-      const userId = req.user!.userId;
-      const { title, content, entryDate } = req.body || {};
+      const { title, content, entryDate, flag } = req.body || {};
 
-      const { character, isOwner } = await resolveViewer(characterId, userId);
+      const { character, canWrite } = await resolveWriter(characterId, req);
       if (!character) {
         res.status(404).json(errorResponse('Personaggio non trovato', 'CHARACTER_NOT_FOUND', undefined, 404, getRequestId(req)));
         return;
       }
-      if (!isOwner) {
-        res.status(403).json(errorResponse('Solo il proprietario può modificare il proprio diario', 'ACCESS_DENIED', undefined, 403, getRequestId(req)));
+      if (!canWrite) {
+        res.status(403).json(errorResponse('Accesso negato', 'ACCESS_DENIED', undefined, 403, getRequestId(req)));
         return;
       }
 
@@ -104,6 +109,7 @@ export class CharacterDiaryController {
       if (title !== undefined) entry.title = String(title).trim();
       if (content !== undefined) entry.content = String(content).trim();
       if (entryDate !== undefined) entry.entryDate = new Date(entryDate);
+      if (flag !== undefined) entry.flag = flag === true;
       await entry.save();
 
       res.json(successResponse({ entry }, undefined, getRequestId(req)));
@@ -116,14 +122,13 @@ export class CharacterDiaryController {
   static async deleteDiaryEntry(req: Request<{ characterId: string; entryId: string }>, res: Response): Promise<void> {
     try {
       const { characterId, entryId } = req.params;
-      const userId = req.user!.userId;
-      const { character, isOwner } = await resolveViewer(characterId, userId);
+      const { character, canWrite } = await resolveWriter(characterId, req);
       if (!character) {
         res.status(404).json(errorResponse('Personaggio non trovato', 'CHARACTER_NOT_FOUND', undefined, 404, getRequestId(req)));
         return;
       }
-      if (!isOwner) {
-        res.status(403).json(errorResponse('Solo il proprietario può eliminare voci dal proprio diario', 'ACCESS_DENIED', undefined, 403, getRequestId(req)));
+      if (!canWrite) {
+        res.status(403).json(errorResponse('Accesso negato', 'ACCESS_DENIED', undefined, 403, getRequestId(req)));
         return;
       }
       await CharacterDiaryEntry.deleteOne({ _id: entryId, characterId });
@@ -154,7 +159,14 @@ export class CharacterDiaryController {
         return;
       }
 
-      const encounters = await CharacterEncounterNote.find({ ownerCharacterId: characterId }).sort({ updatedAt: -1 }).lean();
+      const notes = await CharacterEncounterNote.find({ ownerCharacterId: characterId }).sort({ updatedAt: -1 }).lean();
+      const targetIds = notes.map((note: any) => note.targetCharacterId).filter(Boolean);
+      const targets = await Character.find({ _id: { $in: targetIds } }).select('avatar profileImage').lean();
+      const portraits = new Map(targets.map((t: any) => [t._id.toString(), t.avatar || t.profileImage]));
+      const encounters = notes.map((note: any) => ({
+        ...note,
+        targetAvatar: portraits.get(note.targetCharacterId?.toString())
+      }));
       res.json(successResponse({ encounters }, undefined, getRequestId(req)));
     } catch (error: unknown) {
       logger.error('Error listing encounters:', error);
@@ -165,7 +177,6 @@ export class CharacterDiaryController {
   static async createEncounter(req: Request<{ characterId: string }>, res: Response): Promise<void> {
     try {
       const { characterId } = req.params;
-      const userId = req.user!.userId;
       const { targetCharacterId, targetName, notes } = req.body || {};
 
       if (!targetName?.trim() || !notes?.trim()) {
@@ -173,19 +184,19 @@ export class CharacterDiaryController {
         return;
       }
 
-      const { character, isOwner } = await resolveViewer(characterId, userId);
+      const { character, canWrite } = await resolveWriter(characterId, req);
       if (!character) {
         res.status(404).json(errorResponse('Personaggio non trovato', 'CHARACTER_NOT_FOUND', undefined, 404, getRequestId(req)));
         return;
       }
-      if (!isOwner) {
-        res.status(403).json(errorResponse('Solo il proprietario può annotare i personaggi incontrati', 'ACCESS_DENIED', undefined, 403, getRequestId(req)));
+      if (!canWrite) {
+        res.status(403).json(errorResponse('Accesso negato', 'ACCESS_DENIED', undefined, 403, getRequestId(req)));
         return;
       }
 
       const encounter = await CharacterEncounterNote.create({
         ownerCharacterId: characterId,
-        targetCharacterId: targetCharacterId || undefined,
+        targetCharacterId: typeof targetCharacterId === 'string' && isValidObjectId(targetCharacterId) ? targetCharacterId : undefined,
         targetName: targetName.trim(),
         notes: notes.trim()
       });
@@ -200,16 +211,15 @@ export class CharacterDiaryController {
   static async updateEncounter(req: Request<{ characterId: string; encounterId: string }>, res: Response): Promise<void> {
     try {
       const { characterId, encounterId } = req.params;
-      const userId = req.user!.userId;
       const { notes, targetName } = req.body || {};
 
-      const { character, isOwner } = await resolveViewer(characterId, userId);
+      const { character, canWrite } = await resolveWriter(characterId, req);
       if (!character) {
         res.status(404).json(errorResponse('Personaggio non trovato', 'CHARACTER_NOT_FOUND', undefined, 404, getRequestId(req)));
         return;
       }
-      if (!isOwner) {
-        res.status(403).json(errorResponse('Solo il proprietario può modificare le note', 'ACCESS_DENIED', undefined, 403, getRequestId(req)));
+      if (!canWrite) {
+        res.status(403).json(errorResponse('Accesso negato', 'ACCESS_DENIED', undefined, 403, getRequestId(req)));
         return;
       }
 
@@ -232,14 +242,13 @@ export class CharacterDiaryController {
   static async deleteEncounter(req: Request<{ characterId: string; encounterId: string }>, res: Response): Promise<void> {
     try {
       const { characterId, encounterId } = req.params;
-      const userId = req.user!.userId;
-      const { character, isOwner } = await resolveViewer(characterId, userId);
+      const { character, canWrite } = await resolveWriter(characterId, req);
       if (!character) {
         res.status(404).json(errorResponse('Personaggio non trovato', 'CHARACTER_NOT_FOUND', undefined, 404, getRequestId(req)));
         return;
       }
-      if (!isOwner) {
-        res.status(403).json(errorResponse('Solo il proprietario può eliminare le note', 'ACCESS_DENIED', undefined, 403, getRequestId(req)));
+      if (!canWrite) {
+        res.status(403).json(errorResponse('Accesso negato', 'ACCESS_DENIED', undefined, 403, getRequestId(req)));
         return;
       }
       await CharacterEncounterNote.deleteOne({ _id: encounterId, ownerCharacterId: characterId });
@@ -279,10 +288,15 @@ export class CharacterDiaryController {
       })
         .sort({ sessionDate: -1 })
         .limit(50)
-        .select('title sessionType primaryLocation sessionDate startTime endTime status summary')
+        .select('title sessionType primaryLocation sessionDate startTime endTime status summary participants.characterName')
         .lean();
 
-      res.json(successResponse({ sessions }, undefined, getRequestId(req)));
+      res.json(successResponse({
+        sessions: sessions.map(({ participants, ...session }: any) => ({
+          ...session,
+          participants: (participants ?? []).map((p: any) => p.characterName)
+        }))
+      }, undefined, getRequestId(req)));
     } catch (error: unknown) {
       logger.error('Error listing character sessions:', error);
       res.status(500).json(errorResponse('Errore interno del server', 'INTERNAL_SERVER_ERROR', undefined, 500, getRequestId(req)));

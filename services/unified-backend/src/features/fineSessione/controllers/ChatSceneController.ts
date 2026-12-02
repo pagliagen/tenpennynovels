@@ -4,8 +4,25 @@ import { isSheetMaster } from '@core/character/sheet/access';
 import { logger } from '@modules/game/logger';
 import { successResponse, errorResponse, getRequestId } from '@shared/utils/apiResponse';
 import { isValidObjectId } from '@shared/utils/validation';
+import { ChatScene } from '../models/ChatScene';
 import { ChatSceneService } from '../services/ChatSceneService';
 import { SceneSummaryService } from '../services/SceneSummaryService';
+
+/** Aggiunge a ogni copia i nomi di chi ha giocato la scena */
+async function withParticipants(copies: any[]) {
+  const plain = copies.map((copy) => (typeof copy.toObject === 'function' ? copy.toObject() : copy));
+  const sources = await ChatScene.find({ _id: { $in: plain.map((c) => c.sourceSceneId).filter((id) => isValidObjectId(id)) } })
+    .select('participantCharacterIds')
+    .lean();
+  const ids = [...new Set(sources.flatMap((s: any) => s.participantCharacterIds as string[]))].filter((id) => isValidObjectId(id));
+  const characters = await Character.find({ _id: { $in: ids } }).select('name firstName surname').lean();
+  const names = new Map(characters.map((c: any) => [c._id.toString(), [c.firstName, c.surname].filter(Boolean).join(' ') || c.name]));
+  const bySource = new Map(sources.map((s: any) => [s._id.toString(), s.participantCharacterIds as string[]]));
+  return plain.map((copy) => ({
+    ...copy,
+    participants: (bySource.get(copy.sourceSceneId) ?? []).map((id) => names.get(id)).filter(Boolean)
+  }));
+}
 
 export class ChatSceneController {
   /**
@@ -35,7 +52,8 @@ export class ChatSceneController {
         return;
       }
 
-      const scenes = await ChatSceneService.getScenesForCharacter(characterId);
+      const copies = await ChatSceneService.getScenesForCharacter(characterId);
+      const scenes = await withParticipants(copies);
       res.json(successResponse({ scenes }, undefined, getRequestId(req)));
     } catch (error: unknown) {
       logger.error('Error listing chat scenes:', error);

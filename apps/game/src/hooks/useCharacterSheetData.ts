@@ -67,6 +67,7 @@ export interface SheetCapabilities {
   spendSkillPoints: boolean;
   editSkills: boolean;
   writeDiary: boolean;
+  editRoleSummary: boolean;
   manageInventory: boolean;
   editItems: boolean;
   writeMasterNotes: boolean;
@@ -100,6 +101,8 @@ export interface CharacterSheetData {
       _id: string;
       name: string;
       description?: string;
+      /** Solo proprietario e master */
+      contacts?: string;
     };
     /** Occupazione attuale, campo libero distinto dal riferimento a Occupation (Character.ts) */
     currentOccupation?: string;

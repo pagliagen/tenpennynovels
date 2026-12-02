@@ -34,6 +34,8 @@ export interface SheetCapabilities {
   spendSkillPoints: boolean;
   editSkills: boolean;
   writeDiary: boolean;
+  /** Titolo e riassunto delle role: riflessione privata, solo il proprietario */
+  editRoleSummary: boolean;
   manageInventory: boolean;
   editItems: boolean;
   writeMasterNotes: boolean;
@@ -78,6 +80,7 @@ export function sheetCapabilities(viewer: SheetViewer, targetStatus: string | un
     spendSkillPoints: insider,
     editSkills: isMaster,
     writeDiary: insider,
+    editRoleSummary: isOwner,
     manageInventory: insider,
     editItems: isMaster,
     writeMasterNotes: isMaster,

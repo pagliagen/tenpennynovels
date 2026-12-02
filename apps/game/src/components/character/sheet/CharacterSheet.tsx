@@ -9,11 +9,6 @@ import { useState } from 'react';
 
 import { EditAvatarAudioForm } from '@/components/character/forms/EditAvatarAudioForm';
 import { CharacterEditModal } from '@/components/character/modals/CharacterEditModal';
-import { AbilitaTab } from '@/components/character/tabs/AbilitaTab';
-import { DiarioTab } from '@/components/character/tabs/DiarioTab';
-import { InventarioTab } from '@/components/character/tabs/InventarioTab';
-import { NoteMasterTab } from '@/components/character/tabs/NoteMasterTab';
-import { StatisticheTab } from '@/components/character/tabs/StatisticheTab';
 import type { CharacterSheetData } from '@/hooks/useCharacterSheetData';
 import { useWindowManagerStore } from '@/store/windowManagerStore';
 import styles from '@/styles/components/character/sheet/CharacterSheet.module.scss';
@@ -21,7 +16,11 @@ import styles from '@/styles/components/character/sheet/CharacterSheet.module.sc
 import { AnagraphicCover } from './AnagraphicCover';
 import { FeatherIcon, PencilIcon } from './icons';
 import { BackgroundPage } from './pages/BackgroundPage';
+import { DiaryPage } from './pages/DiaryPage';
+import { InventoryPage } from './pages/InventoryPage';
+import { NotesPage } from './pages/NotesPage';
 import { PrivatePage } from './pages/PrivatePage';
+import { SkillsPage } from './pages/SkillsPage';
 import { SHEET_CANVAS, SHEET_CROP } from './sheetGeometry';
 import { SheetPlayer } from './SheetPlayer';
 import { useSheetWindow } from './SheetWindowContext';
@@ -64,35 +63,22 @@ export function CharacterSheet({ data }: { data: CharacterSheetData }): JSX.Elem
       prefilledRecipientName: character.name
     });
 
-  const tabProps = {
-    character,
-    permissions: data.permissions,
-    visibleSkills: data.visibleSkills,
-    visibleEquipment: data.visibleEquipment
-  };
-
   const renderPage = () => {
     // L'estraneo non ha pagine riservate, qualunque sia lo stato locale
-    if (!capabilities.viewPrivate) {
-      return page === 'inventory' ? (
-        <p className={styles.notice}>L’inventario di questo personaggio è riservato.</p>
-      ) : (
-        <BackgroundPage character={character} />
-      );
-    }
+    if (page === 'inventory') return <InventoryPage character={character} capabilities={capabilities} />;
+    const background = <BackgroundPage character={character} canEdit={capabilities.editPublicBackground} />;
+    if (!capabilities.viewPrivate) return background;
     switch (page) {
       case 'private':
         return <PrivatePage character={character} canEdit={capabilities.editPrivateBackground} />;
       case 'diary':
-        return <div className={styles.legacyPage}><DiarioTab {...tabProps} /></div>;
+        return <DiaryPage character={character} capabilities={capabilities} />;
       case 'skills':
-        return <div className={styles.legacyPage}><StatisticheTab {...tabProps} /><AbilitaTab {...tabProps} /></div>;
-      case 'inventory':
-        return <div className={styles.legacyPage}><InventarioTab {...tabProps} /></div>;
+        return <SkillsPage character={character} capabilities={capabilities} />;
       case 'notes':
-        return <div className={styles.legacyPage}><NoteMasterTab {...tabProps} /></div>;
+        return <NotesPage characterId={character._id} canWrite={capabilities.writeMasterNotes} />;
       default:
-        return <BackgroundPage character={character} />;
+        return background;
     }
   };
 

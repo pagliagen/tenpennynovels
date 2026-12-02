@@ -75,6 +75,8 @@ describe('sheetCapabilities', () => {
     const caps = sheetCapabilities(master, 'approved');
     assert.equal(caps.editAnagraphic && caps.editPrivateBackground && caps.writeMasterNotes && caps.editItems, true);
     assert.equal(caps.editMusic, false);
+    assert.equal(caps.editRoleSummary, false);
+    assert.equal(sheetCapabilities(owner, 'approved').editRoleSummary, true);
     assert.equal(caps.giveItem, false);
   });
 

@@ -125,7 +125,7 @@ export class CharacterController {
 
       // Get all characters that are not deleted (include all users' characters)
       const characters = await Character.find({})
-      .select('_id name surname avatar status userId lastActive')
+      .select('_id name surname avatar playerStatus userId lastActive')
       .sort({ name: 1 })
       .limit(200);
 
@@ -789,7 +789,7 @@ export class CharacterController {
 
       // Filter updates based on character status
       let filteredUpdates = updates;
-      const limitedEditableFields = ['avatar', 'profileImage', 'prestavolto', 'audioTheme'];
+      const limitedEditableFields = ['avatar', 'profileImage', 'prestavolto', 'audioTheme', 'publicDescription'];
       // Il master può sempre correggere info anagrafiche e background anche a personaggio approvato
       // (skill/stats restano fuori: passano dal flusso dedicato di spesa px, vedi SkillController).
       const masterEditableFields = [

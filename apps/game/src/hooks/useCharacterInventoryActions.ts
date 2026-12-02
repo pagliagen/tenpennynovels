@@ -36,13 +36,13 @@ export interface InventoryItemView {
   isVisible: boolean;
 }
 
-export function useCharacterInventory(characterId: string | undefined) {
+export function useCharacterInventory(characterId: string | undefined, enabled = true) {
   return useQuery({
     queryKey: ['character', characterId, 'inventory'],
     queryFn: () => unwrap(api.get<{ data: { equipped: InventoryItemView[]; unequipped: InventoryItemView[] } }>(
       `/game/characters/${characterId}/inventory`
     )),
-    enabled: !!characterId
+    enabled: enabled && !!characterId
   });
 }
 
@@ -57,8 +57,8 @@ function useInvalidateInventory(characterId: string | undefined) {
 export function useSetEquipped(characterId: string | undefined) {
   const invalidate = useInvalidateInventory(characterId);
   return useMutation({
-    mutationFn: async ({ inventoryItemId, equip }: { inventoryItemId: string; equip: boolean }) =>
-      api.patch(`/game/characters/${characterId}/inventory/${inventoryItemId}/equip`, { equip }),
+    mutationFn: async ({ inventoryItemId, equip, quantity }: { inventoryItemId: string; equip: boolean; quantity?: number }) =>
+      api.patch(`/game/characters/${characterId}/inventory/${inventoryItemId}/equip`, { equip, quantity }),
     onSuccess: invalidate
   });
 }
