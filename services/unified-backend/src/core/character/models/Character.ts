@@ -1,5 +1,6 @@
 import mongoose, { Schema, model, Document } from 'mongoose';
 // Use relative import instead of alias to fix seed script compatibility
+import { usesSimplifiedSave } from '../utils/simplifiedSave';
 import { calculateAllDerivedStats, getCharacterCreationConfig, type CharacterStats, type DerivedStats } from '../../../shared/services/CharacterCreationConfigService';
 import { escapeRegex } from '@shared/utils/validation';
 import { softDeletePlugin, SoftDeleteMethods } from '@database/plugins/softDeletePlugin';
@@ -870,16 +871,21 @@ CharacterSchema.pre('save', async function(this: ICharacter) {
     throw new Error('PG principale cannot have referentCharacterId (only PNG/Master can reference a player character)');
   }
 
-  // Validation 3: Simplified schema for PNG and PG Master - skip full validation
-  if (this.characterType === 'png' || this.characterType === 'pg_master') {
+  // Validation 3: Simplified schema for PNG and approved PG Master - skip full validation
+  if (usesSimplifiedSave({
+    characterType: this.characterType,
+    playerStatus: this.playerStatus,
+    isNew: this.isNew,
+    statusModified: this.isModified('playerStatus')
+  })) {
     // PNG/Master require only: name
     if (!this.name || this.name.trim().length < 2) {
       throw new Error('Character name required (min 2 chars)');
     }
 
-    // Clear unnecessary fields for PNG/Master
+    // Niente azzeramento dell'occupazione: un master approvato dopo il wizard
+    // la perdeva al primo salvataggio.
     this.skills = this.skills || {};
-    this.occupation = undefined;
 
     // Skip full stats validation for PNG/Master - they don't need complete stats
     return; // Exit early - no need to calculate derived stats for PNG/Master
