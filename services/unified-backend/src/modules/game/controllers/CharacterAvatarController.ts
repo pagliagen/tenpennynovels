@@ -1,7 +1,7 @@
 import { NextFunction, Request, Response } from 'express';
 import multer from 'multer';
 import { Character } from '@core/character/models/Character';
-import { isSheetMaster } from '@core/character/sheet/access';
+import { resolveSheetViewer, sheetCapabilities } from '@core/character/sheet/access';
 import { imageFieldsForSlot } from '@core/character/sheet/imageSlots';
 import { CDNService } from '../../admin/services/CDNService';
 import { logger } from '../logger';
@@ -45,34 +45,22 @@ export function singleImage(req: Request, res: Response, next: NextFunction): vo
  */
 export class CharacterAvatarController {
   static async uploadAvatar(req: Request<{ characterId: string }>, res: Response): Promise<void> {
+    const reject = (status: number, message: string, code: string): void => {
+      res.status(status).json(errorResponse(message, code, undefined, status, getRequestId(req)));
+    };
+
     try {
       const { characterId } = req.params;
-      const userId = req.user!.userId;
       const file = req.file;
-
-      if (!file) {
-        res.status(400).json(errorResponse('Nessun file fornito', 'NO_FILE', undefined, 400, getRequestId(req)));
-        return;
-      }
-
       const fields = imageFieldsForSlot(req.query.slot);
-      if (!fields) {
-        res.status(400).json(errorResponse('Tipo di immagine non valido', 'VALIDATION_ERROR', undefined, 400, getRequestId(req)));
-        return;
-      }
+      if (!file) return reject(400, 'Nessun file fornito', 'NO_FILE');
+      if (!fields) return reject(400, 'Tipo di immagine non valido', 'VALIDATION_ERROR');
 
       const character = await Character.findById(characterId);
-      if (!character) {
-        res.status(404).json(errorResponse('Personaggio non trovato', 'CHARACTER_NOT_FOUND', undefined, 404, getRequestId(req)));
-        return;
-      }
+      if (!character) return reject(404, 'Personaggio non trovato', 'CHARACTER_NOT_FOUND');
 
-      const isOwner = character.userId.toString() === userId;
-      const isMaster = isSheetMaster(req.character);
-      if (!isOwner && !isMaster) {
-        res.status(403).json(errorResponse('Accesso negato', 'ACCESS_DENIED', undefined, 403, getRequestId(req)));
-        return;
-      }
+      const viewer = resolveSheetViewer(character.userId, req.user!.userId, req.character);
+      if (!sheetCapabilities(viewer, character.playerStatus).editImages) return reject(403, 'Accesso negato', 'ACCESS_DENIED');
 
       const result = await CDNService.processAndUpload(file, 'characters', characterId);
 
