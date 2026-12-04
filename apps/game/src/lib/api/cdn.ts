@@ -12,8 +12,8 @@ export interface CDNUploadResponse {
   size: number;
 }
 
-/** Solo `characters`: quale immagine aggiornare (senza, il backend le aggiorna entrambe) */
-export type CharacterImageSlot = 'avatar' | 'profileImage';
+/** Obbligatorio per `characters`: cosa aggiorna l'upload (`png` = solo il file, per i PNG fittizi) */
+export type CharacterImageSlot = 'avatar' | 'profileImage' | 'png';
 
 export const cdnApi = {
   /**

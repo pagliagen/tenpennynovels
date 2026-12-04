@@ -2,6 +2,7 @@ import { NextFunction, Request, Response } from 'express';
 import multer from 'multer';
 import { Character } from '@core/character/models/Character';
 import { isSheetMaster } from '@core/character/sheet/access';
+import { imageFieldsForSlot } from '@core/character/sheet/imageSlots';
 import { CDNService } from '../../admin/services/CDNService';
 import { logger } from '../logger';
 import { successResponse, errorResponse, getRequestId } from '@shared/utils/apiResponse';
@@ -10,9 +11,6 @@ import { successResponse, errorResponse, getRequestId } from '@shared/utils/apiR
 // molto grande può esaurire la memoria del processo (typescript:S5693).
 // 10MB come CDNController — un avatar/ritratto reale non lo supera mai.
 const MAX_AVATAR_SIZE = 10 * 1024 * 1024;
-
-/** `avatar` = miniatura (anagrafica, chat, presenti); `profileImage` = ritratto grande della scheda */
-const IMAGE_SLOTS = ['avatar', 'profileImage'] as const;
 
 export const uploadAvatar = multer({
   storage: multer.memoryStorage(),
@@ -39,8 +37,8 @@ export function singleImage(req: Request, res: Response, next: NextFunction): vo
 }
 
 /**
- * Upload avatar o immagine profilo dalla scheda personaggio (owner o master),
- * scelti con `?slot=`; senza slot la foto va in entrambi.
+ * Upload immagini del personaggio (owner o master); `?slot=` decide cosa si
+ * aggiorna, vedi `imageSlots.ts`.
  * Riusa CDNService (stesso storage del pannello gestione, type "characters"),
  * ma con auth di gioco invece del gate admin — un giocatore normale non ha
  * accesso a /admin/cdn/upload, che richiede permessi da staff.
@@ -57,9 +55,8 @@ export class CharacterAvatarController {
         return;
       }
 
-      const requested = req.query.slot;
-      const slot = IMAGE_SLOTS.find((name) => name === requested);
-      if (requested !== undefined && !slot) {
+      const fields = imageFieldsForSlot(req.query.slot);
+      if (!fields) {
         res.status(400).json(errorResponse('Tipo di immagine non valido', 'VALIDATION_ERROR', undefined, 400, getRequestId(req)));
         return;
       }
@@ -79,10 +76,12 @@ export class CharacterAvatarController {
 
       const result = await CDNService.processAndUpload(file, 'characters', characterId);
 
-      for (const field of slot ? [slot] : IMAGE_SLOTS) character[field] = result.url;
-      await character.save();
+      if (fields.length > 0) {
+        for (const field of fields) character[field] = result.url;
+        await character.save();
+      }
 
-      logger.info('Character image uploaded', { characterId, slot: slot ?? 'both', url: result.url, size: result.size });
+      logger.info('Character image uploaded', { characterId, slot: req.query.slot, url: result.url, size: result.size });
 
       res.status(201).json(successResponse(result, 'Immagine caricata con successo', getRequestId(req)));
     } catch (error: unknown) {
