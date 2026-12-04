@@ -135,7 +135,7 @@ export function CharacterSheet({ data }: { data: CharacterSheetData }): JSX.Elem
       <div className={styles.portrait}>
         <img src={character.profileImage || character.avatar || '/images/sidebar/miniavatar_default.png'} alt={`Ritratto di ${fullName}`} />
         {capabilities.editImages && (
-          <button type="button" className={styles.portraitEdit} onClick={() => setEditing(true)} aria-label="Modifica immagine" title="Modifica immagine">
+          <button type="button" className={styles.portraitEdit} onClick={() => setEditing(true)} aria-label="Modifica immagini" title="Modifica immagini">
             <PencilIcon />
           </button>
         )}
@@ -187,7 +187,7 @@ export function CharacterSheet({ data }: { data: CharacterSheetData }): JSX.Elem
         onClose={() => setAnagraphicShown(false)}
       />
 
-      <CharacterEditModal title="Ritratto e musica" isOpen={editing} onClose={() => setEditing(false)}>
+      <CharacterEditModal title="Immagini e musica" isOpen={editing} onClose={() => setEditing(false)}>
         <EditAvatarAudioForm
           characterId={character._id}
           character={character}

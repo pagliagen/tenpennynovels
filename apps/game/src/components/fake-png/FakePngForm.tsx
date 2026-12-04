@@ -71,6 +71,7 @@ export function FakePngForm({
           value={avatar}
           onChange={setAvatar}
           entityType="characters"
+          slot="png"
           entityId={characterId}
           placeholder="Trascina un'immagine qui oppure clicca per selezionare"
         />

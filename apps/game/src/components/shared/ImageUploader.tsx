@@ -1,7 +1,7 @@
 import classNames from 'classnames';
 import React, { useState, useCallback, useRef, type CSSProperties } from 'react';
 
-import { uploadImage, deleteImage } from '@/lib/api/cdn';
+import { uploadImage, deleteImage, type CharacterImageSlot } from '@/lib/api/cdn';
 import styles from '@/styles/components/ImageUploader.module.scss';
 
 import { ImageCropModal } from './ImageCropModal';
@@ -16,6 +16,9 @@ interface ImageUploaderProps {
   placeholder?: string;
   helpText?: string;
   enableCrop?: boolean;
+  slot?: CharacterImageSlot;
+  /** false quando l'upload salva subito lato server e la rimozione non verrebbe salvata */
+  allowRemove?: boolean;
 }
 
 const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
@@ -30,6 +33,8 @@ export function ImageUploader({
   placeholder = 'Trascina un\'immagine qui oppure clicca per selezionare',
   helpText,
   enableCrop = false,
+  slot,
+  allowRemove = true,
 }: ImageUploaderProps): React.ReactElement {
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -76,7 +81,7 @@ export function ImageUploader({
     setProgress(0);
 
     try {
-      const result = await uploadImage(file, entityType, entityId, setProgress);
+      const result = await uploadImage(file, entityType, entityId, setProgress, slot);
       onChange(result.url);
       setPreviewError(false);
     } catch (err: any) {
@@ -85,7 +90,7 @@ export function ImageUploader({
       setUploading(false);
       setProgress(0);
     }
-  }, [entityType, entityId, onChange, validateFile, enableCrop]);
+  }, [entityType, entityId, onChange, validateFile, enableCrop, slot]);
 
   const handleCropConfirm = useCallback(async (croppedBlob: Blob) => {
     setShowCropModal(false);
@@ -99,7 +104,7 @@ export function ImageUploader({
     setProgress(0);
 
     try {
-      const result = await uploadImage(croppedFile, entityType, entityId!, setProgress);
+      const result = await uploadImage(croppedFile, entityType, entityId!, setProgress, slot);
       onChange(result.url);
       setPreviewError(false);
     } catch (err: any) {
@@ -108,7 +113,7 @@ export function ImageUploader({
       setUploading(false);
       setProgress(0);
     }
-  }, [entityType, entityId, onChange]);
+  }, [entityType, entityId, onChange, slot]);
 
   const handleCropCancel = useCallback(() => {
     setShowCropModal(false);
@@ -183,9 +188,11 @@ export function ImageUploader({
             <button type="button" className={styles.changeBtn} onClick={handleClick}>
               Cambia
             </button>
-            <button type="button" className={styles.removeBtn} onClick={handleRemove}>
-              Rimuovi
-            </button>
+            {allowRemove && (
+              <button type="button" className={styles.removeBtn} onClick={handleRemove}>
+                Rimuovi
+              </button>
+            )}
           </div>
         </div>
       ) : (

@@ -104,7 +104,7 @@ export interface WindowState {
  */
 export const DEFAULT_SIZES: Record<WindowType, { width: number; height: number }> = {
   // La scheda personaggio si adatta al viewport, vedi sheetGeometry.ts
-  characterSheet: { width: 1170, height: 688 },
+  characterSheet: { width: 1016, height: 584 },
   messageOnGame: { width: 1000, height: 600 },
   messageOffGame: { width: 1000, height: 600 },
   utility: { width: 800, height: 600 }, // Default for utilities

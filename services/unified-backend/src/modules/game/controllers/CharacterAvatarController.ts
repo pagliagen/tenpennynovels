@@ -1,7 +1,8 @@
 import { NextFunction, Request, Response } from 'express';
 import multer from 'multer';
 import { Character } from '@core/character/models/Character';
-import { isSheetMaster } from '@core/character/sheet/access';
+import { resolveSheetViewer, sheetCapabilities } from '@core/character/sheet/access';
+import { imageFieldsForSlot } from '@core/character/sheet/imageSlots';
 import { CDNService } from '../../admin/services/CDNService';
 import { logger } from '../logger';
 import { successResponse, errorResponse, getRequestId } from '@shared/utils/apiResponse';
@@ -36,47 +37,41 @@ export function singleImage(req: Request, res: Response, next: NextFunction): vo
 }
 
 /**
- * Upload avatar/ritratto dalla scheda personaggio (owner o master).
+ * Upload immagini del personaggio (owner o master); `?slot=` decide cosa si
+ * aggiorna, vedi `imageSlots.ts`.
  * Riusa CDNService (stesso storage del pannello gestione, type "characters"),
  * ma con auth di gioco invece del gate admin — un giocatore normale non ha
  * accesso a /admin/cdn/upload, che richiede permessi da staff.
  */
 export class CharacterAvatarController {
   static async uploadAvatar(req: Request<{ characterId: string }>, res: Response): Promise<void> {
+    const reject = (status: number, message: string, code: string): void => {
+      res.status(status).json(errorResponse(message, code, undefined, status, getRequestId(req)));
+    };
+
     try {
       const { characterId } = req.params;
-      const userId = req.user!.userId;
       const file = req.file;
-
-      if (!file) {
-        res.status(400).json(errorResponse('Nessun file fornito', 'NO_FILE', undefined, 400, getRequestId(req)));
-        return;
-      }
+      const fields = imageFieldsForSlot(req.query.slot);
+      if (!file) return reject(400, 'Nessun file fornito', 'NO_FILE');
+      if (!fields) return reject(400, 'Tipo di immagine non valido', 'VALIDATION_ERROR');
 
       const character = await Character.findById(characterId);
-      if (!character) {
-        res.status(404).json(errorResponse('Personaggio non trovato', 'CHARACTER_NOT_FOUND', undefined, 404, getRequestId(req)));
-        return;
-      }
+      if (!character) return reject(404, 'Personaggio non trovato', 'CHARACTER_NOT_FOUND');
 
-      const isOwner = character.userId.toString() === userId;
-      const isMaster = isSheetMaster(req.character);
-      if (!isOwner && !isMaster) {
-        res.status(403).json(errorResponse('Accesso negato', 'ACCESS_DENIED', undefined, 403, getRequestId(req)));
-        return;
-      }
+      const viewer = resolveSheetViewer(character.userId, req.user!.userId, req.character);
+      if (!sheetCapabilities(viewer, character.playerStatus).editImages) return reject(403, 'Accesso negato', 'ACCESS_DENIED');
 
       const result = await CDNService.processAndUpload(file, 'characters', characterId);
 
-      // avatar (chat/liste location) e profileImage (scheda) restano allineati:
-      // un solo upload aggiorna il ritratto ovunque compaia il personaggio.
-      character.avatar = result.url;
-      character.profileImage = result.url;
-      await character.save();
+      if (fields.length > 0) {
+        for (const field of fields) character[field] = result.url;
+        await character.save();
+      }
 
-      logger.info('Character avatar uploaded', { characterId, url: result.url, size: result.size });
+      logger.info('Character image uploaded', { characterId, slot: req.query.slot, url: result.url, size: result.size });
 
-      res.status(201).json(successResponse(result, 'Avatar caricato con successo', getRequestId(req)));
+      res.status(201).json(successResponse(result, 'Immagine caricata con successo', getRequestId(req)));
     } catch (error: unknown) {
       logger.error('Error uploading character avatar:', error);
       const message = error instanceof Error ? error.message : 'Errore durante il caricamento';
