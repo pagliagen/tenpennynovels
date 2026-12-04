@@ -1,15 +1,14 @@
 /**
  * Edit Avatar/Audio Form
  *
- * Modifica scheda accessibile dall'header della finestra (owner/master),
- * per ora limitata ai due soli campi editabili anche a personaggio approvato:
- * avatar (ritratto, upload su CDN) e audioTheme (link YouTube riprodotto
- * quando la scheda è in primo piano). Gli altri campi restano bloccati.
+ * Modifica scheda accessibile dall'header della finestra (owner/master):
+ * avatar (miniatura: anagrafica, chat, presenti), immagine profilo (ritratto
+ * grande della scheda) e audioTheme (link YouTube riprodotto quando la scheda
+ * è in primo piano). Gli altri campi restano bloccati.
  *
- * L'avatar si salva subito al momento dell'upload (l'endpoint dedicato
- * POST /game/characters/:id/avatar scrive avatar+profileImage lato server):
- * non serve passare dal bottone "Salva Modifiche", a differenza del link
- * musica che resta un campo testo esplicito.
+ * Le due immagini si salvano subito al momento dell'upload (POST
+ * /game/characters/:id/avatar?slot=…): non serve passare dal bottone "Salva",
+ * a differenza del link musica che resta un campo testo esplicito.
  *
  * @module components/character/forms/EditAvatarAudioForm
  * @since 2.0.0
@@ -45,13 +44,13 @@ export function EditAvatarAudioForm({
   const queryClient = useQueryClient();
 
   const [avatar, setAvatar] = useState(character.avatar || '');
+  const [profileImage, setProfileImage] = useState(character.profileImage || '');
   const [audioTheme, setAudioTheme] = useState(character.audioTheme || '');
 
-  const handleAvatarChange = (url: string) => {
-    setAvatar(url);
-    // L'upload ha già salvato avatar+profileImage lato server: qui aggiorniamo
-    // solo la cache locale così il resto della scheda (ritratto a sinistra) si
-    // allinea subito, senza aspettare "Salva Modifiche".
+  // L'upload ha già salvato l'immagine lato server: qui si aggiorna l'anteprima
+  // e si rilegge la scheda, senza aspettare il salvataggio della musica.
+  const handleUploaded = (setImage: (url: string) => void) => (url: string) => {
+    setImage(url);
     queryClient.invalidateQueries({ queryKey: ['character-sheet', characterId] });
   };
 
@@ -80,11 +79,29 @@ export function EditAvatarAudioForm({
         </label>
         <ImageUploader
           value={avatar}
-          onChange={handleAvatarChange}
+          onChange={handleUploaded(setAvatar)}
           entityType="characters"
           entityId={characterId}
+          slot="avatar"
+          allowRemove={false}
           placeholder="Trascina un'immagine qui oppure clicca per selezionare"
-          helpText="Aggiorna subito il ritratto della scheda e l'avatar in chat/location."
+          helpText="La miniatura: schedina anagrafica, chat e presenti."
+        />
+      </div>
+
+      <div className={styles.formGroup}>
+        <label className={styles.label}>
+          Immagine profilo
+        </label>
+        <ImageUploader
+          value={profileImage}
+          onChange={handleUploaded(setProfileImage)}
+          entityType="characters"
+          entityId={characterId}
+          slot="profileImage"
+          allowRemove={false}
+          placeholder="Trascina un'immagine qui oppure clicca per selezionare"
+          helpText="Il ritratto grande della scheda. Formato 340×455, meglio 680×910."
         />
       </div>
 

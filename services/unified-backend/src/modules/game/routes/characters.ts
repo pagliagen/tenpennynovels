@@ -121,7 +121,7 @@ router.put('/characters/:characterId/prestavolto',
 
 /**
  * @route POST /characters/:characterId/avatar
- * @desc Upload ritratto (avatar + profileImage) via CDN, owner o master
+ * @desc Upload immagine via CDN (?slot=avatar|profileImage, senza = entrambi), owner o master
  * @access Private (owner o master)
  */
 router.post('/characters/:characterId/avatar',

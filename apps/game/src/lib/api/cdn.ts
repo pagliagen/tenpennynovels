@@ -12,6 +12,9 @@ export interface CDNUploadResponse {
   size: number;
 }
 
+/** Solo `characters`: quale immagine aggiornare (senza, il backend le aggiorna entrambe) */
+export type CharacterImageSlot = 'avatar' | 'profileImage';
+
 export const cdnApi = {
   /**
    * Upload image to CDN.
@@ -26,13 +29,14 @@ export const cdnApi = {
     file: File,
     type: 'locations' | 'items' | 'characters' | 'occupations',
     entityId: string,
-    onProgress?: (progress: number) => void
+    onProgress?: (progress: number) => void,
+    slot?: CharacterImageSlot
   ): Promise<CDNUploadResponse> => {
     const formData = new FormData();
     formData.append('file', file);
 
     const url = type === 'characters'
-      ? `/game/characters/${entityId}/avatar`
+      ? `/game/characters/${entityId}/avatar${slot ? `?slot=${slot}` : ''}`
       : '/admin/cdn/upload';
 
     if (type !== 'characters') {
@@ -66,9 +70,10 @@ export const uploadImage = async (
   file: File,
   type: 'locations' | 'items' | 'characters' | 'occupations',
   entityId: string,
-  onProgress?: (progress: number) => void
+  onProgress?: (progress: number) => void,
+  slot?: CharacterImageSlot
 ): Promise<CDNUploadResponse> => {
-  return cdnApi.upload(file, type, entityId, onProgress);
+  return cdnApi.upload(file, type, entityId, onProgress, slot);
 };
 
 export const deleteImage = async (

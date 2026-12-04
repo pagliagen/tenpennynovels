@@ -11,6 +11,9 @@ import { successResponse, errorResponse, getRequestId } from '@shared/utils/apiR
 // 10MB come CDNController — un avatar/ritratto reale non lo supera mai.
 const MAX_AVATAR_SIZE = 10 * 1024 * 1024;
 
+/** `avatar` = miniatura (anagrafica, chat, presenti); `profileImage` = ritratto grande della scheda */
+const IMAGE_SLOTS = ['avatar', 'profileImage'] as const;
+
 export const uploadAvatar = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: MAX_AVATAR_SIZE },
@@ -36,7 +39,8 @@ export function singleImage(req: Request, res: Response, next: NextFunction): vo
 }
 
 /**
- * Upload avatar/ritratto dalla scheda personaggio (owner o master).
+ * Upload avatar o immagine profilo dalla scheda personaggio (owner o master),
+ * scelti con `?slot=`; senza slot la foto va in entrambi.
  * Riusa CDNService (stesso storage del pannello gestione, type "characters"),
  * ma con auth di gioco invece del gate admin — un giocatore normale non ha
  * accesso a /admin/cdn/upload, che richiede permessi da staff.
@@ -50,6 +54,13 @@ export class CharacterAvatarController {
 
       if (!file) {
         res.status(400).json(errorResponse('Nessun file fornito', 'NO_FILE', undefined, 400, getRequestId(req)));
+        return;
+      }
+
+      const requested = req.query.slot;
+      const slot = IMAGE_SLOTS.find((name) => name === requested);
+      if (requested !== undefined && !slot) {
+        res.status(400).json(errorResponse('Tipo di immagine non valido', 'VALIDATION_ERROR', undefined, 400, getRequestId(req)));
         return;
       }
 
@@ -68,15 +79,12 @@ export class CharacterAvatarController {
 
       const result = await CDNService.processAndUpload(file, 'characters', characterId);
 
-      // avatar (chat/liste location) e profileImage (scheda) restano allineati:
-      // un solo upload aggiorna il ritratto ovunque compaia il personaggio.
-      character.avatar = result.url;
-      character.profileImage = result.url;
+      for (const field of slot ? [slot] : IMAGE_SLOTS) character[field] = result.url;
       await character.save();
 
-      logger.info('Character avatar uploaded', { characterId, url: result.url, size: result.size });
+      logger.info('Character image uploaded', { characterId, slot: slot ?? 'both', url: result.url, size: result.size });
 
-      res.status(201).json(successResponse(result, 'Avatar caricato con successo', getRequestId(req)));
+      res.status(201).json(successResponse(result, 'Immagine caricata con successo', getRequestId(req)));
     } catch (error: unknown) {
       logger.error('Error uploading character avatar:', error);
       const message = error instanceof Error ? error.message : 'Errore durante il caricamento';
