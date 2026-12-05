@@ -46,9 +46,11 @@ $paper-height: 707px;
   }
 }
 
-/* Il foglio ha il timbro già stampato: quello separato serve solo su mobile */
 .seal {
-  display: none;
+  position: absolute;
+  left: 265px;
+  top: 299px;
+  width: 159px;
 }
 
 .mini {
@@ -206,8 +208,7 @@ $paper-height: 707px;
     background: $sheet-paper;
 
     .seal {
-      display: block;
-      position: absolute;
+      left: auto;
       right: 16px;
       top: 56px;
       width: 88px;

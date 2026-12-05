@@ -25,6 +25,7 @@ function formatDate(value?: string): string {
 
 export function AnagraphicCover({ character, shown, canEditImages, onEditAvatar, onEdit, onClose }: AnagraphicCoverProps): JSX.Element {
   const fullName = displayName(character);
+  const approved = character.playerStatus === 'approved';
   const fields: Array<[string, string | number | undefined]> = [
     ['Nome', fullName],
     ['Età apparente', character.apparentAge],
@@ -38,9 +39,11 @@ export function AnagraphicCover({ character, shown, canEditImages, onEditAvatar,
   return (
     <div className={classNames(styles.layer, shown && styles.shown)} aria-hidden={!shown}>
       <div className={styles.paper}>
-        {character.playerStatus === 'approved' && (
-          <img className={styles.seal} src="/images/character-sheet/seal-approved.png" alt="Timbro di approvazione" />
-        )}
+        <img
+          className={styles.seal}
+          src={`/images/character-sheet/${approved ? 'seal-approved' : 'seal-not-approved'}.png`}
+          alt={approved ? 'Timbro di approvazione' : 'Personaggio non ancora approvato'}
+        />
 
         <div className={styles.mini}>
           <img src={character.avatar || '/images/sidebar/miniavatar_default.png'} alt="" />
