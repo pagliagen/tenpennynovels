@@ -85,6 +85,6 @@
     "csv-parser": "^3.2.1",
     "dotenv": "^17.4.2",
     "husky": "^9.1.7",
-    "mongoose": "^9.12.1"
+    "mongoose": "^9.12.2"
   }
 }
