@@ -11,6 +11,7 @@
 
 import { GetStaticPaths, GetStaticProps } from 'next';
 import { useRouter } from 'next/router';
+import { PHASE_PRODUCTION_BUILD } from 'next/constants';
 
 import { DocumentDetail } from '@/components/documents/DocumentDetail';
 import { DocumentHeader } from '@/components/documents/DocumentHeader';
@@ -18,6 +19,7 @@ import { SEO } from '@/components/SEO';
 import { ErrorMessage } from '@/components/ui/ErrorMessage';
 import { API_CONFIG } from '@/constants/config';
 import { documentsApi } from '@/lib/api/documents';
+import { loadStaticDetail } from '@/lib/loadStaticDetail';
 import { logger } from '@/lib/logger';
 import styles from '@/styles/components/documents/MainContent.module.scss';
 import type { DocumentDetail as DocumentDetailType } from '@/types/document';
@@ -134,26 +136,9 @@ export const getStaticProps: GetStaticProps<AmbientazioneDetailProps> = async ({
 
   const path = slugArray.join('/');
 
-  try {
-    const data = await documentsApi.get('ambientazione', path);
-
-    return {
-      props: { data },
-      revalidate: 3600  // Regenerate every 1 hour if requested
-    };
-  } catch (error: any) {
-    logger.error('[Dettaglio ambientazione] Errore caricamento', { path, error });
-
-    if (error?.statusCode === 404 || error?.response?.status === 404) {
-      return { notFound: true };
-    }
-
-    return {
-      props: {
-        data: null,
-        error: 'Errore nel caricamento del documento. Riprova più tardi.',
-      },
-      revalidate: 60  // Retry failed fetches after 1 minute
-    };
-  }
+  return loadStaticDetail(
+    () => documentsApi.get('ambientazione', path),
+    { type: 'ambientazione', path },
+    { isBuild: process.env.NEXT_PHASE === PHASE_PRODUCTION_BUILD }
+  );
 };
