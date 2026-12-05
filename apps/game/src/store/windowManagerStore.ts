@@ -14,6 +14,7 @@
 
 import { getSheetWindowSize } from '@/components/character/sheet/sheetGeometry';
 import { getPopupSize } from '@/components/windows/popupGeometry';
+import { getNewWindowPosition } from '@/components/windows/windowPlacement';
 import { create } from 'zustand';
 
 import {
@@ -49,26 +50,6 @@ interface WindowManagerStore {
  */
 function generateId(): string {
   return `window-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-}
-
-/**
- * Position for a new window: centered in the viewport.
- *
- * Una finestra nuova nasce sempre al centro dello schermo (non a cascata): è quella su
- * cui l'utente sta lavorando. Se la finestra è più grande del viewport resta ancorata
- * in alto a sinistra, così l'header (da cui si trascina) è sempre raggiungibile.
- * Sotto i 768px lo shell `Window` ignora la posizione (schermo intero).
- *
- * @param {{ width: number; height: number }} size - Window size
- * @returns {{ x: number; y: number }} Position
- */
-function getCenteredPosition(size: { width: number; height: number }): { x: number; y: number } {
-  if (typeof window === 'undefined') return { x: 0, y: 0 };
-
-  return {
-    x: Math.max(0, Math.round((window.innerWidth - size.width) / 2)),
-    y: Math.max(0, Math.round((window.innerHeight - size.height) / 2)),
-  };
 }
 
 /**
@@ -198,7 +179,11 @@ export const useWindowManagerStore = create<WindowManagerStore>()((set) => ({
         id: generateId(),
         type,
         data: { type, ...data } as WindowData, // Merge type into data
-        position: getCenteredPosition(windowSize),
+        position: getNewWindowPosition(
+          windowSize,
+          { width: window.innerWidth, height: window.innerHeight },
+          state.windows.map((w) => w.position)
+        ),
         size: windowSize,
         isMinimized: false,
         zIndex: nextZIndex,
