@@ -478,3 +478,8 @@
     }
   }
 }
+// Parole cercate (lib/search/highlight.ts).
+.documentContent mark[data-search-mark] {
+  background-color: rgba(229, 166, 95, 0.55);
+  color: inherit;
+}

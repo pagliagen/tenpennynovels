@@ -1,14 +1,15 @@
 import { useQuery } from '@tanstack/react-query';
-import { useRouter } from 'next/router';
 import { useState, useCallback, useEffect, useRef } from 'react';
 
 import { API_CONFIG } from '@/constants/config';
 import { api } from '@/lib/api/client';
 import { logger } from '@/lib/logger';
 import type { DocumentType } from '@/types/document';
-import { searchScopeForPath } from '@/utils/documentSection';
 
 const SEARCH_DEBOUNCE_MS = 400;
+export const MIN_QUERY_LENGTH = 2;
+/** Tetto del backend (`displayLimit` in DocumentController.semanticSearch). */
+export const MAX_SEARCH_RESULTS = 10;
 
 // --- Question detection (mirrors backend questionDetector.ts) ---
 
@@ -108,7 +109,7 @@ interface UseSearchOptions {
  * Semantic search hook for non-question queries (standard JSON response).
  */
 export function useSearch(query: string = '', options: UseSearchOptions = {}) {
-  const { type, limit = 5, minSimilarity = 0.3, enabled = true } = options;
+  const { type, limit = MAX_SEARCH_RESULTS, minSimilarity = 0.3, enabled = true } = options;
 
   const queryKey = ['search', query, type, limit, minSimilarity];
 
@@ -136,6 +137,8 @@ export function useSearch(query: string = '', options: UseSearchOptions = {}) {
       return response.data;
     },
     enabled: enabled && query.trim().length >= 2 && !isQuestion(query),
+    // Mentre si digita restano i risultati precedenti, ma mai quelli di un altro ambito.
+    placeholderData: (previous, previousQuery) => (previousQuery?.queryKey[2] === type ? previous : undefined),
     staleTime: 5 * 60 * 1000,
     gcTime: 10 * 60 * 1000,
   });
@@ -179,7 +182,7 @@ function parseSSEEvents(buffer: string): { events: Array<{ event: string; data: 
  * More robust than EventSource for cross-origin + React StrictMode.
  */
 function useSSESearch(query: string, options: UseSearchOptions = {}) {
-  const { type, limit = 5, minSimilarity = 0.3, enabled = true } = options;
+  const { type, limit = MAX_SEARCH_RESULTS, minSimilarity = 0.3, enabled = true } = options;
 
   const [results, setResults] = useState<SearchResult[]>([]);
   const [totalResults, setTotalResults] = useState(0);
@@ -189,6 +192,10 @@ function useSSESearch(query: string, options: UseSearchOptions = {}) {
   const [aiLoading, setAiLoading] = useState(false);
   const [aiComplete, setAiComplete] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const retry = useCallback(() => setAttempt((n) => n + 1), []);
+  const resultsTypeRef = useRef<DocumentType | undefined>(type);
 
   const abortRef = useRef<AbortController | null>(null);
 
@@ -204,6 +211,7 @@ function useSSESearch(query: string, options: UseSearchOptions = {}) {
       setAiLoading(false);
       setAiComplete(false);
       setIsLoading(false);
+      setError(false);
       return;
     }
 
@@ -212,8 +220,14 @@ function useSSESearch(query: string, options: UseSearchOptions = {}) {
     const abortController = new AbortController();
     abortRef.current = abortController;
 
-    setResults([]);
-    setTotalResults(0);
+    // La risposta vecchia sparisce subito; la lista resta fino a quella nuova,
+    // tranne quando cambia l'ambito.
+    if (resultsTypeRef.current !== type) {
+      resultsTypeRef.current = type;
+      setResults([]);
+      setTotalResults(0);
+    }
+    setError(false);
     setAiAnswer(undefined);
     setAiEnrichments([]);
     setAiReading(undefined);
@@ -243,6 +257,8 @@ function useSSESearch(query: string, options: UseSearchOptions = {}) {
 
         if (!response.ok || !response.body) {
           logger.error('[SSE] Risposta non valida', { status: response.status });
+          setError(true);
+          setResults([]);
           setAiLoading(false);
           setIsLoading(false);
           return;
@@ -314,6 +330,7 @@ function useSSESearch(query: string, options: UseSearchOptions = {}) {
       } catch (err: any) {
         if (err.name === 'AbortError') return;
         logger.error('[SSE] Errore di rete', { error: err });
+        setError(true);
         setAiLoading(false);
         setIsLoading(false);
       }
@@ -322,7 +339,7 @@ function useSSESearch(query: string, options: UseSearchOptions = {}) {
     return () => {
       abortController.abort();
     };
-  }, [query, type, limit, minSimilarity, enabled]);
+  }, [query, type, limit, minSimilarity, enabled, attempt]);
 
   return {
     results,
@@ -333,21 +350,23 @@ function useSSESearch(query: string, options: UseSearchOptions = {}) {
     aiLoading,
     aiComplete,
     isLoading,
+    error,
+    retry,
   };
 }
 
 /**
- * Search state manager for interactive search UI.
- * Uses debounced query. Automatically switches between
- * standard JSON search and SSE search based on query type.
+ * Stato della ricerca. Va istanziato una volta sola (SearchProvider): ogni
+ * istanza in più ripeterebbe la richiesta, e con le domande la chiamata al modello.
+ *
+ * Chiudere il pannello (`close`) conserva query e risultati; li azzera solo `clear`.
  */
 export function useSearchState() {
-  const router = useRouter();
-  // Ricerca e Bibliotecario restano dentro la sezione che si sta leggendo.
-  const scope = searchScopeForPath(router.asPath);
-  const [query, setQuery] = useState('');
+  const [query, setQueryValue] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
   const [isOpen, setIsOpen] = useState(false);
+  /** `undefined` = tutta la documentazione. */
+  const [scope, setScope] = useState<DocumentType | undefined>(undefined);
   const timerRef = useRef<ReturnType<typeof setTimeout>>();
 
   useEffect(() => {
@@ -356,10 +375,8 @@ export function useSearchState() {
     return () => clearTimeout(timerRef.current);
   }, [query]);
 
-  useEffect(() => () => clearTimeout(timerRef.current), []);
-
   const isQuestionQuery = isQuestion(debouncedQuery);
-  const searchEnabled = isOpen && debouncedQuery.length >= 2;
+  const searchEnabled = debouncedQuery.trim().length >= MIN_QUERY_LENGTH;
 
   const standardSearch = useSearch(debouncedQuery, {
     type: scope,
@@ -371,53 +388,63 @@ export function useSearchState() {
     enabled: searchEnabled && isQuestionQuery,
   });
 
-  const handleSearch = useCallback((newQuery: string) => {
-    setQuery(newQuery);
-    if (newQuery.trim().length >= 2) {
-      setIsOpen(true);
-    }
+  const setQuery = useCallback((newQuery: string) => {
+    setQueryValue(newQuery);
+    setIsOpen(true);
   }, []);
 
-  const handleClose = useCallback(() => {
-    setIsOpen(false);
-    setQuery('');
-    setDebouncedQuery('');
+  /** Cerca subito, senza aspettare il debounce. */
+  const submit = useCallback(() => {
     clearTimeout(timerRef.current);
+    setDebouncedQuery(query);
+    setIsOpen(true);
+  }, [query]);
+
+  const open = useCallback(() => setIsOpen(true), []);
+  const close = useCallback(() => setIsOpen(false), []);
+  const clear = useCallback(() => {
+    clearTimeout(timerRef.current);
+    setQueryValue('');
+    setDebouncedQuery('');
   }, []);
 
-  if (isQuestionQuery) {
-    return {
-      query,
-      setQuery: handleSearch,
-      isOpen,
-      setIsOpen,
-      results: sseSearch.results,
-      totalResults: sseSearch.totalResults,
-      isLoading: sseSearch.isLoading || (query !== debouncedQuery && query.trim().length >= 2),
-      error: null,
-      aiAnswer: sseSearch.aiAnswer,
-      aiEnrichments: sseSearch.aiEnrichments,
-      aiReading: sseSearch.aiReading,
-      aiLoading: sseSearch.aiLoading,
-      aiComplete: sseSearch.aiComplete,
-      handleClose,
-    };
-  }
+  const isLongEnough = query.trim().length >= MIN_QUERY_LENGTH;
+  const isPending = isLongEnough && query !== debouncedQuery;
+  const active = isQuestionQuery
+    ? {
+        results: sseSearch.results,
+        isLoading: sseSearch.isLoading,
+        hasError: sseSearch.error,
+        retry: sseSearch.retry,
+      }
+    : {
+        results: standardSearch.data?.results ?? [],
+        isLoading: standardSearch.isLoading,
+        hasError: standardSearch.isError,
+        retry: () => void standardSearch.refetch(),
+      };
 
   return {
     query,
-    setQuery: handleSearch,
+    searchedQuery: debouncedQuery,
+    setQuery,
+    submit,
     isOpen,
-    setIsOpen,
-    results: standardSearch.data?.results || [],
-    totalResults: standardSearch.data?.totalResults || 0,
-    isLoading: standardSearch.isLoading || (query !== debouncedQuery && query.trim().length >= 2),
-    error: standardSearch.error,
-    aiAnswer: undefined,
-    aiEnrichments: [],
-    aiReading: undefined,
-    aiLoading: false,
-    aiComplete: false,
-    handleClose,
+    open,
+    close,
+    clear,
+    scope,
+    setScope,
+    isLongEnough,
+    isQuestion: isQuestionQuery,
+    isPending,
+    results: isLongEnough && searchEnabled ? active.results : [],
+    isLoading: isLongEnough && active.isLoading,
+    hasError: isLongEnough && !isPending && active.hasError,
+    retry: active.retry,
+    aiAnswer: isQuestionQuery && !isPending ? sseSearch.aiAnswer : undefined,
+    aiEnrichments: isQuestionQuery && !isPending ? sseSearch.aiEnrichments : [],
+    aiReading: isQuestionQuery && !isPending ? sseSearch.aiReading : undefined,
+    aiLoading: isQuestionQuery && !isPending && sseSearch.aiLoading,
   };
 }
