@@ -476,15 +476,20 @@ export class DocumentController {
       const clientMinSimilarity = Number(minSimilarity);
       const scope = isDocumentType(type) && canReadDocumentType(req, type) ? type : undefined;
 
-      const searchResults = await EmbeddingService.semanticSearch(
-        query,
-        scope,
-        fetchLimit,
-        // Per le domande il Bibliotecario decide in base al coseno grezzo, anche
-        // nella fascia 0.1-0.3 che il client (minSimilarity=0.3) taglierebbe a
-        // monte: sotto, la lista mostrata viene comunque filtrata come prima.
-        questionQuery ? Math.min(clientMinSimilarity, QUESTION_FETCH_MIN_SIMILARITY) : clientMinSimilarity
-      );
+      // Per le domande il Bibliotecario decide in base al coseno grezzo, anche
+      // nella fascia 0.1-0.3 che il client (minSimilarity=0.3) taglierebbe a
+      // monte: sotto, la lista mostrata viene comunque filtrata come prima.
+      const fetchMinScore = questionQuery ? Math.min(clientMinSimilarity, QUESTION_FETCH_MIN_SIMILARITY) : clientMinSimilarity;
+      const search = (ranking: 'hybrid' | 'keyword-first') =>
+        EmbeddingService.semanticSearch(query, scope, fetchLimit, fetchMinScore, undefined, undefined, ranking);
+
+      // La lista mostrata ha sempre prima le corrispondenze per parola; il
+      // Bibliotecario ragiona invece sulla fusione a pari peso.
+      const [listedResults, contextResults] = await Promise.all([
+        search('keyword-first'),
+        questionQuery ? search('hybrid') : Promise.resolve([])
+      ]);
+      const searchResults = [...listedResults, ...contextResults];
 
       // Una domanda senza risultati resta in SSE: il client di useSSESearch non
       // sa leggere una risposta JSON, e il Bibliotecario deve poter rispondere
@@ -494,7 +499,7 @@ export class DocumentController {
         return;
       }
 
-      const chunkIds = searchResults.map(r => r.chunkId).filter(Boolean);
+      const chunkIds = [...new Set(searchResults.map(r => r.chunkId).filter(Boolean))];
       const db = mongoose.connection.db;
       if (!db) throw new Error('Database connection not available');
 
@@ -531,7 +536,7 @@ export class DocumentController {
       // Risultato mostrato → match di ricerca da cui deriva (coseno, keyword).
       const sourceOf = new Map<object, { chunkId?: string; vectorScore?: number; keywordHit?: boolean }>();
 
-      const results = searchResults.map(result => {
+      const toItem = (result: (typeof searchResults)[number]) => {
         const chunk = chunks.find(c => c.chunkId === result.chunkId);
         if (!chunk) return null;
 
@@ -565,9 +570,11 @@ export class DocumentController {
         };
         sourceOf.set(item, result);
         return item;
-      }).filter(Boolean);
+      };
+      const toItems = (found: typeof searchResults) =>
+        found.map(toItem).filter((r): r is NonNullable<typeof r> => r !== null);
 
-      const validResults = results.filter((r): r is NonNullable<typeof r> => r !== null);
+      const validResults = toItems(listedResults);
 
       // Lista mostrata: per le domande, stesso criterio di prima (match vettoriale ≥
       // minSimilarity oppure keyword). Un worker senza i nuovi campi non filtra.
@@ -582,7 +589,7 @@ export class DocumentController {
 
       // Nessuna soglia sull'RRF: normalizzato è ~95-100% anche per query senza
       // risposta. Chi decide se serve l'AI è il router del Bibliotecario.
-      const relevantResults = validResults.slice(0, aiLimit);
+      const relevantResults = toItems(contextResults).slice(0, aiLimit);
       const shouldUseAI = questionQuery;
 
       if (!shouldUseAI) {

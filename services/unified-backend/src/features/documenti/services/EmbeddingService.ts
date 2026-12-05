@@ -24,6 +24,7 @@ export class EmbeddingService {
    * @param minScore - Minimum similarity score threshold (default 0.4)
    * @param source - Source type: 'documents', 'forum', 'chat' (optional)
    * @param filters - Additional filters (e.g., topicSlug, locationId, characterId, dateStart, dateEnd)
+   * @param ranking - 'keyword-first' mette prima le corrispondenze per parola (default 'hybrid')
    * @returns Array of matching results with hybrid scores
    */
   static async semanticSearch(
@@ -32,12 +33,14 @@ export class EmbeddingService {
     limit: number = 10,
     minScore: number = 0.4,
     source?: 'documents' | 'forum' | 'chat',
-    filters?: Record<string, any>
+    filters?: Record<string, any>,
+    ranking?: 'hybrid' | 'keyword-first'
   ): Promise<any[]> {
     try {
       const requestBody: any = { query, type, limit, minScore };
       if (source) requestBody.source = source;
       if (filters) requestBody.filters = filters;
+      if (ranking) requestBody.ranking = ranking;
 
       logger.info(`[EmbeddingService] Calling embeddings-worker: ${EMBEDDINGS_SERVICE_URL}/search`);
       logger.info(`[EmbeddingService] Request payload: ${JSON.stringify(requestBody)}`);

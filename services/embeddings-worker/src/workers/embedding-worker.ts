@@ -33,6 +33,7 @@ import {
 } from '../types/events';
 import { PythonEmbeddingService, ModerationResult } from '../services/PythonEmbeddingService';
 import { DLQService } from '../services/DLQService';
+import { ensureDocumentChunkIndex } from '../search/documentChunkIndex';
 import { parseChunks, ParsedChunk, ChunkPiece, splitOversizedChunk } from '../utils/ChunkParser';
 import { config } from '../config';
 import { logger } from '../utils/logger';
@@ -99,7 +100,8 @@ export class EmbeddingWorker {
     this.worker = new Worker(
       'embeddings',
       async (job) => this.processEmbedding(job.data),
-      { connection, concurrency: config.queue.concurrency }
+      // parte in start(), dopo la migrazione dell'indice
+      { connection, concurrency: config.queue.concurrency, autorun: false }
     );
 
     // Worker event listeners
@@ -157,6 +159,14 @@ export class EmbeddingWorker {
   /**
    * Ensure Qdrant collections and ElasticSearch indices exist
    */
+  private async loadDocumentTitles(documentIds: string[]): Promise<Map<string, string>> {
+    const db = mongoose.connection.db;
+    if (!db) throw new Error('MongoDB connection not available');
+    const ids = documentIds.filter((id) => mongoose.isValidObjectId(id)).map((id) => new mongoose.Types.ObjectId(id));
+    const documents = await db.collection('documents').find({ _id: { $in: ids } }, { projection: { title: 1 } }).toArray();
+    return new Map(documents.map((d) => [d._id.toString(), String(d.title ?? '')]));
+  }
+
   private async ensureCollections(): Promise<void> {
     try {
       logger.info('🔍 Checking Qdrant collections and ElasticSearch indices...');
@@ -208,42 +218,8 @@ export class EmbeddingWorker {
         });
       }
 
-      // ✅ Ensure ElasticSearch document_chunks index
-      const chunkIndexExists = await this.elasticsearch.indices.exists({
-        index: `${config.services.elasticsearch.indexPrefix}_document_chunks`
-      });
-
-      if (!chunkIndexExists) {
-        logger.info(`📦 Creating ElasticSearch index: ${config.services.elasticsearch.indexPrefix}_document_chunks`);
-        await this.elasticsearch.indices.create({
-          index: `${config.services.elasticsearch.indexPrefix}_document_chunks`,
-          body: {
-            settings: {
-              analysis: {
-                analyzer: {
-                  italian: {
-                    type: 'standard'
-                  }
-                }
-              }
-            },
-            mappings: {
-              properties: {
-                chunkId: { type: 'keyword' },
-                documentId: { type: 'keyword' },
-                slug: { type: 'keyword' },
-                heading: { type: 'text', analyzer: 'italian' },
-                content: { type: 'text', analyzer: 'italian' },
-                documentType: { type: 'keyword' },
-                headingLevel: { type: 'integer' },
-                parentSlug: { type: 'keyword' },
-                isActive: { type: 'boolean' },
-                createdAt: { type: 'date' }
-              }
-            }
-          }
-        });
-      }
+      // ✅ Ensure ElasticSearch document_chunks index (creazione o migrazione)
+      await ensureDocumentChunkIndex(this.elasticsearch, (ids) => this.loadDocumentTitles(ids));
 
       const forumIndexExists = await this.elasticsearch.indices.exists({
         index: `${config.services.elasticsearch.indexPrefix}_forum_posts`
@@ -336,6 +312,8 @@ export class EmbeddingWorker {
 
     // ✅ Ensure collections exist before processing
     await this.ensureCollections();
+
+    void this.worker.run().catch((error) => logger.error('❌ Worker BullMQ terminato:', error));
 
     this.isRunning = true;
 
@@ -711,7 +689,7 @@ export class EmbeddingWorker {
           }
 
           // Save chunk to MongoDB + Qdrant + ElasticSearch
-          await this.saveDocumentChunk(event.documentId, chunk, embedding, event.type, chunk.splitIndex, chunk.splitTotal);
+          await this.saveDocumentChunk(event.documentId, event.title, chunk, embedding, event.type, chunk.splitIndex, chunk.splitTotal);
           currentChunkKeys.add(`${event.documentId}:${chunk.slug}:${chunk.splitIndex}`);
           processedChunks++;
 
@@ -1486,6 +1464,7 @@ export class EmbeddingWorker {
    */
   private async saveDocumentChunk(
     documentId: string,
+    title: string,
     chunk: ParsedChunk,
     embedding: number[],
     documentType: 'ambientazione' | 'regolamento' | 'lore',
@@ -1574,6 +1553,7 @@ export class EmbeddingWorker {
           chunkId,
           documentId,
           slug: chunk.slug,
+          title,
           heading: chunk.heading,
           content: chunk.content,
           documentType,

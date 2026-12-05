@@ -169,6 +169,8 @@ Il permesso vive sul **personaggio**, quindi richiede `X-Session-Id`: le route p
 
 **Chunking**: split strutturale per heading H2/H3 del Delta TipTap (non a dimensione fissa, nessuna libreria tipo LangChain, nessun overlap tra chunk), poi split per lunghezza solo se una sezione supera `config.embeddings.maxTextChars` (10000, limite hard del subprocess Python — sopra viene rifiutato, non troncato). Vedi `src/utils/ChunkParser.ts`.
 
+**Ricerca sui documenti (`src/search/`).** Per parola (Elasticsearch, a fasce: titolo/intestazione → testo → parole incomplete e refusi) più significato (Qdrant). `/search` con `ranking: 'keyword-first'` (lista mostrata dal sito) mette prima ogni corrispondenza per parola; il default `hybrid` (RRF a pari peso) resta per Bibliotecario, bot ed editoriale. `<prefisso>_document_chunks` è un **alias**: chi cambia la mappatura alza `VERSION` in `documentChunkIndex.ts` e il worker migra all'avvio. Misura prima/dopo ogni modifica: `npm run search:eval`. **Incidente 2026-12-05** — l'analizzatore chiamato `italian` era ridefinito come `standard`: «di» corrispondeva a 448 sezioni su 459 e «religioni» a nessuna.
+
 **Collection** (384 dimensioni, distanza cosine): `documents`, `document_chunks`, `forum_posts`, `chat_messages`.
 
 **Cache**: hash SHA-256 del testo come chiave (`hashContent`), TTL 1h. Con cache ~50ms, senza ~1.5s. `stableUUID` usa ancora MD5 di proposito: serve un digest da 32 hex per il formato UUID dei point ID Qdrant.

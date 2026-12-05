@@ -159,12 +159,6 @@ function ResultItem({ result, onClose }: { result: SearchResult; onClose: () => 
       >
         <div className={styles.resultHeader}>
           <h4 className={styles.resultTitle}>{result.document.title}</h4>
-          <span
-            className={styles.matchScore}
-            title={`Rilevanza (similarità): ${result.similarity.toFixed(3)}`}
-          >
-            {result.matchScore}
-          </span>
         </div>
 
         <p className={styles.resultBreadcrumb}>

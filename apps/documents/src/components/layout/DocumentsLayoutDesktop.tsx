@@ -34,7 +34,7 @@ function NavTab({ href, label, active }: NavTabProps): JSX.Element {
     <Link href={href} className={styles.navTab}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={active ? '/images/doc_bottom_on.png' : '/images/doc_bottom_off.png'}
+        src={active ? '/images/doc_button_on.png' : '/images/doc_button_off.png'}
         alt=""
         className={styles.navTabBg}
       />
@@ -138,7 +138,7 @@ export function DocumentsLayoutDesktop({ children }: DocumentsLayoutDesktopProps
                 <input
                   type="text"
                   className={styles.searchInput}
-                  placeholder={aiAvailable ? 'Cerca per parola chiave oppure fai una domanda...' : 'Cerca per parola chiave'}
+                  placeholder={aiAvailable ? 'Cerca o fai una domanda...' : 'Cerca per parola chiave'}
                   value={query}
                   onChange={handleInputChange}
                   onFocus={handleInputFocus}
