@@ -31,7 +31,8 @@ function useSearchController() {
   const inputRef = useRef<HTMLInputElement>(null);
 
   const [selection, setSelection] = useState({ signature: '', index: -1 });
-  const [activeKey, setActiveKey] = useState<string | null>(null);
+  /** Indirizzo aperto dalla ricerca: una corrispondenza o una fonte del Bibliotecario. */
+  const [openedPath, setOpenedPath] = useState<string | null>(null);
   /** Cambia a ogni apertura di una corrispondenza, anche se l'URL è lo stesso. */
   const [jump, setJump] = useState(0);
   // Sul server è vuoto: le recenti compaiono solo a pannello aperto, quindi lato client.
@@ -58,17 +59,16 @@ function useSearchController() {
     });
   }, []);
 
-  /** Segna come aperta la corrispondenza di questo indirizzo, senza navigare. */
+  /** Segna questo indirizzo come aperto dalla ricerca, senza navigare. */
   const markOpened = useCallback(
     (fullPath: string) => {
-      const hit = hits.find((h) => h.route.fullPath === fullPath);
-      setActiveKey(hit ? hitKey(hit) : null);
+      setOpenedPath(fullPath);
       setJump((n) => n + 1);
       remember(query);
       close();
       inputRef.current?.blur();
     },
-    [hits, query, remember, close]
+    [query, remember, close]
   );
 
   const openHit = useCallback(
@@ -79,11 +79,13 @@ function useSearchController() {
     [markOpened, router]
   );
 
-  const activeIndex = hits.findIndex((h) => hitKey(h) === activeKey);
+  // Una fonte del Bibliotecario può non comparire in lista: resta -1.
+  const activeIndex = hits.findIndex((h) => h.route.fullPath === openedPath);
   const activeHit = hits[activeIndex];
-  // Si "legge dalle corrispondenze" solo sulla pagina della corrispondenza aperta:
-  // navigando altrove sidebar e barra tornano da sole al menu.
-  const isReading = !!activeHit && pathnameOf(router.asPath) === pathnameOf(activeHit.route.fullPath);
+  // Si "legge dalla ricerca" solo sulla pagina aperta da lì: navigando altrove
+  // sidebar e barra tornano da sole al menu.
+  const isReading =
+    !!openedPath && search.isLongEnough && pathnameOf(router.asPath) === pathnameOf(openedPath);
 
   const stepHit = useCallback(
     (delta: 1 | -1) => {
@@ -93,7 +95,7 @@ function useSearchController() {
     [hits, activeIndex, openHit]
   );
 
-  const exitReading = useCallback(() => setActiveKey(null), []);
+  const exitReading = useCallback(() => setOpenedPath(null), []);
 
   const moveSelection = useCallback(
     (delta: 1 | -1) =>
@@ -134,7 +136,7 @@ function useSearchController() {
     return () => router.events.off('routeChangeStart', handleRouteChange);
   }, [router.events, close]);
 
-  const terms = activeHit ? searchTerms(search.searchedQuery).join(' ') : '';
+  const terms = openedPath ? searchTerms(search.searchedQuery).join(' ') : '';
 
   return {
     ...search,

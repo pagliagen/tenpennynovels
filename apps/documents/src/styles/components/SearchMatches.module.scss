@@ -9,7 +9,8 @@
 }
 
 .action,
-.hit {
+.hit,
+.librarian {
   display: block;
   width: 100%;
   padding: $spacing-xs;
@@ -30,11 +31,17 @@
 .document {
   margin: $spacing-sm 0 0;
   font-family: $font-secondary;
-  font-size: $font-size-sm;
+  font-size: 12px;
   color: #e5a65f;
 }
 
 .active {
   color: #e5a65f;
   font-weight: $font-weight-semibold;
+}
+
+.librarian {
+  border: 1px solid #e5a65f;
+  border-radius: $radius-sm;
+  color: #e5a65f;
 }

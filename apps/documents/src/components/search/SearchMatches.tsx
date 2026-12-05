@@ -9,7 +9,7 @@ import { hitKey } from '@/lib/search/hits';
 import styles from '@/styles/components/SearchMatches.module.scss';
 
 export function SearchMatches(): JSX.Element {
-  const { groups, activeHit, openHit, exitReading, focusField, query } = useSearchContext();
+  const { groups, activeHit, openHit, exitReading, focusField, query, open, aiAnswer, aiLoading } = useSearchContext();
   const activeKey = activeHit ? hitKey(activeHit) : null;
 
   return (
@@ -17,6 +17,12 @@ export function SearchMatches(): JSX.Element {
       <button type="button" className={styles.action} onClick={exitReading}>
         ← Torna al menu
       </button>
+      {(aiAnswer || aiLoading) && (
+        // La risposta sta in cima al pannello: riaprirlo non rifà la richiesta.
+        <button type="button" className={styles.librarian} onClick={open}>
+          ← Risposta del Bibliotecario
+        </button>
+      )}
       <button type="button" className={styles.action} onClick={focusField}>
         «{query}» ✎
       </button>

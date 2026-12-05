@@ -24,7 +24,7 @@ export function SearchStage({ children }: { children: ReactNode }): JSX.Element 
       {!isOpen && isReading && (
         <nav className={styles.resultBar} aria-label="Corrispondenze della ricerca">
           <button type="button" onClick={focusField}>
-            {activeIndex + 1} di {hits.length}
+            {activeIndex >= 0 ? `${activeIndex + 1} di ${hits.length}` : 'Risultati'}
           </button>
           <button type="button" onClick={() => stepHit(-1)} disabled={activeIndex <= 0}>
             ‹ Precedente
