@@ -9,20 +9,10 @@
   visibility: hidden;
 }
 
+// Si somma a `.mainContainer` (foglio e cornice dei documenti).
 .panel {
-  position: absolute;
-  inset: $spacing-xl;
   z-index: $z-index-dropdown;
-  display: flex;
-  flex-direction: column;
-  background-color: $color-content-bg;
-  border: 1px solid $color-border;
-  border-radius: $radius-md;
   color: $color-text-primary;
-
-  @include mobile {
-    inset: $spacing-xs;
-  }
 
   mark {
     background-color: rgba(229, 166, 95, 0.55);
@@ -35,16 +25,11 @@
   align-items: center;
   gap: $spacing-md;
   padding: $spacing-md $spacing-md 0;
-}
 
-.title {
-  flex: 1;
-  margin: 0;
-  text-align: center;
-  font-family: $font-primary;
-  font-size: $font-size-xl;
-  text-transform: uppercase;
-  color: $color-primary;
+  // `stickyTitle` va a sinistra su mobile: qui, con la sola ×, resta centrato.
+  h1 {
+    text-align: center;
+  }
 }
 
 .close {
@@ -90,6 +75,8 @@
 }
 
 .body {
+  // Testo come nei documenti: il font dei titoli, a corpo piccolo, non si legge.
+  font-family: $font-body;
   flex: 1;
   min-height: 0;
   overflow-y: auto;

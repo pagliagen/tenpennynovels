@@ -11,6 +11,8 @@ import { useAiStatus } from '@/hooks/useAiStatus';
 import { MAX_SEARCH_RESULTS, type SearchResult } from '@/hooks/useSearch';
 import { searchTerms, splitByTerms } from '@/lib/search/highlight';
 import { hitKey } from '@/lib/search/hits';
+import header from '@/styles/components/documents/DocumentDetail.module.scss';
+import paper from '@/styles/components/documents/MainContent.module.scss';
 import styles from '@/styles/components/SearchPanel.module.scss';
 import { DOCUMENT_TYPE_CONFIGS, PUBLIC_DOCUMENT_TYPES, type DocumentType } from '@/types/document';
 
@@ -85,9 +87,13 @@ export function SearchPanel(): JSX.Element {
   else if (!search.hasError) status = countLabel(hits.length, groups.length);
 
   return (
-    <section className={styles.panel} aria-label="Risultati di ricerca">
+    <section className={`${paper.mainContainer} ${styles.panel}`} aria-label="Risultati di ricerca">
       <div className={styles.head}>
-        <h1 className={styles.title}>Risultati di ricerca</h1>
+        <h1 className={header.stickyTitle}>
+          <span className={header.titleDiamond}>✦</span>
+          Risultati di ricerca
+          <span className={header.titleDiamond}>✦</span>
+        </h1>
         <button type="button" className={styles.close} onClick={search.close} aria-label="Chiudi i risultati">
           ✕
         </button>
