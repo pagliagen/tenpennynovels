@@ -5,3 +5,6 @@
 // CharacterController) leggono Occupation con query dirette, nessuna logica
 // di dominio da isolare in wrapper.
 export { Occupation } from './models/Occupation';
+export type { IOccupation } from './models/Occupation';
+export * from './utils/occupationSlots';
+export { loadGroupSkillCatalog, toSlotDto } from './utils/slotCatalog';

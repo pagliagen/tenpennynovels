@@ -125,8 +125,8 @@ export function validateStep4(
   const errors: Record<string, string> = {};
 
   // Get config values (fallback to defaults if not provided)
-  const CREATION_CAP = creationConfig?.skills.creationCap ?? 75;
-  const CREATION_CAP_WITH_OCC = creationConfig?.skills.creationCapWithOccupation ?? 80;
+  const CREATION_CAP = creationConfig?.skills.creationCap ?? 85;
+  const CREATION_CAP_WITH_OCC = creationConfig?.skills.creationCapWithOccupation ?? 85;
 
   const pools = computeSkillPools(stats, creationConfig);
   const usage = computeSkillPoolUsage(skills, dynamicSkills, occupation, pools);
@@ -153,6 +153,13 @@ export function validateStep4(
       const floor = skill.base + skill.requiredBonus + skill.occupationBonus;
       errors[`skill_${skillName}_min`] = `${skillName}: il totale non può scendere sotto ${floor}`;
     }
+  }
+
+  const pending = occupation.pendingChoiceSlots?.length ?? 0;
+  if (pending > 0) {
+    errors.slotChoices = pending === 1
+      ? "Manca una scelta fra le abilità della professione"
+      : `Mancano ${pending} scelte fra le abilità della professione`;
   }
 
   if (occupation.requiredPlaceholderSkills?.length > 0) {

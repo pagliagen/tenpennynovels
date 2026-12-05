@@ -253,19 +253,12 @@ router.get('/characters/:characterId/corporations',
   CharacterSocialController.getCharacterCorporations
 );
 
-// NEW CHARACTER CREATION SYSTEM: Skill points and occupation bonuses
+// NEW CHARACTER CREATION SYSTEM: Skill points
 router.get('/characters/:characterId/skill-points',
   charactersReadLimiter,
   AuthMiddleware.requireUserAuth,
   requireGamePermission('game:character:progression:read'),
   CharacterGameplayController.getSkillPoints
-);
-
-router.post('/characters/:characterId/apply-occupation-bonuses',
-  charactersWriteLimiter,
-  AuthMiddleware.requireUserAuth,
-  requireGamePermission('game:character:progression:modify'),
-  CharacterGameplayController.applyOccupationBonusesEndpoint
 );
 
 router.get('/occupations/:occupationId/check-prerequisites',

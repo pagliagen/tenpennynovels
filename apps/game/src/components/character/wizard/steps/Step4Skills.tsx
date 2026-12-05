@@ -13,10 +13,12 @@
 import { useEffect, useMemo } from 'react';
 
 import { useSkills, useOccupations } from '@/hooks/useCharacterCreation';
-import { computeSkillPools, computeSkillPoolUsage, isOccupationSkill } from '@/lib/utils/skillPools';
+import { computeSkillPools, computeSkillPoolUsage, isOccupationSkill, skillCreationCap } from '@/lib/utils/skillPools';
+import { isChoiceSlot } from '@/lib/utils/occupationSlots';
 import { useWizardStore, resolveSkillBaseValue } from '@/store/wizardStore';
 import styles from '@/styles/components/character/wizard/Step4Skills.module.scss';
 
+import { OccupationChoices } from '../shared/OccupationChoices';
 import { PlaceholderSkillManager } from '../shared/PlaceholderSkillManager';
 import { useWizardToolbar } from '../WizardSlotsContext';
 import { WarningIcon } from '../WarningIcon';
@@ -158,6 +160,7 @@ export function Step4Skills(): JSX.Element {
     occupations,
     autoAssignRequiredSkills,
     stats,
+    occupation.selectedAlternativeSkills,
   ]);
 
   // Get all skills (including dynamic skills) without category filtering
@@ -239,6 +242,9 @@ export function Step4Skills(): JSX.Element {
   // Placeholder skills that need specialization (e.g. Lingua Straniera, Arte, Scienza)
   const placeholderSkills = apiSkills.filter((s) => s.isPlaceholder);
 
+  const requiredSlots = occupations?.find((occ) => occ.id === occupation.occupationId)?.requiredSkillSlots ?? [];
+  const choiceSlots = requiredSlots.filter(isChoiceSlot);
+
   // Required minimum from global config (occupation.requiredSkillMinimum), default 30
   const requiredSkillMinimum = creationConfig?.occupation?.requiredSkillMinimum ?? 30;
 
@@ -248,6 +254,13 @@ export function Step4Skills(): JSX.Element {
         {usage.totalSpent > pools.totalPool && (
           <div className={styles.warningBox}>
             ⚠️ Hai speso più punti di quanti ne siano ora disponibili (probabilmente EDU o INT sono cambiati tornando allo Step 3). Riduci qualche abilità per rientrare nel budget.
+          </div>
+        )}
+
+        {choiceSlots.length > 0 && (
+          <div className={styles.section}>
+            <h3 className={styles.sectionTitle}>Abilità a scelta della professione</h3>
+            <OccupationChoices slots={requiredSlots} error={errors.slotChoices} />
           </div>
         )}
 
@@ -279,7 +292,7 @@ export function Step4Skills(): JSX.Element {
                 total: rbFiltered,
               };
 
-              const maxTotal = skill.occupationBonus > 0 ? 80 : 75;
+              const maxTotal = skillCreationCap(creationConfig, skill.occupationBonus);
               const minTotal = skill.base + skill.requiredBonus + skill.occupationBonus;
               const isAtCap = skill.total >= maxTotal;
               const skillError = errors[`skill_${skillDef.id}`] || errors[`skill_${skillDef.id}_min`];

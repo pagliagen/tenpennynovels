@@ -82,6 +82,9 @@ export interface WizardOccupation {
   /** Slot index -> chosen skill ID (for multi-option slots where the player picks one) */
   selectedAlternativeSkills: Record<string, string>;
 
+  /** Slot a scelta ancora senza un'abilità valida (calcolato in autoAssignRequiredSkills) */
+  pendingChoiceSlots?: number[];
+
   /** Flag: occupation bonuses have been applied to skills */
   occupationBonusesApplied: boolean;
 
@@ -93,9 +96,9 @@ export interface WizardOccupation {
   requiredPlaceholderSkills: string[];
 
   /**
-   * Catalog skill IDs on this occupation's skill list: every option across every
-   * requiredSkillSlots slot (not just the one chosen, for multi-option slots) plus
-   * every bonusSkills entry. Used to classify skill-point spend into the EDUx4
+   * Catalog skill IDs on this occupation's skill list: the skill occupying each
+   * required slot (fixed or chosen, never the discarded options) plus every
+   * bonusSkills entry. Used to classify skill-point spend into the EDUx4
    * (occupation) vs INTx2 (hobby) pool - see lib/utils/skillPools.ts.
    */
   occupationSkillIds: string[];
@@ -224,8 +227,8 @@ export interface StatsConfig {
  */
 export interface SkillsConfig {
   totalPointsFormula: string; // "constant:200"
-  creationCap: number; // 75
-  creationCapWithOccupation: number; // 80
+  creationCap: number; // 85
+  creationCapWithOccupation: number; // 85, bonus incluso
   gameplayCap: number; // 99
   physicalSkillsExcludeIntBonus: boolean; // true
 }
@@ -320,6 +323,9 @@ export interface CharacterCreatePayload {
     secrets?: string; // Segreti (private)
     goalsAndMotivations?: string; // Obiettivi e motivazioni
   };
+
+  /** Scelte degli slot a più opzioni: indice slot -> skillId */
+  selectedAlternativeSkills?: Record<string, string>;
 
   // Dynamic skills (placeholder specializations like "Lingua straniera (Francese)")
   dynamicSkills?: Array<{

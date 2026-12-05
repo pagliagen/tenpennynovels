@@ -1,8 +1,9 @@
 import { Request, Response } from 'express';
+import { resolveSkillBase } from '@core/character/sheet/baseValue';
 import { Types, Error as MongooseError } from 'mongoose';
 import { Character, type ICharacter } from '@core/character/models/Character';
 import { Skill } from '@database/models';
-import { Occupation } from '@features/occupazioni/api';
+import { Occupation, sanitizeSlotChoices } from '@features/occupazioni/api';
 import { Item, CharacterInventory } from '@features/oggetti/api';
 import { logger } from '../logger';
 import { successResponse, errorResponse, createResponse, updateResponse, deleteResponse, getRequestId } from '@shared/utils/apiResponse';
@@ -841,7 +842,7 @@ export class CharacterController {
         allowedFields = [
           'surname', 'age', 'apparentAge', 'gender', 'birthDate', 'birthPlace',
           'physicalDescription', 'publicDescription', 'privateDescription', 'nationality',
-          'description', 'stats', 'skills', 'derived', 'occupation', 'avatar', 'profileImage',
+          'description', 'stats', 'skills', 'derived', 'occupation', 'selectedAlternativeSkills', 'avatar', 'profileImage',
           'prestavolto', 'motivations', 'fears', 'audioTheme',
           // Anagrafica completa
           'height', 'weight', 'eyeColor', 'hairColor', 'visibleMarks', 'hiddenMarks',
@@ -874,22 +875,7 @@ export class CharacterController {
             .lean();
           
           // Helper per calcolare il base value di una skill
-          const calculateSkillBaseValue = (skill: any): number => {
-            if (typeof skill.baseValue === 'number') {
-              return skill.baseValue;
-            }
-            if (typeof skill.baseValue === 'string') {
-              if (skill.baseValue.startsWith('VALUE:')) {
-                return Number.parseInt(skill.baseValue.replace('VALUE:', '')) || 0;
-              }
-              if (skill.baseValue.startsWith('FORMULA:')) {
-                const formula = skill.baseValue.replace('FORMULA:', '');
-                const statValue = character.stats?.[formula.toLowerCase()] || 0;
-                return statValue;
-              }
-            }
-            return 0;
-          };
+          const calculateSkillBaseValue = (skill: any): number => resolveSkillBase(skill.baseValue, character.stats);
           
           // Converti skills esistenti del character in oggetto
           const existingSkillsObj: any = {};
@@ -1110,6 +1096,10 @@ export class CharacterController {
         }
       }
       
+      if (filteredUpdates.selectedAlternativeSkills !== undefined) {
+        filteredUpdates.selectedAlternativeSkills = sanitizeSlotChoices(filteredUpdates.selectedAlternativeSkills);
+      }
+
       // Handle other fields
       allowedFields.forEach((field: string) => {
         if (filteredUpdates[field] !== undefined && field !== 'skills' && field !== 'dynamicSkills') {

@@ -1,7 +1,15 @@
 import { Character, ICharacter, SkillBreakdown } from '@core/character/models/Character';
+import { resolveSkillBase } from '@core/character/sheet/baseValue';
 import { Skill } from '@database/models';
-// boundary-allow: debito dichiarato, characterCreationUtils.ts resta fuori dalla feature occupazioni (Fase 6.2) fino al consolidamento del core (Fase 7)
-import { Occupation, IOccupation } from '@features/occupazioni/models/Occupation';
+import {
+  Occupation,
+  assignSlots,
+  isChoiceSlot,
+  recalculateOccupationSkills,
+  resolveSlots,
+  SlotSkill,
+  IOccupation,
+} from '@features/occupazioni/api';
 import { CharacterCreationConfig, calculateStatFormula } from '@shared/services/CharacterCreationConfigService';
 import { logger } from '../logger';
 
@@ -47,28 +55,21 @@ interface SkillPointsCalculation {
   hobbyPool: number; // INT x N, spendable ONLY on non-occupation skills
   totalAvailable: number; // basePool + occPool + hobbyPool
   occupationRequiredSkills: number; // Number of skills that must be improved (always 6)
-  skillCap: number; // Maximum value per skill during creation (default 75)
+  skillCap: number; // Maximum value per skill during creation (default 85)
   finalSkillCap: number; // Maximum value after occupation bonuses (default 80)
 }
 
 /**
- * The set of skills considered "occupation-eligible" for a given occupation:
- * every skill listed in any requiredSkillSlots option (all options, not just
- * the one the player ultimately picks for a multi-choice slot - the whole
- * list is "professional" per CoC rules) plus every bonusSkills entry.
- * Placeholder skills (e.g. "Lingua straniera") are tracked by name, since
- * their real dynamic entries don't have a fixed catalog skill ID.
+ * The set of skills considered "occupation-eligible": the skills that occupy a
+ * required slot (fixed ones plus the player's choices, never the discarded
+ * options) plus every bonus skill. Placeholder skills (e.g. "Lingua straniera")
+ * are tracked by name, since their dynamic entries have no catalog skill ID.
  */
 interface OccupationSkillSet {
   skillIds: Set<string>;
   placeholderNames: Set<string>;
 }
 
-/**
- * Build the occupation-eligible skill set for the EDU-pool / INT-pool split.
- * Expects requiredSkillSlots.options and bonusSkills.skillId to be populated
- * (same shape CharacterController/validateCharacterSubmission already fetch).
- */
 /**
  * Una specializzazione di placeholder (es. "Lingua straniera (Francese)") pesca dal
  * pool Professione SOLO se è la principale — quella che occupa lo slot — e solo se
@@ -88,84 +89,25 @@ function isDynamicOccupationSkill(
   return dynamicEntry.isPrimary ?? (dynamicEntry.requiredBonus || 0) > 0;
 }
 
-export function buildOccupationSkillSet(occupation: IOccupation): OccupationSkillSet {
+export function buildOccupationSkillSet(assigned: SlotSkill[], bonus: SlotSkill[]): OccupationSkillSet {
   const skillIds = new Set<string>();
   const placeholderNames = new Set<string>();
 
-  (occupation.requiredSkillSlots || []).forEach((slot: any) => {
-    (slot.options || []).forEach((option: any) => {
-      if (option && typeof option === 'object' && option._id) {
-        if (option.isPlaceholder) {
-          placeholderNames.add(option.name);
-        } else {
-          skillIds.add(option._id.toString());
-        }
-      } else if (option) {
-        // Not populated - fall back to the raw ObjectId (can't tell if it's a placeholder)
-        skillIds.add(option.toString());
-      }
-    });
-  });
-
-  (occupation.bonusSkills || []).forEach((bonusSkill: any) => {
-    const skillId = bonusSkill.skillId;
-    if (skillId && typeof skillId === 'object' && skillId._id) {
-      if (skillId.isPlaceholder) {
-        placeholderNames.add(skillId.name);
-      } else {
-        skillIds.add(skillId._id.toString());
-      }
-    } else if (skillId) {
-      skillIds.add(skillId.toString());
+  for (const skill of [...assigned, ...bonus]) {
+    if (skill.isPlaceholder) {
+      placeholderNames.add(skill.name);
+    } else {
+      skillIds.add(String(skill._id));
     }
-  });
+  }
 
   return { skillIds, placeholderNames };
-}
-
-interface OccupationBonusResult {
-  bonusesApplied: {
-    skillId: string;
-    skillName: string;
-    bonusValue: number;
-    finalValue: number;
-  }[];
-  exceededCap: boolean;
-  warnings: string[];
 }
 
 interface CharacterValidationResult {
   isValid: boolean;
   errors: string[];
   warnings: string[];
-}
-
-/**
- * Resolve a Skill's baseValue to a numeric value.
- * Handles: number, "VALUE:XX", "FORMULA:STAT" (resolves against character stats).
- */
-function resolveBaseValue(baseValue: string | number, characterStats?: Record<string, number>): number {
-  if (typeof baseValue === 'number') return baseValue;
-  if (typeof baseValue !== 'string') return 0;
-
-  if (baseValue.startsWith('VALUE:')) {
-    return Number.parseInt(baseValue.replace('VALUE:', '')) || 0;
-  }
-
-  if (baseValue.startsWith('FORMULA:')) {
-    const stat = baseValue.replace('FORMULA:', '').toLowerCase();
-    if (!characterStats) return 0;
-    const statMapping: Record<string, string> = {
-      str: 'strength', dex: 'dexterity', int: 'intelligence',
-      con: 'constitution', app: 'appearance', pow: 'power',
-      siz: 'size', edu: 'education',
-    };
-    const fullStat = statMapping[stat] || stat;
-    return characterStats[fullStat] || characterStats[stat] || 0;
-  }
-
-  const parsed = Number.parseInt(baseValue);
-  return Number.isNaN(parsed) ? 0 : parsed;
 }
 
 /**
@@ -206,8 +148,8 @@ export function calculateAvailableSkillPoints(
   const totalAvailable = basePool + occPool + hobbyPool;
 
   // Skill caps from config
-  const skillCap = config.skills.creationCap || 75;
-  const finalSkillCap = config.skills.creationCapWithOccupation || 80;
+  const skillCap = config.skills.creationCap || 85;
+  const finalSkillCap = config.skills.creationCapWithOccupation || 85;
 
   logger.debug('Calculating skill points', {
     characterId: character._id.toString(),
@@ -233,110 +175,43 @@ export function calculateAvailableSkillPoints(
 }
 
 /**
- * Apply occupation bonuses to character skills
- *
- * Grants automatic bonus skills that don't count against
- * the character's skill point budget. These bonuses can push skills above
- * the normal cap (creationCap) up to the final cap (creationCapWithOccupation).
- *
- * bonusSkills are expected to have populated skillId (via .populate('bonusSkills.skillId')).
+ * Riscrive sul personaggio base, bonus requisito e bonus professione calcolati
+ * dal server: il client può decidere solo i manualPoints. Il chiamante salva.
  */
-export async function applyOccupationBonuses(
+function applyRecalculatedSkills(
   character: ICharacter,
-  occupation: IOccupation,
-  config: CharacterCreationConfig,
-  selectedAlternatives?: { [slotIndex: string]: string }
-): Promise<OccupationBonusResult> {
-  const result: OccupationBonusResult = {
-    bonusesApplied: [],
-    exceededCap: false,
-    warnings: []
-  };
+  rules: { catalog: SlotSkill[]; assigned: SlotSkill[]; bonuses: Map<string, number>; requiredMinimum: number }
+): void {
+  const raw = character.skills as unknown;
+  const current: Record<string, number | SkillBreakdown> =
+    raw instanceof Map
+      ? Object.fromEntries([...raw.entries()].filter(([key]) => !String(key).startsWith('$__')))
+      : { ...(raw as Record<string, number | SkillBreakdown>) };
 
-  const finalSkillCap = config.skills.creationCapWithOccupation || 80;
-
-  if (!occupation.bonusSkills || occupation.bonusSkills.length === 0) {
-    result.warnings.push('Occupation has no bonus skills defined');
-    return result;
-  }
-
-  logger.info('Applying occupation bonuses', {
-    characterId: character._id.toString(),
-    occupationId: occupation._id.toString(),
-    occupationName: occupation.name,
-    bonusSkillCount: occupation.bonusSkills.length
+  // toObject: i sottodocumenti Mongoose non si copiano campo per campo
+  const dynamicEntries = (character.dynamicSkills || []).map((entry) => {
+    const doc = entry as typeof entry & { toObject?: () => typeof entry };
+    return typeof doc.toObject === 'function' ? doc.toObject() : { ...entry };
   });
 
-  if (!character.skills) {
-    character.skills = {};
-  }
-
-  for (const bonusSkill of occupation.bonusSkills) {
-    try {
-      // skillId may be populated (object with _id/name) or a raw ObjectId
-      const populatedSkill = typeof bonusSkill.skillId === 'object' && bonusSkill.skillId !== null
-        ? (bonusSkill.skillId as unknown as { _id: unknown; name: string; baseValue?: string | number; id?: string })
-        : null;
-
-      const skill = populatedSkill || await Skill.findById(bonusSkill.skillId);
-      if (!skill) {
-        result.warnings.push(`Bonus skill with ID ${bonusSkill.skillId} not found`);
-        continue;
-      }
-
-      const skillId = String(skill._id ?? (skill as { id?: string }).id ?? '');
-      const skillName = skill.name;
-      const currentValue = (character.skills as Record<string, number | SkillBreakdown>)[skillId] ?? (skill as { baseValue?: number }).baseValue ?? 0;
-      const bonusValue = bonusSkill.bonusValue;
-      const newValue = (typeof currentValue === 'number' ? currentValue : 0) + bonusValue;
-
-      if (newValue > finalSkillCap) {
-        result.exceededCap = true;
-        result.warnings.push(
-          `Bonus for ${skillName} would exceed cap (${newValue} > ${finalSkillCap}). Capping at ${finalSkillCap}.`
-        );
-        character.skills[skillId] = finalSkillCap;
-      } else {
-        character.skills[skillId] = newValue;
-      }
-
-      result.bonusesApplied.push({
-        skillId,
-        skillName,
-        bonusValue,
-        finalValue: character.skills[skillId] as number
-      });
-
-    } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : String(error);
-      logger.error('Error applying bonus skill', {
-        error: message,
-        bonusSkillId: String(bonusSkill.skillId)
-      });
-      result.warnings.push(`Failed to apply bonus for skill ${bonusSkill.skillId}: ${message}`);
-    }
-  }
-
-  character.occupationBonusesApplied = true;
-
-  // Store selected slot choices (slot index -> chosen skill ObjectId)
-  if (selectedAlternatives) {
-    const mongoose = await import('mongoose');
-    const alternativesAsObjectIds: Record<string, InstanceType<typeof mongoose.Types.ObjectId>> = {};
-    for (const [slotIndex, skillId] of Object.entries(selectedAlternatives)) {
-      alternativesAsObjectIds[slotIndex] = new mongoose.Types.ObjectId(skillId);
-    }
-    character.selectedAlternativeSkills = alternativesAsObjectIds as unknown as ICharacter['selectedAlternativeSkills'];
-  }
-
-  logger.info('Occupation bonuses applied', {
-    characterId: character._id.toString(),
-    appliedCount: result.bonusesApplied.length,
-    exceededCap: result.exceededCap,
-    warningCount: result.warnings.length
+  const next = recalculateOccupationSkills({
+    ...rules,
+    skills: current,
+    dynamicSkills: dynamicEntries,
+    resolveBase: (baseValue) =>
+      resolveSkillBase(baseValue, character.stats),
   });
 
-  return result;
+  if (raw instanceof Map) {
+    for (const [key, value] of Object.entries(next.skills)) raw.set(key, value);
+  } else {
+    character.skills = next.skills as ICharacter['skills'];
+  }
+  character.dynamicSkills = dynamicEntries.map((entry, i) => ({ ...entry, ...next.dynamicSkills[i] }));
+
+  const doc = character as ICharacter & { markModified?: (path: string) => void };
+  doc.markModified?.('skills');
+  doc.markModified?.('dynamicSkills');
 }
 
 /**
@@ -461,10 +336,10 @@ export async function validateCharacterSubmission(character: ICharacter, config:
     return result; // Can't validate skills without occupation
   }
 
-  // Fetch occupation details with populated skill refs
-  const occupation = await Occupation.findById(character.occupation)
-    .populate('requiredSkillSlots.options')
-    .populate('bonusSkills.skillId');
+  const occupation = await Occupation.findById(character.occupation).lean() as {
+    requiredSkillSlots?: Array<{ options?: unknown[]; group?: string }>;
+    bonusSkills?: Array<{ skillId: unknown; bonusValue?: number }>;
+  } | null;
 
   if (!occupation) {
     result.errors.push('L\'esperienza pregressa selezionata non è stata trovata nel database');
@@ -472,13 +347,36 @@ export async function validateCharacterSubmission(character: ICharacter, config:
     return result;
   }
 
+  const catalog = (await Skill.find().lean()) as unknown as SlotSkill[];
+  const catalogById = new Map(catalog.map((skill) => [String(skill._id), skill]));
+  const slots = resolveSlots(occupation.requiredSkillSlots, catalog);
+  const { assigned, problems } = assignSlots(slots, character.selectedAlternativeSkills);
+  const assignedSkills = assigned.filter((skill): skill is SlotSkill => skill !== null);
+
+  const bonuses = new Map<string, number>();
+  const bonusSkillDocs: SlotSkill[] = [];
+  for (const bonus of occupation.bonusSkills ?? []) {
+    const skill = catalogById.get(String(bonus.skillId));
+    if (!skill) continue;
+    bonuses.set(String(skill._id), bonus.bonusValue || config.occupation.bonusSkillPoints);
+    bonusSkillDocs.push(skill);
+  }
+
+  const requiredSkillMinimum = config.occupation.requiredSkillMinimum || 30;
+  applyRecalculatedSkills(character, {
+    catalog,
+    assigned: assignedSkills,
+    bonuses,
+    requiredMinimum: requiredSkillMinimum,
+  });
+
   // ====== SKILLS VALIDATION ======
   const skillPoints = calculateAvailableSkillPoints(character, config);
   const skillCap = skillPoints.skillCap;
   const finalSkillCap = skillPoints.finalSkillCap;
 
   // Occupation-eligible skill set, for the EDU-pool / INT-pool split.
-  const occSkillSet = buildOccupationSkillSet(occupation);
+  const occSkillSet = buildOccupationSkillSet(assignedSkills, bonusSkillDocs);
 
   // Calculate points spent, split by pool (occupation-eligible vs hobby)
   let spentOcc = 0;
@@ -567,7 +465,7 @@ export async function validateCharacterSubmission(character: ICharacter, config:
         occupationBonus = breakdown.occupationBonus || 0;
       } else {
         totalValue = typeof skillValue === 'number' ? skillValue : 0;
-        const baseValue = skill.baseValue || 0;
+        const baseValue = resolveSkillBase(skill.baseValue, character.stats);
         manualPoints = Math.max(0, totalValue - baseValue);
       }
     }
@@ -634,121 +532,44 @@ export async function validateCharacterSubmission(character: ICharacter, config:
     result.isValid = false;
   }
 
-  // Check that all required skill slots have been satisfied.
-  // Each slot contains 1+ skill options (populated ObjectIds).
-  // 1 option = mandatory skill; N options = player picks one.
-
-  // Extract required minimum from config
-  const requiredSkillMinimum = config.occupation.requiredSkillMinimum || 30;
-
-  let slotsValidated = 0;
-  const totalSlots = occupation.requiredSkillSlots?.length || 0;
-
-  for (let slotIdx = 0; slotIdx < totalSlots; slotIdx++) {
-    const slot = (occupation.requiredSkillSlots || [])[slotIdx];
-    const options = slot?.options || [];
-    if (options.length === 0) continue;
-
-    let slotSatisfied = false;
-
-    for (const skillRef of options) {
-      const skill = typeof skillRef === 'object' && skillRef._id
-        ? skillRef
-        : await Skill.findById(skillRef);
-      if (!skill) continue;
-
-      const skillName = skill.name;
-
-      // Handle PLACEHOLDER SKILLS (e.g., "Lingua straniera")
-      if (skill.isPlaceholder) {
-        // Check character.dynamicSkills for specializations of this placeholder
-        const dynamicEntries = (character.dynamicSkills || []).filter(
-          (ds) => ds.basedOnTemplate === skillName
-        );
-
-        if (dynamicEntries.length > 0) {
-          const resolvedBase = resolveBaseValue(skill.baseValue, character.stats as Record<string, number>);
-          const hasImproved = dynamicEntries.some((ds: { value: number; skillId?: unknown }) => {
-            if (ds.value >= requiredSkillMinimum) return true;
-            const skillId = (ds as { skillId?: { toString(): string } }).skillId?.toString();
-            if (skillId) {
-              const skillData = skillsObj[skillId];
-              if (skillData && typeof skillData === 'object' && 'total' in skillData) {
-                return (skillData as SkillBreakdown).total >= requiredSkillMinimum;
-              }
-              if (typeof skillData === 'number') return skillData >= requiredSkillMinimum;
-            }
-            return false;
-          });
-
-          if (hasImproved) {
-            slotSatisfied = true;
-            break;
-          }
-        }
-
-        // Fallback: check skills map for name-based keys (legacy support)
-        for (const [charSkillKey, charSkillValue] of skillEntries) {
-          if (charSkillKey.startsWith(`${skillName} (`)) {
-            let totalValue = 0;
-            if (typeof charSkillValue === 'object' && charSkillValue !== null && 'total' in charSkillValue) {
-              totalValue = (charSkillValue as SkillBreakdown).total;
-            } else if (typeof charSkillValue === 'number') {
-              totalValue = charSkillValue;
-            }
-            if (totalValue >= requiredSkillMinimum) {
-              slotSatisfied = true;
-              break;
-            }
-          }
-        }
-        if (slotSatisfied) break;
-        continue;
-      }
-
-      // NORMAL SKILL: check by ObjectId
-      const skillId = (skill._id || skill.id).toString();
-      let skillValue = 0;
-      if (character.skills instanceof Map) {
-        const value = character.skills.get(skillId);
-        if (typeof value === 'object' && value !== null && 'total' in value) {
-          skillValue = (value as SkillBreakdown).total;
-        } else if (typeof value === 'number') {
-          skillValue = value;
-        }
-      } else {
-        const value = (character.skills as Record<string, number | SkillBreakdown>)?.[skillId];
-        if (typeof value === 'object' && value !== null && 'total' in value) {
-          skillValue = (value as SkillBreakdown).total;
-        } else if (typeof value === 'number') {
-          skillValue = value;
-        }
-      }
-
-      const resolvedBase = resolveBaseValue(skill.baseValue, character.stats as Record<string, number>);
-      if (skillValue >= requiredSkillMinimum) {
-        slotSatisfied = true;
-        break;
-      }
-    }
-
-    if (slotSatisfied) {
-      slotsValidated++;
-    } else {
-      const optionNames = options.map((o: unknown) => (typeof o === 'object' && o !== null && 'name' in o ? (o as { name: string }).name : 'Sconosciuta')).join(' o ');
-      if (options.length === 1) {
-        result.errors.push(`Abilità richiesta "${optionNames}" deve avere almeno ${requiredSkillMinimum} punti (valore attuale insufficiente)`);
-      } else {
-        result.errors.push(`Slot ${slotIdx + 1}: almeno una tra ${optionNames} deve avere almeno ${requiredSkillMinimum} punti`);
-      }
-      result.isValid = false;
-    }
-  }
-
-  if (totalSlots > 0 && slotsValidated < totalSlots) {
-    result.errors.push(`${slotsValidated}/${totalSlots} slot abilità richieste soddisfatti`);
+  // Ogni slot deve avere la sua abilità (distinta dalle altre) al minimo richiesto
+  for (const { slotIndex, problem } of problems) {
+    const reason = {
+      missing: 'scegli un\'abilità',
+      invalid: 'l\'abilità scelta non è fra quelle ammesse',
+      duplicate: 'l\'abilità scelta occupa già un altro requisito',
+    }[problem];
+    const names = slots[slotIndex]?.options.map((o) => o.name).join(', ') ?? '';
+    result.errors.push(`Requisito ${slotIndex + 1} (${names}): ${reason}`);
     result.isValid = false;
   }
+
+  assigned.forEach((skill, slotIndex) => {
+    if (!skill) return;
+    const slot = slots[slotIndex];
+    const label = slot && isChoiceSlot(slot) ? `Abilità scelta "${skill.name}"` : `Abilità richiesta "${skill.name}"`;
+
+    if (skill.isPlaceholder) {
+      const primary = (character.dynamicSkills || []).find(
+        (ds) => ds.basedOnTemplate === skill.name && ds.isPrimary
+      );
+      if (!primary || primary.value < requiredSkillMinimum) {
+        result.errors.push(`${label}: serve una specializzazione principale con almeno ${requiredSkillMinimum} punti`);
+        result.isValid = false;
+      }
+      return;
+    }
+
+    const value = (character.skills instanceof Map
+      ? character.skills.get(String(skill._id))
+      : (character.skills as Record<string, number | SkillBreakdown>)?.[String(skill._id)]) as
+      number | SkillBreakdown | undefined;
+    const total = typeof value === 'object' && value !== null ? value.total : value ?? 0;
+    if (total < requiredSkillMinimum) {
+      result.errors.push(`${label} deve avere almeno ${requiredSkillMinimum} punti`);
+      result.isValid = false;
+    }
+  });
 
   // ====== BACKGROUND VALIDATION ======
   // Check required background fields directly (don't rely on backgroundCompleted flag)

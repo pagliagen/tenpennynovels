@@ -12,7 +12,6 @@ import { appConfig } from '@config/runtime';
 import {
   validateCharacterSubmission,
   calculateAvailableSkillPoints,
-  applyOccupationBonuses,
   checkOccupationPrerequisites
 } from '../utils/characterCreationUtils';
 import { smartTransaction } from '../utils/transactions';
@@ -454,127 +453,6 @@ export class CharacterGameplayController {
       res.status(500).json(errorResponse(
         'Impossibile calcolare i punti abilità',
         'SKILL_POINTS_ERROR',
-        undefined,
-        500,
-        getRequestId(req)
-      ));
-    }
-  }
-
-  /**
-   * POST /characters/:characterId/apply-occupation-bonuses
-   * Apply occupation bonuses to character skills
-   */
-  static async applyOccupationBonusesEndpoint(req: Request, res: Response): Promise<void> {
-    try {
-      const { characterId } = req.params;
-      const { occupationId, selectedAlternatives } = req.body;
-      const userId = req.user!.userId;
-
-      const character = await Character.findOne({
-        _id: characterId,
-        userId: userId,
-        status: 'DRAFT'
-      });
-
-      if (!character) {
-        res.status(404).json(errorResponse(
-          'Personaggio non trovato o non in stato bozza',
-          'CHARACTER_NOT_FOUND',
-          undefined,
-          404,
-          getRequestId(req)
-        ));
-        return;
-      }
-
-      // Check if bonuses already applied
-      if (character.occupationBonusesApplied) {
-        res.status(400).json(errorResponse(
-          'I bonus occupazione sono già stati applicati',
-          'BONUSES_ALREADY_APPLIED',
-          undefined,
-          400,
-          getRequestId(req)
-        ));
-        return;
-      }
-
-      const occupation = await Occupation.findById(occupationId)
-        .populate('requiredSkillSlots.options', 'name category isPlaceholder placeholderType')
-        .populate('bonusSkills.skillId', 'name category');
-
-      if (!occupation) {
-        res.status(404).json(errorResponse(
-          'Occupazione non trovata',
-          'OCCUPATION_NOT_FOUND',
-          undefined,
-          404,
-          getRequestId(req)
-        ));
-        return;
-      }
-
-      // Check prerequisites
-      const prereqCheck = await checkOccupationPrerequisites(character, occupation);
-      if (!prereqCheck.canAccess) {
-        res.status(400).json(errorResponse(
-          'Il personaggio non soddisfa i prerequisiti dell\'occupazione',
-          'PREREQUISITES_NOT_MET',
-          {
-            issues: prereqCheck.issues
-          },
-          400,
-          getRequestId(req)
-        ));
-        return;
-      }
-
-      // Load character creation config
-      const configService = CharacterCreationConfigService.getInstance();
-      const characterConfig = await configService.loadConfig();
-
-      // Apply bonuses
-      const result = await applyOccupationBonuses(character, occupation, characterConfig, selectedAlternatives);
-
-      // Update character occupation
-      character.occupation = occupation._id;
-
-      // Save character
-      await character.save();
-
-      logger.info('Occupation bonuses applied', {
-        characterId,
-        userId,
-        occupationId,
-        bonusesApplied: result.bonusesApplied.length
-      });
-
-      res.json(successResponse(
-        {
-          result,
-          character: {
-            id: character.id,
-            skills: character.skills,
-            occupation: character.occupation,
-            occupationBonusesApplied: character.occupationBonusesApplied
-          }
-        },
-        'Bonus occupazione applicati con successo',
-        getRequestId(req)
-      ));
-
-    } catch (error: unknown) {
-      const err = error as Error;
-      logger.error('Apply occupation bonuses error:', {
-        message: err.message,
-        stack: err.stack,
-        characterId: req.params.characterId
-      });
-
-      res.status(500).json(errorResponse(
-        'Impossibile applicare i bonus occupazione',
-        'APPLY_BONUSES_ERROR',
         undefined,
         500,
         getRequestId(req)

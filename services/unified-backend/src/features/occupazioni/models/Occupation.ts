@@ -1,5 +1,6 @@
 import mongoose, { Schema, model, Document } from 'mongoose';
 import { softDeletePlugin, SoftDeleteMethods } from '@database/plugins/softDeletePlugin';
+import { SKILL_GROUPS, SkillGroup } from '../utils/occupationSlots';
 
 export enum OccupationCategory {
   AVVENTURIERI = 'avventurieri',
@@ -35,8 +36,10 @@ export interface IOccupation extends Document, SoftDeleteMethods {
   earnings: string; // e.g., "Lower Middle Class - Alta Borghesia"
 
   // Skills system - slot-based: each slot has 1+ options (1 = fixed, N = player picks one)
+  // Con `group` le opzioni si ricavano a runtime (utils/occupationSlots.ts)
   requiredSkillSlots?: Array<{
     options: Schema.Types.ObjectId[];
+    group?: SkillGroup;
   }>;
   bonusSkills?: Array<{
     skillId: Schema.Types.ObjectId;
@@ -131,9 +134,17 @@ const OccupationSchema = new Schema<IOccupation>({
   },
 
   // Skills system - slot-based with ObjectId refs
-  requiredSkillSlots: [{
-    options: [{ type: Schema.Types.ObjectId, ref: 'Skill' }]
-  }],
+  requiredSkillSlots: {
+    type: [{
+      options: [{ type: Schema.Types.ObjectId, ref: 'Skill' }],
+      group: { type: String, enum: SKILL_GROUPS }
+    }],
+    validate: {
+      validator: (slots: Array<{ options?: unknown[]; group?: string }>) =>
+        slots.every((slot) => Boolean(slot.group) || (slot.options?.length ?? 0) > 0),
+      message: 'Ogni abilità richiesta deve avere almeno un\'opzione o un sottogruppo'
+    }
+  },
   bonusSkills: [{
     skillId: { type: Schema.Types.ObjectId, ref: 'Skill', required: true },
     bonusValue: { type: Number, required: true, min: 0 }
