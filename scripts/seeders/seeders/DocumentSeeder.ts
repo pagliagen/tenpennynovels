@@ -228,13 +228,10 @@ class DocumentSeeder {
       description = '';
     }
 
-    let content = '';
-    try {
-      const { generateHtml } = await import('../../../services/unified-backend/src/modules/admin/services/HtmlGenerator.js');
-      content = generateHtml(contentDelta, { injectHeadingIds: true });
-    } catch {
-      content = '';
-    }
+    // Il sito mostra solo `content`, e l'insert diretto salta il pre-save che lo
+    // genera: se l'HTML non si produce il seed deve fallire, non inserire vuoto.
+    const { generateHtml } = await import('../../../services/unified-backend/src/features/documenti/services/HtmlGenerator.js');
+    const content: string = generateHtml(contentDelta, { injectHeadingIds: true });
 
     // Lookup subtype slug for path calculation
     const subtype = await db.collection('documentsubtypes').findOne({ _id: subtypeId });

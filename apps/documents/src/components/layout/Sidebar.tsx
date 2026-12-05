@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 
+import { useSearchContext } from '@/contexts/SearchContext';
 import { useDocumentTree } from '@/hooks/useDocumentTree';
 import { useFavorites } from '@/hooks/useFavorites';
 import { useAuthStore } from '@/store/authStore';
@@ -11,11 +12,13 @@ import { resolveDocumentSection } from '@/utils/documentSection';
 
 import { FavoritesTreeView } from '../navigation/FavoritesTreeView';
 import { SubtypeTreeView } from '../navigation/SubtypeTreeView';
+import { SearchMatches } from '../search/SearchMatches';
 
 export function Sidebar(): JSX.Element {
   const router = useRouter();
   const { data: documentsByType } = useDocumentTree();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const { isReading } = useSearchContext();
 
   const currentPath = router.asPath;
   const { type: currentType, label: sectionLabel, isFavorites: isOnPreferiti } =
@@ -59,11 +62,11 @@ export function Sidebar(): JSX.Element {
 
       <div className={styles.sidebarContent}>
         <div className={styles.sectionLabel}>
-          {sectionLabel}
+          {isReading ? 'Ricerca' : sectionLabel}
         </div>
 
         <div className={styles.treeContainer}>
-          {renderTree()}
+          {isReading ? <SearchMatches /> : renderTree()}
         </div>
       </div>
     </aside>

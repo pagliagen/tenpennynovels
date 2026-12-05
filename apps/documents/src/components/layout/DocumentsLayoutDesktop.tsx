@@ -2,14 +2,14 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { ReactNode, useRef, useEffect, useCallback } from 'react';
+import { ReactNode } from 'react';
 
 import { useAiStatus } from '@/hooks/useAiStatus';
-import { useSearchState } from '@/hooks/useSearch';
 import { useAuthStore, selectCanReadMasterManual } from '@/store/authStore';
 import styles from '@/styles/components/layout/DocumentsLayoutDesktop.module.scss';
 
-import { SearchResults } from '../search/SearchResults';
+import { SearchField } from '../search/SearchField';
+import { SearchStage } from '../search/SearchStage';
 
 import { Sidebar } from './Sidebar';
 
@@ -47,57 +47,9 @@ export function DocumentsLayoutDesktop({ children }: DocumentsLayoutDesktopProps
   const router = useRouter();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const canReadMasterManual = useAuthStore(selectCanReadMasterManual);
-  const searchContainerRef = useRef<HTMLDivElement>(null);
   const { aiAvailable } = useAiStatus();
 
-  const {
-    query, setQuery,
-    isOpen: resultsOpen, setIsOpen: setResultsOpen,
-    results, totalResults, isLoading, aiAnswer,
-    aiEnrichments, aiReading, aiLoading, aiComplete,
-    handleClose: handleSearchClose,
-  } = useSearchState();
-
   const isActiveSection = (path: string) => router.pathname.startsWith(path);
-
-  const closeResults = useCallback(() => {
-    handleSearchClose();
-  }, [handleSearchClose]);
-
-  useEffect(() => {
-    if (!resultsOpen) return;
-
-    function handleClickOutside(event: MouseEvent) {
-      if (searchContainerRef.current && !searchContainerRef.current.contains(event.target as Node)) {
-        closeResults();
-      }
-    }
-
-    function handleEscape(event: KeyboardEvent) {
-      if (event.key === 'Escape') closeResults();
-    }
-
-    document.addEventListener('mousedown', handleClickOutside);
-    document.addEventListener('keydown', handleEscape);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('keydown', handleEscape);
-    };
-  }, [resultsOpen, closeResults]);
-
-  useEffect(() => {
-    closeResults();
-  }, [router.asPath, closeResults]);
-
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setQuery(e.target.value);
-  };
-
-  const handleInputFocus = () => {
-    if (query.length >= 2) {
-      setResultsOpen(true);
-    }
-  };
 
   return (
     <div className={styles.layout}>
@@ -133,42 +85,21 @@ export function DocumentsLayoutDesktop({ children }: DocumentsLayoutDesktopProps
               )}
             </nav>
 
-            <div className={styles.searchArea} ref={searchContainerRef}>
-              <div className={styles.searchInputWrapper}>
-                <input
-                  type="text"
-                  className={styles.searchInput}
-                  placeholder={aiAvailable ? 'Cerca o fai una domanda...' : 'Cerca per parola chiave'}
-                  value={query}
-                  onChange={handleInputChange}
-                  onFocus={handleInputFocus}
-                  autoComplete="off"
-                  spellCheck={false}
-                />
-
-                {resultsOpen && query.length >= 2 && (
-                  <div className={styles.searchDropdown}>
-                    <SearchResults
-                      results={results}
-                      totalResults={totalResults}
-                      query={query}
-                      isLoading={isLoading}
-                      aiAnswer={aiAnswer}
-                      aiEnrichments={aiEnrichments}
-                      aiReading={aiReading}
-                      aiLoading={aiLoading}
-                      aiComplete={aiComplete}
-                      onClose={closeResults}
-                    />
-                  </div>
-                )}
-              </div>
+            <div className={styles.searchArea}>
+              <SearchField
+                placeholder={aiAvailable ? 'Cerca o fai una domanda...' : 'Cerca per parola chiave'}
+                wrapperClassName={styles.searchInputWrapper}
+                className={styles.searchInput}
+                clearClassName={styles.searchClear}
+              />
             </div>
           </div>
         </header>
 
         <main className={styles.main}>
-          <div className={styles.content}>{children}</div>
+          <div className={styles.content}>
+            <SearchStage>{children}</SearchStage>
+          </div>
         </main>
       </div>
     </div>

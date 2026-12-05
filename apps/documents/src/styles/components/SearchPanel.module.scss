@@ -1,0 +1,215 @@
+@use '../variables' as *;
+
+.page {
+  display: contents;
+}
+
+.pageHidden {
+  display: contents;
+  visibility: hidden;
+}
+
+// Si somma a `.mainContainer` (foglio e cornice dei documenti).
+.panel {
+  z-index: $z-index-dropdown;
+  color: $color-text-primary;
+
+  mark {
+    background-color: rgba(229, 166, 95, 0.55);
+    color: inherit;
+  }
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: $spacing-md;
+  padding: $spacing-md $spacing-md 0;
+
+  // `stickyTitle` va a sinistra su mobile: qui, con la sola ×, resta centrato.
+  h1 {
+    text-align: center;
+  }
+}
+
+.close {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: $font-size-lg;
+  color: $color-primary;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-sm;
+  padding: $spacing-sm $spacing-md;
+  border-bottom: 1px solid $color-border;
+  font-size: $font-size-sm;
+  color: $color-text-muted;
+}
+
+.scopes {
+  display: flex;
+  gap: $spacing-xs;
+}
+
+.scope {
+  padding: $spacing-xs $spacing-sm;
+  background: none;
+  border: 1px solid $color-border;
+  border-radius: $radius-sm;
+  cursor: pointer;
+  font: inherit;
+  font-size: $font-size-sm;
+  color: $color-text-primary;
+}
+
+.scopeActive {
+  background-color: $color-primary;
+  border-color: $color-primary;
+  color: $color-text-light;
+}
+
+.body {
+  // Testo come nei documenti: il font dei titoli, a corpo piccolo, non si legge.
+  font-family: $font-body;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.recent,
+.ask {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $spacing-sm;
+  margin: 0;
+  padding: $spacing-md;
+  font-size: $font-size-sm;
+}
+
+.notice {
+  padding: $spacing-xl $spacing-md;
+  text-align: center;
+  color: $color-text-muted;
+}
+
+.groupTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: $spacing-sm;
+  padding: $spacing-md $spacing-md $spacing-xs;
+  border-top: 1px solid $color-border;
+
+  h2 {
+    margin: 0;
+    font-family: $font-secondary;
+    font-size: $font-size-base;
+    color: $color-primary;
+  }
+
+  small {
+    font-size: $font-size-xs;
+    color: $color-text-muted;
+  }
+}
+
+.hit {
+  display: block;
+  width: 100%;
+  padding: $spacing-sm $spacing-md;
+  text-align: left;
+  background: none;
+  border: none;
+  border-left: 3px solid transparent;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+
+  &:hover,
+  &.selected {
+    background-color: rgba($color-primary, 0.1);
+    border-left-color: $color-primary;
+  }
+}
+
+.selected {
+  border-left-color: $color-primary;
+}
+
+.hitTitle {
+  display: block;
+  font-weight: $font-weight-semibold;
+  font-size: $font-size-sm;
+}
+
+.snippet {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: $font-size-sm;
+  color: $color-text-secondary;
+}
+
+.draft {
+  font-size: $font-size-xs;
+  color: $color-warning;
+}
+
+.footer {
+  display: flex;
+  gap: $spacing-md;
+  padding: $spacing-sm $spacing-md;
+  border-top: 1px solid $color-border;
+  font-size: $font-size-xs;
+  color: $color-text-muted;
+
+  kbd {
+    font-family: $font-mono;
+    margin-right: 2px;
+    padding: 1px 5px;
+    border: 1px solid $color-border;
+    border-radius: 3px;
+  }
+
+  @include mobile {
+    display: none;
+  }
+}
+
+.resultBar {
+  position: absolute;
+  bottom: $spacing-md;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: $z-index-dropdown;
+  display: flex;
+  gap: $spacing-xs;
+  padding: $spacing-xs;
+  white-space: nowrap;
+  background-color: $color-primary;
+  border-radius: $radius-md;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+
+  button {
+    padding: $spacing-xs $spacing-sm;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font: inherit;
+    font-size: $font-size-sm;
+    color: $color-text-light;
+
+    &:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+  }
+}

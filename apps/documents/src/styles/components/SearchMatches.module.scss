@@ -1,0 +1,48 @@
+@use '../variables' as *;
+
+.matches {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-sm;
+  padding: $spacing-sm;
+  color: $color-text-light;
+}
+
+.action,
+.hit,
+.librarian {
+  display: block;
+  width: 100%;
+  padding: $spacing-xs;
+  text-align: left;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font: inherit;
+  font-size: $font-size-sm;
+  color: $color-text-light;
+  overflow-wrap: anywhere;
+}
+
+.action {
+  color: $color-text-light-muted;
+}
+
+.document {
+  margin: $spacing-sm 0 0;
+  font-family: $font-secondary;
+  font-size: 12px;
+  line-height: 18px;
+  color: #e5a65f;
+}
+
+.active {
+  color: #e5a65f;
+  font-weight: $font-weight-semibold;
+}
+
+.librarian {
+  border: 1px solid #e5a65f;
+  border-radius: $radius-sm;
+  color: #e5a65f;
+}

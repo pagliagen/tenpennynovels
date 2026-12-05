@@ -2,13 +2,14 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { ReactNode, useRef, useState, useEffect, useCallback } from 'react';
+import { ReactNode } from 'react';
 
-import { useSearchState } from '@/hooks/useSearch';
+import { useSearchContext } from '@/contexts/SearchContext';
 import { useAuthStore, selectCanReadMasterManual } from '@/store/authStore';
 import styles from '@/styles/components/layout/DocumentsLayoutMobile.module.scss';
 
-import { SearchResults } from '../search/SearchResults';
+import { SearchField } from '../search/SearchField';
+import { SearchStage } from '../search/SearchStage';
 
 import { HamburgerMenu } from './HamburgerMenu';
 
@@ -21,69 +22,9 @@ export function DocumentsLayoutMobile({ children }: DocumentsLayoutMobileProps):
   const router = useRouter();
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const canReadMasterManual = useAuthStore(selectCanReadMasterManual);
-  const searchContainerRef = useRef<HTMLDivElement>(null);
-  const [searchExpanded, setSearchExpanded] = useState(false);
-
-  const {
-    query, setQuery,
-    isOpen: resultsOpen, setIsOpen: setResultsOpen,
-    results, totalResults, isLoading, aiAnswer,
-    aiEnrichments, aiReading, aiLoading, aiComplete,
-    handleClose: handleSearchClose,
-  } = useSearchState();
+  const { isOpen: searchOpen, open: openSearch, close: closeSearch } = useSearchContext();
 
   const isActiveSection = (path: string) => router.pathname.startsWith(path);
-
-  const closeResults = useCallback(() => {
-    handleSearchClose();
-  }, [handleSearchClose]);
-
-  useEffect(() => {
-    if (!resultsOpen) return;
-
-    function handleClickOutside(event: MouseEvent) {
-      if (searchContainerRef.current && !searchContainerRef.current.contains(event.target as Node)) {
-        closeResults();
-        setSearchExpanded(false);
-      }
-    }
-
-    function handleEscape(event: KeyboardEvent) {
-      if (event.key === 'Escape') {
-        closeResults();
-        setSearchExpanded(false);
-      }
-    }
-
-    document.addEventListener('mousedown', handleClickOutside);
-    document.addEventListener('keydown', handleEscape);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('keydown', handleEscape);
-    };
-  }, [resultsOpen, closeResults]);
-
-  useEffect(() => {
-    closeResults();
-    setSearchExpanded(false);
-  }, [router.asPath, closeResults]);
-
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setQuery(e.target.value);
-  };
-
-  const handleInputFocus = () => {
-    if (query.length >= 2) {
-      setResultsOpen(true);
-    }
-  };
-
-  const toggleSearch = () => {
-    setSearchExpanded((prev) => !prev);
-    if (searchExpanded) {
-      closeResults();
-    }
-  };
 
   return (
     <div className={styles.layout}>
@@ -101,50 +42,29 @@ export function DocumentsLayoutMobile({ children }: DocumentsLayoutMobileProps):
           />
         </Link>
 
-        <div className={styles.searchArea} ref={searchContainerRef}>
+        <div className={styles.searchArea}>
           <button
             type="button"
             className={styles.searchToggle}
-            onClick={toggleSearch}
-            aria-label="Ricerca"
+            onClick={searchOpen ? closeSearch : openSearch}
+            aria-label={searchOpen ? 'Chiudi la ricerca' : 'Ricerca'}
           >
-            {searchExpanded ? '✕' : '🔍'}
+            {searchOpen ? '✕' : '🔍'}
           </button>
-
-          {searchExpanded && (
-            <div className={styles.searchExpandedArea}>
-              <input
-                type="text"
-                className={styles.searchInput}
-                placeholder="Ricerca..."
-                value={query}
-                onChange={handleInputChange}
-                onFocus={handleInputFocus}
-                autoComplete="off"
-                spellCheck={false}
-                autoFocus
-              />
-
-              {resultsOpen && query.length >= 2 && (
-                <div className={styles.searchDropdown}>
-                  <SearchResults
-                    results={results}
-                    totalResults={totalResults}
-                    query={query}
-                    isLoading={isLoading}
-                    aiAnswer={aiAnswer}
-                    aiEnrichments={aiEnrichments}
-                    aiReading={aiReading}
-                    aiLoading={aiLoading}
-                    aiComplete={aiComplete}
-                    onClose={closeResults}
-                  />
-                </div>
-              )}
-            </div>
-          )}
         </div>
       </header>
+
+      {searchOpen && (
+        <div className={styles.searchRow}>
+          <SearchField
+            placeholder="Ricerca..."
+            wrapperClassName={styles.searchInputWrapper}
+            className={styles.searchInput}
+            clearClassName={styles.searchClear}
+            autoFocus
+          />
+        </div>
+      )}
 
       {/* Menu Bar: Ambientazione | Regolamento | Manuale Master | Preferiti */}
       <nav className={styles.menuBar}>
@@ -180,7 +100,9 @@ export function DocumentsLayoutMobile({ children }: DocumentsLayoutMobileProps):
 
       {/* Content */}
       <main className={styles.main}>
-        <div className={styles.content}>{children}</div>
+        <div className={styles.content}>
+          <SearchStage>{children}</SearchStage>
+        </div>
       </main>
     </div>
   );
