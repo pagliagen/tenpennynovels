@@ -60,7 +60,7 @@ function Hit({ hit, index, selected, terms, onOpen }: {
       </span>
       {hit.document.content && (
         <span className={styles.snippet}>
-          <Highlighted text={hit.document.content.replace(/<[^>]*>/g, '')} terms={terms} />
+          <Highlighted text={hit.document.content} terms={terms} />
         </span>
       )}
       {hit.document.isDraft && <span className={styles.draft}>Bozza</span>}
