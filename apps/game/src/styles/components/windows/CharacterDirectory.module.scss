@@ -11,7 +11,7 @@
  */
 
 .directoryContainer {
-  padding: 24px;
+  padding: 12px;
   font-family: 'Playfair Display', serif;
   color: $text-primary;
   background: transparent;
@@ -19,60 +19,40 @@
   overflow-y: auto;
 }
 
-/* Header */
-.header {
-  margin-bottom: 24px;
-  border-bottom: 2px solid $gold-30;
-  padding-bottom: 16px;
-}
-
-.title {
-  font-size: 28px;
-  font-weight: bold;
-  margin: 0 0 8px 0;
-  color: $text-primary;
-}
-
-.subtitle {
-  font-size: 15px;
-  color: $text-secondary;
-  margin: 0;
-  font-style: italic;
-}
-
-/* Filters */
+/* Filters: una riga sola, il popup è basso */
 .filters {
   display: flex;
-  gap: 24px;
-  margin-bottom: 24px;
-  padding: 16px;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+  padding: 8px 10px;
   background: $brown-20;
   border: 1px solid $gold-20;
   border-radius: 4px;
   flex-wrap: wrap;
-  align-items: flex-end;
 }
 
 .filterGroup {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 180px;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
 }
 
 .filterLabel {
-  font-size: 15px;
+  font-size: 12px;
   font-weight: 600;
   color: $text-primary;
 }
 
 .searchInput,
 .select {
-  padding: 8px;
+  max-width: 150px;
+  padding: 4px 8px;
   border: 1px solid $gold-30;
   border-radius: 4px;
   font-family: 'Playfair Display', serif;
-  font-size: 15px;
+  font-size: 12px;
   background: $brown-20;
   color: $text-primary;
 
@@ -86,15 +66,14 @@
 .checkboxLabel {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 15px;
+  gap: 6px;
+  font-size: 12px;
   cursor: pointer;
   color: $text-primary;
-  padding-top: 24px;
 
   input[type='checkbox'] {
-    width: 16px;
-    height: 16px;
+    width: 14px;
+    height: 14px;
     cursor: pointer;
   }
 }
@@ -142,7 +121,7 @@
 .table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 15px;
+  font-size: 13px;
 
   thead {
     background: $brown-30;
@@ -150,7 +129,7 @@
   }
 
   th {
-    padding: 12px;
+    padding: 6px;
     text-align: left;
     font-weight: bold;
     color: $text-primary;
@@ -158,27 +137,7 @@
   }
 
   .thAvatar {
-    width: 60px;
-  }
-
-  .thName {
-    min-width: 180px;
-  }
-
-  .thPrestavolto {
-    min-width: 150px;
-  }
-
-  .thOccupation {
-    min-width: 140px;
-  }
-
-  .thStatus {
-    width: 100px;
-  }
-
-  .thLastActive {
-    width: 140px;
+    width: 40px;
   }
 
   tbody tr {
@@ -195,7 +154,7 @@
   }
 
   td {
-    padding: 12px;
+    padding: 5px 6px;
     color: $text-primary;
   }
 }
@@ -206,16 +165,16 @@
 }
 
 .avatar {
-  width: 40px;
-  height: 40px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   object-fit: cover;
   border: 2px solid $gold-30;
 }
 
 .avatarPlaceholder {
-  width: 40px;
-  height: 40px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   background: $brown-30;
   display: flex;
@@ -291,15 +250,17 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 24px;
-  padding: 16px;
+  margin-top: 10px;
+  padding: 8px;
+  gap: 8px;
   background: $brown-20;
   border: 1px solid $gold-20;
   border-radius: 4px;
 }
 
 .paginationButton {
-  padding: 8px 16px;
+  padding: 4px 10px;
+  font-size: 12px;
   background: $gold-70;
   color: #1a1612;
   border: none;
@@ -322,6 +283,6 @@
 }
 
 .paginationInfo {
-  font-size: 15px;
+  font-size: 12px;
   color: $text-secondary;
 }

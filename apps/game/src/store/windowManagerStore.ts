@@ -13,15 +13,14 @@
  */
 
 import { getSheetWindowSize } from '@/components/character/sheet/sheetGeometry';
+import { getPopupSize } from '@/components/windows/popupGeometry';
 import { create } from 'zustand';
-import { logger } from '@/lib/logger';
 
 import {
   WindowType,
   WindowData,
   WindowState,
   WindowManagerActions,
-  DEFAULT_SIZES,
 } from '@/types/window-manager';
 
 /**
@@ -190,36 +189,10 @@ export const useWindowManagerStore = create<WindowManagerStore>()((set) => ({
       // Create new window
       const nextZIndex = Math.max(...state.windows.map((w) => w.zIndex), 1000) + 1;
 
-      // Determine window size (custom sizes for specific utilities)
-      let windowSize = DEFAULT_SIZES[type];
-      if (type === 'characterSheet') {
-        windowSize = getSheetWindowSize(window.innerWidth, window.innerHeight);
-      } else if (type === 'utility' && 'utilityName' in data) {
-        logger.info('data.utilityName', { utilityName: data.utilityName });
-        switch (data.utilityName) {
-          case 'character-directory':
-            windowSize = { width: 957, height: 600 };
-            break;
-          case 'character-faceclaim':
-            windowSize = { width: 1200, height: 700 };
-            break;
-          case 'market':
-            // Serve spazio per lo scaffale illustrato; tetto al viewport (il window manager non clampa)
-            windowSize = {
-              width: Math.min(1000, window.innerWidth - 40),
-              height: Math.min(780, window.innerHeight - 40),
-            };
-            break;
-          case 'presenti':
-            // Orizzontale come nel mockup; tetto al viewport (il window manager non clampa)
-            windowSize = {
-              width: Math.min(1000, window.innerWidth - 40),
-              height: Math.min(760, window.innerHeight - 40),
-            };
-            break;
-          // Add more custom utility sizes here as needed
-        }
-      }
+      // Una misura per tutti i popup; la scheda personaggio ha la sua
+      const windowSize = type === 'characterSheet'
+        ? getSheetWindowSize(window.innerWidth, window.innerHeight)
+        : getPopupSize(window.innerWidth, window.innerHeight);
 
       const newWindow: WindowState = {
         id: generateId(),

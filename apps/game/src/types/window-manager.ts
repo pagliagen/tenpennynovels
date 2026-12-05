@@ -84,7 +84,7 @@ export interface WindowState {
   /** Window position (top-left corner) */
   position: { x: number; y: number };
 
-  /** Window size (initialized from DEFAULT_SIZES, immutable) */
+  /** Window size (fissata all'apertura, vedi popupGeometry.ts e sheetGeometry.ts) */
   size: { width: number; height: number };
 
   /** Whether window is minimized */
@@ -93,22 +93,6 @@ export interface WindowState {
   /** Z-index for focus management (higher = on top) */
   zIndex: number;
 }
-
-/**
- * Default Window Sizes
- *
- * Fixed dimensions per window type (CSS-defined, immutable).
- *
- * @constant
- * @since 2.0.0
- */
-export const DEFAULT_SIZES: Record<WindowType, { width: number; height: number }> = {
-  // La scheda personaggio si adatta al viewport, vedi sheetGeometry.ts
-  characterSheet: { width: 1016, height: 584 },
-  messageOnGame: { width: 1000, height: 600 },
-  messageOffGame: { width: 1000, height: 600 },
-  utility: { width: 800, height: 600 }, // Default for utilities
-};
 
 /**
  * Window Manager Actions

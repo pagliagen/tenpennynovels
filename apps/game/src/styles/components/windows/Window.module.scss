@@ -1,179 +1,152 @@
 @use '../../variables' as *;
 
 /**
- * Window Component Styles
- *
- * Cornice nera con filetti dorati, titolo centrato, pannello interno arrotondato
- * (layout nato per i Presenti, valido per tutte le finestre).
- *
- * @module styles/components/windows/Window
- * @since 2.0.0
+ * Cornice dei popup. Le percentuali sono misurate su popup-frame.webp
+ * (se cambia il disegno vanno rimisurate), la misura sta in popupGeometry.ts.
  */
 
 .window {
-  position: fixed;
-  background: #000;
-  border: 1px solid $frame-gold-line;
-  border-radius: 28px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.7);
-  display: flex;
-  flex-direction: column;
-  overflow: visible; /* Allow tabs to extend outside window */
+  /* Area interna: ogni popup può ridefinirla con .window[data-popup='nome'] */
+  --popup-panel-bg: #{$popup-panel-bg};
+  --popup-panel-border: #{$popup-panel-border};
 
-  /* Mobile: fullscreen */
-  &.mobile {
-    border-radius: 0;
-    border: none;
-  }
+  position: fixed;
+  background: url('/images/windows/popup-frame.webp') center / 100% 100% no-repeat;
+  pointer-events: none;
 }
 
-/* Titolo centrato, azioni a destra. Le colonne laterali sono uguali, così
-   il titolo resta al centro anche quando le azioni sono più d'una. */
-.header {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, auto) minmax(0, 1fr);
-  align-items: center;
-  padding: 10px 16px;
-  border-bottom: 1px solid $frame-gold-line;
-  user-select: none;
-  flex-shrink: 0;
+/* Il corpo nero del disegno: riceve i click e da lì si trascina */
+.frame,
+.tab,
+.actions,
+.panel {
+  position: absolute;
+  pointer-events: auto;
+}
+
+.frame {
+  inset: 9.2% 7.8% 9.8% 5.65%;
+  cursor: grab;
 
   &:active {
     cursor: grabbing;
   }
 }
 
-.headerGrab {
+.tab {
+  left: 58.9%;
+  top: 4.6%;
+  width: 26.9%;
+  height: 7.8%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   cursor: grab;
-}
-
-.headerGrabbing {
-  cursor: grabbing;
-}
-
-.headerNoDrag {
-  cursor: default;
+  user-select: none;
 }
 
 .title {
-  font-family: 'Les Mystères de Paris', 'Georgia', serif;
-  font-size: 20px;
-  line-height: 35px;
-  font-weight: 400;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: $frame-gold-title;
+  max-width: 100%;
+  padding: 0 8px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font-family: 'Thrifted Attire', serif;
+  font-size: 25px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: $presenti-gold;
 }
 
+/* Pulsanti trasparenti sopra «– X» stampati nel disegno */
 .actions {
-  grid-column: 3;
-  justify-self: end;
+  left: 85.9%;
+  top: 5.2%;
+  width: 4.7%;
+  height: 4.9%;
   display: flex;
-  gap: 8px;
 }
 
 .minimizeBtn,
 .closeBtn {
-  width: 32px;
-  height: 32px;
-  border: 1px solid $frame-gold-line;
-  border-radius: 4px;
-  background: transparent;
-  color: $frame-gold-title;
-  font-size: 20px;
-  font-weight: bold;
-  line-height: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease;
+  flex: 1;
   padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 3px;
+  font-size: 0;
+  cursor: pointer;
 
   &:hover {
-    background: rgba(184, 146, 58, 0.15);
-    color: $text-primary;
+    background: rgba(0, 0, 0, 0.12);
   }
 
   &:focus-visible {
-    outline: 2px solid $frame-gold-title;
-    outline-offset: 2px;
-  }
-
-  span {
-    display: block;
-    line-height: 1;
+    outline: 2px solid $presenti-gold;
   }
 }
 
-.closeBtn {
-  &:hover {
-    background: rgba(139, 0, 0, 0.5);
-    border-color: rgba(220, 20, 60, 0.8);
-  }
-}
-
-/* Pannello interno: i contenuti vivono qui dentro, non a filo cornice. */
-.body {
-  flex: 1;
-  min-height: 0; 
-  overflow: auto; 
-  border-radius: 28px;
+.panel {
+  left: 9.34%;
+  top: 14.7%;
+  width: 80.9%;
+  height: 70.9%;
+  overflow: auto;
+  background: var(--popup-panel-bg);
+  border: 1px solid var(--popup-panel-border);
   color: #e8e0d5;
   font-family: 'Georgia', 'Times New Roman', serif;
-  background: #070707;
 
   @include victorian-scrollbar;
 }
 
-/* Variante «Presenti»: cornice e pannello con la palette dedicata (le altre finestre non cambiano) */
-.themePresenti {
-  &:not(.mobile) {
-    border-radius: 8px;
-  }
-  background: $presenti-modal-bg;
-  border: 2px solid $presenti-gold;
+/* Mobile: niente disegno, schermo intero */
+.window.mobile {
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: #000;
+  pointer-events: auto;
 
-  .header {
-    border-bottom-color: $presenti-gold;
+  .frame {
+    display: none;
   }
 
-  .title,
+  .tab,
+  .actions,
+  .panel {
+    position: static;
+  }
+
+  .tab {
+    order: -2;
+    width: auto;
+    height: 52px;
+    padding: 0 96px;
+    cursor: default;
+  }
+
+  .actions {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    left: auto;
+    width: 80px;
+    height: 36px;
+    gap: 8px;
+  }
+
   .minimizeBtn,
   .closeBtn {
+    font-size: 22px;
     color: $presenti-gold;
+    border: 1px solid $presenti-gold;
   }
 
-  .minimizeBtn,
-  .closeBtn {
-    border-color: $presenti-gold;
-  }
-
-  .body {
-    background: $presenti-surface;
-    border-color: $presenti-gold;
-    border-radius: 15px;
-  }
-}
-
-/* Mobile responsive */
-@media (max-width: 768px) {
-  .window {
-    border-radius: 0;
-
-    .header {
-      cursor: default;
-    }
-  }
-}
-
-/* Tablet responsive */
-@media (min-width: 481px) and (max-width: 768px) {
-  .window {
-    max-width: 90vw;
-    max-height: 80vh;
+  .panel {
+    flex: 1;
+    width: auto;
+    min-height: 0;
+    margin: 0 8px 8px;
   }
 }
