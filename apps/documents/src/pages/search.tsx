@@ -33,7 +33,7 @@ interface SearchResult {
 }
 
 interface SearchResponse {
-  success: boolean;
+  result: boolean;
   data?: {
     query: string;
     results: SearchResult[];
@@ -69,7 +69,7 @@ export default function SearchPage() {
 
       const data: SearchResponse = await response.json();
 
-      if (data.success && data.data) {
+      if (data.result && data.data) {
         setResults(data.data.results);
       } else {
         setError(data.error || 'Errore durante la ricerca');

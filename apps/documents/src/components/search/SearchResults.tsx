@@ -200,7 +200,7 @@ function ResultsList({ results, onClose }: { results: SearchResult[]; onClose: (
   return (
     <ul className={styles.resultsList}>
       {results.map((result) => (
-        <ResultItem key={result.document._id} result={result} onClose={onClose} />
+        <ResultItem key={`${result.document._id}${result.route.anchor}`} result={result} onClose={onClose} />
       ))}
     </ul>
   );
@@ -235,7 +235,7 @@ function CollapsibleResultsList({ results, onClose }: { results: SearchResult[];
       {isOpen && (
         <ul className={styles.resultsList}>
           {results.map((result) => (
-            <ResultItem key={result.document._id} result={result} onClose={onClose} />
+            <ResultItem key={`${result.document._id}${result.route.anchor}`} result={result} onClose={onClose} />
           ))}
         </ul>
       )}
