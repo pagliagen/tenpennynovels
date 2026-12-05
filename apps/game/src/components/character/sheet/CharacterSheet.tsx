@@ -7,7 +7,7 @@
 import classNames from 'classnames';
 import { useState } from 'react';
 
-import { EditAvatarAudioForm } from '@/components/character/forms/EditAvatarAudioForm';
+import { EditAvatarAudioForm, SHEET_MEDIA_TITLES, type SheetMediaTarget } from '@/components/character/forms/EditAvatarAudioForm';
 import { CharacterEditModal } from '@/components/character/modals/CharacterEditModal';
 import type { CharacterSheetData } from '@/hooks/useCharacterSheetData';
 import { useWindowManagerStore } from '@/store/windowManagerStore';
@@ -47,7 +47,7 @@ export function CharacterSheet({ data }: { data: CharacterSheetData }): JSX.Elem
   const openWindow = useWindowManagerStore((s) => s.openWindow);
   const [page, setPage] = useState<SheetPage>('background');
   const [anagraphicShown, setAnagraphicShown] = useState(true);
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState<SheetMediaTarget | null>(null);
   // Il modulo anagrafico prende il posto del foglio e occupa il pannello
   const [editingAnagraphic, setEditingAnagraphic] = useState(false);
 
@@ -135,7 +135,7 @@ export function CharacterSheet({ data }: { data: CharacterSheetData }): JSX.Elem
       <div className={styles.portrait}>
         <img src={character.profileImage || character.avatar || '/images/sidebar/miniavatar_default.png'} alt={`Ritratto di ${fullName}`} />
         {capabilities.editImages && (
-          <button type="button" className={styles.portraitEdit} onClick={() => setEditing(true)} aria-label="Modifica immagini" title="Modifica immagini">
+          <button type="button" className={styles.portraitEdit} onClick={() => setEditing('profileImage')} aria-label="Modifica immagine profilo" title="Modifica immagine profilo">
             <PencilIcon />
           </button>
         )}
@@ -151,10 +151,14 @@ export function CharacterSheet({ data }: { data: CharacterSheetData }): JSX.Elem
         </button>
       )}
 
-      <SheetPlayer characterId={character._id} canEditMusic={capabilities.editMusic} onEditMusic={() => setEditing(true)} />
+      <SheetPlayer characterId={character._id} canEditMusic={capabilities.editMusic} onEditMusic={() => setEditing('audio')} />
 
       <section
-        className={classNames(styles.panel, (editingAnagraphic || (page !== 'background' && page !== 'private')) && styles.section)}
+        className={classNames(
+          styles.panel,
+          (editingAnagraphic || (page !== 'background' && page !== 'private')) && styles.section,
+          anagraphicShown && styles.covered
+        )}
         // Cliccare il testo accanto al foglio lo mette via
         onClick={() => anagraphicShown && setAnagraphicShown(false)}
       >
@@ -182,20 +186,22 @@ export function CharacterSheet({ data }: { data: CharacterSheetData }): JSX.Elem
         character={character}
         shown={anagraphicShown}
         canEditImages={capabilities.editImages}
-        onEditImages={() => setEditing(true)}
+        onEditAvatar={() => setEditing('avatar')}
         onEdit={capabilities.editAnagraphic ? () => { setEditingAnagraphic(true); setAnagraphicShown(false); } : undefined}
         onClose={() => setAnagraphicShown(false)}
       />
 
-      <CharacterEditModal title="Immagini e musica" isOpen={editing} onClose={() => setEditing(false)}>
-        <EditAvatarAudioForm
-          characterId={character._id}
-          character={character}
-          canEditMusic={capabilities.editMusic}
-          onSuccess={() => setEditing(false)}
-          onCancel={() => setEditing(false)}
-        />
-      </CharacterEditModal>
+      {editing && (
+        <CharacterEditModal title={SHEET_MEDIA_TITLES[editing]} isOpen onClose={() => setEditing(null)}>
+          <EditAvatarAudioForm
+            target={editing}
+            characterId={character._id}
+            character={character}
+            onSuccess={() => setEditing(null)}
+            onCancel={() => setEditing(null)}
+          />
+        </CharacterEditModal>
+      )}
     </div>
   );
 }

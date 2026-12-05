@@ -1,14 +1,13 @@
 /**
  * Edit Avatar/Audio Form
  *
- * Modifica scheda accessibile dall'header della finestra (owner/master):
- * avatar (miniatura: anagrafica, chat, presenti), immagine profilo (ritratto
- * grande della scheda) e audioTheme (link YouTube riprodotto quando la scheda
- * è in primo piano). Gli altri campi restano bloccati.
+ * Contenuto del popup di modifica della scheda (owner/master). Mostra un solo
+ * campo, quello del comando che l'ha aperto (`target`): avatar (miniatura:
+ * anagrafica, chat, presenti), immagine profilo (ritratto grande) o musica
+ * (link YouTube riprodotto quando la scheda è in primo piano, solo owner).
  *
- * Le due immagini si salvano subito al momento dell'upload (POST
- * /game/characters/:id/avatar?slot=…): non serve passare dal bottone "Salva",
- * a differenza del link musica che resta un campo testo esplicito.
+ * Le immagini si salvano subito al momento dell'upload (POST
+ * /game/characters/:id/avatar?slot=…); il link musica con "Salva".
  *
  * @module components/character/forms/EditAvatarAudioForm
  * @since 2.0.0
@@ -25,31 +24,42 @@ import { characterApi } from '@/lib/api/character';
 import styles from '@/styles/components/character/CharacterEditForm.module.scss';
 import { logger } from '@/lib/logger';
 
+export type SheetMediaTarget = 'avatar' | 'profileImage' | 'audio';
+
+export const SHEET_MEDIA_TITLES: Record<SheetMediaTarget, string> = {
+  avatar: 'Avatar',
+  profileImage: 'Immagine profilo',
+  audio: 'Musica del personaggio'
+};
+
+const IMAGE_HELP = {
+  avatar: 'La miniatura: schedina anagrafica, chat e presenti.',
+  profileImage: 'Il ritratto grande della scheda. Formato 340×455, meglio 680×910.'
+} as const;
+
 interface EditAvatarAudioFormProps {
+  target: SheetMediaTarget;
   characterId: string;
   character: CharacterSheetData['character'];
-  /** La musica la carica solo il proprietario */
-  canEditMusic: boolean;
   onSuccess: () => void;
   onCancel: () => void;
 }
 
 export function EditAvatarAudioForm({
+  target,
   characterId,
   character,
-  canEditMusic,
   onSuccess,
   onCancel
 }: EditAvatarAudioFormProps): JSX.Element {
   const queryClient = useQueryClient();
 
-  const [avatar, setAvatar] = useState(character.avatar || '');
-  const [profileImage, setProfileImage] = useState(character.profileImage || '');
+  const [image, setImage] = useState((target !== 'audio' && character[target]) || '');
   const [audioTheme, setAudioTheme] = useState(character.audioTheme || '');
 
   // L'upload ha già salvato l'immagine lato server: qui si aggiorna l'anteprima
-  // e si rilegge la scheda, senza aspettare il salvataggio della musica.
-  const handleUploaded = (setImage: (url: string) => void) => (url: string) => {
+  // e si rilegge la scheda.
+  const handleUploaded = (url: string) => {
     setImage(url);
     queryClient.invalidateQueries({ queryKey: ['character-sheet', characterId] });
   };
@@ -73,42 +83,23 @@ export function EditAvatarAudioForm({
 
   return (
     <form onSubmit={handleSubmit} className={styles.editForm}>
-      <div className={styles.formGroup}>
-        <label className={styles.label}>
-          Avatar
-        </label>
-        <ImageUploader
-          value={avatar}
-          onChange={handleUploaded(setAvatar)}
-          entityType="characters"
-          entityId={characterId}
-          slot="avatar"
-          allowRemove={false}
-          placeholder="Trascina un'immagine qui oppure clicca per selezionare"
-          helpText="La miniatura: schedina anagrafica, chat e presenti."
-        />
-      </div>
-
-      <div className={styles.formGroup}>
-        <label className={styles.label}>
-          Immagine profilo
-        </label>
-        <ImageUploader
-          value={profileImage}
-          onChange={handleUploaded(setProfileImage)}
-          entityType="characters"
-          entityId={characterId}
-          slot="profileImage"
-          allowRemove={false}
-          placeholder="Trascina un'immagine qui oppure clicca per selezionare"
-          helpText="Il ritratto grande della scheda. Formato 340×455, meglio 680×910."
-        />
-      </div>
-
-      {canEditMusic && (
+      {target !== 'audio' ? (
+        <div className={styles.formGroup}>
+          <ImageUploader
+            value={image}
+            onChange={handleUploaded}
+            entityType="characters"
+            entityId={characterId}
+            slot={target}
+            allowRemove={false}
+            placeholder="Trascina un'immagine qui oppure clicca per selezionare"
+            helpText={IMAGE_HELP[target]}
+          />
+        </div>
+      ) : (
         <div className={styles.formGroup}>
           <label htmlFor="audioTheme" className={styles.label}>
-            Link YouTube musica del personaggio
+            Link YouTube
           </label>
           <input
             type="url"
@@ -131,13 +122,13 @@ export function EditAvatarAudioForm({
         >
           Chiudi
         </button>
-        {canEditMusic && (
+        {target === 'audio' && (
           <button
             type="submit"
             className={styles.submitButton}
             disabled={updateMutation.isPending}
           >
-            {updateMutation.isPending ? 'Salvataggio...' : 'Salva Link Musica'}
+            {updateMutation.isPending ? 'Salvataggio...' : 'Salva'}
           </button>
         )}
       </div>

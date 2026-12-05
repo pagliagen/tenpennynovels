@@ -656,11 +656,6 @@
   }
 }
 
-.corner {
-  display: flex;
-  justify-content: flex-end;
-}
-
 @media (max-width: 759px) {
   .growth.master li {
     grid-template-columns: minmax(0, 1fr) 44px 48px 96px 78px;
