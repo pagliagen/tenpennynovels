@@ -13,6 +13,9 @@ import { validateTextLength, validateSearchParams } from '../utils/validation';
 import { llm, LlmError } from '../services/llm';
 import { askWithContext, enrichAnswer } from '../services/qa/RAGPipeline';
 import { summarizeScene } from '../services/qa/SceneSummarizer';
+import { documentChunkIndex } from '../search/documentChunkIndex';
+import { keywordTiers, mergeTiers } from '../search/keywordSearch';
+import { mergeResults, type Ranking } from '../search/ranking';
 
 export class EmbeddingsHttpServer {
   private app: express.Application;
@@ -98,7 +101,8 @@ export class EmbeddingsHttpServer {
     /**
      * Hybrid search endpoint (keyword + semantic)
      * POST /search
-     * Body: { query: string, type?: string, source?: string, limit?: number, minScore?: number }
+     * Body: { query: string, type?: string, source?: string, limit?: number, minScore?: number,
+     *         ranking?: 'hybrid' | 'keyword-first' (solo documenti, vedi search/ranking.ts) }
      * Response: { success: boolean, results: Array<...>, error?: string }
      */
     this.app.post('/search', async (req: Request, res: Response) => {
@@ -172,7 +176,8 @@ export class EmbeddingsHttpServer {
 
         const keywordResults = await this.keywordSearch(query, validatedParams.type, validatedParams.limit * 2);
         const semanticResults = await this.vectorSearch(embedding, validatedParams.type, validatedParams.limit * 2, validatedParams.minScore);
-        const merged = this.mergeWithRRF(keywordResults, semanticResults, validatedParams.limit);
+        const ranking: Ranking = req.body.ranking === 'keyword-first' ? 'keyword-first' : 'hybrid';
+        const merged = this.mergeDocumentResults(keywordResults, semanticResults, validatedParams.limit, ranking);
 
         res.json({
           success: true,
@@ -314,42 +319,39 @@ export class EmbeddingsHttpServer {
 
   private async keywordSearch(query: string, type?: string, limit: number = 20) {
     try {
-      const mustClauses: any[] = [{
-        bool: {
-          should: [
-            { match: { heading: { query, boost: 2 } } },
-            { match: { content: query } }
-          ]
-        }
-      }];
+      const filter: any[] = [{ term: { isActive: true } }];
+      if (type) filter.push({ term: { documentType: type } });
 
-      if (type) mustClauses.push({ term: { documentType: type } });
-
-      const response = await this.elasticsearch.search({
-        index: `${config.services.elasticsearch.indexPrefix}_document_chunks`,
-        body: {
-          query: { bool: { must: mustClauses, filter: [{ term: { isActive: true } }] } },
-          size: limit
-        }
+      const { responses } = await this.elasticsearch.msearch({
+        searches: keywordTiers(query).flatMap((tier) => [
+          { index: documentChunkIndex() },
+          { query: { bool: { must: [tier], filter } }, size: limit }
+        ])
       });
 
-      return response.hits.hits.map((hit: any, i: number) => {
-        // Runtime validation for Elasticsearch payload
-        if (!hit._source || typeof hit._source.chunkId !== 'string') {
-          logger.warn('Invalid Elasticsearch result: missing chunkId', { hitId: hit._id });
-          return null;
+      const tiers = responses.map((response: any) => {
+        if (response.error) {
+          logger.error(`Keyword search error: ${response.error.reason}`);
+          return [];
         }
+        return response.hits.hits.map((hit: any) => {
+          // Runtime validation for Elasticsearch payload
+          if (!hit._source || typeof hit._source.chunkId !== 'string') {
+            logger.warn('Invalid Elasticsearch result: missing chunkId', { hitId: hit._id });
+            return null;
+          }
+          return {
+            chunkId: hit._source.chunkId as string,
+            documentId: hit._source.documentId ?? '',
+            slug: hit._source.slug ?? '',
+            heading: hit._source.heading ?? '',
+            type: hit._source.documentType ?? '',
+            parentSlug: hit._source.parentSlug
+          };
+        }).filter(<T,>(item: T | null): item is T => item !== null);
+      });
 
-        return {
-          chunkId: hit._source.chunkId,
-          documentId: hit._source.documentId ?? '',
-          slug: hit._source.slug ?? '',
-          heading: hit._source.heading ?? '',
-          type: hit._source.documentType ?? '',
-          parentSlug: hit._source.parentSlug,
-          rank: i + 1
-        };
-      }).filter((item): item is NonNullable<typeof item> => item !== null);
+      return mergeTiers<any>(tiers, limit);
     } catch (error: any) {
       logger.error(`Keyword search error: ${error.message}`);
       return [];
@@ -680,28 +682,8 @@ export class EmbeddingsHttpServer {
       }));
   }
 
-  private mergeWithRRF(keywordResults: any[], semanticResults: any[], limit: number) {
-    const k = 60;
-    const scoreMap = new Map<string, { data: any; score: number; vectorScore?: number; keywordHit: boolean }>();
-
-    for (const r of keywordResults) {
-      scoreMap.set(r.chunkId, { data: r, score: 1 / (k + r.rank), keywordHit: true });
-    }
-
-    for (const r of semanticResults) {
-      const rrfScore = 1 / (k + r.rank);
-      const existing = scoreMap.get(r.chunkId);
-      if (existing) {
-        existing.score += rrfScore;
-        existing.vectorScore = r.vectorScore;
-      } else {
-        scoreMap.set(r.chunkId, { data: r, score: rrfScore, vectorScore: r.vectorScore, keywordHit: false });
-      }
-    }
-
-    return Array.from(scoreMap.values())
-      .sort((a, b) => b.score - a.score)
-      .slice(0, limit)
+  private mergeDocumentResults(keywordResults: any[], semanticResults: any[], limit: number, ranking: Ranking) {
+    return mergeResults<any>(keywordResults, semanticResults, limit, ranking)
       .map(item => ({
         chunkId: item.data.chunkId,
         documentId: item.data.documentId,
