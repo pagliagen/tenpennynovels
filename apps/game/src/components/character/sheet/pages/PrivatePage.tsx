@@ -8,8 +8,7 @@ import type { CharacterSheetData } from '@/hooks/useCharacterSheetData';
 import styles from '@/styles/components/character/sheet/Pages.module.scss';
 
 import { PrivateForm } from '../MasterForms';
-
-import { Button } from './ui';
+import { PanelEditButton } from '../PanelEditButton';
 
 interface PrivatePageProps {
   character: CharacterSheetData['character'];
@@ -39,11 +38,7 @@ export function PrivatePage({ character, canEdit }: PrivatePageProps): JSX.Eleme
     <article className={styles.page}>
       <p className={styles.kicker}>Documento riservato · {canEdit ? 'modificabile dal master' : 'sola lettura'}</p>
       <h1 className={styles.title}>Background privato</h1>
-      {canEdit && (
-        <div className={styles.corner}>
-          <Button quiet onClick={() => setEditing(true)}>✎ Modifica</Button>
-        </div>
-      )}
+      {canEdit && <PanelEditButton label="Modifica BG privato" onClick={() => setEditing(true)} />}
       {!canEdit && (
         <button type="button" className={styles.link} onClick={() => setRequesting(true)}>
           Richiedi una modifica al master

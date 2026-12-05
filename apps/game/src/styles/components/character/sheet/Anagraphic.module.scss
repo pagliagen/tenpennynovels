@@ -52,6 +52,7 @@ $paper-height: 707px;
 }
 
 .mini {
+  @include reveal-on-hover('.photoEdit');
   position: absolute;
   left: 189px;
   top: 19px;

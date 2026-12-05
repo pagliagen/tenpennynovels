@@ -13,7 +13,7 @@ interface AnagraphicCoverProps {
   character: CharacterSheetData['character'];
   shown: boolean;
   canEditImages: boolean;
-  onEditImages: () => void;
+  onEditAvatar: () => void;
   /** Solo master */
   onEdit?: () => void;
   onClose: () => void;
@@ -23,7 +23,7 @@ function formatDate(value?: string): string {
   return value ? new Date(value).toLocaleDateString('it-IT') : '—';
 }
 
-export function AnagraphicCover({ character, shown, canEditImages, onEditImages, onEdit, onClose }: AnagraphicCoverProps): JSX.Element {
+export function AnagraphicCover({ character, shown, canEditImages, onEditAvatar, onEdit, onClose }: AnagraphicCoverProps): JSX.Element {
   const fullName = displayName(character);
   const fields: Array<[string, string | number | undefined]> = [
     ['Nome', fullName],
@@ -45,7 +45,7 @@ export function AnagraphicCover({ character, shown, canEditImages, onEditImages,
         <div className={styles.mini}>
           <img src={character.avatar || '/images/sidebar/miniavatar_default.png'} alt="" />
           {canEditImages && (
-            <button type="button" className={styles.photoEdit} onClick={onEditImages} aria-label="Modifica immagine" title="Modifica immagine">
+            <button type="button" className={styles.photoEdit} onClick={onEditAvatar} aria-label="Modifica avatar" title="Modifica avatar">
               <PencilIcon />
             </button>
           )}

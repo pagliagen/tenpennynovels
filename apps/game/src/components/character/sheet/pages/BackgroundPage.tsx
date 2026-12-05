@@ -7,6 +7,8 @@ import type { CharacterSheetData } from '@/hooks/useCharacterSheetData';
 import { characterApi } from '@/lib/api/character';
 import styles from '@/styles/components/character/sheet/Pages.module.scss';
 
+import { PanelEditButton } from '../PanelEditButton';
+
 import { Button, Empty, ErrorNote, displayName } from './ui';
 
 const MAX_LENGTH = 5000;
@@ -60,9 +62,7 @@ export function BackgroundPage({ character, canEdit }: BackgroundPageProps): JSX
         <p key={index} className={styles.prose}>{text}</p>
       ))}
       {canEdit && (
-        <div className={styles.row}>
-          <Button quiet onClick={() => { save.reset(); setDraft(character.publicBackground ?? ''); }}>Modifica</Button>
-        </div>
+        <PanelEditButton label="Modifica BG pubblico" onClick={() => { save.reset(); setDraft(character.publicBackground ?? ''); }} />
       )}
     </article>
   );
