@@ -3,6 +3,8 @@
 import { Occupation } from '@/lib/api/characterCreation';
 import styles from '@/styles/components/character/wizard/OccupationCard.module.scss';
 
+import { slotLabel } from '@/lib/utils/occupationSlots';
+
 import { getOccupationImage } from './OccupationIconMap';
 
 interface OccupationCardProps {
@@ -14,10 +16,7 @@ interface OccupationCardProps {
 export function OccupationCard({ occupation, isSelected, onSelect }: OccupationCardProps): JSX.Element {
   const imageSrc = getOccupationImage(occupation.image);
   const requiredSkillNames = (occupation.requiredSkillSlots || [])
-    .map((slot) => {
-      const names = slot.options.map((o) => o.name);
-      return names.length > 1 ? names.join(' / ') : names[0] || '';
-    })
+    .map(slotLabel)
     .filter(Boolean)
     .join(', ');
   const bonusSkillInfo = occupation.bonusSkills

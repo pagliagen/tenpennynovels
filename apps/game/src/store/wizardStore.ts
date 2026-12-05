@@ -28,6 +28,8 @@ import type { CharacterCreationConfig } from '@/lib/api/character';
 import { characterApi } from '@/lib/api/character';
 import type { DamageBonusEntry } from '@/lib/api/gameConfig';
 import { gameConfigApi } from '@/lib/api/gameConfig';
+import { assignSlots, isChoiceSlot } from '@/lib/utils/occupationSlots';
+import { skillCreationCap } from '@/lib/utils/skillPools';
 import { logger } from '@/lib/logger';
 import type {
   WizardData,
@@ -50,7 +52,8 @@ const FORMULA_STAT_MAP: Record<string, string> = {
 
 /**
  * Resolve a skill's baseValue from a formula string or number.
- * Skills with "FORMULA:DEX" need the character's stats to compute their base.
+ * Skills with "FORMULA:DEX" need the character's stats to compute their base;
+ * "FORMULA:DEX/2" halves it (rounded down). Mirrors backend baseValue.ts.
  */
 export function resolveSkillBaseValue(
   baseFormula: string | null | undefined,
@@ -60,9 +63,10 @@ export function resolveSkillBaseValue(
   if (!baseFormula) return baseValue;
 
   if (baseFormula.startsWith('FORMULA:')) {
-    const raw = baseFormula.replace('FORMULA:', '').toLowerCase();
+    const [raw = '', divisor] = baseFormula.replace('FORMULA:', '').toLowerCase().split('/');
     const fullStat = FORMULA_STAT_MAP[raw] || raw;
-    return stats[fullStat] ?? stats[raw] ?? baseValue;
+    const stat = stats[fullStat] ?? stats[raw];
+    return stat === undefined ? baseValue : Math.floor(stat / (Number(divisor) || 1));
   }
 
   return baseValue;
@@ -131,7 +135,7 @@ interface WizardStore extends WizardData {
   // Actions - Skills (Step 4)
   updateSkill: (skillName: string, breakdown: Partial<SkillBreakdown>) => void;
   setSkillManualPoints: (skillName: string, points: number) => void;
-  applyOccupationBonuses: (requiredSkillIds: string[], bonusSkillId: string) => void;
+  setSlotChoice: (slotIndex: number, skillId: string) => void;
   autoAssignRequiredSkills: (occupationData: any, skillDefinitions: any) => void;
   addDynamicSkill: (skill: DynamicSkill) => void;
   removeDynamicSkill: (skillId: string) => void;
@@ -173,7 +177,7 @@ const initialState = (): Omit<
   | 'loadCreationConfig'
   | 'updateSkill'
   | 'setSkillManualPoints'
-  | 'applyOccupationBonuses'
+  | 'setSlotChoice'
   | 'autoAssignRequiredSkills'
   | 'addDynamicSkill'
   | 'removeDynamicSkill'
@@ -437,7 +441,13 @@ export const useWizardStore = create<WizardStore>()(
             // principale e le imponeva il minimo di 30 punti per conto di
             // un'occupazione non più selezionata.
             ...(occupationChanged
-              ? { requiredPlaceholderSkills: [], occupationSkillIds: [], occupationBonusesApplied: false }
+              ? {
+                  requiredPlaceholderSkills: [],
+                  occupationSkillIds: [],
+                  occupationBonusesApplied: false,
+                  selectedAlternativeSkills: {},
+                  pendingChoiceSlots: [],
+                }
               : {}),
           },
         });
@@ -545,7 +555,7 @@ export const useWizardStore = create<WizardStore>()(
           set({
             creationConfig: {
               stats: { totalPoints: 450, minValue: 20, maxStatsAbove80: 2, creationCap: 85, gameplayCap: 99 },
-              skills: { totalPoints: 250, creationCap: 75, creationCapWithOccupation: 80 },
+              skills: { totalPoints: 250, creationCap: 85, creationCapWithOccupation: 85 },
               occupation: {},
               limits: {
                 referenceYear: 1895,
@@ -618,55 +628,18 @@ export const useWizardStore = create<WizardStore>()(
       },
 
       /**
-       * Apply Occupation Bonuses
-       *
-       * Applies occupation bonuses to required skills (boost to requiredSkillMinimum) and bonus skill.
-       *
-       * **Logic**:
-       * - Required skills: If current total < requiredSkillMinimum, apply requiredBonus = (requiredSkillMinimum - base)
-       * - Bonus skill: Apply occupationBonus (configurable, default 30 - can exceed 75, up to 80)
-       *
-       * @param requiredSkillIds - Array of required skill IDs
-       * @param bonusSkillId - Single bonus skill ID
+       * Sceglie l'abilità che occupa uno slot a più opzioni ('' = nessuna).
+       * I punteggi li riallinea autoAssignRequiredSkills (effect dello Step 4).
        */
-      applyOccupationBonuses: (requiredSkills, bonusSkill) => {
-        const { skills, creationConfig } = get();
-        const updatedSkills = { ...skills };
-        const requiredSkillMinimum = creationConfig?.occupation?.requiredSkillMinimum ?? 30;
-        const bonusSkillPoints = creationConfig?.occupation?.bonusSkillPoints ?? 30;
-
-        // Required skills: boost to requiredSkillMinimum if below
-        for (const skillName of requiredSkills) {
-          if (updatedSkills[skillName]) {
-            const current = updatedSkills[skillName].total;
-            if (current < requiredSkillMinimum) {
-              updatedSkills[skillName].requiredBonus = requiredSkillMinimum - updatedSkills[skillName].base;
-              updatedSkills[skillName].total =
-                updatedSkills[skillName].base +
-                updatedSkills[skillName].requiredBonus +
-                updatedSkills[skillName].manualPoints +
-                updatedSkills[skillName].occupationBonus;
-            }
-          }
+      setSlotChoice: (slotIndex, skillId) => {
+        const { occupation } = get();
+        const choices = { ...occupation.selectedAlternativeSkills };
+        if (skillId) {
+          choices[String(slotIndex)] = skillId;
+        } else {
+          delete choices[String(slotIndex)];
         }
-
-        // Bonus skill: configurable points (default 30)
-        if (updatedSkills[bonusSkill]) {
-          updatedSkills[bonusSkill].occupationBonus = bonusSkillPoints;
-          updatedSkills[bonusSkill].total =
-            updatedSkills[bonusSkill].base +
-            updatedSkills[bonusSkill].requiredBonus +
-            updatedSkills[bonusSkill].manualPoints +
-            updatedSkills[bonusSkill].occupationBonus;
-        }
-
-        set({
-          skills: updatedSkills,
-          occupation: {
-            ...get().occupation,
-            occupationBonusesApplied: true,
-          },
-        });
+        set({ occupation: { ...occupation, selectedAlternativeSkills: choices } });
       },
 
       /**
@@ -676,12 +649,12 @@ export const useWizardStore = create<WizardStore>()(
        * This ensures skills reach the required minimum (default 30) without consuming user budget.
        *
        * **Key Rules**:
-       * - Only processes mandatory skills (no alternatives)
+       * - Processes fixed slots and the player's choice for multi-option slots
        * - Uses `requiredBonus` field (NOT manualPoints)
        * - requiredBonus = max(0, requiredMinimum - skill.base)
        * - Does NOT count toward 200-point budget
        * - Preserves existing manualPoints if user already allocated
-       * - Respects 75/80 cap (80 if occupationBonus > 0)
+       * - Respects the configured creation cap
        *
        * @param occupationData - Occupation from API (includes requiredSkills)
        * @param skillDefinitions - All skills from API (to get base values)
@@ -699,9 +672,8 @@ export const useWizardStore = create<WizardStore>()(
         let changesMade = false;
 
         const requiredPlaceholderSkills: string[] = [];
-        // Every catalog skill ID appearing in ANY slot option (all options, not just the
-        // one auto-assigned/chosen) plus every bonus skill - the whole list is "professional"
-        // for the EDUx4 skill-point-pool purposes, see WizardOccupation.occupationSkillIds.
+        // The skill occupying each slot plus every bonus skill, see
+        // WizardOccupation.occupationSkillIds.
         const occupationSkillIds: string[] = [];
 
         // Collect dynamic skill IDs to preserve their requiredBonus (set by user via PlaceholderSkillManager)
@@ -718,33 +690,21 @@ export const useWizardStore = create<WizardStore>()(
           }
         });
 
-        // SECOND: Process each required skill slot
-        occupationData.requiredSkillSlots.forEach((slot: any) => {
-          const options = slot.options || [];
-          if (options.length === 0) return;
+        // SECOND: Process each required skill slot (fisso, o con la scelta del giocatore)
+        const slots = occupationData.requiredSkillSlots;
+        const assigned = assignSlots<any>(slots, get().occupation.selectedAlternativeSkills || {});
+        const pendingChoiceSlots: number[] = [];
 
-          // Every option on the slot's list is "professional" for pool purposes,
-          // regardless of how many options there are or which one gets auto-assigned.
-          options.forEach((opt: any) => {
-            if (opt.isPlaceholder) {
-              requiredPlaceholderSkills.push(opt.name);
-              return;
-            }
-            const optDef = skillDefinitions.find(
-              (s: any) => s.id === opt.skillId || s.id === opt.id || s.name === opt.name
-            );
-            if (optDef) {
-              occupationSkillIds.push(optDef.id);
-            }
-          });
-
-          // Multi-option slot: player must choose, skip auto-assign
-          if (options.length > 1) {
+        assigned.forEach((skillOption: any, slotIndex: number) => {
+          if (!skillOption) {
+            if (isChoiceSlot(slots[slotIndex])) pendingChoiceSlots.push(slotIndex);
             return;
           }
 
-          // Single option: auto-assign
-          const skillOption = options[0];
+          if (skillOption.isPlaceholder) {
+            requiredPlaceholderSkills.push(skillOption.name);
+            return;
+          }
 
           // Find skill definition by ID
           const skillDef = skillDefinitions.find(
@@ -759,6 +719,8 @@ export const useWizardStore = create<WizardStore>()(
           if (skillDef.isPlaceholder) {
             return;
           }
+
+          occupationSkillIds.push(skillDef.id);
 
           const resolvedBase = resolveSkillBaseValue(skillDef.baseFormula, skillDef.baseValue, stats);
           const currentSkill = updatedSkills[skillDef.id] || {
@@ -785,7 +747,7 @@ export const useWizardStore = create<WizardStore>()(
               currentSkill.manualPoints +
               currentSkill.occupationBonus;
 
-            const cap = currentSkill.occupationBonus > 0 ? 80 : 75;
+            const cap = skillCreationCap(get().creationConfig, currentSkill.occupationBonus);
             if (currentSkill.total > cap) {
               const excess = currentSkill.total - cap;
               currentSkill.manualPoints = Math.max(0, currentSkill.manualPoints - excess);
@@ -852,8 +814,8 @@ export const useWizardStore = create<WizardStore>()(
               currentSkill.manualPoints +
               currentSkill.occupationBonus;
 
-            // Enforce cap (80 with occupation bonus)
-            const cap = 80;
+            // Enforce creation cap
+            const cap = skillCreationCap(get().creationConfig, 1);
             if (currentSkill.total > cap) {
               const excess = currentSkill.total - cap;
               currentSkill.manualPoints = Math.max(0, currentSkill.manualPoints - excess);
@@ -870,6 +832,7 @@ export const useWizardStore = create<WizardStore>()(
           ...get().occupation,
           requiredPlaceholderSkills: Array.from(new Set(requiredPlaceholderSkills)),
           occupationSkillIds: Array.from(new Set(occupationSkillIds)),
+          pendingChoiceSlots,
           occupationBonusesApplied: true, // Mark as applied after auto-assignment
         };
 
@@ -1184,6 +1147,7 @@ export const useWizardStore = create<WizardStore>()(
           criminalRecord: basicInfo.criminalRecord,
           pathologies: basicInfo.pathologies,
           occupation: occupation.occupationId,
+          selectedAlternativeSkills: occupation.selectedAlternativeSkills,
           currentOccupation: occupation.currentOccupation,
 
           // Stats (backend uses "appearance" not "charm" - see CharacterCreatePayload type)
@@ -1380,7 +1344,7 @@ export const useWizardStore = create<WizardStore>()(
           occupation: {
             occupationId: character.occupation || '',
             currentOccupation: character.currentOccupation || '',
-            selectedAlternativeSkills: {},
+            selectedAlternativeSkills: { ...(character.selectedAlternativeSkills || {}) },
             occupationBonusesApplied: true,
             requiredPlaceholderSkills: [],
             occupationSkillIds: [], // Recomputed by the Step 4 effect on mount (autoAssignRequiredSkills)

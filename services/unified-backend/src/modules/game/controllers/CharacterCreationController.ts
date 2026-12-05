@@ -11,7 +11,7 @@
 import { Request, Response } from 'express';
 import { CharacterCreationConfigService } from '@shared/services/CharacterCreationConfigService';
 // boundary-allow: debito dichiarato, CharacterCreationController.ts resta fuori dalla feature occupazioni (Fase 6.2) fino al consolidamento del core (Fase 7) — è l'endpoint realmente usato dal wizard di creazione personaggio
-import { Occupation } from '@features/occupazioni/models/Occupation';
+import { Occupation, loadGroupSkillCatalog, resolveSlots, toSlotDto, SlotSkill } from '@features/occupazioni/api';
 import { Skill } from '@database/models/Skill';
 import { logger } from '@shared/utils/logger';
 import { parseBaseSkillPoints } from '../utils/characterCreationUtils';
@@ -42,6 +42,7 @@ export class CharacterCreationController {
         .sort({ name: 1 })
         .lean();
 
+      const groupCatalog = await loadGroupSkillCatalog();
       // Format complete configuration for frontend
       const completeConfig = {
         occupations: occupations.map((occ: any) => ({
@@ -52,15 +53,7 @@ export class CharacterCreationController {
           contacts: occ.contacts || '',
           earnings: occ.earnings || '',
           image: occ.image || null,
-          requiredSkillSlots: (occ.requiredSkillSlots || []).map((slot: any) => ({
-            options: (slot.options || []).map((skill: any) => ({
-              skillId: skill._id.toString(),
-              name: skill.name,
-              category: skill.category,
-              isPlaceholder: skill.isPlaceholder || false,
-              placeholderType: skill.placeholderType,
-            })),
-          })),
+          requiredSkillSlots: resolveSlots<SlotSkill>(occ.requiredSkillSlots, groupCatalog).map(toSlotDto),
           bonusSkills: (occ.bonusSkills || []).map((bs: any) => ({
             skillId: bs.skillId?._id?.toString() || bs.skillId?.toString() || '',
             name: bs.skillId?.name || '',
@@ -141,6 +134,7 @@ export class CharacterCreationController {
         .sort({ name: 1 })
         .lean();
 
+      const groupCatalog = await loadGroupSkillCatalog();
       // Transform to frontend format
       const formattedOccupations = occupations.map((occ: any) => ({
         id: occ._id.toString(),
@@ -150,15 +144,7 @@ export class CharacterCreationController {
         contacts: occ.contacts || '',
         earnings: occ.earnings || '',
         image: occ.image || null,
-        requiredSkillSlots: (occ.requiredSkillSlots || []).map((slot: any) => ({
-          options: (slot.options || []).map((skill: any) => ({
-            skillId: skill._id.toString(),
-            name: skill.name,
-            category: skill.category,
-            isPlaceholder: skill.isPlaceholder || false,
-            placeholderType: skill.placeholderType,
-          })),
-        })),
+        requiredSkillSlots: resolveSlots<SlotSkill>(occ.requiredSkillSlots, groupCatalog).map(toSlotDto),
         bonusSkills: (occ.bonusSkills || []).map((bs: any) => ({
           skillId: bs.skillId?._id?.toString() || bs.skillId?.toString() || '',
           name: bs.skillId?.name || '',

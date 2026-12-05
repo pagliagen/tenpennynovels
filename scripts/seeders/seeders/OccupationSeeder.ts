@@ -1,150 +1,150 @@
 /**
  * Occupation Seeder - Standalone Script
  *
- * Reads occupations from CSV, seeds MongoDB.
- * Looks up skill ObjectIds from the skills collection for requiredSkillSlots/bonusSkills.
+ * Allinea la collection `occupations` a data/occupations.csv, per nome.
+ *
+ * Non cancella e non reinserisce: Character.occupation e
+ * Item.requirements.occupations puntano agli `_id`, che devono restare quelli.
+ *
+ *   (senza opzioni)  crea solo se la collection è vuota
+ *   --dry-run        stampa le differenze senza scrivere
+ *   --force          applica le differenze (sovrascrive anche le modifiche fatte
+ *                    dal gestionale ai campi del CSV; isActive e immagine restano)
  */
 
-import { readFileSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
-import { parse } from 'csv-parse/sync';
 import { ObjectId } from 'mongodb';
 import { getConnection } from '../utils/connection.js';
+import { ParsedOccupation, readOccupationCsv, validateOccupations } from '../utils/occupationCsv.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
 const CSV_PATH = join(__dirname, '../data/occupations.csv');
+const SYSTEM_USER_ID = '000000000000000000000000';
 
-interface OccupationRow {
-  name: string;
-  description: string;
-  category: string;
-  contacts: string;
-  earnings: string;
-  requiredSkills: string;
-  bonusSkills: string;
-  filename: string;
-  // "prompt" esiste in occupations.csv (prompt AI per local-tools/imagegen) ma
-  // NON va a DB: volutamente non incluso in questa interfaccia/mapping.
+interface StoredSlot {
+  options?: ObjectId[];
+  group?: string;
+}
+
+function toDocument(occ: ParsedOccupation, skillIds: Map<string, ObjectId>) {
+  const id = (name: string) => skillIds.get(name.toLowerCase())!;
+  return {
+    name: occ.name,
+    description: occ.description,
+    category: occ.category,
+    contacts: occ.contacts,
+    earnings: occ.earnings,
+    requiredSkillSlots: occ.slots.map((slot) => ({
+      _id: new ObjectId(),
+      options: slot.skillNames.map(id),
+      ...(slot.group ? { group: slot.group } : {}),
+    })),
+    bonusSkills: occ.bonuses.map((b) => ({ _id: new ObjectId(), skillId: id(b.skillName), bonusValue: b.value })),
+    image: occ.image,
+  };
+}
+
+/** Rappresentazione leggibile di un campo, per confronto e stampa */
+function describe(field: string, value: any, skillNames: Map<string, string>): string {
+  const name = (id: unknown) => skillNames.get(String(id)) ?? `?${String(id)}`;
+  if (field === 'requiredSkillSlots') {
+    return ((value ?? []) as StoredSlot[])
+      .map((s) => (s.group ? `@${s.group}` : (s.options ?? []).map(name).join('/')))
+      .join(' | ');
+  }
+  if (field === 'bonusSkills') {
+    return (value ?? []).map((b: any) => `${name(b.skillId)}:${b.bonusValue}`).join(' | ');
+  }
+  return String(value ?? '');
 }
 
 async function seedOccupations() {
   console.log('💼 Occupation Seeder\n');
+  const dryRun = process.argv.includes('--dry-run');
+  const force = process.argv.includes('--force');
   const { client, db } = await getConnection();
 
   try {
     const occupationsCol = db.collection('occupations');
-    const skillsCol = db.collection('skills');
-    const force = process.argv.includes('--force');
+    const existing = await occupationsCol.find({}).toArray();
 
-    const existingCount = await occupationsCol.countDocuments();
-    if (existingCount > 0 && !force) {
-      console.log(`   ℹ️  ${existingCount} occupations already exist, skipping`);
-      console.log('   💡 Use --force to re-seed\n');
+    if (existing.length > 0 && !force && !dryRun) {
+      console.log(`   ℹ️  ${existing.length} occupations already exist, skipping`);
+      console.log('   💡 Use --dry-run to see the differences, --force to apply them\n');
       return;
     }
 
-    if (existingCount > 0) {
-      console.log(`   🗑️  Clearing ${existingCount} existing occupations...`);
-      try { await occupationsCol.dropIndexes(); } catch { /* ok */ }
-      await occupationsCol.deleteMany({});
+    const allSkills = await db.collection('skills').find({}, { projection: { name: 1 } }).toArray();
+    const skillIds = new Map<string, ObjectId>(allSkills.map((s: any) => [s.name.toLowerCase(), s._id]));
+    const skillNames = new Map<string, string>(allSkills.map((s: any) => [String(s._id), s.name]));
+
+    const occupations = readOccupationCsv(CSV_PATH);
+    console.log(`   📊 ${occupations.length} occupations in CSV, ${existing.length} in DB, ${skillIds.size} skills\n`);
+
+    const errors = validateOccupations(occupations, allSkills.map((s: any) => s.name));
+    if (errors.length > 0) {
+      console.error(`❌ CSV non valido, nessuna scrittura:\n${errors.map((e) => `   - ${e}`).join('\n')}`);
+      process.exitCode = 1;
+      return;
     }
 
-    // Build skill name -> ObjectId map (case-insensitive keys)
-    console.log('   🔗 Loading skill IDs from database...');
-    const allSkills = await skillsCol.find({}, { projection: { name: 1 } }).toArray();
-    const skillMap = new Map<string, ObjectId>();
-    for (const s of allSkills) {
-      skillMap.set(s.name.toLowerCase(), s._id);
-    }
-    console.log(`   📎 Found ${skillMap.size} skills for reference\n`);
-
-    console.log('   📄 Reading occupations from CSV...');
-    const fileContent = readFileSync(CSV_PATH, 'utf-8');
-    const records = parse(fileContent, {
-      columns: true,
-      skip_empty_lines: true,
-      delimiter: ';',
-      trim: true,
-      relax_quotes: true,
-    }) as OccupationRow[];
-
-    console.log(`   📊 Parsed ${records.length} occupations from CSV\n`);
-
-    const systemUserId = '000000000000000000000000';
+    const byName = new Map<string, any>(existing.map((o: any) => [o.name, o]));
     let created = 0;
-    let missingSkills: string[] = [];
-    const categories: Record<string, number> = {};
+    let updated = 0;
+    let unchanged = 0;
 
-    for (const row of records) {
-      if (!row.name || !row.description) continue;
+    for (const occupation of occupations) {
+      const next = toDocument(occupation, skillIds);
+      const current = byName.get(occupation.name);
 
-      // Build requiredSkillSlots: each CSV skill name becomes a slot with one option (ObjectId)
-      const requiredSkillSlots: Array<{ options: ObjectId[] }> = [];
-      if (row.requiredSkills) {
-        for (const skillName of row.requiredSkills.split('|').map(s => s.trim())) {
-          const skillId = skillMap.get(skillName.toLowerCase());
-          if (skillId) {
-            requiredSkillSlots.push({ options: [skillId] });
-          } else {
-            missingSkills.push(`${row.name} -> ${skillName}`);
-          }
+      if (!current) {
+        created++;
+        console.log(`   ➕ ${occupation.name}`);
+        if (!dryRun) {
+          await occupationsCol.insertOne({
+            ...next,
+            isActive: true,
+            createdBy: new ObjectId(SYSTEM_USER_ID),
+            createdAt: new Date(),
+            updatedAt: new Date(),
+          });
         }
+        continue;
       }
 
-      // Build bonusSkills: each CSV entry "skillName:value" becomes { skillId: ObjectId, bonusValue }
-      const bonusSkills: Array<{ skillId: ObjectId; bonusValue: number }> = [];
-      if (row.bonusSkills) {
-        for (const entry of row.bonusSkills.split('|').map(s => s.trim())) {
-          const [skillName, valueStr] = entry.split(':');
-          const skillId = skillMap.get(skillName.trim().toLowerCase());
-          if (skillId) {
-            bonusSkills.push({ skillId, bonusValue: parseInt(valueStr) || 10 });
-          } else {
-            missingSkills.push(`${row.name} -> ${skillName.trim()} (bonus)`);
-          }
-        }
+      if (current.image) next.image = current.image;
+      const changes = (Object.keys(next) as Array<keyof typeof next>).filter(
+        (field) => describe(field, current[field], skillNames) !== describe(field, next[field], skillNames)
+      );
+      if (changes.length === 0) {
+        unchanged++;
+        continue;
       }
 
-      await occupationsCol.insertOne({
-        name: row.name,
-        description: row.description,
-        category: row.category,
-        contacts: row.contacts || 'Nessuno',
-        earnings: row.earnings || 'Variabile',
-        requiredSkillSlots,
-        bonusSkills,
-        // getOccupationImage() in apps/game consuma questo campo come path
-        // diretto (fallback su DEFAULT_OCCUPATION_IMAGE se null) — va quindi
-        // memorizzato già come path completo, non come filename nudo.
-        image: row.filename ? `/artifacts/occupations/${row.filename}` : null,
-        isActive: true,
-        createdBy: new ObjectId(systemUserId),
-        createdAt: new Date(),
-        updatedAt: new Date()
-      });
-
-      created++;
-      categories[row.category] = (categories[row.category] || 0) + 1;
+      updated++;
+      console.log(`   ✏️  ${occupation.name}`);
+      for (const field of changes) {
+        console.log(`      ${field}\n        - ${describe(field, current[field], skillNames)}\n        + ${describe(field, next[field], skillNames)}`);
+      }
+      if (!dryRun) {
+        const set = Object.fromEntries(changes.map((field) => [field, next[field]]));
+        await occupationsCol.updateOne({ _id: current._id }, { $set: { ...set, updatedAt: new Date() } });
+      }
     }
 
-    console.log(`   ✅ Created ${created} occupations\n`);
-
-    if (missingSkills.length > 0) {
-      console.log(`   ⚠️  ${missingSkills.length} skill references not found in DB:`);
-      missingSkills.forEach(m => console.log(`      - ${m}`));
-      console.log('');
+    const inCsv = new Set(occupations.map((o) => o.name));
+    const extra = existing.filter((o: any) => !inCsv.has(o.name));
+    if (extra.length > 0) {
+      console.log(`\n   ⚠️  Nel DB ma non nel CSV (non toccate): ${extra.map((o: any) => o.name).join(', ')}`);
     }
 
-    console.log('📊 Stats by category:');
-    Object.entries(categories).forEach(([cat, count]) => console.log(`   ${cat}: ${count}`));
-    console.log('');
-
+    console.log(`\n   ✅ ${dryRun ? '[dry-run] ' : ''}create ${created}, aggiornate ${updated}, invariate ${unchanged}\n`);
   } catch (error) {
     console.error('❌ Failed:', error);
-    process.exit(1);
+    process.exitCode = 1;
   } finally {
     await client.close();
     console.log('👋 Done');

@@ -41,10 +41,8 @@ function parseBaseValue(baseValueStr: string): string | number {
   }
 
   if (val.startsWith('FORMULA:')) {
-    const characteristic = val.replace('FORMULA:', '');
-    const valid = ['STR', 'DEX', 'INT', 'CON', 'APP', 'POW', 'SIZ', 'EDU'];
-    if (!valid.includes(characteristic)) {
-      throw new Error(`Invalid FORMULA characteristic: "${characteristic}"`);
+    if (!/^FORMULA:(STR|DEX|INT|CON|APP|POW|SIZ|EDU)(\/[2-9])?$/.test(val)) {
+      throw new Error(`Invalid FORMULA: "${val}"`);
     }
     return val;
   }

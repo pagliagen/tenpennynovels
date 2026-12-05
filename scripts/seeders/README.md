@@ -291,6 +291,15 @@ npm run seed:dev:skills
 npm run seed:prod:skills
 ```
 
+### SkillRulesUpdate (targeted update)
+
+Updates the base value of selected skills and the creation cap **in place**. Use it on a populated database: `SkillSeeder --force` regenerates skill `_id`s and `SystemConfigSeeder --force` overwrites the whole configuration.
+
+```bash
+npm run update:dev:skill-rules               # dry-run
+npm run update:dev:skill-rules -- --apply    # same for update:prod:skill-rules
+```
+
 ### OccupationSeeder
 
 **Creates**: Victorian professions and occupations
@@ -299,9 +308,16 @@ npm run seed:prod:skills
 
 **Usage**:
 ```bash
-npm run seed:dev:occupations
-npm run seed:prod:occupations
+npm run seed:dev:occupations                  # skips if the collection is not empty
+npm run seed:dev:occupations -- --dry-run     # prints field-by-field differences, writes nothing
+npm run seed:dev:occupations -- --force       # upsert by name (same for seed:prod:occupations)
 ```
+
+`--force` updates in place: `_id`, `createdBy`, `createdAt`, `isActive` and existing images are kept, nothing is deleted. It **overwrites edits made from the management panel**: run `--dry-run` first. Invalid CSV (unknown skill, not exactly 6 slots) aborts before any write.
+
+**`requiredSkills` syntax** (`|` separates the 6 slots): `Name` = fixed; `A/B/C` = player picks one; `@accademiche` / `@arti_mestieri` = player picks any skill of the group (derived from `Skill.category`).
+
+Tests: `npm test`.
 
 ### SocialClassConfigSeeder
 

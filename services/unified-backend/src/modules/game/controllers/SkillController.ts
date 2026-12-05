@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import { calculateSkillBaseValue } from '@core/character/sheet/skillSpend';
 import { Skill } from '@database/models/Skill';
 import { Character, SkillBreakdown } from '@core/character/models/Character';
 import { isSheetMaster } from '@core/character/sheet/access';
@@ -644,26 +645,6 @@ export class SkillController {
 }
 
 // Helper function to calculate skill base value from formula
-function calculateSkillBaseValue(skill: any, character: any): number {
-  if (typeof skill.baseValue === 'number') {
-    return skill.baseValue;
-  }
-
-  if (typeof skill.baseValue === 'string') {
-    if (skill.baseValue.startsWith('VALUE:')) {
-      return Number.parseInt(skill.baseValue.replace('VALUE:', ''));
-    }
-    
-    if (skill.baseValue.startsWith('FORMULA:')) {
-      const characteristic = skill.baseValue.replace('FORMULA:', '');
-      const charValue = character.stats?.[characteristic.toLowerCase()] || character.currentStats?.[characteristic.toLowerCase()] || 0;
-      return charValue;
-    }
-  }
-
-  return 0; // Default fallback
-}
-
 // Note: Skill category descriptions now use centralized translation system
 // from packages/shared/translations/skillCategories.ts
 

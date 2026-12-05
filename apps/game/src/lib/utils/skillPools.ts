@@ -199,3 +199,13 @@ export function computeSkillPoolUsage(
     isFeasible: baseOverflow === 0,
   };
 }
+
+/** Tetto di un'abilità in creazione: il bonus professione è incluso nel totale */
+export function skillCreationCap(
+  config: { skills?: { creationCap?: number; creationCapWithOccupation?: number } } | null | undefined,
+  occupationBonus: number
+): number {
+  return occupationBonus > 0
+    ? config?.skills?.creationCapWithOccupation ?? 85
+    : config?.skills?.creationCap ?? 85;
+}

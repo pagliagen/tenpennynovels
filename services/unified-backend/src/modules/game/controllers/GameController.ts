@@ -5,7 +5,7 @@ import { Skill } from '@database/models';
 import { User } from '@core/auth/models/User';
 import { OffGameChatMessage, OffGameChatParticipant } from '@features/offGameMessages/api';
 import { Item } from '@features/oggetti/api';
-import { Occupation } from '@features/occupazioni/api';
+import { Occupation, loadGroupSkillCatalog, resolveSlots, toSlotDto, SlotSkill } from '@features/occupazioni/api';
 // boundary-allow: economia espone solo wrapper (mai il model CharacterFinances nudo, decisione Fase 6.3) — query dirette non coperte da wrapper esistenti
 import { CharacterFinances } from '@features/economia/models/CharacterFinances';
 import { ApiResponse, DiceResult } from '../types/game';
@@ -238,6 +238,8 @@ export class GameController {
           .sort({ category: 1, name: 1 })
           .lean());
 
+        const groupCatalog = await loadGroupSkillCatalog();
+
         // Create skill ID to name mapping for professional skills conversion
         const skillIdToName = new Map<string, string>();
         baseSkills.forEach((skill: any) => {
@@ -299,15 +301,7 @@ export class GameController {
             category: occupation.category,
             contacts: occupation.contacts,
             earnings: occupation.earnings,
-            requiredSkillSlots: (occupation.requiredSkillSlots || []).map((slot: any) => ({
-              options: (slot.options || []).map((opt: any) => ({
-                skillId: opt._id?.toString() || opt.toString(),
-                name: opt.name || '',
-                category: opt.category || '',
-                isPlaceholder: opt.isPlaceholder || false,
-                placeholderType: opt.placeholderType,
-              })),
-            })),
+            requiredSkillSlots: resolveSlots<SlotSkill>(occupation.requiredSkillSlots, groupCatalog).map(toSlotDto),
             bonusSkills: (occupation.bonusSkills || []).map((bs: any) => ({
               skillId: bs.skillId?._id?.toString() || bs.skillId?.toString() || '',
               name: bs.skillId?.name || '',

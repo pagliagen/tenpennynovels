@@ -13,10 +13,7 @@ import {
 } from '@/hooks/api/useOccupations';
 import { useSkills } from '@/hooks/api/useSkills';
 import { useNotificationStore } from '@/store/notificationStore';
-import type {
-  Occupation, OccupationListParams, CreateOccupationData,
-  OccupationCategory, PopulatedSkillRef,
-} from '@/types/api/Occupation';
+import type { SkillGroup, Occupation, OccupationListParams, CreateOccupationData, OccupationCategory, PopulatedSkillRef } from '@/types/api/Occupation';
 import type { Skill as SkillItem } from '@/types/api/Skill';
 import styles from '@/styles/pages/OccupationList.module.scss';
 
@@ -42,8 +39,15 @@ const CATEGORY_OPTIONS: { value: OccupationCategory; label: string }[] = [
 ];
 
 interface FormSlot {
+  group: SkillGroup | ''; // '' = elenco esplicito di skill
   options: string[]; // skill IDs
 }
+
+const SLOT_TYPES: { value: SkillGroup | ''; label: string }[] = [
+  { value: '', label: 'Elenco di skill' },
+  { value: 'accademiche', label: 'Accademica a scelta' },
+  { value: 'arti_mestieri', label: 'Arti e mestieri a scelta' },
+];
 
 interface FormBonusSkill {
   skillId: string;
@@ -121,6 +125,7 @@ export default function OccupationList() {
       contacts: occ.contacts,
       earnings: occ.earnings,
       requiredSkillSlots: (occ.requiredSkillSlots || []).map(slot => ({
+        group: slot.group ?? '',
         options: slot.options.map(o => getSkillId(o)),
       })),
       bonusSkills: (occ.bonusSkills || []).map(bs => ({
@@ -141,7 +146,7 @@ export default function OccupationList() {
   const addSlot = useCallback(() => {
     setFormData(prev => ({
       ...prev,
-      requiredSkillSlots: [...prev.requiredSkillSlots, { options: [''] }],
+      requiredSkillSlots: [...prev.requiredSkillSlots, { group: '', options: [''] }],
     }));
   }, []);
 
@@ -152,12 +157,20 @@ export default function OccupationList() {
     }));
   }, []);
 
+  const setSlotGroup = useCallback((slotIdx: number, group: SkillGroup | '') => {
+    setFormData(prev => {
+      const slots = [...prev.requiredSkillSlots];
+      slots[slotIdx] = { group, options: group ? [] : [''] };
+      return { ...prev, requiredSkillSlots: slots };
+    });
+  }, []);
+
   const setSlotOption = useCallback((slotIdx: number, optIdx: number, skillId: string) => {
     setFormData(prev => {
       const slots = [...prev.requiredSkillSlots];
       const options = [...slots[slotIdx].options];
       options[optIdx] = skillId;
-      slots[slotIdx] = { options };
+      slots[slotIdx] = { ...slots[slotIdx], options };
       return { ...prev, requiredSkillSlots: slots };
     });
   }, []);
@@ -165,7 +178,7 @@ export default function OccupationList() {
   const addSlotOption = useCallback((slotIdx: number) => {
     setFormData(prev => {
       const slots = [...prev.requiredSkillSlots];
-      slots[slotIdx] = { options: [...slots[slotIdx].options, ''] };
+      slots[slotIdx] = { ...slots[slotIdx], options: [...slots[slotIdx].options, ''] };
       return { ...prev, requiredSkillSlots: slots };
     });
   }, []);
@@ -177,7 +190,7 @@ export default function OccupationList() {
       if (options.length === 0) {
         return { ...prev, requiredSkillSlots: slots.filter((_, i) => i !== slotIdx) };
       }
-      slots[slotIdx] = { options };
+      slots[slotIdx] = { ...slots[slotIdx], options };
       return { ...prev, requiredSkillSlots: slots };
     });
   }, []);
@@ -186,7 +199,7 @@ export default function OccupationList() {
   const addBonusSkill = useCallback(() => {
     setFormData(prev => ({
       ...prev,
-      bonusSkills: [...prev.bonusSkills, { skillId: '', bonusValue: 10 }],
+      bonusSkills: [...prev.bonusSkills, { skillId: '', bonusValue: 30 }],
     }));
   }, []);
 
@@ -214,8 +227,10 @@ export default function OccupationList() {
       contacts: formData.contacts,
       earnings: formData.earnings,
       requiredSkillSlots: formData.requiredSkillSlots
-        .filter(s => s.options.some(o => o))
-        .map(s => ({ options: s.options.filter(o => o) })),
+        .filter(s => s.group || s.options.some(o => o))
+        .map(s => (s.group
+          ? { group: s.group, options: [] }
+          : { options: s.options.filter(o => o) })),
       bonusSkills: formData.bonusSkills
         .filter(bs => bs.skillId)
         .map(bs => ({ skillId: bs.skillId, bonusValue: bs.bonusValue })),
@@ -377,6 +392,16 @@ export default function OccupationList() {
                 <div key={slotIdx} className={styles.slotRow}>
                   <span className={styles.slotLabel}>Slot {slotIdx + 1}:</span>
                   <div className={styles.slotOptions}>
+                    <select
+                      value={slot.group}
+                      onChange={e => setSlotGroup(slotIdx, e.target.value as SkillGroup | '')}
+                      className={styles.skillSelect}
+                      aria-label={`Tipo dello slot ${slotIdx + 1}`}
+                    >
+                      {SLOT_TYPES.map(t => (
+                        <option key={t.value} value={t.value}>{t.label}</option>
+                      ))}
+                    </select>
                     {slot.options.map((optId, optIdx) => (
                       <div key={optIdx} className={styles.slotOption}>
                         {optIdx > 0 && <span className={styles.orLabel}>oppure</span>}
@@ -394,8 +419,10 @@ export default function OccupationList() {
                           onClick={() => removeSlotOption(slotIdx, optIdx)} title="Rimuovi opzione">×</button>
                       </div>
                     ))}
-                    <button type="button" className={styles.addAltBtn}
-                      onClick={() => addSlotOption(slotIdx)} title="Aggiungi alternativa">+ alt</button>
+                    {!slot.group && (
+                      <button type="button" className={styles.addAltBtn}
+                        onClick={() => addSlotOption(slotIdx)} title="Aggiungi alternativa">+ alt</button>
+                    )}
                   </div>
                   <button type="button" className={styles.removeSlotBtn}
                     onClick={() => removeSlot(slotIdx)} title="Rimuovi slot">✕</button>

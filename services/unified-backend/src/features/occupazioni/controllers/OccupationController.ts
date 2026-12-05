@@ -1,5 +1,7 @@
 import { Request, Response } from 'express';
 import { Occupation } from '../models/Occupation';
+import { resolveSlots } from '../utils/occupationSlots';
+import { loadGroupSkillCatalog } from '../utils/slotCatalog';
 import { Character } from '@core/character/models/Character';
 import { logger } from '@modules/game/logger';
 import { successResponse, errorResponse, getRequestId } from '@shared/utils/apiResponse';
@@ -41,6 +43,8 @@ export class OccupationController {
         .populate('bonusSkills.skillId', 'name category')
         .sort({ name: 1 });
 
+      const groupCatalog = await loadGroupSkillCatalog();
+
       // Filter based on character's prerequisites
       const availableOccupations = [];
 
@@ -55,7 +59,7 @@ export class OccupationController {
             category: occupation.category,
             contacts: occupation.contacts,
             earnings: occupation.earnings,
-            requiredSkillSlots: occupation.requiredSkillSlots || [],
+            requiredSkillSlots: resolveSlots(occupation.requiredSkillSlots, groupCatalog),
             bonusSkills: occupation.bonusSkills || [],
           });
         }
@@ -141,6 +145,7 @@ export class OccupationController {
       // Check if character meets prerequisites
       const prerequisiteCheck = await checkOccupationPrerequisites(character, occupation);
 
+      const groupCatalog = await loadGroupSkillCatalog();
       const occupationDetails = {
         id: occupation._id,
         name: occupation.name,
@@ -148,7 +153,7 @@ export class OccupationController {
         category: occupation.category,
         contacts: occupation.contacts,
         earnings: occupation.earnings,
-        requiredSkillSlots: occupation.requiredSkillSlots || [],
+        requiredSkillSlots: resolveSlots(occupation.requiredSkillSlots, groupCatalog),
         bonusSkills: occupation.bonusSkills || [],
         characterEligible: prerequisiteCheck.eligible,
         eligibilityReasons: prerequisiteCheck.reasons,

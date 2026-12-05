@@ -3,7 +3,7 @@ import { softDeletePlugin, SoftDeleteMethods } from '../plugins/softDeletePlugin
 
 export interface ISkill extends Document, SoftDeleteMethods {
   name: string;
-  baseValue: string | number; // Flexible: number, "VALUE:XX", or "FORMULA:CHAR"
+  baseValue: string | number; // Flexible: number, "VALUE:XX", or "FORMULA:CHAR[/N]"
   category: 'general' | 'combat' | 'knowledge' | 'social' | 'technical' | 'special' | 'criminal' | 'physical' | 'artistic' | 'financial' | 'occult';
   description: string;
   visible: boolean;
@@ -55,14 +55,13 @@ const skillSchema = new Schema<ISkill>({
           const num = Number.parseInt(v.replace('VALUE:', ''));
           return !Number.isNaN(num) && num >= 0 && num <= 100;
         }
-        // Accept FORMULA:CHAR format
+        // Accept FORMULA:CHAR and FORMULA:CHAR/N (vedi core/character/sheet/baseValue.ts)
         if (typeof v === 'string' && v.startsWith('FORMULA:')) {
-          const char = v.replace('FORMULA:', '');
-          return ['STR', 'DEX', 'INT', 'CON', 'APP', 'POW', 'SIZ', 'EDU'].includes(char);
+          return /^FORMULA:(STR|DEX|INT|CON|APP|POW|SIZ|EDU)(\/[2-9])?$/.test(v);
         }
         return false;
       },
-      message: 'baseValue must be a number (0-100), "VALUE:XX", or "FORMULA:CHAR"'
+      message: 'baseValue must be a number (0-100), "VALUE:XX", or "FORMULA:CHAR[/N]"'
     },
     default: 0
   },

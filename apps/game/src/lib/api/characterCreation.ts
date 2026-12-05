@@ -13,6 +13,8 @@ import { api } from './client';
 /**
  * Populated skill reference from backend
  */
+import type { SkillGroup } from '@/lib/utils/occupationSlots';
+
 export interface SkillOption {
   skillId: string;
   name: string;
@@ -33,6 +35,7 @@ export interface Occupation {
   earnings: string;
   image: string | null;
   requiredSkillSlots: Array<{
+    group?: SkillGroup;
     options: SkillOption[];
   }>;
   bonusSkills: Array<{

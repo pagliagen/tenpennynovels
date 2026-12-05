@@ -13,7 +13,11 @@ export interface PopulatedSkillRef {
   placeholderType?: string;
 }
 
+/** Slot a scelta in un sottogruppo: le opzioni le ricava il backend dalle category */
+export type SkillGroup = 'accademiche' | 'arti_mestieri';
+
 export interface SkillSlot {
+  group?: SkillGroup;
   options: PopulatedSkillRef[];
 }
 
@@ -68,7 +72,7 @@ export interface CreateOccupationData {
   category: OccupationCategory;
   contacts: string;
   earnings: string;
-  requiredSkillSlots?: { options: string[] }[];
+  requiredSkillSlots?: { group?: SkillGroup; options: string[] }[];
   bonusSkills?: { skillId: string; bonusValue: number }[];
   image?: string;
   isActive?: boolean;
