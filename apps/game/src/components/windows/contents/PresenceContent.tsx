@@ -21,10 +21,17 @@ const TABS: ReadonlyArray<{ key: PresenceTab; label: string }> = [
   { key: 'staff', label: 'Staff' },
 ];
 
-/** Testo mostrato quando la motivazione è vuota */
-function statusText(status: PresenceStatus): string {
-  if (status.reason) return status.reason;
+function availability(status: PresenceStatus): string {
   return status.availableToPlay ? 'Disponibile a giocare' : 'Non disponibile';
+}
+
+function StatusDot({ status, label }: { status: PresenceStatus; label?: string }): JSX.Element {
+  return (
+    <span
+      className={`${styles.statusDot} ${status.availableToPlay ? styles.statusDotOn : styles.statusDotOff}`}
+      {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}
+    />
+  );
 }
 
 /**
@@ -187,16 +194,6 @@ export function PresenceContent(): JSX.Element {
                     : presence.characterName;
                   return (
                     <li key={presence.characterId} className={styles.item} role="listitem">
-                      {presence.isStaff && (
-                        <svg
-                          className={styles.staffStar}
-                          viewBox="0 0 24 24"
-                          role="img"
-                          aria-label="Staff"
-                        >
-                          <path d="M12 0Q13 11 24 12Q13 13 12 24Q11 13 0 12Q11 11 12 0Z" />
-                        </svg>
-                      )}
                       <button
                         type="button"
                         className={styles.avatarButton}
@@ -220,23 +217,27 @@ export function PresenceContent(): JSX.Element {
                       </button>
                       <div className={styles.row}>
                         <span className={styles.name}>{fullName}</span>
-                        <span
-                          className={`${styles.statusDot} ${presence.status.availableToPlay ? styles.statusDotOn : styles.statusDotOff}`}
-                          role="img"
-                          aria-label={presence.status.availableToPlay ? 'Disponibile a giocare' : 'Non disponibile'}
-                        />
                         {presence.isCurrentCharacter ? (
                           <button
                             type="button"
-                            className={`${styles.status} ${styles.statusEditable}`}
+                            className={styles.dotButton}
                             onClick={() => (isEditingStatus ? setIsEditingStatus(false) : openStatusEditor(presence.status))}
                             aria-expanded={isEditingStatus}
+                            aria-label={`${availability(presence.status)}: cambia il tuo stato`}
                             title="Cambia il tuo stato"
                           >
-                            {statusText(presence.status)}
+                            <StatusDot status={presence.status} />
                           </button>
                         ) : (
-                          <span className={styles.status}>{statusText(presence.status)}</span>
+                          <StatusDot status={presence.status} label={availability(presence.status)} />
+                        )}
+                        {presence.isStaff && (
+                          <svg className={styles.staffStar} viewBox="0 0 24 24" role="img" aria-label="Staff">
+                            <path d="M12 0Q13 11 24 12Q13 13 12 24Q11 13 0 12Q11 11 12 0Z" />
+                          </svg>
+                        )}
+                        {presence.status.reason && (
+                          <span className={styles.status} title={presence.status.reason}>{presence.status.reason}</span>
                         )}
                         {/* TODO: sostituire l'SVG con l'icona busta definitiva */}
                         {canWriteOffGame && !presence.isCurrentCharacter && (
@@ -248,8 +249,8 @@ export function PresenceContent(): JSX.Element {
                             title={`Scrivi a ${fullName}`}
                           >
                             <svg viewBox="0 0 24 16" aria-hidden="true">
-                              <rect x="1" y="1" width="22" height="14" rx="1" fill="none" stroke="currentColor" />
-                              <path d="M1 1l11 8 11-8M1 15l8-7M23 15l-8-7" fill="none" stroke="currentColor" />
+                              <rect width="24" height="16" rx="1" fill="currentColor" />
+                              <path d="M1 1l11 8 11-8M1 15l8-7M23 15l-8-7" fill="none" stroke="#060606" strokeWidth="1.3" />
                             </svg>
                           </button>
                         )}

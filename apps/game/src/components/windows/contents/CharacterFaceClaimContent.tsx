@@ -142,11 +142,6 @@ export function CharacterFaceClaimContent(): JSX.Element {
 
   return (
     <div className={styles.container}>
-      <div className={styles.header}>
-        <h2>Gestione Prestavolto</h2>
-        <p>Modifica il prestavolto (VIP/attore) del tuo personaggio</p>
-      </div>
-
       {/* Current Status */}
       {character.prestavoltoStatus && (
         <div className={styles.statusBanner}>

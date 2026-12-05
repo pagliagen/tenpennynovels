@@ -5,7 +5,7 @@
  */
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import classNames from 'classnames';
 
 import { SHEET_CROP, SHEET_MOBILE_BREAKPOINT } from '@/components/character/sheet/sheetGeometry';
@@ -14,52 +14,17 @@ import { useWindowManagerStore } from '@/store/windowManagerStore';
 import styles from '@/styles/components/character/sheet/SheetWindow.module.scss';
 import type { WindowState } from '@/types/window-manager';
 
+import { useWindowShell } from './useWindowShell';
+
 interface SheetWindowProps {
   windowState: WindowState;
   children: ReactNode;
 }
 
 export function SheetWindow({ windowState, children }: SheetWindowProps): JSX.Element {
-  const { updatePosition, focusWindow, minimizeWindow, closeWindow } = useWindowManagerStore();
+  const { focusWindow, minimizeWindow, closeWindow } = useWindowManagerStore();
   const { id, position, size, zIndex, isMinimized } = windowState;
-  const [isMobile, setIsMobile] = useState(false);
-  const dragOffset = useRef<{ x: number; y: number } | null>(null);
-
-  useEffect(() => {
-    const check = () => setIsMobile(window.innerWidth < SHEET_MOBILE_BREAKPOINT);
-    check();
-    window.addEventListener('resize', check);
-    return () => window.removeEventListener('resize', check);
-  }, []);
-
-  useEffect(() => {
-    const move = (event: MouseEvent) => {
-      const offset = dragOffset.current;
-      if (!offset) return;
-      // Resta sempre raggiungibile un lembo di scheda
-      updatePosition(id, {
-        x: Math.max(120 - size.width, Math.min(event.clientX - offset.x, window.innerWidth - 120)),
-        y: Math.max(0, Math.min(event.clientY - offset.y, window.innerHeight - 100))
-      });
-    };
-    const stop = () => {
-      dragOffset.current = null;
-    };
-    document.addEventListener('mousemove', move);
-    document.addEventListener('mouseup', stop);
-    return () => {
-      document.removeEventListener('mousemove', move);
-      document.removeEventListener('mouseup', stop);
-    };
-  }, [id, size.width, updatePosition]);
-
-  const startDrag = useCallback(
-    (event: ReactMouseEvent) => {
-      event.preventDefault();
-      dragOffset.current = { x: event.clientX - position.x, y: event.clientY - position.y };
-    },
-    [position.x, position.y]
-  );
+  const { isMobile, startDrag } = useWindowShell(windowState, SHEET_MOBILE_BREAKPOINT);
 
   const controls = useMemo(
     () => ({

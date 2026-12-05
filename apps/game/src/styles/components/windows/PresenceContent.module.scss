@@ -1,38 +1,45 @@
 @use '../../variables' as *;
 
+/* Misure dal mockup, sull'area interna del popup (641×429) */
+
 .root {
   display: flex;
   flex-direction: column;
-  height: calc(100% - 22px);
+  height: 100%;
   min-height: 0;
-  margin: 10px;
-  background: #0f0f0f;
-  border: 1px solid #af853e;
-  border-radius: 10px; 
+  padding: 19px 0 10px;
+}
+
+/* Filtri, divisore ed elenco condividono l'asse: a destra c'è la barra di scorrimento */
+.tabs,
+.divider {
+  margin-right: 81px;
+  margin-left: 44px;
 }
 
 .tabs {
   display: flex;
   justify-content: center;
-  gap: $spacing-sm; 
-  padding: 10px 0 0 0px;
+  gap: 7px;
 }
 
 .tab {
-  padding: 6px 18px;
-  background: $presenti-surface;
-  border: 1px solid $presenti-gold;
-  border-radius: 4px;
+  width: 92px;
+  height: 26px;
+  padding: 0;
+  background: #161616;
+  border: 0;
+  border-radius: 3px;
   font-family: 'Bahnschrift SemiLight', $font-sans;
-  font-size: 12px;
+  font-size: 11px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: $presenti-gold;
+  color: #a8a495;
   cursor: pointer;
   transition: background 0.2s;
 
   &:hover {
-    background: rgba(7, 53, 46, 0.5);
+    background: #20201f;
   }
 
   &:focus-visible {
@@ -41,13 +48,14 @@
   }
 }
 
-.tabActive {
-  background: $presenti-teal;
+.tabActive,
+.tabActive:hover {
+  background: #003229;
+  color: $presenti-gold;
 }
 
 .divider {
-  margin: 20px 0 0;
-  padding: 0 60px;
+  margin-top: 18px;
 }
 
 .dividerImage {
@@ -60,48 +68,47 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding-right: $spacing-md;
-  padding: 0 20px;
+  margin: 7px 43px 0 0;
+  padding: 0 34px 6px 44px;
   scrollbar-width: thin;
-  scrollbar-color: $presenti-gold $presenti-modal-bg;
+  scrollbar-color: #bf8436 #000;
 
   &::-webkit-scrollbar {
-    width: 10px;
+    width: 7px;
   }
 
   &::-webkit-scrollbar-track {
-    background: $presenti-modal-bg;
-    border-radius: 5px;
+    background: #000;
+    border-radius: 4px;
   }
 
   &::-webkit-scrollbar-thumb {
-    background: $presenti-gold;
-    border-radius: 5px;
+    background: #bf8436;
+    border-radius: 4px;
   }
 }
 
 .group {
-  margin-bottom: $spacing-md;
+  margin-bottom: 14px;
 }
 
 .groupTitle {
   display: flex;
   align-items: center;
-  gap: $spacing-md;
-  margin: 20px 0 10px;
+  gap: 10px;
+  margin: 0 6px 7px 8px;
   font-family: 'Thrifted Attire', serif;
   font-weight: 400;
-  font-size: 22px;
+  font-size: 17px;
   letter-spacing: 0.02em;
   text-transform: uppercase;
-  color: $presenti-teal;
-  padding: 0 40px;
+  color: #0d5546;
 
   &::after {
     content: '';
     flex: 1;
     height: 1px;
-    background: $presenti-teal;
+    background: #0d3a31;
   }
 }
 
@@ -126,27 +133,14 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: $spacing-md;
+  gap: 6px;
 }
 
-// Spazio a sinistra per la stella, che sta fuori dall'avatar.
-// flex-wrap: l'editor dello stato va a capo sotto la riga.
+/* flex-wrap: l'editor dello stato va a capo sotto la riga */
 .item {
-  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  padding-left: 40px;
-}
-
-.staffStar {
-  position: absolute;
-  left: 0;
-  top: 50%;
-  width: 26px;
-  height: 26px;
-  transform: translateY(-50%);
-  fill: $presenti-teal;
 }
 
 .avatarButton {
@@ -156,6 +150,7 @@
   padding: 0;
   background: none;
   border: none;
+  border-radius: 50%;
   cursor: pointer;
   transition: opacity 0.2s;
 
@@ -164,95 +159,113 @@
   }
 
   &:focus-visible {
-    outline: 2px solid $frame-gold-title;
+    outline: 2px solid $presenti-gold;
     outline-offset: 2px;
-    border-radius: 50%;
   }
 }
 
 .avatar {
   display: block;
-  width: 75px;
-  height: 75px;
+  width: 47px;
+  height: 47px;
   border-radius: 50%;
   object-fit: cover;
   background: #1c1c1c;
-  border: 1px solid $presenti-orange;
+  border: 1px solid #6b4426;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
 }
 
-// La riga passa sotto l'avatar: margine negativo per l'effetto "sporgente"
+/* La riga passa sotto l'avatar: margine negativo per l'effetto "sporgente" */
 .row {
+  position: relative;
   flex: 1;
   min-width: 0;
   display: flex;
   align-items: center;
-  gap: $spacing-md;
-  margin-left: -45px;
-  padding: 0 $spacing-lg 0 calc(45px + #{$spacing-md});
-  height: 66px;
-  background: $presenti-surface;
-  border: 1px solid $presenti-gold;
-  border-radius: 5px;
+  gap: 8px;
+  height: 36px;
+  margin-left: -23px;
+  padding: 0 8px 0 36px;
+  background: $popup-panel-bg;
+  border: 1px solid rgba(175, 118, 62, 0.28);
+  border-radius: 6px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
 }
 
 .name {
-  flex-shrink: 0;
-  font-family: 'Thrifted Attire', serif;
-  font-size: 20px;
-  color: $frame-orange;
-  white-space: nowrap;
-}
-
-.statusDot {
-  flex-shrink: 0;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-}
-
-// Disponibile: verde acceso con alone
-.statusDotOn {
-  background: #19d35f;
-  box-shadow: 0 0 8px rgba(25, 211, 95, 0.75);
-}
-
-// Non disponibile: arancione, come nel mockup
-.statusDotOff {
-  background: $presenti-orange;
-  box-shadow: 0 0 8px rgba(255, 167, 72, 0.6);
-}
-
-.status {
-  flex: 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-family: 'Bahnschrift SemiLight', $font-sans;
-  font-size: 14px;
-  color: $frame-muted;
+  font-family: 'Thrifted Attire', serif;
+  font-size: 16px;
+  color: $frame-orange;
 }
 
-// Solo per il proprio personaggio: il testo è un pulsante
-.statusEditable {
-  background: none;
-  border: none;
+.statusDot {
+  display: block;
+  flex-shrink: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+/* Disponibile: verde con alone */
+.statusDotOn {
+  background: #0f9d4a;
+  box-shadow: 0 0 7px rgba(25, 211, 95, 0.6);
+}
+
+/* Non disponibile: arancione, come nel mockup */
+.statusDotOff {
+  background: $presenti-orange;
+  box-shadow: 0 0 7px rgba(255, 167, 72, 0.6);
+}
+
+/* Il proprio pallino apre l'editor: bersaglio più largo del disegno */
+.dotButton {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  margin: 0 -8px;
   padding: 0;
-  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: 50%;
   cursor: pointer;
-  text-decoration: underline dotted rgba(168, 164, 150, 0.5);
-  text-underline-offset: 3px;
 
   &:hover {
-    color: $text-primary;
+    background: rgba(175, 133, 62, 0.25);
   }
 
   &:focus-visible {
-    outline: 2px solid $frame-gold-title;
-    outline-offset: 2px;
+    outline: 2px solid $presenti-gold;
   }
+}
+
+.staffStar {
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
+  margin-left: 20px;
+  fill: #005c51;
+}
+
+/* Motivazione scritta dal giocatore: piccola, in alto a destra */
+.status {
+  position: absolute;
+  top: 2px;
+  right: 50px;
+  max-width: 48%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: 'Bahnschrift SemiLight', $font-sans;
+  font-size: 10px;
+  line-height: 13px;
+  color: #cfcabb;
 }
 
 // Editor dello stato, sotto la riga del proprio personaggio
@@ -262,7 +275,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: $spacing-sm $spacing-md;
-  margin: $spacing-sm 0 0 45px;
+  margin: $spacing-sm 0 0 24px;
   padding: $spacing-md;
   background: #0b0b0b;
   border: 1px solid $frame-gold-line;
@@ -349,12 +362,12 @@
 
 .mailButton {
   flex-shrink: 0;
-  width: 44px;
+  width: 25px;
+  margin-left: auto;
   padding: 0;
   background: none;
   border: none;
-  color: #cfcabb;
-
+  color: #a9a79c;
   cursor: pointer;
   transition: color 0.2s;
 
@@ -364,13 +377,12 @@
   }
 
   &:hover {
-    color: $frame-gold-title;
+    color: $presenti-gold;
   }
 
   &:focus-visible {
-    outline: 2px solid $frame-gold-title;
+    outline: 2px solid $presenti-gold;
     outline-offset: 2px;
-    border-radius: 4px;
   }
 }
 
@@ -381,29 +393,21 @@
   font-size: 15px;
 }
 
-@media (max-width: 560px) {
-  .avatar {
-    width: 64px;
-    height: 64px;
+/* Mobile: margini simmetrici; la motivazione ha una fascia sua sopra il nome */
+@media (max-width: 767px) {
+  .tabs,
+  .divider {
+    margin-right: 14px;
+    margin-left: 14px;
+  }
+
+  .content {
+    margin-right: 4px;
+    padding: 0 10px 6px 14px;
   }
 
   .row {
-    margin-left: -32px;
-    padding-left: calc(32px + #{$spacing-md});
-    height: 52px;
-  }
-
-  .editor {
-    margin-left: 32px;
-  }
-
-  .status {
-    display: none;
-  }
-
-  .name {
-    flex: 1;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    height: 48px;
+    padding-top: 12px;
   }
 }

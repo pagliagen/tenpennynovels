@@ -101,14 +101,6 @@ export function CharacterDirectoryContent(): JSX.Element {
 
   return (
     <div className={styles.directoryContainer}>
-      {/* Header */}
-      <div className={styles.header}>
-        <h2 className={styles.title}>📖 Anagrafica Personaggi</h2>
-        <p className={styles.subtitle}>
-          Elenco completo di tutti i personaggi approvati · Aggiornamento automatico ogni 30 secondi
-        </p>
-      </div>
-
       {/* Filters */}
       <div className={styles.filters}>
         {/* Search */}
@@ -182,12 +174,12 @@ export function CharacterDirectoryContent(): JSX.Element {
             <table className={styles.table}>
               <thead>
                 <tr>
-                  <th className={styles.thAvatar}>Avatar</th>
+                  <th className={styles.thAvatar} aria-label="Avatar" />
                   <th className={styles.thName}>Nome</th>
                   <th className={styles.thPrestavolto}>Prestavolto</th>
                   <th className={styles.thOccupation}>Occupazione</th>
                   <th className={styles.thStatus}>Status</th>
-                  <th className={styles.thLastActive}>Ultima Presenza</th>
+                  <th className={styles.thLastActive}>Presenza</th>
                 </tr>
               </thead>
               <tbody>
