@@ -22,7 +22,7 @@
     "dotenv": "^17.4.2",
     "express": "^4.21.2",
     "ioredis": "^5.11.1",
-    "mongoose": "^9.12.1",
+    "mongoose": "^9.13.2",
     "redis": "^6.1.0",
     "slugify": "^1.6.9"
   },
