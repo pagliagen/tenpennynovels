@@ -21,6 +21,7 @@ import { ReactNode, useMemo, useEffect, useCallback, useState } from 'react';
 import { useWebSocket } from '@/contexts/WebSocketContext';
 import { forumPreferenceKeys, useForumUnreadSummary } from '@/hooks/useForumPreferences';
 import { forumSocialKeys } from '@/hooks/useForumSocial';
+import { useInvalidateInventory } from '@/hooks/useCharacterInventoryActions';
 import { useOffGameUnreadCount } from '@/hooks/useOffGameChat';
 import { useOnGameUnreadCount } from '@/hooks/useOnGameMessages';
 import { useIsCompactLayout, useIsMobileShell } from '@/hooks/useIsCompactLayout';
@@ -197,6 +198,18 @@ export function GameLayout({ children }: GameLayoutProps): JSX.Element {
     });
     return unsub;
   }, [onGlobalEvent, refreshSession]);
+
+  /**
+   * Inventario cambiato da altri (cessione ricevuta, correzione del master):
+   * la scheda aperta si rilegge senza refresh.
+   */
+  const invalidateInventory = useInvalidateInventory(selectedCharacter?._id);
+  useEffect(() => {
+    const unsub = onGlobalEvent((ev) => {
+      if (ev.type === 'character_inventory_updated') invalidateInventory();
+    });
+    return unsub;
+  }, [onGlobalEvent, invalidateInventory]);
 
   /**
    * Ban full (blocco land): reindirizza alla pagina informativa (ticket restano usabili da TopBar).

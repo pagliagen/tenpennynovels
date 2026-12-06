@@ -10,6 +10,7 @@
 
 'use client';
 
+import { useCallback } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { api } from '@/lib/api/client';
@@ -53,10 +54,10 @@ export function useCharacterInventory(characterId: string | undefined, enabled =
  */
 export function useInvalidateInventory(characterId: string | undefined) {
   const queryClient = useQueryClient();
-  return () => {
+  return useCallback(() => {
     queryClient.invalidateQueries({ queryKey: ['character', characterId, 'inventory'], refetchType: 'all' });
     queryClient.invalidateQueries({ queryKey: ['character-sheet', characterId], refetchType: 'all' });
-  };
+  }, [queryClient, characterId]);
 }
 
 export function useSetEquipped(characterId: string | undefined) {

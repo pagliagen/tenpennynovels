@@ -6,6 +6,7 @@ import { OffGameChatMessage } from '../models/OffGameChatMessage';
 import { OffGameChatParticipant } from '../models/OffGameChatParticipant';
 import { ApiResponse } from '@modules/game/types/game';
 import { logger } from '@modules/game/logger';
+import { getSocketIO } from '@modules/game/websocket/socketInstance';
 import type { SuccessResponse, ErrorResponse, ListResponse } from '@shared/types/responses';
 import { successResponse, errorResponse, listResponse, createResponse, updateResponse, getRequestId } from '@shared/utils/apiResponse';
 
@@ -364,7 +365,7 @@ export class OffGameChatController {
       );
 
       // Emit WebSocket event about read receipt to all participants
-      const io = req.app.get('io');
+      const io = getSocketIO();
       if (io && messages[0]) {
         const participants = await OffGameChatParticipant.find({
           chatId,
@@ -498,7 +499,7 @@ export class OffGameChatController {
       await chat.save();
 
       // Emit WebSocket event for real-time delivery to all participants
-      const io = req.app.get('io'); // Get Socket.io instance
+      const io = getSocketIO();
       if (io) {
         // Get all chat participants
         const participants = await OffGameChatParticipant.find({
@@ -648,7 +649,7 @@ export class OffGameChatController {
       await chat.save();
 
       // Emit WebSocket event for real-time update to all participants
-      const io = req.app.get('io');
+      const io = getSocketIO();
       if (io) {
         // Get all chat participants
         const participants = await OffGameChatParticipant.find({

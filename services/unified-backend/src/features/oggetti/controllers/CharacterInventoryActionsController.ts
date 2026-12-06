@@ -8,6 +8,7 @@ import { logger } from '@modules/game/logger';
 import { successResponse, errorResponse, getRequestId } from '@shared/utils/apiResponse';
 import { isValidObjectId } from '@shared/utils/validation';
 import { isSameStack, parseQuantity, planEquip } from '../utils/inventoryRows';
+import { notifyInventoryChanged } from '../utils/inventoryEvents';
 
 /** Chi agisce sull'inventario: il proprietario o un master */
 async function resolveManager(characterId: string, req: Request) {
@@ -132,6 +133,7 @@ export class CharacterInventoryActionsController {
       await saveInventory(inventory);
 
       logger.info('Item edited by master', { characterId, byUserId: req.user!.userId, byCharacterId: req.character?.characterId, itemId: item.itemId.toString(), fields: Object.keys(parsed.data) });
+      notifyInventoryChanged(req, characterId);
       res.json(successResponse({}, 'Oggetto aggiornato', getRequestId(req)));
     } catch (error: unknown) {
       if (isVersionError(error)) {
@@ -189,6 +191,7 @@ export class CharacterInventoryActionsController {
       }
       if (plan.kind !== 'none') await saveInventory(inventory);
 
+      notifyInventoryChanged(req, characterId);
       res.json(successResponse({ inventoryItemId, isEquipped: equip, quantity }, undefined, getRequestId(req)));
     } catch (error: unknown) {
       if (isVersionError(error)) {
@@ -234,6 +237,7 @@ export class CharacterInventoryActionsController {
       await saveInventory(inventory);
 
       logger.info('Item discarded', { characterId, by: req.character?.characterId, itemId: item.itemId.toString(), quantity });
+      notifyInventoryChanged(req, characterId);
       res.json(successResponse({ discarded: true, quantity }, undefined, getRequestId(req)));
     } catch (error: unknown) {
       if (isVersionError(error)) {
@@ -343,6 +347,7 @@ export class CharacterInventoryActionsController {
 
       logger.info('Item transferred between characters', { fromCharacterId: characterId, toCharacterId, itemId: sourceItem.itemId.toString(), quantity });
 
+      notifyInventoryChanged(req, toCharacterId);
       res.json(successResponse({ transferred: true, itemName: item.name, quantity, toCharacterName: recipient.name }, undefined, getRequestId(req)));
     } catch (error: unknown) {
       if (isVersionError(error)) {
