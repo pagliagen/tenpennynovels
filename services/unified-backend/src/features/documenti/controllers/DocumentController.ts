@@ -25,6 +25,9 @@ import { isDocumentType, type DocumentType } from '../constants/documentTypes';
 import { extensions } from '@core/extensions/registry';
 import type { ContextChunk } from '@core/extensions/points';
 
+/** Slug del chunk con il testo prima del primo titolo (vedi ChunkParser nel worker). */
+const INTRO_CHUNK_SLUG = 'intro-content';
+
 /**
  * Soglia di fetch vettoriale per le domande. Deve restare sotto NOT_COVERED_BELOW
  * (features/bibliotecario/utils/answerRouting.ts): il core non importa dalle feature.
@@ -543,7 +546,10 @@ export class DocumentController {
         const doc = docMap.get(chunk.documentId.toString());
         if (!doc) return null;
 
-        const anchorSlug = result.slug;
+        // Il testo prima del primo titolo ha slug `intro-content` ma nessun
+        // elemento con quell'id nella pagina: il link porta in cima al documento.
+        const anchorSlug = result.slug === INTRO_CHUNK_SLUG ? '' : result.slug;
+        const anchor = anchorSlug ? `#${anchorSlug}` : '';
         const subtype = subtypeMap.get(doc.subtypeId.toString());
         const normalizedScore = Math.min((result.score / maxRrfScore) * 100, 100);
 
@@ -560,13 +566,17 @@ export class DocumentController {
             path: doc.path,
             type: doc.type,
             subtypeTitle: subtype?.title || '',
-            anchor: `#${anchorSlug}`,
-            fullPath: `/${doc.type}/${doc.path}#${anchorSlug}`
+            anchor,
+            fullPath: `/${doc.type}/${doc.path}${anchor}`
           },
           matchLevel: chunk.headingLevel,
           matchHeading: result.heading,
           similarity: result.score,
-          matchScore: normalizedScore.toFixed(0) + '%'
+          matchScore: normalizedScore.toFixed(0) + '%',
+          // Coseno grezzo e corrispondenza per parola: servono a capire perché
+          // una sezione compare (undefined se il worker non li manda).
+          vectorScore: (result as { vectorScore?: number }).vectorScore,
+          keywordHit: (result as { keywordHit?: boolean }).keywordHit
         };
         sourceOf.set(item, result);
         return item;
