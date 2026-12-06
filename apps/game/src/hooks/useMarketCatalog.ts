@@ -12,6 +12,8 @@ import { useMutation, useQuery, useQueryClient, type UseMutationResult, type Use
 
 import { economyApi } from '@/lib/api/economy';
 import { queryKeys } from '@/lib/api/queryClient';
+import { useAuthStore } from '@/store/authStore';
+import { useInvalidateInventory } from '@/hooks/useCharacterInventoryActions';
 import type { GeneralStoreResponse, PaymentMethod, PurchaseResponse } from '@/types/economy';
 
 /**
@@ -35,7 +37,8 @@ export function useGeneralStore(): UseQueryResult<GeneralStoreResponse, Error> {
  * Buys an item. Purchase math (cash-then-bankDeposit split, credit-line
  * deduction) is computed server-side, so on success we write the returned
  * authoritative `finances` straight into the cache rather than guessing it
- * optimistically — no invalidate involved, so there's no refetch race.
+ * optimistically. The market cache is never invalidated (no refetch race);
+ * only the character sheet's inventory caches are, since they are other keys.
  */
 export function usePurchaseItem(): UseMutationResult<
   PurchaseResponse,
@@ -43,6 +46,8 @@ export function usePurchaseItem(): UseMutationResult<
   { itemId: string; paymentMethod: PaymentMethod }
 > {
   const queryClient = useQueryClient();
+  const characterId = useAuthStore((s) => s.selectedCharacter?._id);
+  const invalidateInventory = useInvalidateInventory(characterId);
 
   return useMutation({
     mutationFn: ({ itemId, paymentMethod }) => economyApi.purchaseItem(itemId, paymentMethod),
@@ -67,6 +72,8 @@ export function usePurchaseItem(): UseMutationResult<
           },
         };
       });
+      // L'oggetto comprato entra nell'inventario: la scheda aperta deve rileggerlo.
+      invalidateInventory();
     },
   });
 }
