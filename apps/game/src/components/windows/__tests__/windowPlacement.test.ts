@@ -5,7 +5,9 @@ import { describe, it } from 'node:test';
 import { getNewWindowPosition } from '../windowPlacement';
 
 type Point = { x: number; y: number };
-const popup = { width: 792, height: 605 };
+const popup = { width: 960, height: 733 };
+// Il popup su un portatile 1280×722, già scalato come fa getPopupSize
+const popupLaptop = { width: 904, height: 690 };
 const sheet = { width: 1016, height: 584 };
 const laptop = { width: 1280, height: 722 };
 
@@ -32,18 +34,19 @@ describe('getNewWindowPosition', () => {
   });
 
   const cases = [
-    ['schede su portatile', sheet, laptop],
-    ['popup su portatile', popup, laptop],
-    ['popup su schermo grande', popup, { width: 1920, height: 1080 }]
+    ['schede su portatile', sheet, laptop, 20],
+    // Il popup riempie quasi tutta l'altezza: resta una sola riga di posizioni
+    ['popup su portatile', popupLaptop, laptop, 8],
+    ['popup su schermo grande', popup, { width: 1920, height: 1080 }, 20]
   ] as const;
 
-  for (const [name, size, viewport] of cases) {
-    it(`con 20 finestre non esce dallo schermo e non ne sovrappone due: ${name}`, () => {
-      const open = openMany(20, size, viewport);
+  for (const [name, size, viewport, count] of cases) {
+    it(`con ${count} finestre non esce dallo schermo e non ne sovrappone due: ${name}`, () => {
+      const open = openMany(count, size, viewport);
       for (const { x, y } of open) {
         assert.ok(x >= 0 && y >= 0 && x + size.width <= viewport.width && y + size.height <= viewport.height, `${x},${y}`);
       }
-      assert.equal(new Set(open.map((p) => `${p.x},${p.y}`)).size, 20);
+      assert.equal(new Set(open.map((p) => `${p.x},${p.y}`)).size, count);
     });
   }
 

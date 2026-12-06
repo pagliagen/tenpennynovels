@@ -5,7 +5,7 @@
  * fisse, quindi la finestra si scala ma non si deforma. Le posizioni dentro il
  * disegno stanno in Window.module.scss, in percentuale di questa misura.
  */
-export const POPUP_SIZE = { width: 792, height: 605 } as const;
+export const POPUP_SIZE = { width: 960, height: 733 } as const;
 
 /** Sotto questa scala il testo dentro l'area utile non ci sta più */
 const MIN_SCALE = 0.8;
