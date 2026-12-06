@@ -49,6 +49,13 @@ export const config = {
     },
   },
 
+  // Giudice di pertinenza della ricerca (search/relevanceJudge.ts): un modello piccolo e veloce, diverso da quello del
+  // Bibliotecario. Misurato su 14 domande; Gemma 26B come giudice è instabile, quindi non è il default.
+  searchJudge: {
+    model: process.env.SEARCH_JUDGE_MODEL || 'google/gemini-3.5-flash-lite',
+    maxTokens: 120,
+  },
+
   // RAG "Bibliotecario" — budget di prompt e risposta (la lunghezza decide anche la spesa).
   qa: {
     maxAnswerTokens: Number.parseInt(process.env.QA_MAX_ANSWER_TOKENS || '250', 10),
