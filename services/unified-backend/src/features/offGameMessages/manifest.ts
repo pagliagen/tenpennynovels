@@ -66,16 +66,11 @@ import mailRoutes from './routes/mail';
  *   ValidationError): il sistema nuovo (thread 1-a-1) non ha mai creato un
  *   thread con successo, coerente con le collection offgame_threads/
  *   offgame_messages già vuote nel DB prima di questa migrazione.
- * - OffGameChatService.createOrGetDirectChat filtra Character.find({status:
- *   {$in:['DRAFT','PENDING_APPROVAL','APPROVED']}}), ma lo schema Character
- *   reale ha playerStatus (minuscolo: 'draft'/'pending'/'approved'), non
- *   status — il filtro non trova mai i partecipanti, la funzione fallisce
- *   sempre con "One or both participants are invalid or not found".
- *   Confermato chiamando il servizio direttamente: CharacterReviewEventHandler
- *   (notifica OOC di approvazione/rifiuto personaggio, sistema legacy) non
- *   ha mai funzionato. Nota: OffGameChatController.ts (le route dirette
- *   /offgame-chats) non ha questo bug — implementa la stessa logica inline
- *   usando playerStatus correttamente, non passa da questo service.
+ * - OffGameChatService.createOrGetDirectChat filtrava Character.find({status:
+ *   {$in:['DRAFT',...]}}), campo inesistente (il modello ha playerStatus
+ *   minuscolo): falliva sempre e CharacterReviewEventHandler non ha mai
+ *   mandato il messaggio di approvazione/rifiuto/bozza. Corretto il
+ *   2026-12-06 (verificato dal vivo).
  *
  * ⚠️ SICUREZZA — NON un bug di refactor, preesistente e indipendente da
  * questa migrazione: routes/mail.ts (metà offGame, spostata verbatim) e la

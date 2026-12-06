@@ -52,7 +52,7 @@ export class OffGameChatService {
     // Verify both characters exist
     const characters = await Character.find({
       _id: { $in: participants },
-      status: { $in: ['DRAFT', 'PENDING_APPROVAL', 'APPROVED'] }
+      playerStatus: { $in: ['draft', 'pending', 'approved'] }
     });
 
     if (characters.length !== 2) {
