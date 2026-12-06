@@ -60,6 +60,15 @@
     font-display: swap;
   }
 
+  /* Rye (SIL OFL): lettere dell'alfabeto dell'Anagrafe, la più vicina al mockup */
+  @font-face {
+    font-family: 'Rye';
+    src: url('/fonts/rye-regular.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+
   @font-face {
     font-family: 'Bahnschrift SemiLight';
     src: url('/fonts/bahnschrift.ttf') format('truetype');

@@ -1,288 +1,263 @@
 @use '../../variables' as *;
 
-/**
- * Character Directory Styles
- *
- * Base scura, coerente con il resto delle finestre (Window.module.scss) e
- * con i popup della mappa (Modal.module.scss).
- *
- * @module styles/components/windows/CharacterDirectory
- * @since 2.0.0
- */
+/* Misure dal mockup, sull'area interna del popup (641×429) */
 
-.directoryContainer {
-  padding: 12px;
-  font-family: 'Playfair Display', serif;
-  color: $text-primary;
-  background: transparent;
+.root {
+  display: flex;
+  flex-direction: column;
   height: 100%;
-  overflow-y: auto;
+  min-height: 0;
+  padding: 10px 0 10px;
 }
 
-/* Filters: una riga sola, il popup è basso */
+.filters,
+.divider {
+  margin-right: 81px;
+  margin-left: 44px;
+}
+
 .filters {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 10px;
-  padding: 8px 10px;
-  background: $brown-20;
-  border: 1px solid $gold-20;
-  border-radius: 4px;
-  flex-wrap: wrap;
+  gap: 6px;
 }
 
-.filterGroup {
+/* Alfabeto ad arco: le lettere sono pulsanti posizionati sull'arco (vedi ARC nel componente) */
+.alphabet {
+  position: relative;
+  flex-shrink: 0;
+  width: 292px;
+  height: 94px;
+}
+
+.letter {
+  position: absolute;
+  padding: 0;
+  background: none;
+  border: none;
+  font-family: 'Rye', 'Thrifted Attire', serif;
+  font-size: 22px;
+  line-height: 1;
+  /* il mockup ha un tratto più pesante di Rye */
+  -webkit-text-stroke: 0.6px currentColor;
+  color: #d98a2b;
+  cursor: pointer;
+  transition: color 0.15s;
+
+  &:hover,
+  &:focus-visible {
+    color: #f0c27a;
+  }
+
+  &:focus-visible {
+    outline: 1px solid $presenti-gold;
+    outline-offset: 2px;
+  }
+}
+
+.letterActive,
+.letterActive:hover {
+  color: #e9e4cf;
+}
+
+.search {
+  width: 250px;
+  height: 25px;
+  margin-top: 0;
+  padding: 0 10px;
+  background: #b4b19b;
+  border: none;
+  border-radius: 3px;
+  font-family: 'Bahnschrift SemiLight', $font-sans;
+  font-size: 12px;
+  color: #161616;
+  text-align: center;
+
+  &::placeholder {
+    color: #161616;
+  }
+
+  &:focus {
+    outline: 2px solid $presenti-gold;
+    outline-offset: 1px;
+  }
+}
+
+.divider {
+  margin-top: 12px;
+}
+
+.dividerImage {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  margin: 7px 36px 0 0;
+  padding: 0 18px 6px 20px;
+  scrollbar-width: thin;
+  scrollbar-color: #bf8436 #000;
+
+  &::-webkit-scrollbar {
+    width: 7px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: #000;
+    border-radius: 4px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: #bf8436;
+    border-radius: 4px;
+  }
+}
+
+.message {
+  margin: 24px 0;
+  text-align: center;
+  font-family: 'Bahnschrift SemiLight', $font-sans;
+  font-size: 13px;
+  color: #a8a495;
+}
+
+.grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px 10px;
+}
+
+.card {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 6px;
   min-width: 0;
 }
 
-.filterLabel {
-  font-size: 12px;
-  font-weight: 600;
-  color: $text-primary;
-}
-
-.searchInput,
-.select {
-  max-width: 150px;
-  padding: 4px 8px;
-  border: 1px solid $gold-30;
-  border-radius: 4px;
-  font-family: 'Playfair Display', serif;
-  font-size: 12px;
-  background: $brown-20;
-  color: $text-primary;
-
-  &:focus {
-    outline: none;
-    border-color: $gold-50;
-    box-shadow: 0 0 0 2px $gold-10;
-  }
-}
-
-.checkboxLabel {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  cursor: pointer;
-  color: $text-primary;
-
-  input[type='checkbox'] {
-    width: 14px;
-    height: 14px;
-    cursor: pointer;
-  }
-}
-
-/* Loading / Error States */
-.loadingState,
-.errorState {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 48px;
-  gap: 16px;
-  color: $text-secondary;
-  font-style: italic;
-}
-
-.spinner {
-  width: 40px;
-  height: 40px;
-  border: 4px solid $gold-20;
-  border-top-color: $gold-70;
+.avatarButton {
+  flex-shrink: 0;
+  width: 56px;
+  height: 70px;
+  padding: 0;
+  background: #003229;
+  border: none;
   border-radius: 50%;
-  animation: spin 1s linear infinite;
-}
+  overflow: hidden;
+  cursor: pointer;
 
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
+  &:focus-visible {
+    outline: 2px solid $presenti-gold;
+    outline-offset: 2px;
   }
-}
-
-.errorState {
-  color: $color-error;
-}
-
-/* Table */
-.tableContainer {
-  overflow-x: auto;
-  border: 1px solid $gold-20;
-  border-radius: 4px;
-  background: $brown-10;
-}
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13px;
-
-  thead {
-    background: $brown-30;
-    border-bottom: 2px solid $gold-30;
-  }
-
-  th {
-    padding: 6px;
-    text-align: left;
-    font-weight: bold;
-    color: $text-primary;
-    white-space: nowrap;
-  }
-
-  .thAvatar {
-    width: 40px;
-  }
-
-  tbody tr {
-    border-bottom: 1px solid $gold-10;
-
-    &:hover {
-      background: $brown-30;
-      cursor: pointer;
-    }
-
-    &:last-child {
-      border-bottom: none;
-    }
-  }
-
-  td {
-    padding: 5px 6px;
-    color: $text-primary;
-  }
-}
-
-/* Avatar Cell */
-.tdAvatar {
-  text-align: center;
 }
 
 .avatar {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  border: 2px solid $gold-30;
 }
 
-.avatarPlaceholder {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: $brown-30;
+.info {
+  flex: 1;
+  min-width: 0;
+}
+
+.nameRow {
   display: flex;
   align-items: center;
-  justify-content: center;
-  font-weight: bold;
-  font-size: 13px;
-  color: $text-primary;
-  border: 2px solid $gold-30;
-  margin: 0 auto;
+  gap: 6px;
 }
 
-/* Name Cell */
-.nameCell {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.fullName {
-  font-weight: 600;
-  color: $text-primary;
-}
-
-/* Status Cell */
-.tdStatus {
-  white-space: nowrap;
-}
-
-.statusOnline,
-.statusOffline {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.statusOnline {
-  color: #6fcf7c;
-}
-
-.statusOffline {
-  color: $text-tertiary;
-}
-
-.statusDot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  display: inline-block;
-}
-
-.statusOnline .statusDot {
-  background: #6fcf7c;
-  box-shadow: 0 0 6px rgba(111, 207, 124, 0.6);
-}
-
-.statusOffline .statusDot {
-  background: $text-tertiary;
-}
-
-/* Empty State */
-.emptyState {
-  text-align: center;
-  padding: 48px !important;
-  color: $text-secondary;
-  font-style: italic;
-}
-
-/* Pagination */
-.pagination {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 10px;
-  padding: 8px;
-  gap: 8px;
-  background: $brown-20;
-  border: 1px solid $gold-20;
-  border-radius: 4px;
-}
-
-.paginationButton {
-  padding: 4px 10px;
-  font-size: 12px;
-  background: $gold-70;
-  color: #1a1612;
+.name {
+  min-width: 0;
+  padding: 0;
+  background: none;
   border: none;
-  border-radius: 4px;
-  font-family: 'Playfair Display', serif;
-  font-weight: 600;
+  font-family: 'Thrifted Attire', serif;
+  font-size: 17px;
+  line-height: 1.1;
+  text-align: left;
+  color: #e08f2b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   cursor: pointer;
-  transition: background 0.2s ease;
 
-  &:hover:not(:disabled) {
-    background: $gold-80;
+  &:hover {
+    text-decoration: underline;
   }
 
-  &:disabled {
-    background: $gold-20;
-    color: $text-secondary;
-    cursor: not-allowed;
-    opacity: 0.5;
+  &:focus-visible {
+    outline: 2px solid $presenti-gold;
+    outline-offset: 2px;
   }
 }
 
-.paginationInfo {
-  font-size: 12px;
-  color: $text-secondary;
+.mailButton {
+  flex-shrink: 0;
+  width: 22px;
+  padding: 0;
+  background: none;
+  border: none;
+  color: #a9a79c;
+  cursor: pointer;
+  transition: color 0.2s;
+
+  svg {
+    display: block;
+    width: 100%;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: $presenti-gold;
+  }
+}
+
+.line {
+  margin: 1px 0 0;
+  font-family: 'Bahnschrift SemiLight', $font-sans;
+  font-size: 11px;
+  line-height: 1.25;
+  color: #cfccbd;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.label {
+  font-family: 'Thrifted Attire', serif;
+  font-size: 14px;
+  color: #e08f2b;
+}
+
+.sentinel {
+  height: 1px;
+}
+
+/* Popup stretto (mobile): meno colonne */
+@media (max-width: 768px) {
+  .filters,
+  .divider {
+    margin-right: 16px;
+    margin-left: 16px;
+  }
+
+  .content {
+    margin-right: 0;
+    padding: 0 16px 6px;
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

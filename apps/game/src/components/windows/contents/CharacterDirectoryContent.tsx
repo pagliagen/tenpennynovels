@@ -1,280 +1,198 @@
 /**
- * Character Directory Content Component
+ * Contenuto del popup «Anagrafe» (utility `character-directory`).
  *
- * Displays complete character directory (anagrafica) with:
- * - All approved characters
- * - Online status indicators
- * - Face claims (prestavolti)
- * - Occupations and last presence
- * - Search and filters
- * - Click to open character sheet
- *
- * @module components/windows/contents/CharacterDirectoryContent
- * @since 2.0.0
+ * Alfabeto ad arco = filtro per lettera iniziale del NOME del personaggio;
+ * il campo di ricerca cerca in nome, cognome e prestavolto. I due filtri si
+ * combinano e li applica il backend; le schede arrivano a pagine man mano che si scorre.
  */
 
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
 import React from 'react';
 
-import { useCharacterDirectory, type CharacterDirectoryFilters } from '@/hooks/useCharacterDirectory';
-import { characterApi } from '@/lib/api/character';
+import { useCharacterDirectory, type CharacterDirectoryEntry } from '@/hooks/useCharacterDirectory';
+import { useAuthStore } from '@/store/authStore';
 import { useWindowManagerStore } from '@/store/windowManagerStore';
 import styles from '@/styles/components/windows/CharacterDirectory.module.scss';
 
+const ROWS = ['ABCDEFGHIJKLM', 'NOPQRSTUVWXYZ'] as const;
+const DEFAULT_AVATAR = '/images/sidebar/miniavatar_default.png';
+
 /**
- * Format relative time (e.g., "2 minuti fa", "3 ore fa")
+ * Geometria dell'arco, misurata sul mockup: due file con la stessa apertura
+ * (±35°), raggio poco diverso e la seconda 32 px più in basso (non concentriche:
+ * la seconda è più larga e sta sotto la prima).
  */
-function formatRelativeTime(isoDate: string | undefined): string {
-  if (!isoDate) return 'Mai';
+const ARC = {
+  width: 292,
+  height: 94,
+  halfSpanDeg: 35,
+  rows: [
+    { radius: 224, apexY: 12 },
+    { radius: 237, apexY: 44 }
+  ]
+} as const;
 
-  const date = new Date(isoDate);
-  const now = new Date();
-  const diffMs = now.getTime() - date.getTime();
-  const diffMinutes = Math.floor(diffMs / 60000);
-  const diffHours = Math.floor(diffMinutes / 60);
-  const diffDays = Math.floor(diffHours / 24);
-
-  if (diffMinutes < 1) return 'Ora';
-  if (diffMinutes < 60) return `${diffMinutes} ${diffMinutes === 1 ? 'minuto' : 'minuti'} fa`;
-  if (diffHours < 24) return `${diffHours} ${diffHours === 1 ? 'ora' : 'ore'} fa`;
-  if (diffDays < 30) return `${diffDays} ${diffDays === 1 ? 'giorno' : 'giorni'} fa`;
-
-  return date.toLocaleDateString('it-IT', { year: 'numeric', month: 'short', day: 'numeric' });
+function letterPosition(row: number, index: number, count: number): React.CSSProperties {
+  const { radius, apexY } = ARC.rows[row] ?? ARC.rows[0];
+  const angle = ((index / (count - 1)) - 0.5) * 2 * ARC.halfSpanDeg;
+  const rad = (angle * Math.PI) / 180;
+  const x = ARC.width / 2 + radius * Math.sin(rad);
+  const y = apexY + radius * (1 - Math.cos(rad));
+  return { left: x, top: y, transform: `translate(-50%, -50%) rotate(${angle}deg)` };
 }
 
-/**
- * Character Directory Content Component
- *
- * @returns {JSX.Element} Character directory table
- */
+function formatDate(iso: string | null): string {
+  if (!iso) return 'mai';
+  return new Date(iso).toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit', year: '2-digit' });
+}
+
+function fullName(c: CharacterDirectoryEntry): string {
+  return c.surname ? `${c.name} ${c.surname}` : c.name;
+}
+
 export function CharacterDirectoryContent(): JSX.Element {
-  const { openWindow } = useWindowManagerStore();
+  const openWindow = useWindowManagerStore((s) => s.openWindow);
+  const hasGamePermission = useAuthStore((s) => s.hasGamePermission);
+  const myId = useAuthStore((s) => s.selectedCharacter?._id);
+  const canWriteOffGame = hasGamePermission('game:offgame-chat:create');
 
-  // Filters state
-  const [filters, setFilters] = React.useState<CharacterDirectoryFilters>({
-    search: '',
-    onlineOnly: false,
-    occupation: '',
-    page: 1,
-    limit: 25
-  });
-
-  // Debounced search
+  const [initial, setInitial] = React.useState('');
   const [searchInput, setSearchInput] = React.useState('');
+  const [search, setSearch] = React.useState('');
   React.useEffect(() => {
-    const timer = setTimeout(() => {
-      setFilters((prev) => ({ ...prev, search: searchInput, page: 1 }));
-    }, 500);
+    const timer = setTimeout(() => setSearch(searchInput), 400);
     return () => clearTimeout(timer);
   }, [searchInput]);
 
-  // Fetch data (auto-refetch every 30s for online status)
-  const { data, isLoading, error } = useCharacterDirectory(filters);
-
-  // Fetch occupations list for filter dropdown
-  const { data: occupations = [] } = useQuery({
-    queryKey: ['occupations'],
-    queryFn: characterApi.getOccupations,
-    staleTime: 5 * 60 * 1000, // Cache 5 minutes (occupations rarely change)
+  const { data, isLoading, error, hasNextPage, isFetchingNextPage, fetchNextPage } = useCharacterDirectory({
+    initial,
+    search
   });
+  const characters = React.useMemo(() => data?.pages.flatMap((p) => p.characters) ?? [], [data]);
 
-  /**
-   * Handle character row click → open character sheet window
-   */
-  const handleCharacterClick = (e: React.MouseEvent, characterId: string, characterName: string, avatar?: string) => {
-    e.stopPropagation(); // Prevent click from bubbling to window (which would refocus directory)
-    openWindow('characterSheet', {
-      characterId,
-      characterName,
-      avatar
+  // Pagina successiva quando la sentinella a fondo elenco entra nell'area visibile
+  const scrollRef = React.useRef<HTMLDivElement>(null);
+  const sentinelRef = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => {
+    const node = sentinelRef.current;
+    if (!node || !hasNextPage) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting && !isFetchingNextPage) void fetchNextPage();
+      },
+      { root: scrollRef.current, rootMargin: '120px' }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage, characters.length]);
+
+  const openSheet = (c: CharacterDirectoryEntry) =>
+    openWindow('characterSheet', { characterId: c._id, characterName: fullName(c), avatar: c.avatar });
+
+  // openedAt cambia a ogni clic: la finestra è un singleton (stesso schema dei Presenti)
+  const writeTo = (c: CharacterDirectoryEntry) =>
+    openWindow('messageOffGame', {
+      conversationId: 'offgame-main',
+      conversationTitle: `Messaggio OFF-GAME a ${fullName(c)}`,
+      initialView: 'new',
+      prefilledRecipientId: c._id,
+      prefilledRecipientName: fullName(c),
+      openedAt: Date.now(),
+      autoStart: true
     });
-  };
-
-  /**
-   * Handle page change
-   */
-  const handlePageChange = (newPage: number) => {
-    setFilters((prev) => ({ ...prev, page: newPage }));
-  };
 
   return (
-    <div className={styles.directoryContainer}>
-      {/* Filters */}
+    <div className={styles.root}>
       <div className={styles.filters}>
-        {/* Search */}
-        <div className={styles.filterGroup}>
-          <label htmlFor="search" className={styles.filterLabel}>
-            Cerca per nome:
-          </label>
-          <input
-            type="text"
-            id="search"
-            value={searchInput}
-            onChange={(e) => setSearchInput(e.target.value)}
-            placeholder="es. mario_rossi"
-            className={styles.searchInput}
-          />
+        <div className={styles.alphabet} role="group" aria-label="Filtra per iniziale del nome">
+          {ROWS.map((letters, row) =>
+            [...letters].map((letter, i) => (
+              <button
+                key={letter}
+                type="button"
+                className={`${styles.letter} ${initial === letter ? styles.letterActive : ''}`}
+                style={letterPosition(row, i, letters.length)}
+                aria-pressed={initial === letter}
+                onClick={() => setInitial((current) => (current === letter ? '' : letter))}
+              >
+                {letter}
+              </button>
+            ))
+          )}
         </div>
-
-        {/* Online Only Toggle */}
-        <div className={styles.filterGroup}>
-          <label className={styles.checkboxLabel}>
-            <input
-              type="checkbox"
-              checked={filters.onlineOnly || false}
-              onChange={(e) => setFilters((prev) => ({ ...prev, onlineOnly: e.target.checked, page: 1 }))}
-              className={styles.checkbox}
-            />
-            <span>Solo personaggi online</span>
-          </label>
-        </div>
-
-        {/* Occupation Filter */}
-        <div className={styles.filterGroup}>
-          <label htmlFor="occupation" className={styles.filterLabel}>
-            Occupazione:
-          </label>
-          <select
-            id="occupation"
-            value={filters.occupation || ''}
-            onChange={(e) => setFilters((prev) => ({ ...prev, occupation: e.target.value, page: 1 }))}
-            className={styles.select}
-          >
-            <option value="">Tutte</option>
-            {occupations.map((occ) => (
-              <option key={occ._id} value={occ.name}>
-                {occ.name}
-              </option>
-            ))}
-          </select>
-        </div>
+        <input
+          type="search"
+          className={styles.search}
+          value={searchInput}
+          onChange={(e) => setSearchInput(e.target.value)}
+          placeholder="Cerca per nome pg o prestavolto"
+          aria-label="Cerca per nome del personaggio o prestavolto"
+        />
       </div>
 
-      {/* Loading State */}
-      {isLoading && (
-        <div className={styles.loadingState}>
-          <div className={styles.spinner}></div>
-          <p>Caricamento personaggi in corso...</p>
-        </div>
-      )}
+      <div className={styles.divider} aria-hidden="true">
+        <img src="/images/anagrafe/barra-ouija.png" alt="" className={styles.dividerImage} />
+      </div>
 
-      {/* Error State */}
-      {error && (
-        <div className={styles.errorState}>
-          <p>⚠️ Errore nel caricamento dell'anagrafica. Riprova più tardi.</p>
-        </div>
-      )}
+      <div className={styles.content} ref={scrollRef}>
+        {isLoading && <p className={styles.message}>Caricamento…</p>}
+        {error && <p className={styles.message}>Non è stato possibile caricare l&apos;anagrafe. Riprova più tardi.</p>}
+        {!isLoading && !error && characters.length === 0 && (
+          <p className={styles.message}>Nessun personaggio trovato.</p>
+        )}
 
-      {/* Table */}
-      {!isLoading && !error && data && (
-        <>
-          <div className={styles.tableContainer}>
-            <table className={styles.table}>
-              <thead>
-                <tr>
-                  <th className={styles.thAvatar} aria-label="Avatar" />
-                  <th className={styles.thName}>Nome</th>
-                  <th className={styles.thPrestavolto}>Prestavolto</th>
-                  <th className={styles.thOccupation}>Occupazione</th>
-                  <th className={styles.thStatus}>Status</th>
-                  <th className={styles.thLastActive}>Presenza</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.characters.length === 0 ? (
-                  <tr>
-                    <td colSpan={7} className={styles.emptyState}>
-                      Nessun personaggio trovato con i filtri selezionati.
-                    </td>
-                  </tr>
-                ) : (
-                  data.characters.map((character) => (
-                    <tr
-                      key={character._id}
-                      onClick={(e) =>
-                        handleCharacterClick(e, character._id, character.name, character.avatar)
-                      }
-                      className={styles.row}
-                    >
-                      {/* Avatar */}
-                      <td className={styles.tdAvatar}>
-                        {character.avatar ? (
-                          <img src={character.avatar} alt={character.name} className={styles.avatar} />
-                        ) : (
-                          <div className={styles.avatarPlaceholder}>
-                            {character.name.charAt(0)}
-                          </div>
-                        )}
-                      </td>
-
-                      {/* Name */}
-                      <td className={styles.tdName}>
-                        <div className={styles.nameCell}>
-                          <span className={styles.fullName}>
-                            {character.name}
-                          </span>
-                        </div>
-                      </td>
-
-                      {/* Prestavolto */}
-                      <td className={styles.tdPrestavolto}>{character.prestavolto || '—'}</td>
-
-                      {/* Occupation */}
-                      <td className={styles.tdOccupation}>{character.currentOccupation || '—'}</td>
-
-                      {/* Status */}
-                      <td className={styles.tdStatus}>
-                        {character.isOnline ? (
-                          <span className={styles.statusOnline}>
-                            <span className={styles.statusDot}></span>
-                            Online
-                          </span>
-                        ) : (
-                          <span className={styles.statusOffline}>
-                            <span className={styles.statusDot}></span>
-                            Offline
-                          </span>
-                        )}
-                      </td>
-
-                      {/* Last Active */}
-                      <td className={styles.tdLastActive}>{formatRelativeTime(character.lastActive)}</td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-
-          {/* Pagination */}
-          {data.total > (filters.limit || 25) && (
-            <div className={styles.pagination}>
-              <button
-                onClick={() => handlePageChange((filters.page || 1) - 1)}
-                disabled={(filters.page || 1) === 1}
-                className={styles.paginationButton}
-              >
-                ← Precedente
-              </button>
-
-              <span className={styles.paginationInfo}>
-                Pagina {filters.page || 1} di {Math.ceil(data.total / (filters.limit || 25))} · {data.total}{' '}
-                personaggi totali
-              </span>
-
-              <button
-                onClick={() => handlePageChange((filters.page || 1) + 1)}
-                disabled={(filters.page || 1) >= Math.ceil(data.total / (filters.limit || 25))}
-                className={styles.paginationButton}
-              >
-                Successiva →
-              </button>
-            </div>
-          )}
-        </>
-      )}
+        {characters.length > 0 && (
+          <ul className={styles.grid}>
+            {characters.map((c) => (
+              <li key={c._id} className={styles.card}>
+                <button
+                  type="button"
+                  className={styles.avatarButton}
+                  onClick={() => openSheet(c)}
+                  aria-label={`Apri la scheda di ${fullName(c)}`}
+                >
+                  <img
+                    src={c.avatar || DEFAULT_AVATAR}
+                    alt=""
+                    className={styles.avatar}
+                    onError={(e) => {
+                      e.currentTarget.src = DEFAULT_AVATAR;
+                    }}
+                  />
+                </button>
+                <div className={styles.info}>
+                  <div className={styles.nameRow}>
+                    <button type="button" className={styles.name} onClick={() => openSheet(c)} title={fullName(c)}>
+                      {fullName(c)}
+                    </button>
+                    {canWriteOffGame && c._id !== myId && (
+                      <button
+                        type="button"
+                        className={styles.mailButton}
+                        onClick={() => writeTo(c)}
+                        aria-label={`Scrivi a ${fullName(c)}`}
+                        title={`Scrivi a ${fullName(c)}`}
+                      >
+                        <svg viewBox="0 0 24 16" aria-hidden="true">
+                          <rect width="24" height="16" rx="1" fill="currentColor" />
+                          <path d="M1 1l11 8 11-8M1 15l8-7M23 15l-8-7" fill="none" stroke="#060606" strokeWidth="1.3" />
+                        </svg>
+                      </button>
+                    )}
+                  </div>
+                  <p className={styles.line} title={c.prestavolto}>
+                    <span className={styles.label}>PV:</span> {c.prestavolto || '—'}
+                  </p>
+                  <p className={styles.line}>Ultimo accesso {formatDate(c.lastActive)}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+        {hasNextPage && <div ref={sentinelRef} className={styles.sentinel} aria-hidden="true" />}
+        {isFetchingNextPage && <p className={styles.message}>Caricamento…</p>}
+      </div>
     </div>
   );
 }
