@@ -38,7 +38,7 @@ export class CharacterCreationController {
 
       // Fetch skills from database
       const skills = await Skill.find({ visible: true, defaultSkill: true })
-        .select('name baseValue category description isPlaceholder placeholderType')
+        .select('name baseValue category description isPlaceholder placeholderType lockedForPlayer')
         .sort({ name: 1 })
         .lean();
 
@@ -68,6 +68,7 @@ export class CharacterCreationController {
           baseValue: typeof skill.baseValue === 'number' ? skill.baseValue : 0,
           isPlaceholder: skill.isPlaceholder || false,
           placeholderType: skill.placeholderType,
+          lockedForPlayer: skill.lockedForPlayer || false,
         })),
         limits: rulesConfig.limits,
         derivedStats: rulesConfig.formulas.derived,
@@ -185,7 +186,7 @@ export class CharacterCreationController {
     try {
       // Fetch all visible default skills from database
       const skills = await Skill.find({ visible: true, defaultSkill: true })
-        .select('name baseValue category description isPlaceholder placeholderType')
+        .select('name baseValue category description isPlaceholder placeholderType lockedForPlayer')
         .sort({ sortOrder: 1, name: 1 })
         .lean();
 
@@ -218,6 +219,7 @@ export class CharacterCreationController {
           baseFormula,
           isPlaceholder: skill.isPlaceholder || false,
           placeholderType: skill.placeholderType,
+          lockedForPlayer: skill.lockedForPlayer || false,
         };
       });
 

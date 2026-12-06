@@ -12,6 +12,7 @@ import {
 } from '@features/occupazioni/api';
 import { CharacterCreationConfig, calculateStatFormula } from '@shared/services/CharacterCreationConfigService';
 import { logger } from '../logger';
+import { ageProblem, languageProblem, lockedSkillProblem } from './creationRules';
 
 /**
  * Character Creation Utilities
@@ -249,14 +250,14 @@ export async function validateCharacterSubmission(character: ICharacter, config:
     result.isValid = false;
   }
 
-  if (!character.age || character.age < 16 || character.age > 80) {
-    result.errors.push(`L'età del personaggio deve essere tra 16 e 80 anni (attuale: ${character.age || 'non impostata'})`);
-    result.isValid = false;
-  }
-
-  if (!character.apparentAge || character.apparentAge < 16 || character.apparentAge > 80) {
-    result.errors.push(`L'età apparente del personaggio deve essere tra 16 e 80 anni (attuale: ${character.apparentAge || 'non impostata'})`);
-    result.isValid = false;
+  for (const problem of [
+    ageProblem('L\'età del personaggio', character.age, config.limits.age),
+    ageProblem('L\'età apparente del personaggio', character.apparentAge, config.limits.age),
+  ]) {
+    if (problem) {
+      result.errors.push(problem);
+      result.isValid = false;
+    }
   }
 
   if (!character.gender) {
@@ -472,6 +473,12 @@ export async function validateCharacterSubmission(character: ICharacter, config:
 
     // Budget calculation: manualPoints + requiredBonus count, occupationBonus does NOT
     const pointsSpent = manualPoints + requiredBonus;
+
+    const locked = skill ? lockedSkillProblem(skill, pointsSpent) : null;
+    if (locked) {
+      result.errors.push(locked);
+      result.isValid = false;
+    }
     if (isOccupationSkill) {
       spentOcc += pointsSpent;
     } else {
@@ -510,6 +517,12 @@ export async function validateCharacterSubmission(character: ICharacter, config:
       result.errors.push(`L'abilità "${dynamicEntry.skillName}" supera il limite (${dynamicEntry.value} > ${maxAllowed})`);
       result.isValid = false;
     }
+  }
+
+  const languages = languageProblem(catalog, character.dynamicSkills || []);
+  if (languages) {
+    result.errors.push(languages);
+    result.isValid = false;
   }
 
   // Feasibility check across the 3 pools: the flexible base pool covers whatever

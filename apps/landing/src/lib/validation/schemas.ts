@@ -190,7 +190,7 @@ export const RegisterSchema = z
  * **Optional Fields**:
  * - occupation: UUID of predefined occupation
  * - currentOccupation: Free-text occupation (if not using predefined)
- * - age: 16-80 years (Victorian era realistic range)
+ * - age: 18-80 years (Victorian era realistic range)
  * - description: Physical/personality description (50-500 characters if provided)
  * - background: Character backstory (max 1000 characters)
  *
@@ -230,7 +230,7 @@ export const CharacterCreationSchema = z
     age: z
       .number({ message: 'Età deve essere un numero' })
       .int({ message: 'Età deve essere un numero intero' })
-      .min(16, { message: 'Età minima: 16 anni' })
+      .min(18, { message: 'Età minima: 18 anni' })
       .max(80, { message: 'Età massima: 80 anni' })
       .optional(),
     description: z

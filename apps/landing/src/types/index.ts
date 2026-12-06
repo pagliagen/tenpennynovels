@@ -102,7 +102,7 @@ export interface Character {
   occupationDetails?: Occupation;
   /** Free-text current occupation (if not in predefined list) */
   currentOccupation?: string;
-  /** Character age (16-80 years) */
+  /** Character age (18-80 years) */
   age?: number;
   /** Physical/personality description (max 500 chars) */
   description?: string;
@@ -216,7 +216,7 @@ export interface CharacterData {
   occupation?: string;
   /** Free-text occupation (if not in predefined list) */
   currentOccupation?: string;
-  /** Character age (16-80 years) */
+  /** Character age (18-80 years) */
   age?: number;
   /** Physical/personality description (50-500 chars if provided) */
   description?: string;

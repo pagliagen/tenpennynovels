@@ -10,6 +10,7 @@
 
 'use client';
 
+import { MAX_FOREIGN_LANGUAGES } from '@/lib/utils/creationRules';
 import { useState } from 'react';
 
 import { useWizardStore } from '@/store/wizardStore';
@@ -49,6 +50,8 @@ export function PlaceholderSkillManager({
   // Find all dynamic skills derived from this placeholder
   const derivedSkills = dynamicSkills.filter((ds) => ds.name === placeholderSkill.name);
 
+  const isLanguage = placeholderSkill.placeholderType === 'lingua';
+
   // Il concetto di "principale" esiste SOLO se il placeholder è sul listino
   // della professione: lì occupa uno slot obbligatorio, quindi una
   // specializzazione va eletta e portata al minimo richiesto, e solo quella
@@ -77,6 +80,11 @@ export function PlaceholderSkillManager({
       derivedSkills.some((ds) => ds.specialization?.toLowerCase() === trimmedSpec.toLowerCase())
     ) {
       setInputError(`"${trimmedSpec}" è già stata aggiunta`);
+      return;
+    }
+
+    if (isLanguage && derivedSkills.length >= MAX_FOREIGN_LANGUAGES) {
+      setInputError(`Puoi conoscere al massimo ${MAX_FOREIGN_LANGUAGES} lingue straniere`);
       return;
     }
 

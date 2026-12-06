@@ -11,6 +11,7 @@
 
 'use client';
 
+import { MINIMUM_AGE } from '@/lib/utils/creationRules';
 import { useWizardStore } from '@/store/wizardStore';
 import styles from '@/styles/components/character/wizard/Step1BasicInfo.module.scss';
 import { EyeIcon } from '../EyeIcon';
@@ -49,7 +50,7 @@ interface Step1BasicInfoProps {
 export function Step1BasicInfo({ fieldVisibility }: Step1BasicInfoProps): JSX.Element {
   const { basicInfo, updateBasicInfo, occupation, updateOccupation, stepErrors, creationConfig } = useWizardStore();
 
-  const ageMin = creationConfig?.limits.age.min ?? 16;
+  const ageMin = Math.max(creationConfig?.limits.age.min ?? MINIMUM_AGE, MINIMUM_AGE);
   const ageMax = creationConfig?.limits.age.max ?? 80;
   const referenceYear = creationConfig?.limits.referenceYear ?? 1895;
 
@@ -83,8 +84,7 @@ export function Step1BasicInfo({ fieldVisibility }: Step1BasicInfoProps): JSX.El
     const [, , yearStr] = value.split('/');
     const year = Number(yearStr);
 
-    // Adotta i limiti da config, ma sotto i 18 non si scende mai
-    const minAge = Math.max(ageMin, 18);
+        const minAge = ageMin;
     // Anno massimo consentito = referenceYear - minAge (approssimazione veloce per
     // bloccare subito anni palesemente fuori range; il controllo preciso sull'età
     // reale calcolata da calculateAge avviene comunque sotto)

@@ -216,6 +216,14 @@ export function Step4Skills(): JSX.Element {
     });
   };
 
+  // Una bozza salvata prima del blocco può avere punti su un'abilità del master:
+  // il campo è disattivato, quindi si azzerano qui
+  useEffect(() => {
+    for (const skill of apiSkills ?? []) {
+      if (skill.lockedForPlayer && skills[skill.id]?.manualPoints) updateSkill(skill.id, { manualPoints: 0 });
+    }
+  }, [apiSkills, skills, updateSkill]);
+
   // Loading state
   if (isLoading) {
     return (
@@ -312,6 +320,8 @@ export function Step4Skills(): JSX.Element {
                       min={minTotal}
                       max={maxTotal}
                       className={styles.totalInput}
+                      disabled={'lockedForPlayer' in skillDef && skillDef.lockedForPlayer}
+                      title={'lockedForPlayer' in skillDef && skillDef.lockedForPlayer ? 'La assegna solo il master, durante il gioco' : undefined}
                       aria-label={`Punti totali per ${skillDef.name}`}
                     />
                     {isAtCap && (

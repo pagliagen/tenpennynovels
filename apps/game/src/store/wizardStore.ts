@@ -559,7 +559,7 @@ export const useWizardStore = create<WizardStore>()(
               occupation: {},
               limits: {
                 referenceYear: 1895,
-                age: { min: 16, max: 80 },
+                age: { min: 18, max: 80 },
                 weight: { min: 30, max: 200, unit: 'kg' },
                 height: { min: 100, max: 250, unit: 'cm' },
                 backgroundFields: {
