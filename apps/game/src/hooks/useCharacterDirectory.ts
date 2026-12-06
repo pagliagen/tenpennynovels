@@ -1,89 +1,56 @@
 /**
- * useCharacterDirectory Hook
+ * useCharacterDirectory
  *
- * TanStack Query hook for fetching character directory data.
- * Implements auto-refresh every 30s for online status updates.
+ * Anagrafe: personaggi approvati, a pagine, filtrati per lettera iniziale del
+ * nome e per parole cercate in nome, cognome e prestavolto (filtri applicati dal backend).
  *
  * @module hooks/useCharacterDirectory
- * @since 2.0.0
  */
 
-import { useQuery } from '@tanstack/react-query';
+import { useInfiniteQuery } from '@tanstack/react-query';
 
 import { api } from '@/lib/api/client';
 
-/**
- * Character Directory Entry
- */
+export const DIRECTORY_PAGE_SIZE = 30;
+
 export interface CharacterDirectoryEntry {
   _id: string;
   name: string;
   surname: string;
   avatar?: string;
   prestavolto?: string;
-  currentOccupation?: string;
-  lastActive?: string; // ISO date string
-  isOnline: boolean; // Computed: lastActive within 5 minutes
+  /** ISO, ultima attività del personaggio (non il login dell'utente) */
+  lastActive: string | null;
 }
 
-/**
- * Character Directory Response
- */
-interface CharacterDirectoryResponse {
+interface CharacterDirectoryPage {
   characters: CharacterDirectoryEntry[];
-  total: number;
-  page: number;
-  limit: number;
+  pagination: { page: number; pageSize: number; total: number; totalPages: number };
 }
 
-/**
- * Character Directory Filters
- */
 export interface CharacterDirectoryFilters {
-  search?: string; // Search by name
-  onlineOnly?: boolean; // Show only online characters
-  occupation?: string; // Filter by occupation
-  page?: number;
-  limit?: number;
+  /** Una lettera A-Z */
+  initial?: string;
+  search?: string;
 }
 
-/**
- * useCharacterDirectory Hook
- *
- * Fetches character directory with filters and auto-refresh.
- *
- * @param {CharacterDirectoryFilters} filters - Query filters
- * @returns {UseQueryResult<CharacterDirectoryResponse>} Query result
- *
- * @example
- * ```tsx
- * const { data, isLoading, error } = useCharacterDirectory({
- *   search: 'Arthur',
- *   onlineOnly: true,
- *   page: 1,
- *   limit: 25
- * });
- * ```
- */
 export function useCharacterDirectory(filters: CharacterDirectoryFilters = {}) {
-  return useQuery<CharacterDirectoryResponse>({
-    queryKey: ['character-directory', filters],
-    queryFn: async () => {
-      const params = new URLSearchParams();
+  const { initial = '', search = '' } = filters;
 
-      if (filters.search) params.append('search', filters.search);
-      if (filters.onlineOnly) params.append('onlineOnly', 'true');
-      if (filters.occupation) params.append('occupation', filters.occupation);
-      if (filters.page) params.append('page', filters.page.toString());
-      if (filters.limit) params.append('limit', filters.limit.toString());
+  return useInfiniteQuery({
+    queryKey: ['character-directory', 'list', { initial, search }],
+    initialPageParam: 1,
+    queryFn: async ({ pageParam }) => {
+      const params = new URLSearchParams({ page: String(pageParam), pageSize: String(DIRECTORY_PAGE_SIZE) });
+      if (initial) params.append('initial', initial);
+      if (search.trim()) params.append('search', search.trim());
 
-      const response = await api.get<{ data: CharacterDirectoryResponse }>(
+      const response = await api.get<{ data: CharacterDirectoryPage }>(
         `/game/characters/directory?${params.toString()}`
       );
-
       return response.data;
     },
-    refetchInterval: 30000, // Auto-refresh every 30s for online status
-    staleTime: 10000, // Consider data stale after 10s
+    getNextPageParam: (last) => (last.pagination.page < last.pagination.totalPages ? last.pagination.page + 1 : undefined),
+    staleTime: 30_000,
   });
 }

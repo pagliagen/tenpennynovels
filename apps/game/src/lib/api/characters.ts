@@ -20,7 +20,7 @@ export interface CharacterDirectoryResponse {
     characters: CharacterListItem[];
     pagination: {
       page: number;
-      limit: number;
+      pageSize: number;
       total: number;
       totalPages: number;
     };
@@ -43,7 +43,7 @@ export const charactersApi = {
   ): Promise<CharacterDirectoryResponse> {
     const params = new URLSearchParams({
       page: page.toString(),
-      limit: limit.toString(),
+      pageSize: limit.toString(),
     });
 
     if (search) {

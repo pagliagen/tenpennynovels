@@ -27,7 +27,7 @@ import { useWindowShell } from './useWindowShell';
 const TITLES: Record<string, string> = {
   messageOnGame: 'Messaggi IN',
   messageOffGame: 'Messaggi OFF',
-  'character-directory': 'Anagrafica',
+  'character-directory': 'Anagrafe',
   'character-faceclaim': 'Prestavolto',
   presenti: 'Presenti',
   market: 'Mercato',

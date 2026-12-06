@@ -12,6 +12,7 @@ import { isSheetMaster, resolveSheetViewer, sheetCapabilities } from '@core/char
 import { buildSheetDto } from '@core/character/sheet/dto';
 import { CharacterVisibilityFilter } from '@shared/utils/characterVisibility';
 import { escapeRegex, translateMongooseError } from '@shared/utils/validation';
+import { directoryConditions } from '../utils/directoryFilter';
 import { canReadOthersPrivate } from '@config/permissions';
 // boundary-allow: debito dichiarato, CharacterController.ts resta fuori dalla feature economia (Fase 6.3) fino al consolidamento del core (Fase 7)
 import { FinancialUtils } from '@features/economia/services/FinancialUtils';
@@ -1317,62 +1318,35 @@ export class CharacterController {
    *
    * Query params:
    * - page: number (default: 1)
-   * - pageSize: number (default: 25, max: 100)
-   * - sortBy: string (default: 'name')
-   * - sortOrder: 'asc' | 'desc' (default: 'asc')
-   * - search: string (optional - filters by name)
-   * - onlineOnly: boolean (optional - filters only online characters)
+   * - pageSize (alias limit): number (default: 25, max: 100)
+   * - initial: una lettera A-Z, nome del personaggio che inizia per quella lettera
+   * - search: parole cercate in nome, cognome e prestavolto
+   * Ordine fisso: name, surname, _id.
    */
   static async getCharacterDirectory(req: Request, res: Response): Promise<void> {
     try {
-      const page = Number.parseInt(req.query.page as string) || 1;
-      const pageSize = Math.min(Number.parseInt(req.query.pageSize as string) || 25, 100);
-      const sortBy = (req.query.sortBy as string) || 'name';
-      const sortOrder = (req.query.sortOrder as string) === 'desc' ? -1 : 1;
-      const search = req.query.search as string;
-      const onlineOnly = req.query.onlineOnly === 'true';
+      const page = Math.max(Number.parseInt(req.query.page as string) || 1, 1);
+      // `limit` è l'alias usato dai client (RecipientSelector, anagrafe)
+      const requestedSize = Number.parseInt((req.query.pageSize ?? req.query.limit) as string) || 25;
+      const pageSize = Math.min(Math.max(requestedSize, 1), 100);
 
-      // Build query filter
-      const filter: any = {
+      const filter: Record<string, unknown> = {
         playerStatus: 'approved', // Only approved characters visible
         isDeleted: { $ne: true }
       };
+      const conditions = directoryConditions({ initial: req.query.initial, search: req.query.search });
+      if (conditions.length > 0) filter.$and = conditions;
 
-      // Search by name
-      if (search) {
-        const escapedSearch = escapeRegex(search);
-        filter.$or = [
-          { name: { $regex: escapedSearch, $options: 'i' } },
-          { surname: { $regex: escapedSearch, $options: 'i' } }
-        ];
-      }
-
-      // Online filter
-      if (onlineOnly) {
-        const activityTimeout = 5 * 60 * 1000; // 5 minutes
-        const cutoffTime = new Date(Date.now() - activityTimeout);
-        filter.lastActive = { $gte: cutoffTime };
-      }
-
-      // Count total
       const total = await Character.countDocuments(filter);
 
-      // Build sort object
-      const sort: any = {};
-      sort[sortBy] = sortOrder;
-
-      // Fetch characters
+      // Ordine stabile: la paginazione non deve duplicare né saltare schede
       const characters = await Character.find(filter)
         .select('_id name surname avatar prestavolto occupation lastActive')
         .populate('occupation', 'name')
-        .sort(sort)
+        .sort({ name: 1, surname: 1, _id: 1 })
         .skip((page - 1) * pageSize)
         .limit(pageSize)
         .lean();
-
-      // Calculate online status
-      const activityTimeout = 5 * 60 * 1000; // 5 minutes
-      const cutoffTime = new Date(Date.now() - activityTimeout);
 
       const charactersList = characters.map((char: any) => ({
         _id: char._id.toString(),
@@ -1381,8 +1355,7 @@ export class CharacterController {
         avatar: char.avatar || '',
         prestavolto: char.prestavolto || '',
         occupation: char.occupation?.name || '',
-        isOnline: char.lastActive && char.lastActive >= cutoffTime,
-        lastActive: char.lastActive || null
+        lastActive: char.lastActive ? new Date(char.lastActive).toISOString() : null
       }));
 
       logger.info('Character directory requested', {
