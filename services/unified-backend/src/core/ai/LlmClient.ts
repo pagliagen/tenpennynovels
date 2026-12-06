@@ -61,14 +61,14 @@ export class LlmClient {
   }
 
   /** POST al worker; gli errori diventano `AiGatewayError` con un messaggio leggibile. */
-  async post<T>(path: string, body: unknown): Promise<T> {
+  async post<T>(path: string, body: unknown, timeoutMs: number = this.options.generateTimeoutMs): Promise<T> {
     let response: Response;
     try {
       response = await this.fetchImpl(new URL(path, this.options.url), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body),
-        signal: AbortSignal.timeout(this.options.generateTimeoutMs),
+        signal: AbortSignal.timeout(timeoutMs),
       });
     } catch (error: unknown) {
       const timedOut = error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError');

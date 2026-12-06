@@ -16,6 +16,7 @@ import { summarizeScene } from '../services/qa/SceneSummarizer';
 import { documentChunkIndex } from '../search/documentChunkIndex';
 import { keywordTiers, mergeTiers } from '../search/keywordSearch';
 import { mergeResults, type Ranking } from '../search/ranking';
+import { buildJudgePrompt, JUDGE_SCHEMA, JUDGE_SYSTEM, parseJudgement, parseJudgeRequest } from '../search/relevanceJudge';
 
 export class EmbeddingsHttpServer {
   private app: express.Application;
@@ -284,6 +285,29 @@ export class EmbeddingsHttpServer {
      * pubblici). Solo per chiamate interne: il servizio ascolta in loopback e il gateway non lo espone.
      * POST /generate — Body: { system, user, schema?, maxTokens? }
      */
+    // Giudice di pertinenza della ricerca: quali sezioni rispondono davvero alla domanda.
+    // Loopback come /generate; il modello lo decide la config, mai il chiamante.
+    this.app.post('/search/judge', async (req: Request, res: Response) => {
+      try {
+        const request = parseJudgeRequest(req.body);
+        if (!request) return res.status(400).json({ success: false, error: 'Richiesta non valida' });
+        const { json, ms, model } = await llm.generateJson({
+          system: JUDGE_SYSTEM,
+          user: buildJudgePrompt(request.query, request.candidates),
+          schema: JUDGE_SCHEMA as unknown as Record<string, unknown>,
+          maxTokens: config.searchJudge.maxTokens,
+          temperature: 0,
+          model: config.searchJudge.model,
+        });
+        const relevant = parseJudgement(json, request.candidates);
+        if (!relevant) return res.status(502).json({ success: false, error: 'Risposta del modello non valida', code: 'AI_INVALID_RESPONSE' });
+        logger.info('[Search] giudizio di pertinenza', { candidates: request.candidates.length, kept: relevant.length, ms, model });
+        res.json({ success: true, relevant });
+      } catch (error: unknown) {
+        this.sendAiError(res, error, '/search/judge');
+      }
+    });
+
     this.app.post('/generate', async (req: Request, res: Response) => {
       try {
         const { system, user, schema, maxTokens } = req.body ?? {};

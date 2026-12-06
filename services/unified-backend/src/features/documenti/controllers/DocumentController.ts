@@ -23,6 +23,9 @@ import {
 } from '../utils/documentAccess';
 import { isDocumentType, type DocumentType } from '../constants/documentTypes';
 import { extensions } from '@core/extensions/registry';
+import { llm } from '@core/ai';
+import { redis } from '@config/runtime';
+import { judgeRelevance, JUDGE_TIMEOUT_MS, passesFallback } from '../utils/searchJudge';
 import type { ContextChunk } from '@core/extensions/points';
 
 /** Slug del chunk con il testo prima del primo titolo (vedi ChunkParser nel worker). */
@@ -588,13 +591,41 @@ export class DocumentController {
 
       // Lista mostrata: per le domande, stesso criterio di prima (match vettoriale ≥
       // minSimilarity oppure keyword). Un worker senza i nuovi campi non filtra.
-      const displayCandidates = questionQuery
+      const prefiltered = questionQuery
         ? validResults.filter(r => {
             const match = sourceOf.get(r);
             if (!match || !('keywordHit' in match)) return true;
             return match.keywordHit === true || (match.vectorScore ?? 0) >= clientMinSimilarity;
           })
         : validResults;
+
+      // Il coseno e la parola non separano le sezioni pertinenti da quelle solo vicine per tema:
+      // per le domande le giudica il modello (una chiamata, in cache). Senza modello, o se
+      // la chiamata fallisce, resta una soglia fissa (passesFallback).
+      let displayCandidates = prefiltered;
+      if (questionQuery) {
+        const chunkIdOf = (item: (typeof prefiltered)[number]) => sourceOf.get(item)?.chunkId ?? '';
+        const kept = await judgeRelevance(
+          query,
+          prefiltered.map(item => ({
+            id: chunkIdOf(item),
+            title: item.document.title,
+            heading: item.matchHeading ?? '',
+            text: chunks.find(c => c.chunkId === chunkIdOf(item))?.content ?? item.document.content
+          })),
+          {
+            isAvailable: () => llm.isAvailable(),
+            post: body => llm.post('/search/judge', body, JUDGE_TIMEOUT_MS),
+            cacheGet: key => redis.get(key),
+            cacheSet: (key, value, ttl) => redis.set(key, value, ttl),
+            warn: (message, meta) => logger.warn(message, meta)
+          }
+        );
+        displayCandidates = kept
+          ? prefiltered.filter(item => kept.includes(chunkIdOf(item)))
+          : prefiltered.filter(item => passesFallback(sourceOf.get(item)));
+        logger.info('[Search] pertinenza', { mode: kept ? 'giudice' : 'soglia', candidates: prefiltered.length, kept: displayCandidates.length });
+      }
       const displayResults = displayCandidates.slice(0, displayLimit);
 
       // Nessuna soglia sull'RRF: normalizzato è ~95-100% anche per query senza

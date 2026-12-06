@@ -24,6 +24,8 @@ export interface LlmRequest {
   temperature: number;
   /** JSON Schema: se c'è, la risposta è vincolata a quella forma. */
   schema?: Record<string, unknown>;
+  /** Modello per questa sola richiesta (solo da codice interno: nessun endpoint lo accetta dal client). */
+  model?: string;
 }
 
 export interface LlmResult {
@@ -102,7 +104,7 @@ export class OpenRouterClient {
         headers: this.headers({ 'Content-Type': 'application/json' }),
         signal: AbortSignal.timeout(this.options.timeoutMs),
         body: JSON.stringify({
-          model: this.options.model,
+          model: request.model ?? this.options.model,
           messages: [
             { role: 'system', content: request.system },
             { role: 'user', content: request.user },
@@ -137,7 +139,7 @@ export class OpenRouterClient {
 
     const result: LlmResult = {
       text,
-      model: this.options.model,
+      model: request.model ?? this.options.model,
       promptTokens: body.usage?.prompt_tokens ?? 0,
       answerTokens: body.usage?.completion_tokens ?? 0,
       tokensUsed: body.usage?.total_tokens ?? 0,
