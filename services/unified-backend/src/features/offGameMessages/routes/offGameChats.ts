@@ -8,6 +8,7 @@ import { OffGameChat } from '../models/OffGameChat';
 import { OffGameChatParticipant } from '../models/OffGameChatParticipant';
 import type { SuccessResponse, ErrorResponse, ListResponse } from '@shared/types/responses';
 import { errorResponse, successResponse } from '@shared/utils/apiResponse';
+import { getSocketIO } from '@modules/game/websocket/socketInstance';
 
 const router = Router();
 
@@ -87,7 +88,7 @@ router.post('/offgame-chats/:id/typing',
       }
 
       // Emit WebSocket event to all participants except sender
-      const io = req.app.get('io');
+      const io = getSocketIO();
       if (io) {
         const participants = await OffGameChatParticipant.find({
           chatId,

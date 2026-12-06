@@ -8,8 +8,7 @@
   color: $color-text-light;
 }
 
-.action,
-.hit,
+.action, 
 .librarian {
   display: block;
   width: 100%;
@@ -29,16 +28,49 @@
 }
 
 .document {
-  margin: $spacing-sm 0 0;
-  font-family: $font-secondary;
-  font-size: 12px;
-  line-height: 18px;
-  color: #e5a65f;
+  margin: $spacing-sm 0 0;   
+  font-family: $font-primary;
+  color: #ffa748;
+  font-size: $font-size-md;
+  font-weight: $font-weight-semibold;
+  text-transform: uppercase;
+  letter-spacing: $letter-spacing-wider; 
+  text-align: left;
+  text-overflow: ellipsis;
+  width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+
+  &:hover {
+    color: #a23925;
+  }
 }
 
-.active {
-  color: #e5a65f;
-  font-weight: $font-weight-semibold;
+.hit {
+  font-family: $font-body;
+  color: #daddc4;
+  font-size: $font-size-sm;
+  text-align: left;
+  text-overflow: ellipsis;
+  width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+ 
+  &:hover {
+    color: #025951;
+  }
+
+  &.active {
+    color: #a23925;
+    font-weight: $font-weight-semibold;
+  
+    &::after {
+      content: url('/images/doc_active.png');
+      height: 20px;
+      transform: scale(0.7);
+      display: inline-block;
+    }
+  }
 }
 
 .librarian {

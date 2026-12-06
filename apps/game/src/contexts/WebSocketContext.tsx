@@ -524,6 +524,12 @@ export function WebSocketProvider({ children }: WebSocketProviderProps): JSX.Ele
       );
     });
 
+    socket.on('character_inventory_updated', (data) => {
+      globalCallbacksRef.current.forEach((callback) =>
+        callback({ type: 'character_inventory_updated', data })
+      );
+    });
+
     /**
      * Message Events (OffGame, Postal)
      */
