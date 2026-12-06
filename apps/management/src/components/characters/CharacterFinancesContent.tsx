@@ -51,7 +51,8 @@ export function CharacterFinancesContent({ isLoading, error, formData, onChange 
 
   const set = (patch: Partial<CharacterFinancesFormData>) => onChange({ ...formData, ...patch });
   const previewSocialClass = socialClassFromFinanza(formData.financeSkillValue);
-  const creditLineInvalid = formData.creditLineCurrentAvailable > formData.creditLineMaxWeekly;
+  // Speculare a services/unified-backend/src/features/economia/utils/weeklyCredit.ts
+  const creditLineInvalid = formData.creditLineCurrentAvailable > formData.creditLineMaxWeekly * 4;
 
   return (
     <div className={styles.editFormStack}>
@@ -106,7 +107,7 @@ export function CharacterFinancesContent({ isLoading, error, formData, onChange 
           min={0}
           value={formData.creditLineCurrentAvailable}
           onChange={(e) => set({ creditLineCurrentAvailable: Number(e.target.value) })}
-          error={creditLineInvalid ? 'Non può superare la rendita massima settimanale' : undefined}
+          error={creditLineInvalid ? 'Non può superare 4 rendite settimanali' : undefined}
         />
       </div>
     </div>

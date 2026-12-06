@@ -61,10 +61,6 @@ export class FinancialController {
         return;
       }
 
-      // ATTENZIONE — bug preesistente, preservato esattamente: `maxCreditLine`
-      // e `creditResetDate` non esistono sullo schema reale (ICharacterFinances
-      // ha creditLine.maxWeekly/.nextResetDate, annidati) — questi due campi
-      // sono quindi sempre `undefined` nella risposta.
       res.json(successResponse(
         {
           finances: {
@@ -73,8 +69,6 @@ export class FinancialController {
             cash: finances.cash,
             bankDeposit: finances.bankDeposit,
             creditLine: finances.creditLine,
-            maxCreditLine: finances.maxCreditLine,
-            creditResetDate: finances.creditResetDate,
             properties: finances.properties,
             totalWealth: finances.cash + finances.bankDeposit +
                         finances.properties.reduce((sum: number, prop: any) => sum + (prop.value || 0), 0)

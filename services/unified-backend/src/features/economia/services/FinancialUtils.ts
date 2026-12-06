@@ -1,4 +1,5 @@
 import { SocialClassConfig } from '../models/SocialClassConfig';
+import { creditCap } from '../utils/weeklyCredit';
 import { CharacterFinances } from '../models/CharacterFinances';
 import { SocialClass } from '@shared/types/socialClass';
 import { logger } from '@modules/game/logger';
@@ -123,10 +124,11 @@ export class FinancialUtils {
         existingFinances.financeSkillValue = finanzaValue;
         existingFinances.creditLine.maxWeekly = socialClass.weeklyCredit;
 
-        // Only reset credit line if it's higher than the new max
-        if (existingFinances.creditLine.currentAvailable > socialClass.weeklyCredit) {
-          existingFinances.creditLine.currentAvailable = socialClass.weeklyCredit;
-        }
+        // L'accumulo resta entro il tetto della nuova rendita
+        existingFinances.creditLine.currentAvailable = Math.min(
+          existingFinances.creditLine.currentAvailable,
+          creditCap(socialClass.weeklyCredit)
+        );
 
         await existingFinances.save();
         logger.info(`Character finances updated for character ${characterId} with new social class ${socialClass.name}`);

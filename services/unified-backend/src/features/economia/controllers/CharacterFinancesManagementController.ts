@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import { creditCap, MAX_ACCUMULATED_WEEKS } from '../utils/weeklyCredit';
 import { CharacterFinances } from '../models/CharacterFinances';
 import { FinancialUtils } from '../services/FinancialUtils';
 import { AdminAuthMiddleware } from '@modules/admin/middleware/adminAuth';
@@ -91,9 +92,9 @@ export class CharacterFinancesManagementController {
         res.status(400).json(errorResponse('I valori della rendita settimanale non possono essere negativi', 'INVALID_CREDIT_LINE', undefined, 400, getRequestId(req)));
         return;
       }
-      if (newCurrentAvailable > newMaxWeekly) {
+      if (newCurrentAvailable > creditCap(newMaxWeekly)) {
         res.status(400).json(errorResponse(
-          'Il credito attualmente disponibile non può superare la rendita settimanale massima',
+          `Il credito disponibile non può superare ${MAX_ACCUMULATED_WEEKS} rendite settimanali`,
           'CREDIT_LINE_EXCEEDS_MAX',
           undefined,
           400,

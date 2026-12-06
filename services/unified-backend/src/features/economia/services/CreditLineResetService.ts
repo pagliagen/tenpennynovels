@@ -1,150 +1,77 @@
 import cron from 'node-cron';
-import { logger } from '@modules/game/logger';
+import { logger } from '@shared/utils/logger';
 import { FinancialUtils } from './FinancialUtils';
 import { CharacterFinances } from '../models/CharacterFinances';
+import { accrueCredit } from '../utils/weeklyCredit';
 
+/**
+ * Rendita settimanale. A decidere chi ha diritto all'accredito è la scadenza
+ * scritta sul record (`creditLine.nextResetDate`), non l'orario del cron: per
+ * questo il controllo gira ogni ora e all'avvio, e rieseguirlo non raddoppia nulla.
+ */
 export class CreditLineResetService {
   private static isInitialized = false;
 
-  /**
-   * Initialize the credit line reset service with cron job
-   */
   static async initialize(): Promise<void> {
-    if (this.isInitialized) {
-      logger.warn('CreditLineResetService already initialized, skipping');
-      return;
-    }
+    if (this.isInitialized) return;
+    this.isInitialized = true;
 
+    cron.schedule('0 * * * *', () => void this.run());
+    logger.info('✅ Weekly credit CRON job initialized (hourly check)');
+    await this.run();
+  }
+
+  private static async run(): Promise<void> {
     try {
-      // Fetch cron schedule from database
-      const { ConfigurationService } = await import('@shared/services/ConfigurationService');
-      const { redis } = await import('@config/runtime');
-      const redisClient = redis.getClient();
-      const configService = new ConfigurationService(redisClient, logger);
-
-      const creditResetSchedule = await configService.getConfig('cron_schedule_credit_reset') || '0 0 0 * * SUN';
-
-      logger.info(`✅ Initializing Credit Line Reset cron with schedule: ${creditResetSchedule}`);
-
-      // Schedule job with dynamic schedule (default: every Sunday at midnight)
-      cron.schedule(creditResetSchedule, async () => {
-        logger.info('Starting weekly credit line reset process');
-        await this.resetWeeklyCreditLines();
-      }, {
-        timezone: 'Europe/London' // UK timezone for Victorian London setting
-      });
-
-      this.isInitialized = true;
-      logger.info('✅ CreditLineResetService initialized successfully');
-
-    } catch (error: unknown) {
-      logger.error('Failed to initialize CreditLineResetService', error);
-      throw error;
+      await this.accrueDueCreditLines();
+    } catch (error) {
+      logger.error('Weekly credit accrual failed', { error });
     }
   }
 
-  /**
-   * Reset credit lines for all characters
-   *
-   * ATTENZIONE — due bug preesistenti, preservati esattamente, non corretti:
-   * 1. Il require() sotto ha due `../` invece di tre — da
-   *    `features/economia/services/` risolve a un path inesistente
-   *    (`src/features/database/models`), quindi questo metodo lancia
-   *    "Cannot find module" ogni volta che viene invocato. `triggerManualReset()`
-   *    è raggiungibile dall'endpoint live `POST /economy/admin/reset-credit`
-   *    (FinancialController.adminResetCredit) — probabilmente fallisce già oggi.
-   * 2. `finance.maxCreditLine`/`finance.creditResetDate` (poco sotto) non
-   *    esistono sullo schema reale (`ICharacterFinances.creditLine.maxWeekly`/
-   *    `.nextResetDate`, annidati). Senza effetto pratico oggi perché il cron
-   *    non viene mai avviato (nessuno chiama `.initialize()`).
-   */
-  static async resetWeeklyCreditLines(): Promise<void> {
-    try {
-      // Get all character finances
-      const allFinances = await CharacterFinances.find({});
+  static async accrueDueCreditLines(now = new Date()): Promise<number> {
+    const due = await CharacterFinances.find({ 'creditLine.nextResetDate': { $lte: now } })
+      .select('creditLine')
+      .lean();
+    let updated = 0;
 
-      let resetCount = 0;
-      const resetResults = [];
+    for (const finances of due) {
+      const next = accrueCredit(finances.creditLine, now);
+      if (!next) continue;
 
-      for (const finance of allFinances) {
-        try {
-          // Reset credit line to maximum
-          const oldCreditLine = finance.creditLine;
-          finance.creditLine = finance.maxCreditLine;
-          finance.creditResetDate = FinancialUtils.getNextSundayMidnight();
-
-          await finance.save();
-
-          logger.info('Credit line reset', {
-            characterId: finance.characterId.toString(),
-            oldCreditLine,
-            newCreditLine: finance.maxCreditLine
-          });
-
-          resetResults.push({
-            characterId: finance.characterId.toString(),
-            oldCreditLine,
-            newCreditLine: finance.maxCreditLine,
-            socialClass: finance.socialClass
-          });
-
-          resetCount++;
-
-        } catch (error: unknown) {
-          logger.error('Failed to reset credit line for character', {
-            characterId: finance.characterId.toString(),
-            error: (error as Error).message
-          });
+      // Scrive solo se nel frattempo nessuno ha speso: altrimenti ci si riprova al giro dopo
+      const result = await CharacterFinances.updateOne(
+        {
+          _id: finances._id,
+          'creditLine.nextResetDate': finances.creditLine.nextResetDate,
+          'creditLine.currentAvailable': finances.creditLine.currentAvailable
+        },
+        {
+          $set: {
+            'creditLine.currentAvailable': next.currentAvailable,
+            'creditLine.nextResetDate': next.nextResetDate,
+            'creditLine.lastResetDate': now
+          }
         }
-      }
-
-      logger.info('Weekly credit line reset completed', {
-        totalCharacters: allFinances.length,
-        successfulResets: resetCount,
-        failedResets: allFinances.length - resetCount,
-        resetResults: resetResults.slice(0, 10) // Log first 10 for debugging
-      });
-
-    } catch (error: unknown) {
-      logger.error('Critical error during weekly credit line reset', error);
+      );
+      updated += result.modifiedCount;
     }
+
+    if (updated > 0) logger.info('Weekly credit accrued', { characters: updated });
+    return updated;
   }
 
-  /**
-   * Manual trigger for credit line reset (for testing or admin purposes)
-   */
+  /** Avvio manuale da pannello: accredita solo le scadenze già maturate */
   static async triggerManualReset(): Promise<{ success: boolean; message: string; resetCount?: number }> {
     try {
-      logger.info('Manual credit line reset triggered');
-      await this.resetWeeklyCreditLines();
-
-      // Get count for response
-      const count = await CharacterFinances.countDocuments();
-
-      return {
-        success: true,
-        message: 'Credit lines reset successfully',
-        resetCount: count
-      };
+      const resetCount = await this.accrueDueCreditLines();
+      return { success: true, message: 'Rendite maturate accreditate', resetCount };
     } catch (error: unknown) {
-      logger.error('Manual credit line reset failed', error);
-      return {
-        success: false,
-        message: `Reset failed: ${(error as Error).message}`
-      };
+      logger.error('Manual credit accrual failed', { error });
+      return { success: false, message: 'Accredito delle rendite non riuscito' };
     }
   }
 
-  /**
-   * Get next reset date for all characters
-   */
-  static async getNextResetDate(): Promise<Date> {
-    return FinancialUtils.getNextSundayMidnight();
-  }
-
-  /**
-   * Get service status
-   */
   static getStatus(): { isInitialized: boolean; nextResetDate: Date } {
     return {
       isInitialized: this.isInitialized,

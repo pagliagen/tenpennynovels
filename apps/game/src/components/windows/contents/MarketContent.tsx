@@ -62,7 +62,7 @@ export function MarketContent(): React.ReactElement {
                 <span>Contanti: {finances.cash} penny</span>
                 <span>Deposito: {finances.bankDeposit} penny</span>
                 <span>Classe sociale: {finances.socialClass}</span>
-                <span>Rendita settimanale: {finances.creditLine.currentAvailable}/{finances.creditLine.maxWeekly} penny</span>
+                <span>Credito: {finances.creditLine.currentAvailable} penny (rendita {finances.creditLine.maxWeekly} a settimana)</span>
                 {services.data && <span>Valore di Credito: {services.data.available}/{services.data.capacity}</span>}
               </div>
             )}
