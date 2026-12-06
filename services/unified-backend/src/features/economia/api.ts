@@ -8,6 +8,7 @@
 // esplicitamente). Se questo export venisse rimosso, il cron smetterebbe di
 // registrarsi senza alcun errore visibile.
 export * from './services/serviceCancellationCleanup';
+export { CreditLineResetService } from './services/CreditLineResetService';
 
 import { CharacterFinances } from './models/CharacterFinances';
 import type { SocialClass } from '@shared/types/socialClass';

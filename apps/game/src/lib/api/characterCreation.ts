@@ -20,6 +20,8 @@ export interface SkillOption {
   name: string;
   category?: string;
   isPlaceholder?: boolean;
+  /** Abilità governata solo dal master */
+  lockedForPlayer?: boolean;
   placeholderType?: string;
 }
 
@@ -56,6 +58,8 @@ export interface Skill {
   baseValue: number;
   baseFormula: string | null;
   isPlaceholder?: boolean;
+  /** Abilità governata solo dal master */
+  lockedForPlayer?: boolean;
   placeholderType?: string;
 }
 

@@ -9,6 +9,7 @@
  * @since 2.1.0
  */
 
+import { MINIMUM_AGE } from '@/lib/utils/creationRules';
 import type { CharacterCreationConfig } from '@/lib/api/character';
 import { computeSkillPools, computeSkillPoolUsage } from '@/lib/utils/skillPools';
 import type {
@@ -28,7 +29,7 @@ export function validateStep1(
 ): ValidationResult {
   const errors: Record<string, string> = {};
 
-  const ageMin = creationConfig?.limits.age.min ?? 16;
+  const ageMin = Math.max(creationConfig?.limits.age.min ?? MINIMUM_AGE, MINIMUM_AGE);
   const ageMax = creationConfig?.limits.age.max ?? 80;
   const heightMin = creationConfig?.limits.height.min ?? 100;
   const heightMax = creationConfig?.limits.height.max ?? 250;

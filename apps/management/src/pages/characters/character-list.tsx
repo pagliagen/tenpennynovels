@@ -295,8 +295,8 @@ export default function CharacterList() {
    */
   const handleSidePanelAction = async (action: string, formData: Record<string, unknown>) => {
     if (action === 'save' && activeSidePanel === 'finances' && currentCharacter && financesFormData) {
-      if (financesFormData.creditLineCurrentAvailable > financesFormData.creditLineMaxWeekly) {
-        addNotification({ type: 'error', message: 'Il credito disponibile non può superare la rendita settimanale massima' });
+      if (financesFormData.creditLineCurrentAvailable > financesFormData.creditLineMaxWeekly * 4) {
+        addNotification({ type: 'error', message: 'Il credito disponibile non può superare 4 rendite settimanali' });
         return;
       }
       try {

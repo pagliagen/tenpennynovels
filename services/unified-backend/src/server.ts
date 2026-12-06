@@ -129,8 +129,9 @@ async function startServer(): Promise<void> {
     logger.info('✅ Message backup cleanup CRON job started');
 
     // Start Service Cancellation Cleanup CRON Job (daily at midnight, Europe/London)
-    await import('@features/economia/api');
+    const { CreditLineResetService } = await import('@features/economia/api');
     logger.info('✅ Service cancellation cleanup CRON job started');
+    await CreditLineResetService.initialize();
 
     // Start HTTP server
     // IMPORTANT: Bind to 0.0.0.0 for Docker internal networking

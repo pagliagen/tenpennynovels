@@ -19,7 +19,6 @@ Il sistema di **seeders** popola il database MongoDB con dati iniziali. Supporta
 - SocialClassConfigSeeder
 - ForumSeeder
 - DocumentSeeder
-- SkillConfrontationSeeder
 - SystemConfigSeeder
 
 ---
@@ -112,11 +111,10 @@ npm run seed:prod:all
 3. SkillSeeder
 4. OccupationSeeder
 5. SocialClassConfigSeeder
-6. SkillConfrontationSeeder
-7. LocationSeeder
-8. ItemSeeder
-9. ForumSeeder
-10. DocumentSeeder
+6. LocationSeeder
+7. ItemSeeder
+8. ForumSeeder
+9. DocumentSeeder
 
 **Why Order Matters**: Dependencies (e.g., Users must exist before Characters)
 
@@ -384,8 +382,9 @@ SKIP_EMBEDDINGS=true npm run seed:dev:documents
 | Seeder | Purpose | Data Source |
 |--------|---------|-------------|
 | SocialClassConfigSeeder | Victorian class system | data/social-class-configs.csv |
-| SkillConfrontationSeeder | Skill opposition matrix | (dati nel codice: `SkillConfrontationSeeder.ts`) |
 | SystemConfigSeeder | Game configuration | Hardcoded defaults |
+
+Le coppie dei tiri contrapposti si caricano a parte: `npm run seed:skill-confrontations` in `services/unified-backend` (upsert, non cancella).
 
 ---
 
