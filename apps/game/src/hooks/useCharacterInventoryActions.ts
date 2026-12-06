@@ -46,11 +46,16 @@ export function useCharacterInventory(characterId: string | undefined, enabled =
   });
 }
 
-function useInvalidateInventory(characterId: string | undefined) {
+/**
+ * `refetchType: 'all'`: il gioco ha `refetchOnMount: false`, quindi una scheda
+ * smontata mentre cambia l'inventario (es. acquisto al mercato) non si
+ * rileggerebbe al ritorno se la query fosse solo marcata come vecchia.
+ */
+export function useInvalidateInventory(characterId: string | undefined) {
   const queryClient = useQueryClient();
   return () => {
-    queryClient.invalidateQueries({ queryKey: ['character', characterId, 'inventory'] });
-    queryClient.invalidateQueries({ queryKey: ['character-sheet', characterId] });
+    queryClient.invalidateQueries({ queryKey: ['character', characterId, 'inventory'], refetchType: 'all' });
+    queryClient.invalidateQueries({ queryKey: ['character-sheet', characterId], refetchType: 'all' });
   };
 }
 
