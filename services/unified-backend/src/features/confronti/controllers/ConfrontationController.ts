@@ -17,15 +17,18 @@ import { Character } from '@core/character/models/Character';
 import { Chat } from '@core/chat/models/Chat';
 import { Skill } from '@database/models';
 import { SkillConfrontation } from '../models/SkillConfrontation';
+import { lieDetection } from '../utils/lieDetection';
+import { combatOutcome, defenseOptions, type CombatCategory } from '../utils/defenseOptions';
 import { CombatEncounter } from '../models/CombatEncounter';
 import { logger } from '@modules/game/logger';
 import { errorResponse, createResponse, getRequestId } from '@shared/utils/apiResponse';
 import { ConfigurationService } from '@shared/services/ConfigurationService';
 import { redis } from '@config/runtime/redis';
-import { calculateSuccessDegree, compareSuccessDegrees } from '@modules/game/utils/successDegrees';
+import { calculateSuccessDegree, compareSuccessDegrees, type SuccessDegree } from '@modules/game/utils/successDegrees';
 import { getSocketIO } from '@modules/game/websocket/socketInstance';
 import { CHAT_MASTERS_ROOM } from '@core/chat/liveRooms';
 import { WeaponService } from '@modules/game/services/WeaponService';
+import { applyDamage, attackProfile, calculateDamage } from '@modules/game/utils/damageCalculator';
 
 export class ConfrontationController {
   /**
@@ -245,6 +248,114 @@ export class ConfrontationController {
     };
   }
 
+  private static currentHitPoints(character: any): { current: number; max: number } {
+    const max = character.combat?.maxHP ?? character.derived?.hitPoints ?? 10;
+    return { current: character.combat?.currentHP ?? max, max };
+  }
+
+  /** Esito quando il difensore non tira: nello scontro fisico l'attacco deve comunque riuscire */
+  private static undefendedOutcome(type: string, attackDegree: SuccessDegree): 'hit' | 'miss' {
+    if (type !== 'combat') return 'hit';
+    return compareSuccessDegrees(attackDegree, 'fumble', 0, 100) > 0 ? 'hit' : 'miss';
+  }
+
+  /**
+   * Unico punto che chiude una richiesta di reazione: scrive l'esito sul
+   * messaggio e, se è un colpo fisico andato a segno, toglie i PV. Il
+   * messaggio si aggiorna per primo con la condizione sull'actionType: di due
+   * risoluzioni concorrenti una sola infligge il danno. Ritorna null se la
+   * richiesta era già stata chiusa.
+   */
+  private static async settleReaction(
+    req: Request,
+    message: any,
+    attacker: any,
+    defender: any,
+    updateFields: Record<string, unknown>,
+    woundNote = ''
+  ): Promise<any> {
+    const attackSkill: string = message.confrontation.attackSkill;
+    const outcome = updateFields['confrontation.outcome'];
+    const landed = outcome === 'hit' || outcome === 'attacker_wins';
+    let wound: { damage: number; hp: ReturnType<typeof applyDamage>; maxHP: number } | undefined;
+
+    if (landed && message.confrontation.type === 'combat') {
+      const configService = new ConfigurationService(redis.getClient(), logger);
+      const unarmed = Number(await configService.getConfig('combat_unarmed_base_damage')) || 2;
+      const weapon = attackProfile(
+        await WeaponService.getEquippedWeapons(attacker._id.toString()),
+        attackSkill,
+        unarmed
+      );
+      const result = calculateDamage(
+        weapon.damageFormula,
+        attacker.derived?.bonusDamage || '0',
+        updateFields['confrontation.attackSuccessLevel'] as SuccessDegree,
+        { applyBonusDamage: weapon.applyBonusDamage, halfBonusDamage: weapon.halfBonusDamage }
+      );
+      const { current, max } = ConfrontationController.currentHitPoints(defender);
+      wound = { damage: result.total, hp: applyDamage(current, result.total), maxHP: max };
+
+      updateFields['confrontation.damageDealt'] = result.total;
+      updateFields['confrontation.isCriticalDamage'] = result.isCritical;
+      updateFields['confrontation.damageFormula'] = result.formula;
+      if (weapon.name) updateFields['confrontation.weaponName'] = weapon.name;
+    }
+
+    const updated: any = await Chat.findOneAndUpdate(
+      { _id: message._id, actionType: 'confrontation_reaction_request' },
+      { $set: updateFields, $unset: { targetCharacters: '', 'confrontation.availableDefenseSkills': '' } },
+      { new: true }
+    );
+    if (!updated) return null;
+
+    if (wound) {
+      await Character.updateOne(
+        { _id: defender._id },
+        {
+          $set: {
+            'combat.currentHP': wound.hp.newHP,
+            'combat.maxHP': wound.maxHP,
+            'combat.isDead': wound.hp.isDead,
+            'combat.isIncapacitated': wound.hp.isIncapacitated
+          },
+          $push: {
+            'combat.wounds': {
+              damage: wound.damage,
+              source: `${attacker.name} (${attackSkill})${woundNote}`,
+              timestamp: new Date()
+            }
+          }
+        }
+      );
+      logger.info(`Damage applied: ${wound.damage} HP to ${defender.name} (${wound.hp.newHP}/${wound.maxHP} HP remaining)`);
+    }
+
+    await CombatEncounter.updateOne(
+      { _id: message.confrontation.encounterId },
+      {
+        $set: {
+          status: 'completed',
+          'currentTurn.status': 'resolved',
+          'currentTurn.defenseSkill': updateFields['confrontation.defenseSkill']
+        }
+      }
+    );
+
+    await ConfrontationController.emitConfrontationMessage(req, updated);
+    return updated;
+  }
+
+  private static respondAlreadyProcessed(req: Request, res: Response): void {
+    res.status(410).json(errorResponse(
+      'Richiesta di reazione già risolta',
+      'ALREADY_PROCESSED',
+      undefined,
+      410,
+      getRequestId(req)
+    ));
+  }
+
   /**
    * Create Confrontation Attack (TiroContrapposto Phase 1)
    * POST /game/chats/confrontation-attack
@@ -406,6 +517,19 @@ export class ConfrontationController {
         return;
       }
 
+      if (config.category !== 'social') {
+        const koMessage =
+          ConfrontationController.currentHitPoints(attackerCharacter).current <= 0
+            ? 'Sei fuori combattimento: non puoi attaccare'
+            : ConfrontationController.currentHitPoints(defenderCharacter).current <= 0
+              ? 'Il bersaglio è già fuori combattimento'
+              : null;
+        if (koMessage) {
+          res.status(400).json(errorResponse(koMessage, 'CHARACTER_INCAPACITATED', undefined, 400, getRequestId(req)));
+          return;
+        }
+      }
+
       const configService = new ConfigurationService(redis.getClient(), logger);
 
       // ═══ AUTO-RESOLVE (NO DEFENSE CHOICE TO PRESENT) ═══
@@ -456,19 +580,15 @@ export class ConfrontationController {
           hiddenResultForAttacker: true // canDefend:false è per definizione un tiro nascosto
         };
 
-        // Testo di rivelazione per il difensore, specifico di Raggirare
-        // (narrativa della bugia) — non generalizzabile senza sapere cosa
-        // dovrebbe dire una futura skill diversa. Il preambolo per le
-        // prime due soglie termina con ":" perché il frontend lo mostra
-        // sopra message.content (già presente nello stesso messaggio, non
-        // duplicato qui) — vedi CombatActionMessage.tsx.
-        if (attackSkill === 'Raggirare' && !attackerWins) {
-          if (defenseDegree === 'hard' || defenseDegree === 'extreme' || defenseDegree === 'critical') {
+        // Rivelazione per il difensore, specifica di Raggirare. Il preambolo
+        // della certezza termina con ":" perché il frontend lo mostra sopra
+        // message.content — vedi CombatActionMessage.tsx.
+        if (attackSkill === 'Raggirare') {
+          const detected = lieDetection(attackDegree, defenseDegree, attackerWins);
+          if (detected === 'certainty') {
             confrontationData.messageForDefender = `${attackerCharacter.name} sta evidentemente cercando di nasconderti qualcosa quando dice:`;
-          } else if (defenseDegree === 'normal') {
+          } else if (detected === 'suspicion') {
             confrontationData.messageForDefender = `Ti rendi conto che ${attackerCharacter.name} ti sta nascondendo qualcosa.`;
-          } else {
-            confrontationData.messageForDefender = `L'istinto ti dice di non fidarti del tutto delle parole di ${attackerCharacter.name}.`;
           }
         }
 
@@ -496,7 +616,14 @@ export class ConfrontationController {
         logger.info(`Confrontation auto-resolved: ${attackSkill} vs ${defenseSkillName} by ${character.characterName} (${attackerWins ? 'attacker wins' : 'defender wins'})`);
 
         res.status(201).json(createResponse(
-          { action: message, requiresReaction: false, outcome: attackerWins ? 'success' : 'detected' },
+          // Tiro nascosto: nemmeno la risposta HTTP dice all'attaccante com'è andata
+          {
+            action: {
+              ...message.toObject(),
+              confrontation: ConfrontationController.maskConfrontationForAttacker(message.toObject().confrontation)
+            },
+            requiresReaction: false
+          },
           'Confrontation resolved automatically',
           getRequestId(req)
         ));
@@ -512,7 +639,16 @@ export class ConfrontationController {
         specialRule?: string;
         value?: number;
       }
-      const availableDefenseSkills: DefenseSkillOption[] = await Promise.all(config.counterSkills.map(async (cs: any) => ({
+      // Nello scontro fisico le difese dipendono dall'attacco e dall'arma di chi
+      // si difende; in quello sociale vengono dalla configurazione
+      const counters: Array<{ skillName: string; label: string; specialRule?: string }> =
+        config.category === 'social'
+          ? config.counterSkills
+          : defenseOptions(
+              config.category as CombatCategory,
+              (await WeaponService.getEquippedWeapons(defenderId)).map((w) => w.skill)
+            );
+      const availableDefenseSkills: DefenseSkillOption[] = await Promise.all(counters.map(async (cs) => ({
         skillName: cs.skillName,
         label: cs.label,
         specialRule: cs.specialRule,
@@ -729,256 +865,74 @@ export class ConfrontationController {
         return;
       }
 
-      // ═══ CHECK 1: NO-DEFENSE OPTION (AUTO-FAIL) ═══
-      if (defenseSkillName === '__NO_DEFENSE__') {
-        // Defender chose not to defend - auto-fail
-        const attackSkill = message.confrontation.attackSkill;
-        const attackerValue = await ConfrontationController.getSkillValueByName(attackerCharacter, attackSkill);
-
-        const attackRoll = ConfrontationController.rollDice('1d100').result;
-        const attackDegree = calculateSuccessDegree(attackRoll, attackerValue).degree;
-
-        // Auto-fail: defender gets fumble, attacker rolls normally
-        const updateFields: any = {
-          actionType: message.confrontation.type === 'combat' ? 'combat_action' : 'social_confrontation',
-          visibility: 'public',
-          'confrontation.phase': 'result',
-          'confrontation.defenseSkill': 'Nessuna difesa',
-          'confrontation.attackRoll': attackRoll,
-          'confrontation.defenseRoll': 100, // Fumble
-          'confrontation.attackSuccessLevel': attackDegree,
-          'confrontation.defenseSuccessLevel': 'fumble',
-          'confrontation.outcome': 'hit'
-        };
-
-        const updated: any = await Chat.findOneAndUpdate(
-          { _id: messageId, actionType: 'confrontation_reaction_request' },
-          { $set: updateFields, $unset: { targetCharacters: '', 'confrontation.availableDefenseSkills': '' } },
-          { new: true }
-        );
-
-        if (updated) {
-          await CombatEncounter.updateOne(
-            { _id: message.confrontation.encounterId },
-            { $set: { status: 'completed', 'currentTurn.status': 'resolved', 'currentTurn.defenseSkill': 'Nessuna difesa' } }
-          );
-
-          await ConfrontationController.emitConfrontationMessage(req, updated);
-        }
-
-        logger.info(`No-defense auto-fail: ${messageId} (${character.characterName} chose not to defend)`);
-        res.json(createResponse({ outcome: 'hit', autoFail: true }, 'Defender chose not to defend', getRequestId(req)));
-        return;
-      }
-
-      // ═══ CHECK 2: CONSTITUTION CHECK (COMBAT ONLY, WOUNDED) ═══
-      const configService = new ConfigurationService(redis.getClient(), logger);
+      // ═══ DIFENSORE CHE NON TIRA: scelta, ferito, fuori combattimento ═══
       const isCombat = message.confrontation.type === 'combat';
-
-      if (isCombat) {
-        const currentHP = defenderCharacter.combat?.currentHP ?? defenderCharacter.derived?.hitPoints ?? 10;
-        const maxHP = defenderCharacter.combat?.maxHP ?? defenderCharacter.derived?.hitPoints ?? 10;
-        const threshold = await configService.getConfig('combat_wounded_constitution_check_threshold') as number;
-
-        if ((currentHP / maxHP) <= threshold && currentHP > 0) {
-          // Wounded - requires constitution check
-          const constitutionValue = defenderCharacter.stats?.constitution || 10;
-          const constitutionRoll = ConfrontationController.rollDice('1d100').result;
-          const constitutionCheck = calculateSuccessDegree(constitutionRoll, constitutionValue);
-
-          if (constitutionCheck.degree === 'failure' || constitutionCheck.degree === 'fumble') {
-            // Failed constitution check - cannot defend (same as no-defense)
-            const attackSkill = message.confrontation.attackSkill;
-            const attackerValue = await ConfrontationController.getSkillValueByName(attackerCharacter, attackSkill);
-
-            const attackRoll = ConfrontationController.rollDice('1d100').result;
-            const attackDegree = calculateSuccessDegree(attackRoll, attackerValue).degree;
-
-            const updateFields: any = {
-              actionType: 'combat_action',
-              visibility: 'public',
-              'confrontation.phase': 'result',
-              'confrontation.defenseSkill': 'Impossibile difendersi (ferito)',
-              'confrontation.attackRoll': attackRoll,
-              'confrontation.defenseRoll': 100,
-              'confrontation.attackSuccessLevel': attackDegree,
-              'confrontation.defenseSuccessLevel': 'fumble',
-              'confrontation.outcome': 'hit',
-              'confrontation.constitutionCheckRequired': true,
-              'confrontation.constitutionCheckPassed': false,
-              'confrontation.constitutionCheckRoll': constitutionRoll
-            };
-
-            const updated: any = await Chat.findOneAndUpdate(
-              { _id: messageId, actionType: 'confrontation_reaction_request' },
-              { $set: updateFields, $unset: { targetCharacters: '', 'confrontation.availableDefenseSkills': '' } },
-              { new: true }
-            );
-
-            if (updated) {
-              await CombatEncounter.updateOne(
-                { _id: message.confrontation.encounterId },
-                { $set: { status: 'completed', 'currentTurn.status': 'resolved' } }
-              );
-
-              await ConfrontationController.emitConfrontationMessage(req, updated);
-            }
-
-            logger.info(`Constitution check failed: ${messageId} (${character.characterName} too wounded to defend, ${constitutionRoll} vs ${constitutionValue})`);
-            res.json(createResponse({ outcome: 'hit', constitutionCheckFailed: true }, 'Troppo ferito per difendersi', getRequestId(req)));
-            return;
-          }
-
-          logger.info(`Constitution check passed: ${character.characterName} can defend (${constitutionRoll} vs ${constitutionValue})`);
-        }
-      }
-
-      // ═══ NORMAL CONFRONTATION RESOLUTION ═══
-
-      // Get attacker skill value
+      const configService = new ConfigurationService(redis.getClient(), logger);
       const attackSkill = message.confrontation.attackSkill;
       const attackerValue = await ConfrontationController.getSkillValueByName(attackerCharacter, attackSkill);
 
-      // Get defender skill value
-      let defenderValue = await ConfrontationController.getSkillValueByName(defenderCharacter, defenseSkillName);
+      let cannotDefend: string | null = defenseSkillName === '__NO_DEFENSE__' ? 'Nessuna difesa' : null;
+      const constitution: Record<string, unknown> = {};
 
-      // Default to 1 if skill not found
-      if (defenderValue === 0) {
-        defenderValue = 1;
-        logger.warn(`Defender skill ${defenseSkillName} not found for character ${character.characterId}, using default value 1`);
-      }
+      if (!cannotDefend && isCombat) {
+        const { current, max } = ConfrontationController.currentHitPoints(defenderCharacter);
+        const threshold = await configService.getConfig('combat_wounded_constitution_check_threshold') as number;
 
-      // Roll dice
-      const attackRoll = ConfrontationController.rollDice('1d100').result;
-      const defenseRoll = ConfrontationController.rollDice('1d100').result;
+        if (current <= 0) {
+          cannotDefend = 'Impossibile difendersi (fuori combattimento)';
+        } else if (current / max <= threshold) {
+          // Ferito: prima di difendersi tira Costituzione
+          const constitutionValue = defenderCharacter.stats?.constitution || 10;
+          const constitutionRoll = ConfrontationController.rollDice('1d100').result;
+          const { degree } = calculateSuccessDegree(constitutionRoll, constitutionValue);
+          const passed = degree !== 'failure' && degree !== 'fumble';
 
-      // Calculate success degrees
-      const attackDegree = calculateSuccessDegree(attackRoll, attackerValue).degree;
-      const defenseDegree = calculateSuccessDegree(defenseRoll, defenderValue).degree;
-
-      // Compare degrees to determine outcome
-      const comparison = compareSuccessDegrees(attackDegree, defenseDegree, attackRoll, defenseRoll);
-      const outcome = comparison > 0 ? 'hit' : 'miss';
-
-      // ═══ NORMAL CONFRONTATION: CALCULATE DAMAGE IF HIT (COMBAT ONLY) ═══
-      let damageDealt = 0;
-      let isCriticalDamage = false;
-      let damageFormula = '';
-
-      if (outcome === 'hit' && message.confrontation.type === 'combat') {
-        // Import damage calculator
-        const { calculateDamage, applyDamage } = await import('@modules/game/utils/damageCalculator');
-
-        // Determine damage formula (weapon or unarmed)
-        const weaponStats = await WeaponService.getEquippedWeapon(attackerCharacter._id.toString());
-
-        if (weaponStats) {
-          damageFormula = weaponStats.damageFormula;
-          logger.info(`[Combat] ${attackerCharacter.name} uses ${weaponStats.weaponType}: ${damageFormula}`);
-        } else {
-          damageFormula = '1d3'; // Fallback: unarmed combat
-          logger.info(`[Combat] ${attackerCharacter.name} uses unarmed combat: 1d3`);
+          if (!passed) cannotDefend = 'Impossibile difendersi (ferito)';
+          constitution['confrontation.constitutionCheckRequired'] = true;
+          constitution['confrontation.constitutionCheckPassed'] = passed;
+          constitution['confrontation.constitutionCheckRoll'] = constitutionRoll;
+          logger.info(`Constitution check: ${character.characterName} ${constitutionRoll} vs ${constitutionValue}`);
         }
-
-        // Calculate damage
-        const damageResult = calculateDamage(
-          damageFormula,
-          attackerCharacter.derived?.bonusDamage || '0',
-          attackDegree
-        );
-
-        damageDealt = damageResult.total;
-        isCriticalDamage = damageResult.isCritical;
-
-        // Apply damage to defender
-        const defenderHP = defenderCharacter.combat?.currentHP ?? defenderCharacter.derived?.hitPoints ?? 10;
-        const defenderMaxHP = defenderCharacter.combat?.maxHP ?? defenderCharacter.derived?.hitPoints ?? 10;
-
-        const damageResult2 = applyDamage(defenderHP, defenderMaxHP, damageDealt);
-
-        // Update defender's combat state
-        await Character.updateOne(
-          { _id: defenderCharacter._id },
-          {
-            $set: {
-              'combat.currentHP': damageResult2.newHP,
-              'combat.maxHP': defenderMaxHP,
-              'combat.isDead': damageResult2.isDead,
-              'combat.isIncapacitated': damageResult2.isIncapacitated
-            },
-            $push: {
-              'combat.wounds': {
-                damage: damageDealt,
-                source: `${attackerCharacter.name} (${attackSkill})`,
-                timestamp: new Date()
-              }
-            }
-          }
-        );
-
-        logger.info(`Damage applied: ${damageDealt} HP to ${defenderCharacter.name} (${damageResult2.newHP}/${defenderMaxHP} HP remaining)`);
       }
 
-      // Update message IN-PLACE (atomic update with condition)
-      const updateFields: any = {
-        actionType: message.confrontation.type === 'combat' ? 'combat_action' : 'social_confrontation',
+      const attackRoll = ConfrontationController.rollDice('1d100').result;
+      const attackDegree = calculateSuccessDegree(attackRoll, attackerValue).degree;
+      let defenseRoll = 100;
+      let defenseDegree: SuccessDegree = 'fumble';
+      let outcome: 'hit' | 'miss' | 'disarm';
+
+      if (cannotDefend) {
+        outcome = ConfrontationController.undefendedOutcome(message.confrontation.type, attackDegree);
+      } else {
+        // Default to 1 if skill not found
+        let defenderValue = await ConfrontationController.getSkillValueByName(defenderCharacter, defenseSkillName);
+        if (defenderValue === 0) {
+          defenderValue = 1;
+          logger.warn(`Defender skill ${defenseSkillName} not found for character ${character.characterId}, using default value 1`);
+        }
+        defenseRoll = ConfrontationController.rollDice('1d100').result;
+        defenseDegree = calculateSuccessDegree(defenseRoll, defenderValue).degree;
+        const chosen = message.confrontation.availableDefenseSkills.find((s: any) => s.skillName === defenseSkillName);
+        outcome = combatOutcome(attackDegree, defenseDegree, attackRoll, defenseRoll, chosen?.specialRule);
+      }
+
+      const updated = await ConfrontationController.settleReaction(req, message, attackerCharacter, defenderCharacter, {
+        actionType: isCombat ? 'combat_action' : 'social_confrontation',
         visibility: 'public',
         'confrontation.phase': 'result',
-        'confrontation.defenseSkill': defenseSkillName,
+        'confrontation.defenseSkill': cannotDefend ?? defenseSkillName,
         'confrontation.attackRoll': attackRoll,
         'confrontation.defenseRoll': defenseRoll,
         'confrontation.attackSuccessLevel': attackDegree,
         'confrontation.defenseSuccessLevel': defenseDegree,
-        'confrontation.outcome': outcome
-      };
-
-      // Add damage fields if combat
-      if (damageDealt > 0) {
-        updateFields['confrontation.damageDealt'] = damageDealt;
-        updateFields['confrontation.isCriticalDamage'] = isCriticalDamage;
-        updateFields['confrontation.damageFormula'] = damageFormula;
-      }
-
-      const updated: any = await Chat.findOneAndUpdate(
-        {
-          _id: messageId,
-          actionType: 'confrontation_reaction_request' // Prevent double-processing
-        },
-        {
-          $set: updateFields,
-          $unset: {
-            targetCharacters: '',
-            'confrontation.availableDefenseSkills': ''
-          }
-        },
-        { new: true }
-      );
+        'confrontation.outcome': outcome,
+        ...constitution
+      });
 
       if (!updated) {
-        res.status(410).json(errorResponse(
-          'Reaction request already processed',
-          'ALREADY_PROCESSED',
-          undefined,
-          410,
-          getRequestId(req)
-        ));
+        ConfrontationController.respondAlreadyProcessed(req, res);
         return;
       }
-
-      // Update encounter status
-      await CombatEncounter.updateOne(
-        { _id: message.confrontation.encounterId },
-        {
-          $set: {
-            status: 'completed',
-            'currentTurn.status': 'resolved',
-            'currentTurn.defenseSkill': defenseSkillName
-          }
-        }
-      );
-
-      // Emit WebSocket notification (SAME actionId, message was updated)
-      await ConfrontationController.emitConfrontationMessage(req, updated);
 
       logger.info(`Confrontation resolved: ${messageId} (${outcome}: ${attackDegree} vs ${defenseDegree})`);
 
@@ -1037,83 +991,19 @@ export class ConfrontationController {
     const attackRoll = ConfrontationController.rollDice('1d100').result;
     const attackDegree = calculateSuccessDegree(attackRoll, attackerValue).degree;
 
-    // Prepare update fields
-    const updateFields: any = {
+    await ConfrontationController.settleReaction(req, message, attackerCharacter, defenderCharacter, {
       actionType: message.confrontation.type === 'combat' ? 'combat_action' : 'social_confrontation',
       visibility: 'public',
       'confrontation.phase': 'result',
-      'confrontation.defenseSkill': 'Aborted (auto-fail)',
+      'confrontation.defenseSkill': 'Nessuna reazione',
       'confrontation.attackRoll': attackRoll,
-      'confrontation.defenseRoll': 100, // Auto-fumble
+      'confrontation.defenseRoll': 100,
       'confrontation.attackSuccessLevel': attackDegree,
       'confrontation.defenseSuccessLevel': 'fumble',
-      'confrontation.outcome': 'hit',
+      'confrontation.outcome': ConfrontationController.undefendedOutcome(message.confrontation.type, attackDegree),
       'confrontation.abortedBy': abortedByCharacterId,
       'confrontation.abortedAt': new Date()
-    };
-
-    // Calculate damage if combat
-    if (message.confrontation.type === 'combat') {
-      const { calculateDamage, applyDamage } = await import('@modules/game/utils/damageCalculator');
-
-      const damageFormula = '1d3'; // Unarmed default
-      const damageResult = calculateDamage(
-        damageFormula,
-        attackerCharacter.derived?.bonusDamage || '0',
-        attackDegree
-      );
-
-      const damageDealt = damageResult.total;
-      const isCriticalDamage = damageResult.isCritical;
-
-      // Apply damage to defender
-      const defenderHP = defenderCharacter.combat?.currentHP ?? defenderCharacter.derived?.hitPoints ?? 10;
-      const defenderMaxHP = defenderCharacter.combat?.maxHP ?? defenderCharacter.derived?.hitPoints ?? 10;
-      const damageResult2 = applyDamage(defenderHP, defenderMaxHP, damageDealt);
-
-      await Character.updateOne(
-        { _id: defenderCharacter._id },
-        {
-          $set: {
-            'combat.currentHP': damageResult2.newHP,
-            'combat.maxHP': defenderMaxHP,
-            'combat.isDead': damageResult2.isDead,
-            'combat.isIncapacitated': damageResult2.isIncapacitated
-          },
-          $push: {
-            'combat.wounds': {
-              damage: damageDealt,
-              source: `${attackerCharacter.name} (${attackSkill}) - Aborted`,
-              timestamp: new Date()
-            }
-          }
-        }
-      );
-
-      updateFields['confrontation.damageDealt'] = damageDealt;
-      updateFields['confrontation.isCriticalDamage'] = isCriticalDamage;
-      updateFields['confrontation.damageFormula'] = damageFormula;
-
-      logger.info(`Damage applied (aborted): ${damageDealt} HP to ${defenderCharacter.name}`);
-    }
-
-    // Update message
-    const updated: any = await Chat.findOneAndUpdate(
-      { _id: messageId, actionType: 'confrontation_reaction_request' },
-      { $set: updateFields, $unset: { targetCharacters: '', 'confrontation.availableDefenseSkills': '' } },
-      { new: true }
-    );
-
-    // Update encounter
-    await CombatEncounter.updateOne(
-      { _id: message.confrontation.encounterId },
-      { $set: { status: 'completed', 'currentTurn.status': 'resolved' } }
-    );
-
-    // Emit WebSocket update
-    if (updated) {
-      await ConfrontationController.emitConfrontationMessage(req, updated);
-    }
+    }, ' - reazione abbandonata');
 
     logger.info(`Pending reaction aborted: ${messageId} by ${abortedByCharacterId}`);
   }
@@ -1225,8 +1115,7 @@ export class ConfrontationController {
       const finalDefenseDegree = defenderSuccessLevel || naturalDefenseDegree;
       const outcome = forcedOutcome; // 'attacker_wins' or 'defender_wins'
 
-      // Update message
-      const updateFields: any = {
+      const updated = await ConfrontationController.settleReaction(req, message, attackerCharacter, defenderCharacter, {
         actionType: message.confrontation.type === 'combat' ? 'combat_action' : 'social_confrontation',
         visibility: 'public',
         'confrontation.phase': 'result',
@@ -1239,66 +1128,12 @@ export class ConfrontationController {
         'confrontation.forcedByMaster': true,
         'confrontation.forcedBy': character.characterId,
         'confrontation.forcedAt': new Date()
-      };
+      }, ' - esito forzato dal master');
 
-      // Calculate damage if combat + attacker wins
-      if (message.confrontation.type === 'combat' && outcome === 'attacker_wins') {
-        const { calculateDamage, applyDamage } = await import('@modules/game/utils/damageCalculator');
-
-        const damageFormula = '1d3'; // Unarmed default
-        const damageResult = calculateDamage(
-          damageFormula,
-          attackerCharacter.derived?.bonusDamage || '0',
-          attackDegree
-        );
-
-        const damageDealt = damageResult.total;
-        const isCriticalDamage = damageResult.isCritical;
-
-        // Apply damage to defender
-        const defenderHP = defenderCharacter.combat?.currentHP ?? defenderCharacter.derived?.hitPoints ?? 10;
-        const defenderMaxHP = defenderCharacter.combat?.maxHP ?? defenderCharacter.derived?.hitPoints ?? 10;
-        const damageResult2 = applyDamage(defenderHP, defenderMaxHP, damageDealt);
-
-        await Character.updateOne(
-          { _id: defenderCharacter._id },
-          {
-            $set: {
-              'combat.currentHP': damageResult2.newHP,
-              'combat.maxHP': defenderMaxHP,
-              'combat.isDead': damageResult2.isDead,
-              'combat.isIncapacitated': damageResult2.isIncapacitated
-            },
-            $push: {
-              'combat.wounds': {
-                damage: damageDealt,
-                source: `${attackerCharacter.name} (${attackSkill}) - Master Forced`,
-                timestamp: new Date()
-              }
-            }
-          }
-        );
-
-        updateFields['confrontation.damageDealt'] = damageDealt;
-        updateFields['confrontation.isCriticalDamage'] = isCriticalDamage;
-        updateFields['confrontation.damageFormula'] = damageFormula;
+      if (!updated) {
+        ConfrontationController.respondAlreadyProcessed(req, res);
+        return;
       }
-
-      // Update message
-      const updated: any = await Chat.findOneAndUpdate(
-        { _id: messageId, actionType: 'confrontation_reaction_request' },
-        { $set: updateFields, $unset: { targetCharacters: '', 'confrontation.availableDefenseSkills': '' } },
-        { new: true }
-      );
-
-      // Update encounter
-      await CombatEncounter.updateOne(
-        { _id: message.confrontation.encounterId },
-        { $set: { status: 'completed', 'currentTurn.status': 'resolved', 'currentTurn.defenseSkill': defenseSkill } }
-      );
-
-      // Emit WebSocket update
-      await ConfrontationController.emitConfrontationMessage(req, updated);
 
       logger.info(`Confrontation forced by master: ${messageId} (${outcome}, ${character.characterName})`);
       res.json(createResponse({ action: updated, outcome }, 'Esito forzato dal master', getRequestId(req)));

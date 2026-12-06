@@ -40,6 +40,7 @@ const COMBAT_SKILLS = [
   'Corpo a corpo',
 ] as const;
 
+// Per gli scontri fisici le difese offerte le calcola features/confronti/utils/defenseOptions.ts
 const COMBAT_COUNTERS = [
   ...COMBAT_SKILLS.map((skillName) => ({ skillName, label: skillName })),
   { skillName: 'Schivare', label: 'Schivata' },

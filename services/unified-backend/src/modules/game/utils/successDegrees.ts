@@ -76,7 +76,7 @@ export function calculateSuccessDegree(rollResult: number, targetValue: number):
  * @param degree2 Second success degree
  * @param result1 First roll result (for tie-breaking)
  * @param result2 Second roll result (for tie-breaking)
- * @returns 1 if first wins, -1 if second wins, 0 if tie
+ * @returns 1 if first wins, -1 if second wins, 0 if tie or both fail
  */
 export function compareSuccessDegrees(
   degree1: SuccessDegree,
@@ -88,11 +88,10 @@ export function compareSuccessDegrees(
   if (degree1 === 'critical' && degree2 !== 'critical') return 1;
   if (degree2 === 'critical' && degree1 !== 'critical') return -1;
   
-  // Failure beats nothing (except other failures)
+  // Failure beats nothing
   if (degree1 === 'failure' || degree1 === 'fumble') {
     if (degree2 === 'failure' || degree2 === 'fumble') {
-      // Both failures: lower result wins (closer to success)
-      return result1 < result2 ? 1 : result1 > result2 ? -1 : 0;
+      return 0; // Entrambi falliscono: nessuno vince, un'azione fallita non va a segno
     }
     return -1; // First is failure, second is success
   }

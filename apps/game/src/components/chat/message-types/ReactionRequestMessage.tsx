@@ -81,9 +81,6 @@ export function ReactionRequestMessage({ message, currentCharacterId }: Reaction
                   {typeof skill.value === 'number' && (
                     <span className={styles.skillValue}>{skill.value}%</span>
                   )}
-                  {skill.specialRule && skill.specialRule !== 'auto_fail' && (
-                    <span className={styles.specialRule}>{skill.specialRule}</span>
-                  )}
                 </button>
               ))}
             </div>

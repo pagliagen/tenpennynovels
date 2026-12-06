@@ -1,18 +1,83 @@
 /**
- * Damage Calculator Utility (TiroContrapposto Phase 2)
+ * Calcolo del danno e dei Punti Vita nei confronti.
  *
- * Handles dice-based damage calculation for combat.
- * Supports formulas like "1d6+2", "1d8+db", "2d4-1".
+ * Una formula è una somma di termini: dadi (`1d8`), costanti (`2`) e il bonus
+ * al danno del personaggio (`bd`, o `db`). Es. `1d4+2+bd`, `1d8+1d6+3`.
  *
  * @module game/utils/damageCalculator
- * @since 2.0.0 - TiroContrapposto Phase 2
  */
 
 import { SuccessDegree } from './successDegrees';
 
-/**
- * Damage Roll Result
- */
+/** Restituisce un intero fra 1 e `sides` */
+export type DieRoller = (sides: number) => number;
+
+const randomDie: DieRoller = (sides) => Math.floor(Math.random() * sides) + 1;
+
+export interface DiceTerm {
+  sign: 1 | -1;
+  count: number;
+  sides: number;
+}
+
+export interface ParsedDamageFormula {
+  dice: DiceTerm[];
+  modifier: number;
+  usesDamageBonus: boolean;
+}
+
+const TERM = /([+-]?)(\d+d\d+|\d+|bd|db)/gy;
+
+/** Lancia un errore se la formula contiene qualcosa che non sa leggere: meglio di un danno sbagliato */
+export function parseDamageFormula(formula: string): ParsedDamageFormula {
+  const compact = formula.replace(/\s+/g, '').toLowerCase();
+  const parsed: ParsedDamageFormula = { dice: [], modifier: 0, usesDamageBonus: false };
+
+  TERM.lastIndex = 0;
+  let consumed = 0;
+  let match: RegExpExecArray | null;
+  while ((match = TERM.exec(compact)) !== null) {
+    const [whole, operator, value] = match;
+    if (consumed > 0 && !operator) break;
+    consumed += whole.length;
+    const sign = operator === '-' ? -1 : 1;
+
+    if (value === 'bd' || value === 'db') {
+      parsed.usesDamageBonus = true;
+    } else if (value!.includes('d')) {
+      const [count, sides] = value!.split('d').map(Number);
+      parsed.dice.push({ sign, count: count!, sides: sides! });
+    } else {
+      parsed.modifier += sign * Number(value);
+    }
+  }
+
+  if (!compact || consumed !== compact.length) {
+    throw new Error(`Formula di danno non valida: ${formula}`);
+  }
+  return parsed;
+}
+
+function rollTerms(dice: DiceTerm[], roll: DieRoller): { total: number; rolls: number[] } {
+  const rolls: number[] = [];
+  let total = 0;
+  for (const term of dice) {
+    for (let i = 0; i < term.count; i++) {
+      const value = roll(term.sides);
+      rolls.push(value);
+      total += term.sign * value;
+    }
+  }
+  return { total, rolls };
+}
+
+/** Bonus al danno del personaggio ("+1d4", "-2", "0") tirato in un numero */
+export function parseDamageBonus(damageBonus: string, roll: DieRoller = randomDie): number {
+  if (!damageBonus || !/\d/.test(damageBonus)) return 0;
+  const parsed = parseDamageFormula(damageBonus);
+  return rollTerms(parsed.dice, roll).total + parsed.modifier;
+}
+
 export interface DamageRollResult {
   total: number;
   rolls: number[];
@@ -21,166 +86,78 @@ export interface DamageRollResult {
   isCritical: boolean;
 }
 
-/**
- * Parse Damage Bonus String
- *
- * Converts damage bonus string (e.g., "+1d4", "-1d6", "+2", "0") to numeric value.
- *
- * @param damageBonusStr - Damage bonus from character (e.g., "+1d4")
- * @returns Numeric damage bonus
- */
-export function parseDamageBonus(damageBonusStr: string): number {
-  if (!damageBonusStr || damageBonusStr === '0' || damageBonusStr === '+0') {
-    return 0;
-  }
-
-  // Handle dice notation (e.g., "+1d4", "-1d6")
-  const diceMatch = damageBonusStr.match(/([+-])?(\d+)d(\d+)/);
-  if (diceMatch) {
-    const sign = diceMatch[1] === '-' ? -1 : 1;
-    const numDice = Number.parseInt(diceMatch[2], 10);
-    const diceSize = Number.parseInt(diceMatch[3], 10);
-
-    // Roll the dice
-    let total = 0;
-    for (let i = 0; i < numDice; i++) {
-      total += Math.floor(Math.random() * diceSize) + 1;
-    }
-
-    return sign * total;
-  }
-
-  // Handle simple numeric bonus (e.g., "+2", "-1")
-  const numericMatch = damageBonusStr.match(/([+-])?(\d+)/);
-  if (numericMatch) {
-    const sign = numericMatch[1] === '-' ? -1 : 1;
-    const value = Number.parseInt(numericMatch[2], 10);
-    return sign * value;
-  }
-
-  return 0;
+export interface DamageOptions {
+  /** L'arma prevede il bonus anche se la formula non lo nomina (es. archi) */
+  applyBonusDamage?: boolean;
+  /** Del bonus al danno conta solo la metà */
+  halfBonusDamage?: boolean;
+  roll?: DieRoller;
 }
 
 /**
- * Roll Dice
- *
- * Rolls NdX dice (e.g., 1d6, 2d4).
- *
- * @param numDice - Number of dice to roll
- * @param diceSize - Size of each die (e.g., 6 for d6)
- * @returns Array of individual die rolls
- */
-export function rollDice(numDice: number, diceSize: number): number[] {
-  const rolls: number[] = [];
-  for (let i = 0; i < numDice; i++) {
-    rolls.push(Math.floor(Math.random() * diceSize) + 1);
-  }
-  return rolls;
-}
-
-/**
- * Calculate Damage
- *
- * Rolls damage dice based on weapon formula and applies bonuses.
- * Supports formulas: "1d6", "1d8+2", "2d4-1", "1d6+db" (db = damage bonus).
- *
- * @param damageFormula - Weapon damage formula (e.g., "1d6+2")
- * @param characterDamageBonus - Character's damage bonus string (e.g., "+1d4")
- * @param attackSuccessLevel - Success level of attack roll (for criticals)
- * @returns Damage roll result
- *
- * @example
- * ```typescript
- * const result = calculateDamage("1d6+2", "+1d4", "extreme");
- * // result.total might be: 6 (base roll) + 2 (formula modifier) + 3 (damage bonus) = 11
- * // result.isCritical = true (extreme counts as critical)
- * ```
+ * Danno di un colpo andato a segno. Con successo estremo o critico i dadi
+ * dell'arma si tirano una seconda volta (non il bonus né le costanti).
  */
 export function calculateDamage(
-  damageFormula: string,
+  formula: string,
   characterDamageBonus: string,
-  attackSuccessLevel: SuccessDegree
+  attackSuccessLevel: SuccessDegree,
+  options: DamageOptions = {}
 ): DamageRollResult {
-  // Parse damage formula (e.g., "1d6+2", "1d8+db")
-  const formulaMatch = damageFormula.match(/(\d+)d(\d+)([+-]\d+)?([+-]db)?/i);
+  const roll = options.roll ?? randomDie;
+  const parsed = parseDamageFormula(formula);
+  const base = rollTerms(parsed.dice, roll);
+  let total = base.total + parsed.modifier;
 
-  if (!formulaMatch) {
-    throw new Error(`Invalid damage formula: ${damageFormula}`);
-  }
-
-  const numDice = Number.parseInt(formulaMatch[1], 10);
-  const diceSize = Number.parseInt(formulaMatch[2], 10);
-  const staticModifier = formulaMatch[3] ? Number.parseInt(formulaMatch[3], 10) : 0;
-  const includesDamageBonus = !!formulaMatch[4];
-
-  // Roll base damage
-  const rolls = rollDice(numDice, diceSize);
-  let total = rolls.reduce((sum, roll) => sum + roll, 0);
-
-  // Apply static modifier from formula
-  total += staticModifier;
-
-  // Apply character damage bonus if formula includes "+db"
   let damageBonus = 0;
-  if (includesDamageBonus) {
-    damageBonus = parseDamageBonus(characterDamageBonus);
+  if (parsed.usesDamageBonus || options.applyBonusDamage) {
+    damageBonus = parseDamageBonus(characterDamageBonus, roll);
+    if (options.halfBonusDamage) damageBonus = Math.trunc(damageBonus / 2);
     total += damageBonus;
   }
 
-  // Check if critical
   const isCritical = attackSuccessLevel === 'extreme' || attackSuccessLevel === 'critical';
+  if (isCritical) total += rollTerms(parsed.dice, roll).total;
 
-  // Critical hits: maximum damage (CoC 7e rule)
-  if (isCritical) {
-    // Re-roll and add to total (impaling/crushing weapon rule)
-    const criticalRolls = rollDice(numDice, diceSize);
-    const criticalDamage = criticalRolls.reduce((sum, roll) => sum + roll, 0);
-    total += criticalDamage;
-  }
-
-  // Minimum damage is 0
-  total = Math.max(0, total);
-
-  return {
-    total,
-    rolls,
-    formula: damageFormula,
-    damageBonus,
-    isCritical
-  };
+  return { total: Math.max(0, total), rolls: base.rolls, formula, damageBonus, isCritical };
 }
 
+/** Stessa soglia delle correzioni del master (core/character/sheet/masterEdit.ts) */
+export const DEATH_HP = -2;
+
 /**
- * Apply Damage to Character
- *
- * Reduces character's current HP and updates combat state.
- * Handles incapacitation and death.
- *
- * @param currentHP - Character's current hit points
- * @param maxHP - Character's maximum hit points
- * @param damage - Damage amount to apply
- * @returns Updated combat state
+ * Danno subìto in un confronto. Si ferma a 0: negli scontri non si muore, sotto
+ * zero si scende solo per intervento del master (correzione dalla scheda).
+ * Chi è già sotto zero non risale.
  */
 export function applyDamage(
   currentHP: number,
-  maxHP: number,
   damage: number
-): {
-  newHP: number;
-  isDead: boolean;
-  isIncapacitated: boolean;
-} {
-  const newHP = Math.max(0, currentHP - damage);
+): { newHP: number; isDead: boolean; isIncapacitated: boolean } {
+  const newHP = Math.max(Math.min(currentHP, 0), currentHP - damage);
+  const isDead = newHP <= DEATH_HP;
+  return { newHP, isDead, isIncapacitated: newHP <= 0 && !isDead };
+}
 
-  // Death rules (CoC 7e):
-  // - 0 HP: Incapacitated (unconscious, dying)
-  // - Negative HP ≥ maxHP: Dead
-  const isDead = newHP === 0 && currentHP - damage <= -maxHP;
-  const isIncapacitated = newHP === 0 && !isDead;
+export interface WeaponProfile {
+  name?: string;
+  skill: string;
+  damageFormula: string;
+  applyBonusDamage: boolean;
+  halfBonusDamage: boolean;
+}
 
-  return {
-    newHP,
-    isDead,
-    isIncapacitated
-  };
+/**
+ * Con cosa colpisce chi attacca: l'arma equipaggiata che usa l'abilità
+ * dichiarata, altrimenti le mani nude (danno base + bonus al danno).
+ */
+export function attackProfile(
+  equipped: WeaponProfile[],
+  attackSkill: string,
+  unarmedBaseDamage: number
+): Omit<WeaponProfile, 'skill'> {
+  const wanted = attackSkill.toLowerCase();
+  const weapon = equipped.find((w) => w.skill?.toLowerCase() === wanted);
+  if (weapon) return weapon;
+  return { damageFormula: `${unarmedBaseDamage}+bd`, applyBonusDamage: true, halfBonusDamage: false };
 }
