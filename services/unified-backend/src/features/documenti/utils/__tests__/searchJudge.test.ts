@@ -41,6 +41,11 @@ describe('judgeCacheKey', () => {
   it('non dipende da maiuscole, spazi, punteggiatura finale né dall\'ordine dei risultati', () => {
     assert.equal(judgeCacheKey('Come si lotta?', ['a', 'b']), judgeCacheKey('  come  si lotta ', ['b', 'a']));
   });
+  it('una domanda con migliaia di punti esclamativi non rallenta', () => {
+    const start = Date.now();
+    judgeCacheKey(`come si lotta${'!'.repeat(200_000)}x`, ['a']);
+    assert.ok(Date.now() - start < 500);
+  });
   it('cambia con la domanda o con i risultati', () => {
     assert.notEqual(judgeCacheKey('come si lotta', ['a']), judgeCacheKey('come si lotta', ['a', 'b']));
     assert.notEqual(judgeCacheKey('come si lotta', ['a']), judgeCacheKey('come si guarisce', ['a']));

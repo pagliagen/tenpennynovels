@@ -29,8 +29,13 @@ export function passesFallback(match: { keywordHit?: boolean; vectorScore?: numb
 
 /** Stessa domanda sugli stessi risultati = stesso giudizio: chi prova la ricerca la ripete di continuo. */
 export function judgeCacheKey(query: string, ids: string[]): string {
-  const normalized = query.trim().toLowerCase().replace(/\s+/g, ' ').replace(/[?!.]+$/, '');
-  const digest = createHash('sha256').update(`${normalized}\n${[...ids].sort().join(',')}`).digest('hex');
+  // Niente regex sulla punteggiatura finale: la domanda arriva dall'utente e `[?!.]+$` è lenta su «!!!!…».
+  let end = query.trim().length;
+  const trimmed = query.trim();
+  while (end > 0 && '?!.'.includes(trimmed.charAt(end - 1))) end -= 1;
+  const normalized = trimmed.slice(0, end).toLowerCase().split(/\s+/).join(' ');
+  const sorted = [...ids].sort((a, b) => a.localeCompare(b));
+  const digest = createHash('sha256').update(`${normalized}\n${sorted.join(',')}`).digest('hex');
   return `search:judge:v1:${digest}`;
 }
 
