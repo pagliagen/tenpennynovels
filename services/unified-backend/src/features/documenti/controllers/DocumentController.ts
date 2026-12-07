@@ -26,10 +26,13 @@ import { extensions } from '@core/extensions/registry';
 import { llm } from '@core/ai';
 import { redis } from '@config/runtime';
 import { judgeRelevance, JUDGE_TIMEOUT_MS, passesFallback } from '../utils/searchJudge';
+import { rankTermResults } from '../utils/termRanking';
 import type { ContextChunk } from '@core/extensions/points';
 
 /** Slug del chunk con il testo prima del primo titolo (vedi ChunkParser nel worker). */
 const INTRO_CHUNK_SLUG = 'intro-content';
+/** Candidati chiesti al worker per una ricerca che non è una domanda. */
+const TERM_FETCH_LIMIT = 20;
 
 /**
  * Soglia di fetch vettoriale per le domande. Deve restare sotto NOT_COVERED_BELOW
@@ -476,9 +479,10 @@ export class DocumentController {
 
       const displayLimit = Math.min(Number(limit) || 5, 10);
       const aiLimit = 10;
-      const fetchLimit = Math.max(displayLimit, aiLimit);
-
       const questionQuery = isQuestion(query);
+      // Per parole singole si pesca più a fondo: le sezioni vicine per significato
+      // risalgono la lista e non devono essere tagliate prima di riordinarla.
+      const fetchLimit = questionQuery ? Math.max(displayLimit, aiLimit) : TERM_FETCH_LIMIT;
       const clientMinSimilarity = Number(minSimilarity);
       const scope = isDocumentType(type) && canReadDocumentType(req, type) ? type : undefined;
 
@@ -540,7 +544,7 @@ export class DocumentController {
       const maxRrfScore = 2 / (RRF_K + 1);
 
       // Risultato mostrato → match di ricerca da cui deriva (coseno, keyword).
-      const sourceOf = new Map<object, { chunkId?: string; vectorScore?: number; keywordHit?: boolean }>();
+      const sourceOf = new Map<object, { chunkId?: string; vectorScore?: number; keywordHit?: boolean; headingHit?: boolean }>();
 
       const toItem = (result: (typeof searchResults)[number]) => {
         const chunk = chunks.find(c => c.chunkId === result.chunkId);
@@ -597,7 +601,7 @@ export class DocumentController {
             if (!match || !('keywordHit' in match)) return true;
             return match.keywordHit === true || (match.vectorScore ?? 0) >= clientMinSimilarity;
           })
-        : validResults;
+        : rankTermResults(validResults, r => sourceOf.get(r));
 
       // Il coseno e la parola non separano le sezioni pertinenti da quelle solo vicine per tema:
       // per le domande le giudica il modello (una chiamata, in cache). Senza modello, o se
