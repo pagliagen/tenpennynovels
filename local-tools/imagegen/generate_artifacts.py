@@ -54,19 +54,14 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 DATA_DIR = ROOT / "scripts" / "seeders" / "data"
 ARTIFACTS_DIR = ROOT / "apps" / "game" / "public" / "artifacts"
 
-# Stile delle scene location, estratto dalle 13 immagini già presenti in
-# apps/game/public/artifacts/locations/ (NON toccarle: sono il riferimento).
-# Tratti ricorrenti: illustrazione 2D grafica/noir (non pittura a olio, non foto),
-# forme piatte e silhouette scure, palette teal-verde scurissimo + nero con
-# UNICA fonte di luce calda ambra (lampioni a gas, finestre accese), grana da
-# stampa, prospettiva centrale, inquadratura ampia 3:2, mai persone né testo.
+# Stile delle scene location (approvato il 2026-12-07 sul British Museum). Va DOPO il soggetto e resta
+# breve e in positivo: z-image-turbo non ha prompt negativo. Le fonti di luce le dice il soggetto.
 LOCATION_STYLE = (
-    "flat 2D screen-print poster illustration, noir graphic-novel style, large flat shapes of solid color, "
-    "bold black silhouettes, no soft gradients, no painterly rendering, visible paper grain and vignette. "
-    "Strictly limited palette: deep teal-green and near-black, with warm amber-yellow glow from gas lamps and "
-    "lit windows as the only light, softly reflected on the ground in the foreground. One-point perspective, "
-    "wide cinematic composition, foggy distance, Victorian London at night. "
-    "Deserted and uninhabited, nobody in sight, no people, no figures, no text, no letters"
+    "Detailed flat cel-shaded vector illustration, hard-edged blocks of solid colour, crisp clean edges. "
+    "Palette: black, dark petroleum teal, muted grey-green, deep golden ochre. Dim and moody: black frames and "
+    "shadows dominate, teal surfaces stay readable, ochre light is used sparingly as edge highlights. "
+    "A thin ochre rim light runs down one side of every column, statue and object. Angular ochre reflections "
+    "on a dark grey-teal floor. Graphic adventure game background, 1895 London, empty of people."
 )
 
 # Stile delle icone item/occupazione con z-image-turbo. Il modello NON ha prompt negativo
@@ -103,12 +98,10 @@ TYPE_CONFIG = {
         "csv": DATA_DIR / "locations.csv",
         "output_dir": ARTIFACTS_DIR / "locations",
         "backend": "ollama",
-        # Le immagini esistenti sono 1536x1024 (3:2). Si genera a 1152x768 (multipli di 16,
+        # Le immagini sono 1536x1024 (3:2). Si genera a 1152x768 (multipli di 16,
         # stesso rapporto) e si porta a 1536x1024 in uscita.
         "size": (1152, 768),
         "output_size": (1536, 1024),
-        # Le 13 immagini già presenti sono il riferimento di stile: mai sovrascritte, nemmeno con --overwrite.
-        "protect_existing": True,
         "prompts_file": Path(__file__).resolve().parent / "location_prompts.json",
         # Il modello a volte incornicia la scena con un bordo sottile (chiaro o più scuro): si ritaglia
         # sempre il 5% per lato prima di riportare a 1536x1024.
@@ -268,8 +261,8 @@ def run_row(row, config, width, height, args):
         return "no-prompt"
 
     out_path = config["output_dir"] / filename
-    # Le immagini esistenti non si rigenerano (a meno di --overwrite); le location mai.
-    overwrite = getattr(args, "overwrite", False) and not config.get("protect_existing")
+    # Le immagini esistenti non si rigenerano, a meno di --overwrite.
+    overwrite = args.overwrite
     if out_path.exists() and not overwrite:
         return "skip"
 
@@ -299,7 +292,7 @@ def generate_type(artifact_type, args):
     # Le immagini esistenti non si sovrascrivono mai (vedi save_as_webp): si scartano subito,
     # PRIMA di --only/--test/--limit, altrimenti si spende GPU per un file che poi non si salva
     # e `--test` pesca proprio la prima riga, già presente.
-    present = [] if (args.overwrite and not config.get("protect_existing")) else [r for r in rows if (r.get("filename") or "").strip()
+    present = [] if args.overwrite else [r for r in rows if (r.get("filename") or "").strip()
                and (config["output_dir"] / (r.get("filename") or "").strip()).exists()]
     if present:
         rows = [r for r in rows if r not in present]
@@ -363,7 +356,7 @@ def main():
     ap.add_argument("--skip-existing", action="store_true",
                      help="(compatibilità) ora è sempre attivo: i file esistenti non vengono mai rigenerati né sovrascritti")
     ap.add_argument("--overwrite", action="store_true",
-                     help="Rigenera anche i file già presenti (items/occupations; mai le location). Da usare con --only o --limit")
+                     help="Rigenera anche i file già presenti. Da usare con --only o --limit")
     ap.add_argument("--dry-run", action="store_true",
                      help="Elenca cosa verrebbe generato, senza avviare il modello")
     ap.add_argument("--steps", type=int, default=None, help="Step di inferenza (default: 9, quelli di z-image-turbo)")
