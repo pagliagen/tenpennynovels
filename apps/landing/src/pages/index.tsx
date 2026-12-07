@@ -260,7 +260,7 @@ export default function LoginPage() {
           <MaskedInput
             id="username"
             maskType="text"
-            placeholder="Nickname"
+            placeholder="Nickname o Email"
             value={usernameValue}
             error={errors.username?.message}
             register={register('username')}
@@ -306,13 +306,22 @@ export default function LoginPage() {
                 </Button>
               )}
               {errorCode === 'USER_NOT_FOUND' && (
-                <Button
-                  type="button"
-                  variant="ghost"
-                  onClick={() => router.push('/register')}
-                >
-                  Non hai un account? Registrati qui
-                </Button>
+                <>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={() => router.push('/forgot-password')}
+                  >
+                    Non ricordi il tuo utente? Recuperalo con la tua email
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={() => router.push('/register')}
+                  >
+                    Non hai un account? Registrati qui
+                  </Button>
+                </>
               )}
             </div>
           )}

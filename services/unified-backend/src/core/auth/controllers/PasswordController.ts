@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import { identifierFilter } from '../utils/identifier';
 import { User } from '../models/User';
 import { CryptoUtils } from '../utils/crypto';
 import { ApiResponse } from '../types/auth';
@@ -18,12 +19,7 @@ export class PasswordController {
       const { identifier } = req.body;
 
       // Try to find user by email first, then by username
-      const user = await User.findOne({
-        $or: [
-          { email: identifier.toLowerCase() },
-          { username: identifier.toLowerCase() }
-        ]
-      });
+      const user = await User.findOne(identifierFilter(identifier));
 
       if (!user) {
         // Return generic error without revealing if user exists
@@ -36,7 +32,7 @@ export class PasswordController {
       }
 
       // Determine if identifier was email or username
-      const isEmail = identifier.toLowerCase() === user.email.toLowerCase();
+      const isEmail = identifier.includes('@');
       const message = isEmail 
         ? 'Ti abbiamo inviato una email all\'indirizzo che hai indicato per fare il recupero della password.'
         : 'Abbiamo inviato una mail all\'indirizzo associato all\'utente indicato.';
@@ -61,6 +57,7 @@ export class PasswordController {
         await EmailService.sendPasswordResetEmail(
           user.email,
           user.displayName || user.username,
+          user.username,
           resetToken
         );
 
@@ -231,6 +228,11 @@ export class PasswordController {
       user.passwordResetToken = undefined;
       user.passwordResetExpires = undefined;
       user.passwordChangedAt = new Date();
+      // Chi ha aperto il link controlla la casella: senza questo un account mai
+      // verificato resterebbe bloccato al login anche dopo il reset.
+      user.isEmailVerified = true;
+      user.emailVerificationToken = undefined;
+      user.emailVerificationExpires = undefined;
       await user.save();
 
       logAuth('password_reset_completed', user.id, {

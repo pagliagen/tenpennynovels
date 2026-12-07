@@ -111,6 +111,8 @@ Per un check di ruolo preferire **`hasGamePermission()`**: risolve già stato, o
 
 **Permessi derivati dallo stato, non denormalizzati.** `game:character:wizard` viene calcolato in `getCharacterGamePermissions()` da `playerStatus === 'draft'`. Non fidarsi dell'array `characterPermissions` come sorgente: l'hook `pre('save')` di `Character.ts` lo popola solo su `isModified('playerStatus')`, quindi ogni `updateOne`/`findByIdAndUpdate`, fix manuale sul DB o `Object.assign` che rimpiazza l'array in blocco (`CharacterApprovalController`, `allowedFields`) lasciava un draft senza il permesso e col wizard irraggiungibile (incidenti 2026-08-14 e 2026-08-19). Un `-game:character:wizard` esplicito continua a vincere.
 
+**Cercare un utente per «nome o email» = `identifierFilter()`** (`core/auth/utils/identifier.ts`), mai `email: x.toLowerCase()`: la registrazione salva l'email normalizzata (per Gmail senza punti). Fino al 2026-12-07 chi scriveva `nome.cognome@gmail.com` non risultava né al login né al recupero password. Il reset password segna anche l'email come verificata, e l'email di reset riporta lo username (unico modo per recuperarlo).
+
 Il cookie `character_context` è **deprecato**: usare `X-Session-Id`. Flusso completo: `docs/tecnica/backend/authentication.md`.
 
 **WebSocket**: Socket.IO con adapter Redis (scaling orizzontale). All'handshake verifica JWT dai cookie + `sessionId` dalla query, poi join della room `character:<id>`. Broadcast per room.

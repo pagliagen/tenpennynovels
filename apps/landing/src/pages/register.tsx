@@ -25,6 +25,7 @@ import type { z } from 'zod';
 
 import { FormPageLayout } from '@/components/layouts/FormPageLayout';
 import { MaskedInput } from '@/components/forms/MaskedInput';
+import { Button } from '@/components/Button';
 import { FormActions } from '@/components/forms/FormActions';
 import { useFormState } from '@/hooks/useFormState';
 import { useDebounce } from '@/hooks/useDebounce';
@@ -246,6 +247,12 @@ export default function RegisterPage() {
             </div>
           </div>
         </div>
+
+        {errors.email?.message === 'Email già registrata' && (
+          <Button type="button" variant="ghost" onClick={() => router.push('/forgot-password')}>
+            Hai già un account? Recupera l&apos;accesso
+          </Button>
+        )}
 
         <FormActions
           submitText="Registrati"

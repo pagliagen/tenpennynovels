@@ -132,8 +132,15 @@ export const PasswordSchema = z
  * };
  * ```
  */
+export const LoginIdentifierSchema = z
+  .string()
+  .trim()
+  .refine(value => (value.includes('@') ? EmailSchema : UsernameSchema).safeParse(value).success, {
+    message: 'Inserisci il tuo nickname o la tua email',
+  });
+
 export const LoginSchema = z.object({
-  username: UsernameSchema,
+  username: LoginIdentifierSchema,
   password: z.string().min(1, { message: 'Password è obbligatoria' }),
   rememberMe: z.boolean().optional(),
 });
@@ -269,7 +276,7 @@ export const ForgotPasswordSchema = z.object({
   identifier: z
     .string()
     .min(3, { message: 'Username o email deve essere di almeno 3 caratteri' })
-    .max(50, { message: 'Username o email troppo lungo' }),
+    .max(100, { message: 'Username o email troppo lungo' }),
 });
 
 /**

@@ -269,21 +269,21 @@ export class ValidationMiddleware {
    */
   static validateIdentifier = [
     body('identifier')
+      .trim()
       .notEmpty()
       .withMessage('Username or email is required')
-      .isLength({ min: 3, max: 50 })
-      .withMessage('Identifier must be between 3 and 50 characters')
+      .isLength({ min: 3, max: 100 })
+      .withMessage('Identifier must be between 3 and 100 characters')
       .custom((value) => {
         // Check if it's either a valid email OR a valid username
         const isEmail = /^[^\s@]+@[^\s.@]+\.[^\s@]+$/.test(value); // dominio senza "." (S8786)
-        const isUsername = /^[a-zA-Z0-9_]+$/.test(value);
+        const isUsername = /^[a-zA-Z0-9_-]+$/.test(value);
         
         if (!isEmail && !isUsername) {
-          throw new Error('Must be a valid email address or username (letters, numbers, underscores only)');
+          throw new Error('Must be a valid email address or username (letters, numbers, underscores, hyphens)');
         }
         return true;
-      })
-      .trim(),
+      }),
     ValidationMiddleware.handleValidationErrors
   ];
 

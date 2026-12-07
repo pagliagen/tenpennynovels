@@ -99,8 +99,8 @@ export default function ForgotPasswordPage() {
 
   return (
     <FormPageLayout
-      title="Ten Penny Novels | Recupera Password"
-      description="Recupera la password del tuo account Ten Penny Novels."
+      title="Ten Penny Novels | Recupera Accesso"
+      description="Recupera nome utente o password del tuo account Ten Penny Novels."
       canonical="https://tenpennynovels.com/forgot-password/"
       noindex
       globalError={globalError}
@@ -110,6 +110,7 @@ export default function ForgotPasswordPage() {
     >
       <form onSubmit={handleSubmit(onSubmit, onInvalid)} className="forgot-password-form">
         <div className="forgot-password-fields">
+          <p>Non ricordi il nome utente? Inserisci la tua email: te lo scriviamo insieme al link per la password.</p>
           <MaskedInput
             id="identifier"
             maskType="text"
@@ -123,7 +124,7 @@ export default function ForgotPasswordPage() {
         </div>
 
         <FormActions
-          submitText="Invia Email di Reset"
+          submitText="Invia Email di Recupero"
           submitLoading={loading}
           secondaryText="Torna al Login"
           onSecondaryClick={() => router.push('/')}
