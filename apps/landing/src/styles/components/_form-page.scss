@@ -94,6 +94,14 @@
       .button {
         padding: unset;
       }
+
+      .login-actions__error-actions {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+        text-align: left;
+      }
     }
   }
 }

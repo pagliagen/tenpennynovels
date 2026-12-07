@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import { emailCandidates, identifierFilter } from '../utils/identifier';
 import { User } from '../models/User';
 import { Character } from '@core/character/models/Character';
 import { db } from '@database/models';
@@ -38,7 +39,7 @@ export class RegistrationController {
       }
 
       // Check if email already exists
-      const existingEmail = await User.findOne({ email: email.toLowerCase() });
+      const existingEmail = await User.findOne({ email: { $in: emailCandidates(email) } });
       if (existingEmail) {
         res.status(400).json(errorResponse( 
           'Indirizzo email già registrato',
@@ -200,7 +201,7 @@ export class RegistrationController {
       }
 
       if (email) {
-        const existingEmail = await User.findOne({ email: email.toLowerCase() });
+        const existingEmail = await User.findOne({ email: { $in: emailCandidates(email) } });
         availability.email = {
           available: !existingEmail
         };
@@ -279,7 +280,7 @@ export class RegistrationController {
         return;
       }
 
-      const existingEmail = await User.findOne({ email: email.toLowerCase() });
+      const existingEmail = await User.findOne({ email: { $in: emailCandidates(email) } });
 
       res.status(200).json(successResponse(
         {
@@ -375,12 +376,7 @@ export class RegistrationController {
       const { username } = req.body;
 
       // Find user by username or email (like login does)
-      const user = await User.findOne({
-        $or: [
-          { username: username.toLowerCase() },
-          { email: username.toLowerCase() }
-        ]
-      });
+      const user = await User.findOne(identifierFilter(username));
 
       if (!user) {
         // Don't reveal if email exists or not for security

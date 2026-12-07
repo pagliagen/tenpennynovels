@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import { identifierFilter } from '../utils/identifier';
 import { User } from '../models/User';
 import { Character } from '@core/character/models/Character';
 import { Location } from '@core/location/models/Location';
@@ -86,18 +87,13 @@ export class AuthController {
       const { username, password, rememberMe, deviceInfo: clientDeviceInfo } = req.body;
 
       // Find user by username or email
-      const user = await User.findOne({
-        $or: [
-          { username: username.toLowerCase() },
-          { email: username.toLowerCase() }
-        ]
-      });
+      const user = await User.findOne(identifierFilter(username));
 
       if (!user) {
         await RateLimitMiddleware.recordFailedLogin(username);
         
         res.status(400).json(errorResponse( 
-          'Utente non trovato. Se vuoi registrarti clicca qui.',
+          'Utente non trovato.',
           'USER_NOT_FOUND',
           {
             canRegister: true,

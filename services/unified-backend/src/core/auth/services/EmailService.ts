@@ -134,7 +134,7 @@ export class EmailService {
   /**
    * Send password reset email
    */
-  static async sendPasswordResetEmail(email: string, displayName: string, token: string): Promise<void> {
+  static async sendPasswordResetEmail(email: string, displayName: string, username: string, token: string): Promise<void> {
     try {
       const resetUrl = `${appConfig.urls.landing}/reset-password/${token}`;
 
@@ -152,18 +152,19 @@ export class EmailService {
 
         // Replace placeholders
         subject = template.subject;
-        html = this.replacePlaceholders(template.html, { displayName, resetUrl });
-        text = this.replacePlaceholders(template.text, { displayName, resetUrl });
+        html = this.replacePlaceholders(template.html, { displayName, username, resetUrl });
+        text = this.replacePlaceholders(template.text, { displayName, username, resetUrl });
       } else {
         // Fallback template when ConfigurationService is not available
         subject = 'Reset Password - Ten Penny Novels';
-        text = `Caro ${displayName},\n\nHai richiesto il reset della tua password.\n\nClicca sul seguente link per reimpostare la password:\n${resetUrl}\n\nQuesto link scadrà tra 1 ora.\n\nSe non hai richiesto questo reset, ignora questa email.\n\nCordiali saluti,\nIl Team di Ten Penny Novels`;
+        text = `Caro ${displayName},\n\nHai richiesto il reset della tua password.\n\nIl tuo nome utente è: ${username}\n\nClicca sul seguente link per reimpostare la password:\n${resetUrl}\n\nQuesto link scadrà tra 2 ore.\n\nSe non hai richiesto questo reset, ignora questa email.\n\nCordiali saluti,\nIl Team di Ten Penny Novels`;
         html = this.buildEmailHtml({
           title: 'Reset Password',
           bodyHtml: `
                 <p style="margin: 0 0 16px; color: #d4c4b0;">Caro <strong style="color: #f5f5dc;">${displayName}</strong>,</p>
+                <p style="margin: 0 0 16px;">Il tuo nome utente &egrave;: <strong style="color: #f5f5dc;">${username}</strong></p>
                 <p style="margin: 0 0 8px;">Hai richiesto il reset della tua password. Clicca sul pulsante qui sotto per reimpostarla:</p>
-                <p style="margin: 16px 0 0; font-size: 13px; color: #FFA748;"><strong>Questo link scadr&agrave; tra 1 ora.</strong></p>`,
+                <p style="margin: 16px 0 0; font-size: 13px; color: #FFA748;"><strong>Questo link scadr&agrave; tra 2 ore.</strong></p>`,
           cta: { text: 'Reimposta Password', url: resetUrl },
           alternativeUrl: resetUrl,
           footerExtra: 'Se non hai richiesto questo reset, ignora questa email.',
