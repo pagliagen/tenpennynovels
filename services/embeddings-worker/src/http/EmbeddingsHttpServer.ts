@@ -353,7 +353,7 @@ export class EmbeddingsHttpServer {
         ])
       });
 
-      const tiers = responses.map((response: any) => {
+      const tiers = responses.map((response: any, tier: number) => {
         if (response.error) {
           logger.error(`Keyword search error: ${response.error.reason}`);
           return [];
@@ -370,7 +370,9 @@ export class EmbeddingsHttpServer {
             slug: hit._source.slug ?? '',
             heading: hit._source.heading ?? '',
             type: hit._source.documentType ?? '',
-            parentSlug: hit._source.parentSlug
+            parentSlug: hit._source.parentSlug,
+            // La prima fascia è quella delle parole in titolo o intestazione
+            headingHit: tier === 0
           };
         }).filter(<T,>(item: T | null): item is T => item !== null);
       });
@@ -717,6 +719,7 @@ export class EmbeddingsHttpServer {
         // Additivi: assenti se il chunk è arrivato solo dalla ricerca keyword.
         vectorScore: item.vectorScore,
         keywordHit: item.keywordHit,
+        headingHit: item.data.headingHit === true,
         type: item.data.type,
         parentSlug: item.data.parentSlug
       }));
