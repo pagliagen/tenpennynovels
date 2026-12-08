@@ -59,13 +59,8 @@ basso è un `clip-path` negli SCSS, non sta nell'immagine; soggetti in `occupati
 `LOCATION_STYLE` per le location. Modificalo in `generate_artifacts.py` per cambiare lo stile globale. z-image-turbo non
 ha prompt negativo (senza CFG): i divieti stanno nel prompt positivo.
 
-**Importante — tieni i prompt CORTI**: `prompt` deve essere una lista di 3-6
-descrittori concreti separati da virgola (es. `"brass compass, magnetic
-needle, wooden case"` oppure `"gothic cathedral, tall spires, stone facade"`),
-NON una frase discorsiva. Verificato empiricamente: prompt lunghi e narrativi
-("A brass compass featuring intricate engravings, designed for...") diluiscono
-l'attenzione del modello sul soggetto e producono composizioni sbagliate/
-confuse.
+**Items e occupazioni: tieni i prompt CORTI** (3-6 descrittori concreti separati da virgola). Le frasi
+narrative diluiscono il soggetto. Le location fanno eccezione, vedi sotto.
 
 ## Output
 
@@ -77,24 +72,18 @@ locations 1536×1024) avvengono in `generate_artifacts.py` prima del salvataggio
 inventa testo anche se il prompt dice «no text». Se una icona esce con parole sbagliate,
 rigenerala con `--only ... --overwrite` o semplifica il `prompt` nel CSV (niente nomi di luoghi).
 
-## Locations: stile di riferimento
+## Locations
 
-`--type locations` legge `scripts/seeders/data/locations.csv` e genera **solo** le location il cui
-file non esiste ancora in `apps/game/public/artifacts/locations/`. I file esistenti (le 13 immagini
-di riferimento dello stile) **non vengono mai sovrascritti**, nemmeno con `--overwrite`. Il soggetto
-si prende da `location_prompts.json` (chiave = `filename`, frasi concrete di 25-35 parole), con
-fallback sul `prompt` del CSV, che è troppo corto per reggere lo stile.
+Soggetto in `location_prompts.json` (chiave = `filename`), poi `LOCATION_STYLE`: vettoriale piatto, nero,
+teal petrolio, luce ocra. Il soggetto va scritto per primo e deve dire **inquadratura e fonti di luce**
+(dove sono e cosa illuminano): è ciò che decide se la scena esce troppo buia o troppo accesa.
+Esempio approvato: `british-museum.webp`. Gli altri soggetti sono ancora scritti per lo stile precedente.
+
+I file esistenti si saltano. Per rifarli senza toccare il repo usa `--out-dir`; `--overwrite` sovrascrive.
 
 ```bash
-bash run_pipeline.sh --type locations --only "borough-market.webp" --out-dir /tmp/prova   # prova fuori dal repo
-bash run_pipeline.sh --type locations --limit 5                                           # le prime 5 mancanti
+bash run_pipeline.sh --type locations --only "british-museum.webp" --out-dir /tmp/prova
 ```
-
-Stile estratto dalle 13 immagini esistenti — `LOCATION_STYLE`: illustrazione 2D a serigrafia/noir,
-forme piatte e silhouette scure, palette teal-verde scurissimo + nero, **unica** luce calda ambra
-(lampioni a gas, finestre accese) riflessa sul selciato, grana, prospettiva centrale, scena deserta,
-mai persone né testo. Una location nuova = riga nel CSV + un soggetto in `location_prompts.json`.
-Se una scena esce con figure o scritte, rigenerala: cancella il file e rilancia con `--only`.
 
 Il modello a volte «incornicia» la scena con un bordo sottile, chiaro o scuro, e nominare bordi o angoli
 nel prompt peggiora le cose: per questo non se ne parla nel prompt e il codice ritaglia i margini chiari
