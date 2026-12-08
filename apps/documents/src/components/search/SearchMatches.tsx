@@ -9,7 +9,7 @@ import { hitKey } from '@/lib/search/hits';
 import styles from '@/styles/components/SearchMatches.module.scss';
 
 export function SearchMatches(): JSX.Element {
-  const { groups, activeHit, openHit, exitReading, focusField, query, open, aiAnswer, aiLoading } = useSearchContext();
+  const { groups, activeHit, openHit, exitReading, open, aiAnswer, aiLoading } = useSearchContext();
   const activeKey = activeHit ? hitKey(activeHit) : null;
 
   return (
@@ -22,7 +22,7 @@ export function SearchMatches(): JSX.Element {
         <button type="button" className={styles.librarian} onClick={open}>
           ← Risposta del Bibliotecario
         </button>
-      )} 
+      )}
 
       {groups.map((group) => (
         <div key={group[0]!.document._id}>
