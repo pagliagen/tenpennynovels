@@ -362,6 +362,15 @@ export function GameLayout({ children }: GameLayoutProps): JSX.Element {
     });
   };
 
+  /**
+   * Open Change Password window
+   */
+  const handleChangePasswordClick = () => {
+    openWindow('utility', {
+      utilityName: 'change-password',
+    });
+  };
+
   const handleForumClick = useCallback(() => {
     const { openForum } = useForumStore.getState();
     openForum();
@@ -557,6 +566,7 @@ export function GameLayout({ children }: GameLayoutProps): JSX.Element {
             onMarketClick={handleMarketClick}
             onCharacterDirectoryClick={handleCharacterDirectoryClick}
             onCharacterFaceClaimClick={handleCharacterFaceClaimClick}
+            onChangePasswordClick={handleChangePasswordClick}
             onLogoutClick={handleLogout}
             unreadOnGameMailCount={unreadMailCount}
             unreadForumCount={forumUnreadSummary?.count ?? 0}
