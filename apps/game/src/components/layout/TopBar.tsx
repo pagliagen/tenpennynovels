@@ -32,6 +32,8 @@ import styles from '@/styles/components/TopBar.module.scss';
 import { logger } from '@/lib/logger';
 import { useRouter } from 'next/router';
 
+import { BankIcon, DocumentIcon, KeyIcon, MaskIcon, RegistryIcon, ShopIcon } from './utilityIcons';
+
 /**
  * Top Bar Props
  *
@@ -77,6 +79,9 @@ interface TopBarProps {
 
   /** Character face claim button click handler */
   onCharacterFaceClaimClick?: () => void;
+
+  /** Change password button click handler */
+  onChangePasswordClick?: () => void;
 
   /** Unread OnGame mail count */
   unreadOnGameMailCount?: number;
@@ -157,6 +162,7 @@ export function TopBar({
   onMarketClick,
   onCharacterDirectoryClick,
   onCharacterFaceClaimClick,
+  onChangePasswordClick,
   unreadOnGameMailCount = 0,
   unreadForumCount = 0,
   unreadTicketsCount = 0,
@@ -261,7 +267,14 @@ export function TopBar({
 
     if (isFeatureHubOpen) {
       document.addEventListener('mousedown', handleClickOutsideFeatureHub);
-      return () => document.removeEventListener('mousedown', handleClickOutsideFeatureHub);
+      const handleEscape = (event: KeyboardEvent) => {
+        if (event.key === 'Escape') setIsFeatureHubOpen(false);
+      };
+      document.addEventListener('keydown', handleEscape);
+      return () => {
+        document.removeEventListener('mousedown', handleClickOutsideFeatureHub);
+        document.removeEventListener('keydown', handleEscape);
+      };
     }
   }, [isFeatureHubOpen]);
 
@@ -455,97 +468,121 @@ export function TopBar({
           {/* Right Icons - 3 elements */}
           <div className={styles.iconsContainerRight}>
             {/* Utility - Feature hub popup */}
-            <div className={styles.featureHubAnchor}
-              ref={featureHubRef}
-              onClick={handleToggleFeatureHub}
-              title="Apri menu utilità"
-              aria-label="Apri menu utilità"
-              aria-expanded={isFeatureHubOpen}
-              aria-haspopup="true"
-            >
-              <img
-                src="/images/topbar/button-utility.png"
-                alt="Utilità"
-                className={styles.iconImage}
-              />
+            <div className={styles.featureHubAnchor} ref={featureHubRef}>
+              <button
+                type="button"
+                className={styles.iconButton}
+                onClick={handleToggleFeatureHub}
+                title="Apri menu utilità"
+                aria-label="Apri menu utilità"
+                aria-expanded={isFeatureHubOpen}
+                aria-haspopup="dialog"
+              >
+                <img
+                  src="/images/topbar/button-utility.png"
+                  alt=""
+                  className={styles.iconImage}
+                />
+              </button>
 
               {isFeatureHubOpen && (
-                <div className={styles.featureHubDropdown} role="menu">
-                  <div className={styles.featureHubTitle}>Utilità</div>
-
-                  {/* Utility OnGame: features tied to the character/game world. */}
-                  <div className={styles.featureHubSectionTitle}>Utility OnGame</div>
-
-                  {onMarketClick && (
-                    canAccessMarket ? (
-                      <button
-                        type="button"
-                        onClick={() => handleFeatureHubItemClick(onMarketClick)}
-                        className={styles.featureHubItem}
-                        role="menuitem"
-                      >
-                        🏪 Mercato
-                      </button>
-                    ) : (
-                      <div
-                        className={`${styles.featureHubItem} ${styles.featureHubItemDisabled}`}
-                        role="menuitem"
-                        aria-disabled="true"
-                        title="Devi prima approvare il personaggio"
-                      >
-                        <span>🏪 Mercato</span>
-                        <span className={styles.featureHubComingSoon}>Richiede personaggio approvato</span>
-                      </div>
-                    )
-                  )}
-
-                  {/* Coming soon: not implemented yet, shown disabled rather than hidden. */}
-                  <div className={`${styles.featureHubItem} ${styles.featureHubItemDisabled}`} role="menuitem" aria-disabled="true">
-                    <span>🏦 Banca</span>
-                    <span className={styles.featureHubComingSoon}>Presto disponibile</span>
+                <div className={styles.featureHubDropdown} role="dialog" aria-label="Utilità">
+                  <div className={styles.featureHubHeader}>
+                    <span className={styles.featureHubTitle}>Utilità</span>
+                    <button
+                      type="button"
+                      className={styles.featureHubClose}
+                      onClick={() => setIsFeatureHubOpen(false)}
+                      aria-label="Chiudi"
+                    >
+                      ×
+                    </button>
                   </div>
 
-                  <div className={styles.featureHubDivider} />
+                  <div className={styles.featureHubColumns}>
+                    {/* Utility OnGame: features tied to the character/game world. */}
+                    <div className={styles.featureHubColumn}>
+                      <div className={styles.featureHubSectionTitle}>Utility On</div>
 
-                  {/* Utility OffGame: player-level features, not tied to a single character. */}
-                  <div className={styles.featureHubSectionTitle}>Utility OffGame</div>
+                      {onMarketClick && (
+                        <button
+                          type="button"
+                          onClick={() => handleFeatureHubItemClick(onMarketClick)}
+                          className={styles.featureHubItem}
+                          disabled={!canAccessMarket}
+                          title={canAccessMarket ? undefined : 'Devi prima approvare il personaggio'}
+                        >
+                          <ShopIcon />
+                          <span>
+                            Mercato
+                            {!canAccessMarket && <small>Richiede personaggio approvato</small>}
+                          </span>
+                        </button>
+                      )}
 
-                  {onCharacterDirectoryClick && (
-                    <button
-                      type="button"
-                      onClick={() => handleFeatureHubItemClick(onCharacterDirectoryClick)}
-                      className={styles.featureHubItem}
-                      role="menuitem"
-                    >
-                      👥 Anagrafica
-                    </button>
-                  )}
+                      {/* Coming soon: not implemented yet, shown disabled rather than hidden. */}
+                      <button type="button" className={styles.featureHubItem} disabled>
+                        <BankIcon />
+                        <span>
+                          Banca
+                          <small>Presto disponibile</small>
+                        </span>
+                      </button>
+                    </div>
 
-                  {onCharacterFaceClaimClick && (
-                    <button
-                      type="button"
-                      onClick={() => handleFeatureHubItemClick(onCharacterFaceClaimClick)}
-                      className={styles.featureHubItem}
-                      role="menuitem"
-                    >
-                      🎭 il mio prestavolto
-                    </button>
-                  )}
+                    {/* Utility OffGame: player-level features, not tied to a single character. */}
+                    <div className={styles.featureHubColumn}>
+                      <div className={styles.featureHubSectionTitle}>Utility Off</div>
 
-                  {/* Shell mobile: Documenti non ha un'icona propria, vive qui */}
-                  {isMobileShell && (
-                    <a
-                      id="tpn_documenti_hub"
-                      href={documentsUrl}
-                      target="tpn_documenti"
-                      rel="noopener noreferrer"
-                      className={styles.featureHubItem}
-                      role="menuitem"
-                      onClick={() => setIsFeatureHubOpen(false)}
-                    >
-                      📄 Documenti
-                    </a>
-                  )}
+                      {onCharacterDirectoryClick && (
+                        <button
+                          type="button"
+                          onClick={() => handleFeatureHubItemClick(onCharacterDirectoryClick)}
+                          className={styles.featureHubItem}
+                        >
+                          <RegistryIcon />
+                          <span>Anagrafica</span>
+                        </button>
+                      )}
+
+                      {onCharacterFaceClaimClick && (
+                        <button
+                          type="button"
+                          onClick={() => handleFeatureHubItemClick(onCharacterFaceClaimClick)}
+                          className={styles.featureHubItem}
+                        >
+                          <MaskIcon />
+                          <span>Il mio prestavolto</span>
+                        </button>
+                      )}
+
+                      {onChangePasswordClick && (
+                        <button
+                          type="button"
+                          onClick={() => handleFeatureHubItemClick(onChangePasswordClick)}
+                          className={styles.featureHubItem}
+                        >
+                          <KeyIcon />
+                          <span>Cambio password</span>
+                        </button>
+                      )}
+
+                      {/* Shell mobile: Documenti non ha un'icona propria, vive qui */}
+                      {isMobileShell && (
+                        <a
+                          id="tpn_documenti_hub"
+                          href={documentsUrl}
+                          target="tpn_documenti"
+                          rel="noopener noreferrer"
+                          className={styles.featureHubItem}
+                          onClick={() => setIsFeatureHubOpen(false)}
+                        >
+                          <DocumentIcon />
+                          <span>Documenti</span>
+                        </a>
+                      )}
+                    </div>
+                  </div>
                 </div>
               )}
             </div>

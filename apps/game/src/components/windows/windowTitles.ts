@@ -8,7 +8,8 @@ const TITLES: Record<string, string> = {
   'character-faceclaim': 'Prestavolto',
   presenti: 'Presenti',
   market: 'Mercato',
-  tickets: 'Ticket'
+  tickets: 'Ticket',
+  'change-password': 'Password'
 };
 
 /** Che popup è: il nome dell'utility, altrimenti il tipo di finestra */

@@ -16,6 +16,7 @@ import { useAuthStore } from '@/store/authStore';
 import styles from '@/styles/components/windows/UtilityContent.module.scss';
 import { WindowData } from '@/types/window-manager';
 
+import { ChangePasswordContent } from './ChangePasswordContent';
 import { CharacterDirectoryContent } from './CharacterDirectoryContent';
 import { CharacterFaceClaimContent } from './CharacterFaceClaimContent';
 import { MarketContent } from './MarketContent';
@@ -59,6 +60,9 @@ export function UtilityContent({ utilityName, data }: UtilityContentProps): JSX.
 
     case 'tickets':
       return isStaff ? <StaffTicketPanel /> : <TicketPanelContent />;
+
+    case 'change-password':
+      return <ChangePasswordContent />;
 
     case 'market':
       return <MarketContent />;
