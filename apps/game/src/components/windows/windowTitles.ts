@@ -9,7 +9,7 @@ const TITLES: Record<string, string> = {
   presenti: 'Presenti',
   market: 'Mercato',
   tickets: 'Ticket',
-  'change-password': 'Password'
+  'change-password': 'Cambia Password'
 };
 
 /** Che popup è: il nome dell'utility, altrimenti il tipo di finestra */
