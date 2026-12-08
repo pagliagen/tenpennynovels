@@ -1,46 +1,46 @@
 @use '../../variables' as *;
 
 /**
- * Minimized Windows Bar Styles
- *
- * Victorian aesthetic: gold (#ff9500), dark backgrounds
- *
- * @module styles/components/windows/MinimizedWindowsBar
- * @since 2.0.0
+ * Barra dei popup ridotti: fascia scura, un riquadro per finestra
+ * con «titolo □» (riapre) e «×» (chiude).
  */
+
+$bar-bg: #0a0a08;
+$box-bg: #14150f;
+$line: rgba($presenti-gold, 0.6);
+$text: #dcb877;
 
 .minimizedBar {
   position: fixed;
   bottom: 0;
   left: 320px; /* After sidebar */
   right: 0;
-  height: 60px;
-  background: linear-gradient(135deg, rgba(139, 69, 19, 0.95), rgba(184, 134, 11, 0.95));
-  border-top: 2px solid rgba(255, 149, 0, 0.8);
+  height: 40px;
+  background: $bar-bg;
+  border-top: 1px solid $line;
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 0 16px;
+  gap: 10px;
+  padding: 0 10px;
   overflow-x: auto;
   overflow-y: hidden;
   z-index: 900; /* Below windows (1000+) but above content */
-  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.5);
 
   /* Custom scrollbar */
   &::-webkit-scrollbar {
-    height: 8px;
+    height: 4px;
   }
 
   &::-webkit-scrollbar-track {
-    background: rgba(20, 20, 20, 0.5);
+    background: $box-bg;
   }
 
   &::-webkit-scrollbar-thumb {
-    background: rgba(255, 149, 0, 0.6);
+    background: $line;
     border-radius: 4px;
 
     &:hover {
-      background: rgba(255, 149, 0, 0.8);
+      background: $presenti-gold;
     }
   }
 
@@ -51,100 +51,54 @@
 }
 
 .minimizedWindow {
+  flex-shrink: 0;
   display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 16px;
-  background: rgba(60, 40, 20, 0.8);
-  border: 1px solid rgba(255, 149, 0, 0.6);
-  border-radius: $radius-md;
-  min-width: 200px;
-  max-width: 300px;
-  transition: all 0.2s ease;
-  cursor: pointer;
-
-  &:hover {
-    background: rgba(80, 50, 30, 0.9);
-    border-color: rgba(255, 149, 0, 0.9);
-    box-shadow: 0 0 12px rgba(255, 149, 0, 0.4);
-    transform: translateY(-2px);
-  }
+  gap: 8px;
+  height: 34px;
+  box-sizing: border-box;
+  padding: 4px;
+  background: $bar-bg;
+  border: 1px solid $line;
+  border-radius: 4px;
 }
 
-.icon {
-  flex-shrink: 0;
-  width: 40px;
-  height: 40px;
+.restoreBtn,
+.closeBtn {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(20, 20, 20, 0.6);
-  border: 1px solid rgba(255, 149, 0, 0.4);
-  border-radius: 50%;
-  overflow: hidden;
+  background: $box-bg;
+  border: 1px solid $line;
+  border-radius: 0;
+  color: $text;
+  font-family: 'Georgia', 'Times New Roman', serif;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+
+  &:hover {
+    border-color: $presenti-gold;
+    background: rgba($presenti-gold, 0.12);
+  }
+
+  &:focus-visible {
+    outline: 2px solid $presenti-gold;
+  }
 }
 
-.avatar {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.emoji {
-  font-size: 24px;
+.restoreBtn {
+  gap: 18px;
+  max-width: 220px;
+  padding: 0 14px;
 }
 
 .title {
-  flex: 1;
-  font-family: 'Georgia', 'Times New Roman', serif;
-  font-size: 15px;
-  color: #ffe4b5;
-  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.7);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.actions {
-  display: flex;
-  gap: 6px;
-  flex-shrink: 0;
-}
-
-.restoreBtn,
 .closeBtn {
-  width: 28px;
-  height: 28px;
-  border: 1px solid rgba(255, 149, 0, 0.6);
-  border-radius: 4px;
-  background: rgba(40, 30, 20, 0.9);
-  color: #ffd700;
-  font-size: 16px;
-  font-weight: bold;
-  line-height: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: all 0.2s ease;
+  width: 34px;
   padding: 0;
-
-  &:hover {
-    background: rgba(60, 40, 30, 1);
-    border-color: rgba(255, 149, 0, 0.9);
-    box-shadow: 0 0 8px rgba(255, 149, 0, 0.5);
-  }
-
-  span {
-    display: block;
-    line-height: 1;
-  }
-}
-
-.closeBtn {
-  &:hover {
-    background: rgba(139, 0, 0, 0.8);
-    border-color: rgba(220, 20, 60, 0.9);
-    box-shadow: 0 0 8px rgba(220, 20, 60, 0.5);
-  }
 }

@@ -12,45 +12,17 @@
 
 import { useWindowManagerStore } from '@/store/windowManagerStore';
 import styles from '@/styles/components/windows/MinimizedWindowsBar.module.scss';
-import { WindowState } from '@/types/window-manager';
+import type { WindowState } from '@/types/window-manager';
 
-/**
- * Get Window Title Helper
- *
- * @param {WindowState} window - Window state
- * @returns {string} Window title
- */
-function getWindowTitle(window: WindowState): string {
-  switch (window.type) {
-    case 'characterSheet':
-      return window.data.type === 'characterSheet'
-        ? window.data.characterName || 'Loading...'
-        : 'Character Sheet';
-    case 'messageOnGame':
-      return window.data.type === 'messageOnGame'
-        ? window.data.conversationTitle || 'Messaggio IN-GAME'
-        : 'Messaggio IN-GAME';
-    case 'messageOffGame':
-      return window.data.type === 'messageOffGame'
-        ? window.data.conversationTitle || 'Messaggio OFF-GAME'
-        : 'Messaggio OFF-GAME';
-    case 'utility':
-      if (window.data.type === 'utility') {
-        switch (window.data.utilityName) {
-          case 'character-directory':
-            return '📖 Anagrafica Personaggi';
-          case 'character-faceclaim':
-            return '🎭 Gestione Prestavolto';
-          case 'market':
-            return 'Mercato';
-          default:
-            return window.data.utilityName;
-        }
-      }
-      return 'Utility';
-    default:
-      return 'Window';
+import { popupTitle } from './windowTitles';
+
+/** Scheda e messaggi hanno un titolo proprio, gli altri quello della linguetta */
+function getWindowTitle({ data }: WindowState): string {
+  if (data.type === 'characterSheet') return data.characterName || 'Scheda';
+  if (data.type === 'messageOnGame' || data.type === 'messageOffGame') {
+    return data.conversationTitle || popupTitle(data);
   }
+  return popupTitle(data);
 }
 
 /**
@@ -80,55 +52,34 @@ export function MinimizedWindowsBar(): JSX.Element | null {
 
   return (
     <div className={styles.minimizedBar}>
-      {minimizedWindows.map((window) => (
-        <div key={window.id} className={styles.minimizedWindow}>
-          {/* Icon/Avatar varies by window type */}
-          <div className={styles.icon}>
-            {window.type === 'characterSheet' && window.data.type === 'characterSheet' && (
-              <img
-                src={window.data.avatar || '/images/sidebar/miniavatar_default.png'}
-                alt={window.data.characterName || 'Character'}
-                className={styles.avatar}
-              />
-            )}
+      {minimizedWindows.map((window) => {
+        const title = getWindowTitle(window);
 
-            {window.type === 'messageOnGame' && <span className={styles.emoji}>💬</span>}
-
-            {window.type === 'messageOffGame' && <span className={styles.emoji}>📧</span>}
-
-            {window.type === 'utility' && window.data.type === 'utility' && (
-              <span className={styles.emoji}>
-                {window.data.utilityName === 'character-directory' ? '👥' :
-                 window.data.utilityName === 'character-faceclaim' ? '🎭' : '🔧'}
-              </span>
-            )}
-          </div>
-
-          {/* Title */}
-          <span className={styles.title}>{getWindowTitle(window)}</span>
-
-          {/* Actions */}
-          <div className={styles.actions}>
+        return (
+          <div key={window.id} className={styles.minimizedWindow}>
             <button
+              type="button"
               className={styles.restoreBtn}
               onClick={() => restoreWindow(window.id)}
-              aria-label="Restore"
-              title="Restore"
+              aria-label={`Riapri ${title}`}
+              title={`Riapri ${title}`}
             >
-              <span>↑</span>
+              <span className={styles.title}>{title}</span>
+              <span aria-hidden="true">□</span>
             </button>
 
             <button
+              type="button"
               className={styles.closeBtn}
               onClick={() => closeWindow(window.id)}
-              aria-label="Close"
-              title="Close"
+              aria-label={`Chiudi ${title}`}
+              title="Chiudi"
             >
-              <span>×</span>
+              ×
             </button>
           </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }

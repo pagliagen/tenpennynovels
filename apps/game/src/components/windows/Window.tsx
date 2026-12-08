@@ -18,26 +18,11 @@ import type { ReactNode } from 'react';
 
 import { useWindowManagerStore } from '@/store/windowManagerStore';
 import styles from '@/styles/components/windows/Window.module.scss';
-import type { WindowData, WindowState } from '@/types/window-manager';
+import type { WindowState } from '@/types/window-manager';
 
 import { POPUP_MOBILE_BREAKPOINT } from './popupGeometry';
 import { useWindowShell } from './useWindowShell';
-
-/** Titoli brevi: nella linguetta ci stanno una dozzina di caratteri */
-const TITLES: Record<string, string> = {
-  messageOnGame: 'Messaggi IN',
-  messageOffGame: 'Messaggi OFF',
-  'character-directory': 'Anagrafe',
-  'character-faceclaim': 'Prestavolto',
-  presenti: 'Presenti',
-  market: 'Mercato',
-  tickets: 'Ticket'
-};
-
-/** Che popup è: il nome dell'utility, altrimenti il tipo di finestra */
-function popupKey(data: WindowData): string {
-  return data.type === 'utility' ? data.utilityName : data.type;
-}
+import { popupKey, popupTitle } from './windowTitles';
 
 interface WindowProps {
   windowState: WindowState;
@@ -49,7 +34,7 @@ export function Window({ windowState, children }: WindowProps): JSX.Element {
   const { id, position, size, zIndex } = windowState;
   const { isMobile, startDrag } = useWindowShell(windowState, POPUP_MOBILE_BREAKPOINT);
   const key = popupKey(windowState.data);
-  const title = TITLES[key] ?? key;
+  const title = popupTitle(windowState.data);
 
   return (
     <div
