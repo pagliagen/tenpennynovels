@@ -67,10 +67,15 @@ LOCATION_STYLE = (
 # Stile delle icone item/occupazione con z-image-turbo. Il modello NON ha prompt negativo
 # (turbo, senza CFG): i divieti vanno nel prompt positivo. Sfondo scuro e neutro, per stare
 # bene sullo scaffale del Mercato e nelle card; oggetto singolo e centrato, mai mani o persone.
-ICON_STYLE = ("single object centered, isolated on a plain dark charcoal background, Victorian 1895 "
-              "museum catalogue illustration, detailed, soft studio lighting, muted warm colors, "
-              "dark background filling the entire frame edge to edge, no border, no frame, "
-              "no text, no watermark, no people, no hands")
+ICON_STYLE = (
+    "Single object centered, isolated on a flat solid black background filling the entire frame edge to edge. "
+    "Detailed flat cel-shaded vector illustration, hard-edged blocks of solid colour, crisp clean edges. "
+    "Palette: black, dark petroleum teal, muted grey-green, deep golden ochre. Dim and moody: "
+    "deep shadows dominate, teal and grey-green surfaces stay readable, ochre light is used sparingly "
+    "as edge highlights. A thin ochre rim light runs down one side of the object. "
+    "1895 Victorian graphic adventure game inventory icon, no floor, no background scenery, "
+    "no border, no frame, no text, no watermark, no people, no hands."
+)
 
 # Occupazioni: riferimento = apps/game/public/images/occupations/default-image.png (24x35 px):
 # campo rosso mattone piatto (#963224) con un pittogramma crema (#cfd4bb) a linea unica. Nel gioco
