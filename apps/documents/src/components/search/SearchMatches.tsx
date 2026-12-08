@@ -22,10 +22,7 @@ export function SearchMatches(): JSX.Element {
         <button type="button" className={styles.librarian} onClick={open}>
           ← Risposta del Bibliotecario
         </button>
-      )}
-      <button type="button" className={styles.action} onClick={focusField}>
-        «{query}» ✎
-      </button>
+      )} 
 
       {groups.map((group) => (
         <div key={group[0]!.document._id}>
