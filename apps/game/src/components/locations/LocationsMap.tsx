@@ -97,14 +97,14 @@ export function LocationsMap({
         <div className={styles.mapImageWrapper}>
           <img
             src="/locations/london.png"
-            alt="Mappa di Londra 1889"
+            alt="Mappa di Londra 1895"
             width={1536}
             height={1024}
             className={styles.mapImage}
           />
           <img
             src="/locations/cityoflondon.png"
-            alt="Mappa di Londra 1889"
+            alt="Mappa di Londra 1895"
             width={1536}
             height={1024}
             className={styles.logoImage}

@@ -14,11 +14,15 @@ import { sanitizeLocationTags } from '../locationTags';
 
 const CSV = join(__dirname, '../../../../../../../scripts/seeders/data/locations.csv');
 
+// Le descrizioni vanno a capo dentro le virgolette: si legge il file intero, non riga per riga.
 function rows(): Record<string, string>[] {
-  const [header, ...lines] = readFileSync(CSV, 'utf8').split(/\r?\n/).filter((l) => l.trim() && !l.startsWith('#'));
-  const fields = (line: string): string[] => [...line.matchAll(/"((?:[^"]|"")*)"/g)].map((m) => (m[1] ?? '').replace(/""/g, '"'));
-  const keys = fields(header ?? '');
-  return lines.map((l) => Object.fromEntries(fields(l).map((v, i) => [keys[i] ?? `c${i}`, v])));
+  const records: string[][] = [[]];
+  for (const m of readFileSync(CSV, 'utf8').matchAll(/"((?:[^"]|"")*)"(;|\r?\n|$)/g)) {
+    records[records.length - 1]!.push((m[1] ?? '').replace(/""/g, '"'));
+    if (m[2] !== ';') records.push([]);
+  }
+  const [header = [], ...lines] = records.filter((r) => r.length > 0);
+  return lines.map((l) => Object.fromEntries(l.map((v, i) => [header[i] ?? `c${i}`, v])));
 }
 
 describe('locations.csv: colonna tags', () => {
@@ -38,5 +42,16 @@ describe('locations.csv: colonna tags', () => {
   it('ogni location foglia (quella a cui si arriva in chat) ha almeno un tag', () => {
     const untagged = leaves.filter((r) => !(r['tags'] ?? '').trim()).map((r) => r['name']);
     assert.deepEqual(untagged, []);
+  });
+
+  it('descrizioni e posizioni stanno nei limiti del modello Location', () => {
+    for (const row of all) {
+      assert.ok((row['description'] ?? '').length <= 4000, `${row['name']}: descrizione troppo lunga`);
+      const positions = JSON.parse(row['positions'] || '[]') as { name: string; description: string }[];
+      assert.equal(positions.length > 0, !parents.has(row['name'] ?? ''), `${row['name']}: posizioni`);
+      for (const p of positions) {
+        assert.ok(p.name.length <= 50 && p.description.length <= 500, `${row['name']} / ${p.name}`);
+      }
+    }
   });
 });

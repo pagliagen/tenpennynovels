@@ -179,57 +179,13 @@ npm run seed:dev:users -- --force
 
 **Data Source**: [data/locations.csv](../../../scripts/seeders/data/locations.csv)
 
-**Structure**:
-```json
-[
-  {
-    "name": "London",
-    "slug": "london",
-    "description": "Victorian London capital",
-    "type": "city",
-    "parentSlug": null,
-    "settings": {
-      "visible": true,
-      "chat": false,
-      "shop": false,
-      "private": false
-    }
-  },
-  {
-    "name": "Westminster",
-    "slug": "westminster",
-    "description": "District of London",
-    "type": "district",
-    "parentSlug": "london",
-    "settings": {
-      "visible": true,
-      "chat": false,
-      "shop": false,
-      "private": false
-    }
-  },
-  {
-    "name": "The Whitechapel Tavern",
-    "slug": "whitechapel-tavern",
-    "description": "Popular tavern in Whitechapel",
-    "type": "venue",
-    "parentSlug": "whitechapel",
-    "settings": {
-      "visible": true,
-      "chat": true,
-      "shop": true,
-      "private": false
-    }
-  }
-]
-```
+**Colonne**: `name;description;parentLocationName;filename;prompt;tags;positions` (`positions` è un JSON `[{ name, description }]`, le posizioni della chat; le descrizioni possono andare a capo dentro le virgolette).
 
-**Hierarchy**: City → District → Venue (3 levels)
+**Gerarchia**: London → zona (6) → quartiere (solo Central London, East End, West End) → chat. Solo le chat (e London) hanno `settings.chat`.
 
-**Output**:
-```
-✓ LocationSeeder: Seeded 47 locations (1 city, 12 districts, 34 venues)
-```
+**Immagini**: `image` si valorizza solo se il file esiste in `apps/game/public/artifacts/locations/`; dopo averle generate serve rifare il seed o assegnarle dal gestionale.
+
+**Attenzione**: `--force` cancella tutte le location (con occupanti, accessi, modifiche fatte dal gestionale) e le ricrea con `_id` nuovi: chat, sessioni e mapping dei bot che puntano agli `_id` precedenti restano orfani.
 
 ---
 
