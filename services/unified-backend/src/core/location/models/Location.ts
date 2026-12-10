@@ -162,7 +162,7 @@ const LocationSchema = new Schema<ILocation>({
     type: String,
     required: true,
     trim: true,
-    maxlength: 2000
+    maxlength: 4000
   },
   district: {
     type: String,

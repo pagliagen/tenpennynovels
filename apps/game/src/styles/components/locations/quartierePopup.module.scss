@@ -12,6 +12,7 @@
 
 .entityDescription {
   margin: 0 0 20px;
+  white-space: pre-line;
   color: rgba(232, 212, 160, 0.85);
   font-family: 'Playfair Display', serif;
   font-size: 15px;
@@ -88,6 +89,12 @@
 
 .cardDescription {
   margin: 0;
+  // Le descrizioni arrivano a ~2000 caratteri: qui solo l'anteprima, il testo intero è nella chat.
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+  overflow: hidden;
   color: rgba(232, 212, 160, 0.75);
   font-size: 13px;
   line-height: 1.4;

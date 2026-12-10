@@ -22,7 +22,7 @@ import { logger } from '@/lib/logger';
 /**
  * Cache Configuration
  */
-const CACHE_VERSION = '1.12.0'; // Bump when ILocation schema/data changes (v1.12.0: new 'quartiere' locationLevel; Suburbs/Country Side flattened, no quartiere tier)
+const CACHE_VERSION = '1.13.0'; // Bump when ILocation schema/data changes (v1.12.0: new 'quartiere' locationLevel; Suburbs/Country Side flattened, no quartiere tier)
 const CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days: oltre, la cache non si mostra nemmeno
 // Entro il TTL la cache si mostra subito, ma oltre questa età si rilegge in background: gli eventi WebSocket che la
 // aggiornano arrivano solo a chi è online e non esiste un evento di revoca dell'accesso.
