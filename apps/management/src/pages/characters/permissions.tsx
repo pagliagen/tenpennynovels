@@ -77,6 +77,7 @@ const ADMIN_PERMISSIONS: Permission[] = [
   { value: 'users.warn', label: 'Avvisare utenti', category: 'users', description: 'Inviare warning ufficiali agli utenti' },
   { value: 'users.mute', label: 'Silenziare utenti', category: 'users', description: 'Mettere utenti in mute temporaneo' },
   { value: 'users.ban', label: 'Bannare utenti', category: 'users', description: 'Bannare utenti dal sistema (pagina /users/ban-list)' },
+  { value: 'users.delete', label: 'Eliminare utenti', category: 'users', description: 'Eliminare (soft delete) un utente dalla lista utenti; rifiutato se ha personaggi non in bozza' },
   { value: 'characters.approve', label: 'Approvare personaggi', category: 'characters', description: 'Approvare personaggi in attesa (pagina /characters/character-pending)' },
   { value: 'characters.reject', label: 'Rifiutare personaggi', category: 'characters', description: 'Rifiutare richieste di creazione personaggi' },
   { value: 'characters.manage_permissions', label: 'Gestire permessi personaggi', category: 'characters', description: 'Modificare ruoli e permessi dei personaggi (pagina /characters/permissions)' },

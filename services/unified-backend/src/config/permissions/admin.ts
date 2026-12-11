@@ -36,10 +36,11 @@ export const AdminPermissions = {
   CHARACTERS_FINANCES_ACCESS: 'characters.finances.access',
   CHARACTERS_FINANCES_MANAGE: 'characters.finances.manage',
 
-  // Users (3)
+  // Users (4)
   USERS_READ: 'users.read',
   USERS_BAN: 'users.ban',
   USERS_UPDATE: 'users.update',
+  USERS_DELETE: 'users.delete',
 
   // System (4)
   SYSTEM_BROADCAST_MESSAGES: 'system.broadcast_messages',
@@ -182,6 +183,7 @@ export const AdminRolePermissions: Record<string, AdminPermission[]> = {
     AdminPermissions.USERS_READ,
     AdminPermissions.USERS_BAN,
     AdminPermissions.USERS_UPDATE,
+    AdminPermissions.USERS_DELETE,
     AdminPermissions.CHARACTERS_DETAIL_READ,
     AdminPermissions.CHARACTERS_DETAIL_APPROVE,
     AdminPermissions.CHARACTERS_DETAIL_EDIT,

@@ -58,6 +58,15 @@ router.patch(
 );
 
 router.delete(
+  '/:userId',
+  requireViewPermission('users.delete'),
+  AdminAuthMiddleware.logAdminAction('user.delete', 'user_management'),
+  autoLogOutcome,
+  AdminAuthMiddleware.sensitiveOperationLimit(),
+  UserManagementController.deleteUser
+);
+
+router.delete(
   '/:userId/ban',
   requireViewPermission('users.ban'),
   AdminAuthMiddleware.logAdminAction('user.unban', 'user_management'),

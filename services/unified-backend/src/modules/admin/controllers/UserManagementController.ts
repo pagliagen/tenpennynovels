@@ -17,7 +17,7 @@ import type { UserCharacter } from '../types/management';
 import type { SocialClass } from '@shared/types/socialClass';
 import { redis } from '@config/runtime/redis';
 import type { SuccessResponse, ErrorResponse, ListResponse } from '@shared/types/responses';
-import { successResponse, errorResponse, listResponse, createResponse, updateResponse, getRequestId } from '@shared/utils/apiResponse';
+import { successResponse, errorResponse, listResponse, createResponse, updateResponse, deleteResponse, getRequestId } from '@shared/utils/apiResponse';
 
 import { escapeRegex } from '@shared/utils/validation';
 
@@ -801,6 +801,80 @@ export class UserManagementController {
         500,
         getRequestId(req)
       ));
+    }
+  }
+
+  /**
+   * Elimina un utente (soft delete: copia in `deleted_records`, ripristinabile).
+   * DELETE /admin/users/:userId
+   *
+   * Regole: mai se stessi; rifiutato (409) se l'utente ha personaggi non in bozza
+   * (vanno gestiti prima dal gestionale dei personaggi); le bozze vengono archiviate
+   * insieme all'utente per non lasciare orfani. Ogni `softDelete()` ha la sua
+   * transazione: i personaggi si archiviano prima dell'utente, così un fallimento
+   * a metà lascia l'utente intatto.
+   */
+  static async deleteUser(req: Request<{ userId: string }>, res: Response): Promise<void> {
+    const requestId = getRequestId(req);
+    try {
+      const { userId } = req.params;
+      const auditInfo = AdminAuthMiddleware.getAuditInfo(req);
+
+      if (!Types.ObjectId.isValid(userId)) {
+        res.status(400).json(errorResponse('ID utente non valido', 'INVALID_USER_ID', undefined, 400, requestId));
+        return;
+      }
+
+      if (req.user?.userId === userId) {
+        res.status(403).json(errorResponse('Non puoi eliminare il tuo stesso utente', 'CANNOT_DELETE_SELF', undefined, 403, requestId));
+        return;
+      }
+
+      const user = await User.findById(userId);
+      if (!user) {
+        res.status(404).json(errorResponse('Utente non trovato', 'USER_NOT_FOUND', undefined, 404, requestId));
+        return;
+      }
+
+      const characters = await Character.find({ userId: user._id });
+      const blocking = characters.filter((c) => c.playerStatus !== 'draft');
+      if (blocking.length > 0) {
+        res.status(409).json(errorResponse(
+          `Impossibile eliminare ${user.username}: ha ${blocking.length} personaggio/i non in bozza. Gestiscili prima dai personaggi.`,
+          'USER_HAS_CHARACTERS',
+          undefined,
+          409,
+          requestId
+        ));
+        return;
+      }
+
+      const adminId = new Types.ObjectId(req.user!.userId);
+      const adminName = auditInfo?.adminCharacterName || auditInfo?.adminUsername || 'Unknown Admin';
+      const reason = typeof req.body?.reason === 'string' ? req.body.reason.slice(0, 500) : undefined;
+
+      for (const character of characters) {
+        await character.softDelete(adminId, adminName, reason);
+      }
+      await user.softDelete(adminId, adminName, reason);
+
+      logger.warn('User soft-deleted by admin', {
+        ...auditInfo,
+        targetUserId: userId,
+        targetUsername: user.username,
+        draftCharactersArchived: characters.length,
+        reason,
+        category: 'user_management'
+      });
+
+      res.json(deleteResponse('Utente eliminato con successo', requestId));
+    } catch (error: unknown) {
+      logger.error('Error deleting user:', {
+        error: error instanceof Error ? error.message : String(error),
+        stack: error instanceof Error ? error.stack : undefined,
+        userId: req.params.userId
+      });
+      res.status(500).json(errorResponse('Impossibile eliminare l\'utente', 'DELETE_USER_ERROR', undefined, 500, requestId));
     }
   }
 
