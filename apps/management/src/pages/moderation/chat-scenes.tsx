@@ -98,7 +98,7 @@ export default function ChatScenesPage(): React.ReactElement {
   return (
     <ManagementLayout>
       <Head>
-        <title>Ten Penny Novels | Scene di gioco</title>
+        <title>Ten Penny Novels</title>
       </Head>
       <div className={styles.page}>
         <header className={styles.header}>

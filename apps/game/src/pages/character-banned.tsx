@@ -31,7 +31,7 @@ export default function CharacterBannedPage(): JSX.Element {
   return (
     <>
       <Head>
-        <title>Restrizione attiva | Ten Penny Novels</title>
+        <title>Ten Penny Novels</title>
       </Head>
       <GameLayout>
         <div className={styles.card}>

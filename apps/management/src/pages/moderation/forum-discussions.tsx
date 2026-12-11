@@ -123,7 +123,7 @@ export default function ForumDiscussionsModerationPage() {
   return (
     <ManagementLayout>
       <Head>
-        <title>Ten Penny Novels | Moderazione Discussioni Forum</title>
+        <title>Ten Penny Novels</title>
       </Head>
 
       <div className={styles.container}>

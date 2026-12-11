@@ -117,7 +117,7 @@ export default function TicketList() {
   return (
     <ManagementLayout>
       <Head>
-        <title>Gestione Ticket</title>
+        <title>Ten Penny Novels</title>
       </Head>
 
       <div className={styles.container}>

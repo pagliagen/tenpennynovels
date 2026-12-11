@@ -51,7 +51,7 @@ export default function Broadcast() {
   return (
     <ManagementLayout>
       <Head>
-        <title>Ten Penny Novels | Broadcast</title>
+        <title>Ten Penny Novels</title>
       </Head>
 
       <div className={styles.container}>

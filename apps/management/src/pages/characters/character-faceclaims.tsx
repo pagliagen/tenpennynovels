@@ -231,7 +231,7 @@ export default function CharacterFaceClaims() {
   return (
     <ManagementLayout>
       <Head>
-        <title>Gestione Prestavolti | TenpennyNovels Management</title>
+        <title>Ten Penny Novels</title>
       </Head>
 
       <div className={styles.pageContainer}>

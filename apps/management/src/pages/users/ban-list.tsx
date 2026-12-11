@@ -320,7 +320,7 @@ export default function BanList() {
   return (
     <ManagementLayout>
       <Head>
-        <title>Ten Penny Novels | Gestione Ban Utenti</title>
+        <title>Ten Penny Novels</title>
       </Head>
 
       <div className={styles.userList}>

@@ -157,7 +157,7 @@ export default function RegisterPage() {
   return (
     <FormPageLayout
       title="Ten Penny Novels | Registrazione Gratuita"
-      description="Registrati gratis a Ten Penny Novels! Crea il tuo personaggio per il gioco di ruolo Call of Cthulhu ambientato nella Londra Vittoriana. Inizia subito la tua avventura investigativa."
+      description="Ten Penny Novels è un gioco di ruolo horror investigativo PvE, ambientato nella Londra vittoriana del 1895."
       canonical="https://tenpennynovels.com/register/"
       globalError={globalError}
       globalSuccess={globalSuccess}

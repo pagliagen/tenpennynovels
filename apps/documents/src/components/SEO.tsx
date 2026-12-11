@@ -207,7 +207,7 @@ export const SEO: React.FC<SEOProps> = ({
       <meta name="theme-color" content="#0a1f1c" />
 
       {/* Primary Meta Tags */}
-      <title>{fullTitle}</title>
+      <title>Ten Penny Novels</title>
       <meta name="title" content={fullTitle} />
       <meta name="description" content={description} />
 

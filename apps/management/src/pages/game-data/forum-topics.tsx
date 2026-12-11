@@ -222,7 +222,7 @@ export default function ForumTopicsPage() {
 
   return (
     <ManagementLayout>
-      <Head><title>Ten Penny Novels | Forum - Argomenti</title></Head>
+      <Head><title>Ten Penny Novels</title></Head>
       <div className={styles.forumTopics}>
         <header className={styles.header}>
           <div>

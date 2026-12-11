@@ -251,7 +251,7 @@ export default function CharacterPermissions() {
   return (
     <ManagementLayout>
       <Head>
-        <title>Ten Penny Novels | Gestione Permessi Personaggi</title>
+        <title>Ten Penny Novels</title>
       </Head>
 
       <div className={styles.characterList}>

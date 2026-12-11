@@ -92,7 +92,7 @@ export const webApplicationSchema = {
   "url": "https://tenpennynovels.com",
   "applicationCategory": "Game",
   "applicationSubCategory": "Role-Playing Game",
-  "description": "Gioco di ruolo online gratuito ambientato nella Londra Vittoriana degli anni 1890. Sistema Call of Cthulhu via chat con narrazione investigativa in stile Agatha Christie. Crea il tuo personaggio ed esplora i misteri della capitale inglese.",
+  "description": "Ten Penny Novels è un gioco di ruolo horror investigativo PvE, ambientato nella Londra vittoriana del 1895.",
   "operatingSystem": "Web Browser",
   "offers": {
     "@type": "Offer",

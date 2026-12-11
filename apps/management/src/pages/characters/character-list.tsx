@@ -524,7 +524,7 @@ export default function CharacterList() {
   return (
     <ManagementLayout>
       <Head>
-        <title>Ten Penny Novels | Gestione Personaggi</title>
+        <title>Ten Penny Novels</title>
       </Head>
 
       <div className={styles.characterList}>

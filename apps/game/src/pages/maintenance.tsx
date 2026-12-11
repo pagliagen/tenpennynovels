@@ -42,7 +42,7 @@ export default function MaintenancePage() {
   return (
     <>
       <Head>
-        <title>Manutenzione | Ten Penny Novels</title>
+        <title>Ten Penny Novels</title>
         <meta name="robots" content="noindex" />
       </Head>
 

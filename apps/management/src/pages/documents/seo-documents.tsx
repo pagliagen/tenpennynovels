@@ -109,7 +109,7 @@ export default function SeoDocumentsPage() {
   return (
     <ManagementLayout>
       <Head>
-        <title>Ten Penny Novels | SEO Documenti</title>
+        <title>Ten Penny Novels</title>
       </Head>
 
       <div className={styles.seoDocuments}>

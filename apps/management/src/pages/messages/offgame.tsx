@@ -54,7 +54,7 @@ export default function OffGameMessagesPage() {
   return (
     <ManagementLayout>
       <Head>
-        <title>Ten Penny Novels | Chat OffGame</title>
+        <title>Ten Penny Novels</title>
       </Head>
 
       <div className={styles.container}>

@@ -300,7 +300,7 @@ export default function UserList() {
   return (
     <ManagementLayout>
       <Head>
-        <title>Ten Penny Novels | Gestione Utenti</title>
+        <title>Ten Penny Novels</title>
       </Head>
 
       <div className={styles.userList}>

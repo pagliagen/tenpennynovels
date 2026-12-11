@@ -11,7 +11,7 @@ export default function Dashboard() {
   return (
     <ManagementLayout>
       <Head>
-        <title>Ten Penny Novels | Dashboard</title>
+        <title>Ten Penny Novels</title>
       </Head>
 
       <div className={styles.dashboard}>

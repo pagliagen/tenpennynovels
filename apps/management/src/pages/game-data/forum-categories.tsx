@@ -218,7 +218,7 @@ export default function ForumCategoriesPage() {
 
   return (
     <ManagementLayout>
-      <Head><title>Ten Penny Novels | Forum - Categorie</title></Head>
+      <Head><title>Ten Penny Novels</title></Head>
       <div className={styles.forumCategories}>
         <header className={styles.header}>
           <div>

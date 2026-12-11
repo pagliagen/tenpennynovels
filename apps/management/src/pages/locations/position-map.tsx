@@ -30,7 +30,7 @@ export default function PositionMapPage() {
   return (
     <ManagementLayout>
       <Head>
-        <title>Ten Penny Novels | Posiziona Mappa</title>
+        <title>Ten Penny Novels</title>
       </Head>
 
       <div className={styles.locationList}>

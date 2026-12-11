@@ -176,7 +176,7 @@ export default function MyPage() {
 
   return (
     <ManagementLayout>
-      <Head><title>Ten Penny Novels | Titolo Pagina</title></Head>
+      <Head><title>Ten Penny Novels</title></Head>
       <div className={styles.myPage}>
         <header className={styles.header}>
           <div>

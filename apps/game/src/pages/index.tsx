@@ -22,7 +22,7 @@ export default function HomePage(): JSX.Element {
   return (
     <>
       <Head>
-        <title>Ten Penny Novels | Gioco di Ruolo Vittoriano Online</title>
+        <title>Ten Penny Novels</title>
         <meta
           name="description"
           content="Gioca a Ten Penny Novels, GDR online ambientato nella Londra Vittoriana del 1890. Sistema Call of Cthulhu con narrazione investigativa in tempo reale."

@@ -155,7 +155,7 @@ export default function SocialClassListPage() {
   return (
     <ManagementLayout>
       <Head>
-        <title>Ten Penny Novels | Gestione Classi Sociali</title>
+        <title>Ten Penny Novels</title>
       </Head>
 
       <div className={styles.page}>

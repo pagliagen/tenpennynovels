@@ -301,7 +301,7 @@ export default function OccupationList() {
 
   return (
     <ManagementLayout>
-      <Head><title>Ten Penny Novels | Gestione Occupazioni</title></Head>
+      <Head><title>Ten Penny Novels</title></Head>
       <div className={styles.occupationList}>
         <header className={styles.header}>
           <div>

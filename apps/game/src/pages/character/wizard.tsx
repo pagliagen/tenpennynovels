@@ -83,8 +83,8 @@ export default function CharacterWizardPage() {
     return (
       <>
         <Head>
-          <title>Ten Penny Novels | Creazione Personaggio</title>
-          <meta name="description" content="Crea il tuo personaggio vittoriano per Ten Penny Novels. Sistema Call of Cthulhu con background dettagliato e skills personalizzabili." />
+          <title>Ten Penny Novels</title>
+          <meta name="description" content="Ten Penny Novels è un gioco di ruolo horror investigativo PvE, ambientato nella Londra vittoriana del 1895." />
         </Head>
         <GameLayout>
           <div className={styles.loadingRoot}>
@@ -99,8 +99,8 @@ export default function CharacterWizardPage() {
   return (
     <>
       <Head>
-        <title>Ten Penny Novels | Creazione Personaggio</title>
-        <meta name="description" content="Crea il tuo personaggio vittoriano per Ten Penny Novels. Sistema Call of Cthulhu con background dettagliato e skills personalizzabili." />
+        <title>Ten Penny Novels</title>
+        <meta name="description" content="Ten Penny Novels è un gioco di ruolo horror investigativo PvE, ambientato nella Londra vittoriana del 1895." />
       </Head>
       <GameLayout>
         <WizardContainer characterId={selectedCharacter._id} onSubmittingChange={setSubmitting} />

@@ -94,7 +94,7 @@ export default function Maintenance() {
   return (
     <ManagementLayout>
       <Head>
-        <title>Ten Penny Novels | Modalità Manutenzione</title>
+        <title>Ten Penny Novels</title>
       </Head>
 
       <div className={styles.container}>

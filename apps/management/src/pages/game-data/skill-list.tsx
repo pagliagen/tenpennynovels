@@ -141,7 +141,7 @@ export default function SkillList() {
 
   return (
     <ManagementLayout>
-      <Head><title>Ten Penny Novels | Gestione Skills</title></Head>
+      <Head><title>Ten Penny Novels</title></Head>
       <div className={styles.skillList}>
         <header className={styles.header}>
           <div>

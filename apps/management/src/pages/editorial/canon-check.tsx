@@ -69,7 +69,7 @@ export default function CanonCheckPage(): React.ReactElement {
   return (
     <ManagementLayout>
       <Head>
-        <title>Ten Penny Novels | Revisione canone</title>
+        <title>Ten Penny Novels</title>
       </Head>
 
       <div className={styles.page}>

@@ -56,7 +56,7 @@ export default function OnGameMessagesPage() {
   return (
     <ManagementLayout>
       <Head>
-        <title>Ten Penny Novels | Posta OnGame</title>
+        <title>Ten Penny Novels</title>
       </Head>
 
       <div className={styles.container}>

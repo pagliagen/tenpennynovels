@@ -93,7 +93,7 @@ export default function ForumPostsModerationPage() {
   return (
     <ManagementLayout>
       <Head>
-        <title>Ten Penny Novels | Moderazione Post Forum</title>
+        <title>Ten Penny Novels</title>
       </Head>
 
       <div className={styles.container}>

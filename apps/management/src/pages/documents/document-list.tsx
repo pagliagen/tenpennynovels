@@ -192,7 +192,7 @@ export default function DocumentList() {
   return (
     <ManagementLayout>
       <Head>
-        <title>Ten Penny Novels | Gestione Documenti</title>
+        <title>Ten Penny Novels</title>
       </Head>
 
       <div className={styles.documentList}>

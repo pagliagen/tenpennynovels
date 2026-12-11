@@ -254,7 +254,7 @@ export default function CharacterPending() {
   return (
     <ManagementLayout>
       <Head>
-        <title>Ten Penny Novels | Personaggi In Attesa</title>
+        <title>Ten Penny Novels</title>
       </Head> 
 
       <div className={styles.characterList}>

@@ -83,7 +83,7 @@ export default function LocationList() {
   return (
     <ManagementLayout>
       <Head>
-        <title>Ten Penny Novels | Gestione Location</title>
+        <title>Ten Penny Novels</title>
       </Head>
 
       <div className={styles.locationList}>

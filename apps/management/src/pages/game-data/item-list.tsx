@@ -223,7 +223,7 @@ export default function ItemList() {
 
   return (
     <ManagementLayout>
-      <Head><title>Ten Penny Novels | Gestione Mercato</title></Head>
+      <Head><title>Ten Penny Novels</title></Head>
       <div className={styles.itemList}>
         <header className={styles.header}>
           <div>

@@ -245,7 +245,7 @@ export default function LoginPage() {
   return (
     <FormPageLayout
       title="Ten Penny Novels | Gioco di Ruolo Londra Vittoriana"
-      description="Ten Penny Novels: GDR gratuito nella Londra Vittoriana 1890. Crea il tuo personaggio e gioca via chat investigativa."
+      description="Ten Penny Novels è un gioco di ruolo horror investigativo PvE, ambientato nella Londra vittoriana del 1895."
  
       canonical="https://tenpennynovels.com/"
       schema={homeSchema}

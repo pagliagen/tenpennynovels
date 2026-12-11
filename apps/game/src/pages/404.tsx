@@ -34,7 +34,7 @@ export default function Custom404(): JSX.Element {
   return (
     <>
       <Head>
-        <title>Ten Penny Novels | Pagina Non Trovata</title>
+        <title>Ten Penny Novels</title>
         <meta name="description" content="La pagina che cerchi è svanita nella nebbia londinese. Torna alla tua avventura su Ten Penny Novels." />
       </Head>
       <div className={styles.root}>

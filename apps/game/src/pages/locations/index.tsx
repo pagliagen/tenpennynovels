@@ -45,7 +45,7 @@ export default function LocationsPage(): JSX.Element {
     return (
       <>
         <Head>
-          <title>Ten Penny Novels | Mappa di Londra</title>
+          <title>Ten Penny Novels</title>
           <meta name="description" content="Esplora la mappa interattiva della Londra Vittoriana del 1890. Scopri distretti, locations e luoghi nascosti nel gioco di ruolo Ten Penny Novels." />
         </Head>
         <GameLayout>
@@ -63,7 +63,7 @@ export default function LocationsPage(): JSX.Element {
     return (
       <>
         <Head>
-          <title>Ten Penny Novels | Mappa di Londra</title>
+          <title>Ten Penny Novels</title>
           <meta name="description" content="Esplora la mappa interattiva della Londra Vittoriana del 1890. Scopri distretti, locations e luoghi nascosti nel gioco di ruolo Ten Penny Novels." />
         </Head>
         <GameLayout>
@@ -87,7 +87,7 @@ export default function LocationsPage(): JSX.Element {
     return (
       <>
         <Head>
-          <title>Ten Penny Novels | Mappa di Londra</title>
+          <title>Ten Penny Novels</title>
           <meta name="description" content="Esplora la mappa interattiva della Londra Vittoriana del 1890. Scopri distretti, locations e luoghi nascosti nel gioco di ruolo Ten Penny Novels." />
         </Head>
         <GameLayout>
@@ -105,7 +105,7 @@ export default function LocationsPage(): JSX.Element {
   return (
     <>
       <Head>
-        <title>Ten Penny Novels | Mappa di Londra</title>
+        <title>Ten Penny Novels</title>
         <meta name="description" content="Esplora la mappa interattiva della Londra Vittoriana del 1890. Scopri distretti, locations e luoghi nascosti nel gioco di ruolo Ten Penny Novels." />
       </Head>
       <GameLayout>

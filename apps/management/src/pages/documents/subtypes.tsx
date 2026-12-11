@@ -241,7 +241,7 @@ export default function SubtypesPage() {
   return (
     <ManagementLayout>
       <Head>
-        <title>Ten Penny Novels | Gestione Sottotipi</title>
+        <title>Ten Penny Novels</title>
       </Head>
 
       <div className={styles.subtypesPage}>
