@@ -244,7 +244,7 @@ export default function LoginPage() {
 
   return (
     <FormPageLayout
-      title="Ten Penny Novels | Gioco di Ruolo Londra Vittoriana"
+      title="Ten Penny Novels"
       description="Ten Penny Novels è un gioco di ruolo horror investigativo PvE, ambientato nella Londra vittoriana del 1895."
  
       canonical="https://tenpennynovels.com/"
