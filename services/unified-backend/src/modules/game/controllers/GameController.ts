@@ -675,8 +675,10 @@ export class GameController {
       'destitute': 'Lower Class',
       'poor': 'Lower Class',
       'modest': 'Working Class',
+      'working_class': 'Working Class',
       'lower_middle': 'Middle Class',
       'middle_class': 'Middle Class',
+      'upper_middle': 'Middle Class',
       'wealthy': 'Upper Class',
       'affluent': 'Upper Class',
       'elite': 'Upper Class'

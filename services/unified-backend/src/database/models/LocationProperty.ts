@@ -164,7 +164,7 @@ const LocationPropertySchema = new Schema<ILocationProperty>({
   availableFrom: Date,
   socialClassRestriction: [{
     type: String,
-    enum: ['destitute', 'poor', 'modest', 'lower_middle', 'middle_class', 'wealthy', 'affluent', 'elite']
+    enum: ['destitute', 'poor', 'modest', 'working_class', 'lower_middle', 'middle_class', 'upper_middle', 'wealthy', 'affluent', 'elite']
   }],
   minimumIncome: { type: Number, min: 0 },
   

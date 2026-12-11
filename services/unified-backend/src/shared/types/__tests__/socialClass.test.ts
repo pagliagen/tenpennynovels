@@ -2,7 +2,7 @@
  * Unit Tests for Social Class System
  *
  * Tests the SocialClassHelper utility class and related functionality
- * for the 8-value granular social class system.
+ * for the 10-value granular social class system.
  */
 
 import {
@@ -26,20 +26,27 @@ describe('SocialClassHelper', () => {
       expect(SocialClassHelper.fromFinanza(15)).toBe('poor');
       expect(SocialClassHelper.fromFinanza(19)).toBe('poor');
 
-      // Modest: 20-39
+      // Modest (Sottoproletariato): 20-29
       expect(SocialClassHelper.fromFinanza(20)).toBe('modest');
       expect(SocialClassHelper.fromFinanza(25)).toBe('modest');
-      expect(SocialClassHelper.fromFinanza(39)).toBe('modest');
+      expect(SocialClassHelper.fromFinanza(29)).toBe('modest');
+
+      // Working class: 30-39
+      expect(SocialClassHelper.fromFinanza(30)).toBe('working_class');
+      expect(SocialClassHelper.fromFinanza(39)).toBe('working_class');
 
       // Lower Middle: 40-49
       expect(SocialClassHelper.fromFinanza(40)).toBe('lower_middle');
       expect(SocialClassHelper.fromFinanza(45)).toBe('lower_middle');
       expect(SocialClassHelper.fromFinanza(49)).toBe('lower_middle');
 
-      // Middle Class: 50-69
+      // Middle Class: 50-59
       expect(SocialClassHelper.fromFinanza(50)).toBe('middle_class');
-      expect(SocialClassHelper.fromFinanza(60)).toBe('middle_class');
-      expect(SocialClassHelper.fromFinanza(69)).toBe('middle_class');
+      expect(SocialClassHelper.fromFinanza(59)).toBe('middle_class');
+
+      // Upper Middle Class: 60-69
+      expect(SocialClassHelper.fromFinanza(60)).toBe('upper_middle');
+      expect(SocialClassHelper.fromFinanza(69)).toBe('upper_middle');
 
       // Wealthy: 70-79
       expect(SocialClassHelper.fromFinanza(70)).toBe('wealthy');
@@ -67,14 +74,16 @@ describe('SocialClassHelper', () => {
 
   describe('getLabel', () => {
     it('should return correct Italian labels', () => {
-      expect(SocialClassHelper.getLabel('destitute')).toBe('Indigente');
-      expect(SocialClassHelper.getLabel('poor')).toBe('Povero');
-      expect(SocialClassHelper.getLabel('modest')).toBe('Modesto');
-      expect(SocialClassHelper.getLabel('lower_middle')).toBe('Piccola borghesia');
-      expect(SocialClassHelper.getLabel('middle_class')).toBe('Media borghesia');
-      expect(SocialClassHelper.getLabel('wealthy')).toBe('Ricco');
-      expect(SocialClassHelper.getLabel('affluent')).toBe('Facoltoso');
-      expect(SocialClassHelper.getLabel('elite')).toBe('Élite');
+      expect(SocialClassHelper.getLabel('destitute')).toBe('Indigenza');
+      expect(SocialClassHelper.getLabel('poor')).toBe('Povertà');
+      expect(SocialClassHelper.getLabel('modest')).toBe('Sottoproletariato');
+      expect(SocialClassHelper.getLabel('working_class')).toBe('Classe Lavoratrice');
+      expect(SocialClassHelper.getLabel('lower_middle')).toBe('Lower Middle Class');
+      expect(SocialClassHelper.getLabel('middle_class')).toBe('Middle Class');
+      expect(SocialClassHelper.getLabel('upper_middle')).toBe('Upper Middle Class');
+      expect(SocialClassHelper.getLabel('wealthy')).toBe('Borghesia Agiata');
+      expect(SocialClassHelper.getLabel('affluent')).toBe('Alta Borghesia');
+      expect(SocialClassHelper.getLabel('elite')).toBe('Élite Economica');
     });
   });
 
@@ -83,10 +92,10 @@ describe('SocialClassHelper', () => {
       const info: SocialClassInfo = SocialClassHelper.getInfo('middle_class');
 
       expect(info.id).toBe('middle_class');
-      expect(info.label).toBe('Media borghesia');
-      expect(info.financeRange).toEqual({ min: 50, max: 69 });
-      expect(info.weeklyCredit).toBe(75);
-      expect(info.initialWealth).toEqual({ min: 400, max: 800 });
+      expect(info.label).toBe('Middle Class');
+      expect(info.financeRange).toEqual({ min: 50, max: 59 });
+      expect(info.weeklyCredit).toBe(18000);
+      expect(info.initialWealth).toEqual({ min: 96000, max: 192000 });
     });
 
     it('should return correct info for all social classes', () => {
@@ -162,8 +171,10 @@ describe('SocialClassHelper', () => {
       expect(SocialClassHelper.getColor('destitute')).toBe('#ef4444'); // Red
       expect(SocialClassHelper.getColor('poor')).toBe('#f97316'); // Orange-red
       expect(SocialClassHelper.getColor('modest')).toBe('#f59e0b'); // Orange
+      expect(SocialClassHelper.getColor('working_class')).toBe('#f5b00b'); // Amber
       expect(SocialClassHelper.getColor('lower_middle')).toBe('#eab308'); // Yellow
       expect(SocialClassHelper.getColor('middle_class')).toBe('#84cc16'); // Yellow-green
+      expect(SocialClassHelper.getColor('upper_middle')).toBe('#4ade80'); // Light green
       expect(SocialClassHelper.getColor('wealthy')).toBe('#22c55e'); // Green
       expect(SocialClassHelper.getColor('affluent')).toBe('#10b981'); // Teal
       expect(SocialClassHelper.getColor('elite')).toBe('#06b6d4'); // Cyan
@@ -187,6 +198,8 @@ describe('SocialClassHelper', () => {
       expect(SocialClassHelper.isValid('destitute')).toBe(true);
       expect(SocialClassHelper.isValid('poor')).toBe(true);
       expect(SocialClassHelper.isValid('modest')).toBe(true);
+      expect(SocialClassHelper.isValid('working_class')).toBe(true);
+      expect(SocialClassHelper.isValid('upper_middle')).toBe(true);
       expect(SocialClassHelper.isValid('lower_middle')).toBe(true);
       expect(SocialClassHelper.isValid('middle_class')).toBe(true);
       expect(SocialClassHelper.isValid('wealthy')).toBe(true);
@@ -208,9 +221,11 @@ describe('SocialClassHelper', () => {
     it('should return correct FINANZA ranges', () => {
       expect(SocialClassHelper.getFinanzaRange('destitute')).toEqual({ min: 1, max: 9 });
       expect(SocialClassHelper.getFinanzaRange('poor')).toEqual({ min: 10, max: 19 });
-      expect(SocialClassHelper.getFinanzaRange('modest')).toEqual({ min: 20, max: 39 });
+      expect(SocialClassHelper.getFinanzaRange('modest')).toEqual({ min: 20, max: 29 });
+      expect(SocialClassHelper.getFinanzaRange('working_class')).toEqual({ min: 30, max: 39 });
       expect(SocialClassHelper.getFinanzaRange('lower_middle')).toEqual({ min: 40, max: 49 });
-      expect(SocialClassHelper.getFinanzaRange('middle_class')).toEqual({ min: 50, max: 69 });
+      expect(SocialClassHelper.getFinanzaRange('middle_class')).toEqual({ min: 50, max: 59 });
+      expect(SocialClassHelper.getFinanzaRange('upper_middle')).toEqual({ min: 60, max: 69 });
       expect(SocialClassHelper.getFinanzaRange('wealthy')).toEqual({ min: 70, max: 79 });
       expect(SocialClassHelper.getFinanzaRange('affluent')).toEqual({ min: 80, max: 89 });
       expect(SocialClassHelper.getFinanzaRange('elite')).toEqual({ min: 90, max: 99 });
@@ -222,8 +237,10 @@ describe('SocialClassHelper', () => {
       expect(SocialClassHelper.getWeeklyCredit('destitute')).toBe(480);
       expect(SocialClassHelper.getWeeklyCredit('poor')).toBe(1200);
       expect(SocialClassHelper.getWeeklyCredit('modest')).toBe(3600);
+      expect(SocialClassHelper.getWeeklyCredit('working_class')).toBe(5400);
       expect(SocialClassHelper.getWeeklyCredit('lower_middle')).toBe(7200);
       expect(SocialClassHelper.getWeeklyCredit('middle_class')).toBe(18000);
+      expect(SocialClassHelper.getWeeklyCredit('upper_middle')).toBe(25000);
       expect(SocialClassHelper.getWeeklyCredit('wealthy')).toBe(36000);
       expect(SocialClassHelper.getWeeklyCredit('affluent')).toBe(72000);
       expect(SocialClassHelper.getWeeklyCredit('elite')).toBe(120000);
@@ -235,8 +252,10 @@ describe('SocialClassHelper', () => {
       expect(SocialClassHelper.getInitialWealth('destitute')).toEqual({ min: 1200, max: 3600 });
       expect(SocialClassHelper.getInitialWealth('poor')).toEqual({ min: 4800, max: 9600 });
       expect(SocialClassHelper.getInitialWealth('modest')).toEqual({ min: 12000, max: 24000 });
+      expect(SocialClassHelper.getInitialWealth('working_class')).toEqual({ min: 21600, max: 43200 });
       expect(SocialClassHelper.getInitialWealth('lower_middle')).toEqual({ min: 36000, max: 72000 });
       expect(SocialClassHelper.getInitialWealth('middle_class')).toEqual({ min: 96000, max: 192000 });
+      expect(SocialClassHelper.getInitialWealth('upper_middle')).toEqual({ min: 150000, max: 300000 });
       expect(SocialClassHelper.getInitialWealth('wealthy')).toEqual({ min: 240000, max: 480000 });
       expect(SocialClassHelper.getInitialWealth('affluent')).toEqual({ min: 720000, max: 1200000 });
       expect(SocialClassHelper.getInitialWealth('elite')).toEqual({ min: 1920000, max: 3600000 });
@@ -244,8 +263,8 @@ describe('SocialClassHelper', () => {
   });
 
   describe('Constants', () => {
-    it('should have exactly 8 social classes', () => {
-      expect(ALL_SOCIAL_CLASSES).toHaveLength(8);
+    it('should have exactly 10 social classes', () => {
+      expect(ALL_SOCIAL_CLASSES).toHaveLength(10);
     });
 
     it('should have labels for all social classes', () => {

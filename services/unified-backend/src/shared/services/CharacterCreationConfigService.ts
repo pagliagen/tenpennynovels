@@ -502,56 +502,70 @@ export class CharacterCreationConfigService {
     return [
       {
         id: 'destitute',
-        name: 'Indigente',
+        name: 'Indigenza',
         financeSkillRange: { min: 1, max: 9 },
         weeklyCredit: 480,
         initialWealth: { minCash: 1200, maxCash: 3600 }
       },
       {
         id: 'poor',
-        name: 'Povero',
+        name: 'Povertà',
         financeSkillRange: { min: 10, max: 19 },
         weeklyCredit: 1200,
         initialWealth: { minCash: 4800, maxCash: 9600 }
       },
       {
         id: 'modest',
-        name: 'Modesto',
-        financeSkillRange: { min: 20, max: 39 },
+        name: 'Sottoproletariato',
+        financeSkillRange: { min: 20, max: 29 },
         weeklyCredit: 3600,
         initialWealth: { minCash: 12000, maxCash: 24000 }
       },
       {
+        id: 'working_class',
+        name: 'Classe Lavoratrice',
+        financeSkillRange: { min: 30, max: 39 },
+        weeklyCredit: 5400,
+        initialWealth: { minCash: 21600, maxCash: 43200 }
+      },
+      {
         id: 'lower_middle',
-        name: 'Piccola borghesia',
+        name: 'Lower Middle Class',
         financeSkillRange: { min: 40, max: 49 },
         weeklyCredit: 7200,
         initialWealth: { minCash: 36000, maxCash: 72000 }
       },
       {
         id: 'middle_class',
-        name: 'Media borghesia',
-        financeSkillRange: { min: 50, max: 69 },
+        name: 'Middle Class',
+        financeSkillRange: { min: 50, max: 59 },
         weeklyCredit: 18000,
         initialWealth: { minCash: 96000, maxCash: 192000 }
       },
       {
+        id: 'upper_middle',
+        name: 'Upper Middle Class',
+        financeSkillRange: { min: 60, max: 69 },
+        weeklyCredit: 25000,
+        initialWealth: { minCash: 150000, maxCash: 300000 }
+      },
+      {
         id: 'wealthy',
-        name: 'Ricco',
+        name: 'Borghesia Agiata',
         financeSkillRange: { min: 70, max: 79 },
         weeklyCredit: 36000,
         initialWealth: { minCash: 240000, maxCash: 480000 }
       },
       {
         id: 'affluent',
-        name: 'Facoltoso',
+        name: 'Alta Borghesia',
         financeSkillRange: { min: 80, max: 89 },
         weeklyCredit: 72000,
         initialWealth: { minCash: 720000, maxCash: 1200000 }
       },
       {
         id: 'elite',
-        name: 'Élite',
+        name: 'Élite Economica',
         financeSkillRange: { min: 90, max: 99 },
         weeklyCredit: 120000,
         initialWealth: { minCash: 1920000, maxCash: 3600000 }

@@ -7,12 +7,14 @@
 import type { SocialClass } from '@/types/api/CharacterFinances';
 
 export const SOCIAL_CLASS_LABELS: Record<SocialClass, string> = {
-  destitute: 'Indigente',
-  poor: 'Povero',
-  modest: 'Modesto',
-  lower_middle: 'Piccola borghesia',
-  middle_class: 'Media borghesia',
-  wealthy: 'Ricco',
-  affluent: 'Facoltoso',
-  elite: 'Élite'
+  destitute: 'Indigenza',
+  poor: 'Povertà',
+  modest: 'Sottoproletariato',
+  working_class: 'Classe Lavoratrice',
+  lower_middle: 'Lower Middle Class',
+  middle_class: 'Middle Class',
+  upper_middle: 'Upper Middle Class',
+  wealthy: 'Borghesia Agiata',
+  affluent: 'Alta Borghesia',
+  elite: 'Élite Economica'
 };

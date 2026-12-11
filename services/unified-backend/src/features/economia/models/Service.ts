@@ -52,7 +52,7 @@ const ServiceSchema = new Schema<IService>({
   },
   socialClassesEligible: [{
     type: String,
-    enum: ['destitute', 'poor', 'modest', 'lower_middle', 'middle_class', 'wealthy', 'affluent', 'elite']
+    enum: ['destitute', 'poor', 'modest', 'working_class', 'lower_middle', 'middle_class', 'upper_middle', 'wealthy', 'affluent', 'elite']
   }],
   isActive: {
     type: Boolean,

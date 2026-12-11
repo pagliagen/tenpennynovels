@@ -19,6 +19,8 @@
     "seed:dev:services": "dotenv -e .env.local -- tsx seeders/ServiceSeeder.ts",
     "update:dev:skill-rules": "dotenv -e .env.local -- tsx seeders/SkillRulesUpdate.ts",
     "update:prod:skill-rules": "dotenv -e .env.production -- tsx seeders/SkillRulesUpdate.ts",
+    "update:dev:social-classes": "dotenv -e .env.local -- tsx seeders/SocialClassUpdate.ts",
+    "update:prod:social-classes": "dotenv -e .env.production -- tsx seeders/SocialClassUpdate.ts",
     "seed:dev:skills": "dotenv -e .env.local -- tsx seeders/SkillSeeder.ts",
     "seed:dev:occupations": "dotenv -e .env.local -- tsx seeders/OccupationSeeder.ts",
     "test": "tsx --test __tests__/occupationCsv.test.ts",

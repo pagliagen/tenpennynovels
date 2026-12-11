@@ -11,8 +11,10 @@ export type SocialClass =
   | 'destitute'
   | 'poor'
   | 'modest'
+  | 'working_class'
   | 'lower_middle'
   | 'middle_class'
+  | 'upper_middle'
   | 'wealthy'
   | 'affluent'
   | 'elite';

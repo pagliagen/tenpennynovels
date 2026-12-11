@@ -32,9 +32,11 @@ interface CharacterFinancesContentProps {
 function socialClassFromFinanza(finanza: number): SocialClass {
   if (finanza <= 9) return 'destitute';
   if (finanza <= 19) return 'poor';
-  if (finanza <= 39) return 'modest';
+  if (finanza <= 29) return 'modest';
+  if (finanza <= 39) return 'working_class';
   if (finanza <= 49) return 'lower_middle';
-  if (finanza <= 69) return 'middle_class';
+  if (finanza <= 59) return 'middle_class';
+  if (finanza <= 69) return 'upper_middle';
   if (finanza <= 79) return 'wealthy';
   if (finanza <= 89) return 'affluent';
   return 'elite';

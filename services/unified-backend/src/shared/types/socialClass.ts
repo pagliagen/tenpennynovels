@@ -1,7 +1,7 @@
 /**
  * Social Class Type System
  *
- * TenPennyNovels uses a granular 8-level social class system based on the
+ * TenPennyNovels uses a granular 10-level social class system based on the
  * Call of Cthulhu Credit Rating skill (FINANZA, 1-99).
  *
  * This provides precise economic modeling while maintaining role-playing authenticity
@@ -13,17 +13,19 @@
 // ============================================================================
 
 /**
- * Granular social class type (8 values)
+ * Granular social class type (10 values, come le fasce di Finanza sul regolamento)
  * Used everywhere in the application for consistency
  */
 export type SocialClass =
-  | 'destitute'      // Indigente: FINANZA 1-9
-  | 'poor'           // Povero: FINANZA 10-19
-  | 'modest'         // Modesto: FINANZA 20-39
-  | 'lower_middle'   // Piccola borghesia: FINANZA 40-49
-  | 'middle_class'   // Media borghesia: FINANZA 50-69
-  | 'wealthy'        // Ricco: FINANZA 70-79
-  | 'affluent'       // Facoltoso: FINANZA 80-89
+  | 'destitute'      // Indigenza: FINANZA 1-9
+  | 'poor'           // Povertà: FINANZA 10-19
+  | 'modest'         // Sottoproletariato: FINANZA 20-29
+  | 'working_class'  // Classe Lavoratrice: FINANZA 30-39
+  | 'lower_middle'   // Lower Middle Class: FINANZA 40-49
+  | 'middle_class'   // Middle Class: FINANZA 50-59
+  | 'upper_middle'   // Upper Middle Class: FINANZA 60-69
+  | 'wealthy'        // Borghesia Agiata: FINANZA 70-79
+  | 'affluent'       // Alta Borghesia: FINANZA 80-89
   | 'elite';         // Élite: FINANZA 90-99
 
 /**
@@ -51,14 +53,16 @@ export interface SocialClassInfo {
  * Italian labels for display
  */
 export const SOCIAL_CLASS_LABELS: Record<SocialClass, string> = {
-  'destitute': 'Indigente',
-  'poor': 'Povero',
-  'modest': 'Modesto',
-  'lower_middle': 'Piccola borghesia',
-  'middle_class': 'Media borghesia',
-  'wealthy': 'Ricco',
-  'affluent': 'Facoltoso',
-  'elite': 'Élite'
+  'destitute': 'Indigenza',
+  'poor': 'Povertà',
+  'modest': 'Sottoproletariato',
+  'working_class': 'Classe Lavoratrice',
+  'lower_middle': 'Lower Middle Class',
+  'middle_class': 'Middle Class',
+  'upper_middle': 'Upper Middle Class',
+  'wealthy': 'Borghesia Agiata',
+  'affluent': 'Alta Borghesia',
+  'elite': 'Élite Economica'
 };
 
 /**
@@ -68,8 +72,10 @@ export const ALL_SOCIAL_CLASSES: SocialClass[] = [
   'destitute',
   'poor',
   'modest',
+  'working_class',
   'lower_middle',
   'middle_class',
+  'upper_middle',
   'wealthy',
   'affluent',
   'elite'
@@ -81,9 +87,11 @@ export const ALL_SOCIAL_CLASSES: SocialClass[] = [
 const FINANZA_RANGES: Record<SocialClass, { min: number; max: number }> = {
   'destitute': { min: 1, max: 9 },
   'poor': { min: 10, max: 19 },
-  'modest': { min: 20, max: 39 },
+  'modest': { min: 20, max: 29 },
+  'working_class': { min: 30, max: 39 },
   'lower_middle': { min: 40, max: 49 },
-  'middle_class': { min: 50, max: 69 },
+  'middle_class': { min: 50, max: 59 },
+  'upper_middle': { min: 60, max: 69 },
   'wealthy': { min: 70, max: 79 },
   'affluent': { min: 80, max: 89 },
   'elite': { min: 90, max: 99 }
@@ -97,8 +105,10 @@ const WEEKLY_CREDIT: Record<SocialClass, number> = {
   'destitute': 480,
   'poor': 1200,
   'modest': 3600,
+  'working_class': 5400,
   'lower_middle': 7200,
   'middle_class': 18000,
+  'upper_middle': 25000,
   'wealthy': 36000,
   'affluent': 72000,
   'elite': 120000
@@ -112,8 +122,10 @@ const INITIAL_WEALTH: Record<SocialClass, { min: number; max: number }> = {
   'destitute': { min: 1200, max: 3600 },
   'poor': { min: 4800, max: 9600 },
   'modest': { min: 12000, max: 24000 },
+  'working_class': { min: 21600, max: 43200 },
   'lower_middle': { min: 36000, max: 72000 },
   'middle_class': { min: 96000, max: 192000 },
+  'upper_middle': { min: 150000, max: 300000 },
   'wealthy': { min: 240000, max: 480000 },
   'affluent': { min: 720000, max: 1200000 },
   'elite': { min: 1920000, max: 3600000 }
@@ -141,9 +153,11 @@ export class SocialClassHelper {
   static fromFinanza(finanza: number): SocialClass {
     if (finanza <= 9) return 'destitute';
     if (finanza <= 19) return 'poor';
-    if (finanza <= 39) return 'modest';
+    if (finanza <= 29) return 'modest';
+    if (finanza <= 39) return 'working_class';
     if (finanza <= 49) return 'lower_middle';
-    if (finanza <= 69) return 'middle_class';
+    if (finanza <= 59) return 'middle_class';
+    if (finanza <= 69) return 'upper_middle';
     if (finanza <= 79) return 'wealthy';
     if (finanza <= 89) return 'affluent';
     return 'elite';
@@ -156,7 +170,7 @@ export class SocialClassHelper {
    * @returns Italian label for display
    *
    * @example
-   * SocialClassHelper.getLabel('poor')  // 'Povero'
+   * SocialClassHelper.getLabel('poor')  // 'Povertà'
    */
   static getLabel(socialClass: SocialClass): string {
     return SOCIAL_CLASS_LABELS[socialClass];
@@ -233,8 +247,10 @@ export class SocialClassHelper {
       'destitute': '#ef4444',      // Red
       'poor': '#f97316',           // Orange-red
       'modest': '#f59e0b',         // Orange
+      'working_class': '#f5b00b',  // Amber
       'lower_middle': '#eab308',   // Yellow
       'middle_class': '#84cc16',   // Yellow-green
+      'upper_middle': '#4ade80',   // Light green
       'wealthy': '#22c55e',        // Green
       'affluent': '#10b981',       // Teal
       'elite': '#06b6d4'           // Cyan
