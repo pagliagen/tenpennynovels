@@ -87,7 +87,7 @@ export function DocumentsLayoutDesktop({ children }: DocumentsLayoutDesktopProps
 
             <div className={styles.searchArea}>
               <SearchField
-                placeholder={aiAvailable ? 'Cerca o fai una domanda...' : 'Cerca per parola chiave'}
+                placeholder={aiAvailable ? 'Cerca o fai una domanda' : 'Cerca per parola chiave'}
                 wrapperClassName={styles.searchInputWrapper}
                 className={styles.searchInput}
                 clearClassName={styles.searchClear}
