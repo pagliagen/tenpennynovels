@@ -72,7 +72,7 @@ export function DocumentsLayoutDesktop({ children }: DocumentsLayoutDesktopProps
               {canReadMasterManual && (
                 <NavTab
                   href="/manuale-master"
-                  label="Manuale Master"
+                  label="Man. Master"
                   active={isActiveSection('/manuale-master')}
                 />
               )}
