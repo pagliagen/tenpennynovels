@@ -231,7 +231,7 @@ export function createArticleSchema(document: {
     },
     "image": {
       "@type": "ImageObject",
-      "url": "https://tenpennynovels.com/images/og-image.png",
+      "url": "https://tenpennynovels.com/images/og_image.png",
       "width": 1200,
       "height": 630
     },
