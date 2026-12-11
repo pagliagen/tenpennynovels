@@ -35,3 +35,14 @@
   font-size: var(--font-size-sm);
   color: #2b1d18; // testo scuro: la pagina del wizard è chiara
 }
+
+.errorText {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 6px 10px;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-error-border);
+  background: var(--color-error-bg);
+  border-left: 3px solid var(--color-error-border);
+}

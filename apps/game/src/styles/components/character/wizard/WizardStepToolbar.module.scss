@@ -1,6 +1,9 @@
 /**
  * WizardStepToolbar - Sticky toolbar wrapper for wizard step content
  * Uses design tokens only.
+ *
+ * Altezza libera (min 20px): lo Step 4 vi mostra il riepilogo dei punti su due
+ * righe. Con `height: 20px` il contenuto debordava sul titolo della sezione sotto.
  */
 
 .toolbar {
@@ -10,5 +13,6 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 20px;
+  flex: 0 0 auto;
+  min-height: 20px;
 }

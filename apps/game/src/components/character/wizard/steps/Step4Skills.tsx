@@ -13,13 +13,14 @@
 import { useEffect, useMemo } from 'react';
 
 import { useSkills, useOccupations } from '@/hooks/useCharacterCreation';
-import { computeSkillPools, computeSkillPoolUsage, isOccupationSkill, skillCreationCap } from '@/lib/utils/skillPools';
+import { computeSkillPools, computeSkillPoolUsage, isOccupationSkill, remainingSkillPoints, skillCreationCap } from '@/lib/utils/skillPools';
 import { isChoiceSlot } from '@/lib/utils/occupationSlots';
 import { useWizardStore, resolveSkillBaseValue } from '@/store/wizardStore';
 import styles from '@/styles/components/character/wizard/Step4Skills.module.scss';
 
 import { OccupationChoices } from '../shared/OccupationChoices';
 import { PlaceholderSkillManager } from '../shared/PlaceholderSkillManager';
+import { SkillTotalInput } from '../shared/SkillTotalInput';
 import { useWizardToolbar } from '../WizardSlotsContext';
 import { WarningIcon } from '../WarningIcon';
 import { logger } from '@/lib/logger';
@@ -46,21 +47,39 @@ export function Step4Skills(): JSX.Element {
   const occupationFormula = creationConfig?.skills.occupationPointsFormula ?? 'EDUx4';
   const hobbyFormula = creationConfig?.skills.hobbyPointsFormula ?? 'INTx2';
 
+  const remaining = remainingSkillPoints(pools, usage);
+  const isOver = remaining < 0 || usage.baseOverflow > 0;
+  const budgetState = isOver ? 'over' : remaining === 0 ? 'done' : 'open';
+
   useWizardToolbar(() => (
-    <div className={styles.pointsSummary}>
-      <span className={styles.pointsLabel}>PUNTI:</span>
-      <span className={styles.pointsValue}>
-        Professione ({occupationFormula}) {usage.spentOcc}/{pools.occPool}
-      </span>
-      <span className={styles.pointsValue}>
-        Hobby ({hobbyFormula}) {usage.spentHobby}/{pools.hobbyPool}
-      </span>
-      <span className={`${styles.pointsValue} ${usage.baseOverflow > 0 ? styles.pointsExceeded : styles.pointsValid}`}>
-        Base liberi {usage.baseUsed}/{pools.basePool}
-      </span>
-      <WarningIcon message={stepErrors[4]?.skillsBudget} />
+    <div className={styles.pointsBanner} data-state={budgetState} role="status" aria-live="polite">
+      <div className={styles.pointsHeadline}>
+        {budgetState === 'done' && <span>✓ Hai speso tutti i punti</span>}
+        {budgetState === 'open' && (
+          <span>
+            Ti restano <strong>{remaining}</strong> punti da spendere (vanno spesi tutti)
+          </span>
+        )}
+        {budgetState === 'over' && (
+          <span>
+            Hai speso <strong>{Math.max(-remaining, usage.baseOverflow)}</strong> punti in più del disponibile
+          </span>
+        )}
+      </div>
+      <div className={styles.pointsPools}>
+        <span title="Per le abilità del listino della professione">
+          Professione ({occupationFormula}) {usage.spentOcc}/{pools.occPool}
+        </span>
+        <span title="Per tutte le altre abilità">
+          Hobby ({hobbyFormula}) {usage.spentHobby}/{pools.hobbyPool}
+        </span>
+        <span title="Si usano solo quando Professione e Hobby sono esauriti">
+          Liberi {usage.baseUsed}/{pools.basePool}
+        </span>
+        <span className={styles.pointsHint}>I punti obbligatori della professione sono già detratti.</span>
+      </div>
     </div>
-  ), [usage.spentOcc, usage.spentHobby, usage.baseUsed, usage.baseOverflow, pools.occPool, pools.hobbyPool, pools.basePool, occupationFormula, hobbyFormula, stepErrors]);
+  ), [usage.spentOcc, usage.spentHobby, usage.baseUsed, usage.baseOverflow, pools.occPool, pools.hobbyPool, pools.basePool, occupationFormula, hobbyFormula, remaining, budgetState]);
 
   // Initialize skills with base values from API (resolve formulas with current stats)
   useEffect(() => {
@@ -163,35 +182,11 @@ export function Step4Skills(): JSX.Element {
     occupation.selectedAlternativeSkills,
   ]);
 
-  // Get all skills (including dynamic skills) without category filtering
+  // Griglia: solo le abilità normali. Le specializzazioni dei placeholder (lingue,
+  // arti, scienze) si modificano nel loro gestore, con i punti nella stessa riga:
+  // in coda a questa lista finivano al 67° posto, lontane da dove si creano.
   // NOTE: useMemo must be called BEFORE any return statements (React hooks rule)
-  const allSkills = useMemo(() => {
-    if (!apiSkills) return [];
-
-    // Get normal skills from API (exclude placeholders)
-    const normalSkills = apiSkills.filter((s) => !s.isPlaceholder);
-
-    // Get dynamic skills (derived from placeholders)
-    const derivedSkills = dynamicSkills
-      .map((ds) => {
-        // Find placeholder parent to get category and baseValue
-        const placeholder = apiSkills.find((s) => s.name === ds.name);
-        if (!placeholder) return null;
-
-        return {
-          id: ds.skillId,
-          name: `${ds.name} (${ds.specialization})`,
-          baseValue: resolveSkillBaseValue(placeholder.baseFormula, placeholder.baseValue, stats),
-          baseFormula: placeholder.baseFormula,
-          category: placeholder.category,
-          description: `${placeholder.description} - ${ds.specialization}`,
-          isPlaceholder: false,
-        };
-      })
-      .filter((s) => s !== null);
-
-    return [...normalSkills, ...derivedSkills];
-  }, [apiSkills, dynamicSkills, stats]);
+  const allSkills = useMemo(() => (apiSkills ?? []).filter((s) => !s.isPlaceholder), [apiSkills]);
 
   /**
    * Handle total value change (user inputs desired total)
@@ -206,9 +201,9 @@ export function Step4Skills(): JSX.Element {
     const requiredBonus = skill.requiredBonus;
 
     // Reverse calculation: manualPoints = total - base - requiredBonus - occupationBonus.
-    // Nessun blocco qui (minimo/budget/cap): il giocatore deve poter digitare
-    // liberamente il totale desiderato. La validazione avviene solo allo step
-    // change (validateStep4, wizardValidation.ts).
+    // Qui nessun blocco (il campo tiene lo stato intermedio mentre si scrive e
+    // porta il valore nei limiti all'uscita, vedi SkillTotalInput); il budget lo
+    // valida validateStep4 (wizardValidation.ts) al cambio di step.
     const calculatedManual = newTotal - base - requiredBonus - occupationBonus;
 
     updateSkill(skillId, {
@@ -282,6 +277,7 @@ export function Step4Skills(): JSX.Element {
                 placeholderSkill={placeholderSkill}
                 requiredMinimum={requiredSkillMinimum}
                 error={errors[`placeholder_${placeholderSkill.name}`]}
+                stepErrors={errors}
               />
             ))}
           </div>
@@ -289,6 +285,7 @@ export function Step4Skills(): JSX.Element {
 
         {/* All Skills - 3 Column Layout */}
         <div className={styles.section}>
+          <h3 className={styles.sectionTitle}>Tutte le abilità</h3>
           <div className={styles.skillsGrid}>
             {allSkills.map((skillDef) => {
               const rbFiltered = resolveSkillBaseValue(skillDef.baseFormula, skillDef.baseValue, stats);
@@ -313,16 +310,15 @@ export function Step4Skills(): JSX.Element {
                   </div>
 
                   <div className={styles.skillCardBody}>
-                    <input
-                      type="number"
+                    <SkillTotalInput
                       value={skill.total}
-                      onChange={(e) => handleTotalChange(skillDef.id, parseInt(e.target.value) || 0)}
                       min={minTotal}
                       max={maxTotal}
+                      onCommit={(total) => handleTotalChange(skillDef.id, total)}
                       className={styles.totalInput}
                       disabled={'lockedForPlayer' in skillDef && skillDef.lockedForPlayer}
                       title={'lockedForPlayer' in skillDef && skillDef.lockedForPlayer ? 'La assegna solo il master, durante il gioco' : undefined}
-                      aria-label={`Punti totali per ${skillDef.name}`}
+                      ariaLabel={`Punti totali per ${skillDef.name}`}
                     />
                     {isAtCap && (
                       <span className={styles.capWarning} title={`Limite massimo (${maxTotal}) raggiunto`}>

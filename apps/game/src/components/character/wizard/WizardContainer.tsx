@@ -295,12 +295,25 @@ function WizardContainerInner({ characterId, onSubmittingChange }: WizardContain
     // La navigazione non aspetta la rete: se lo step è valido si prosegue subito
     // e il salvataggio va in background (il draft locale resta comunque la copia
     // di lavoro, quindi un errore di rete non fa perdere niente).
-    if (!nextStep()) return;
+    if (!nextStep()) {
+      // nextStep ha già scritto gli errori dello step nello store: li si mostra
+      // in chiaro (prima c'era solo un ⚠️ con tooltip accanto ai campi, invisibile
+      // su touch e senza un solo messaggio che dicesse cosa mancava).
+      const errors = Object.values(useWizardStore.getState().stepErrors[currentStep] ?? {});
+      setSubmitFeedback({
+        type: 'validation',
+        message: errors.length === 1 ? 'Per continuare manca ancora:' : 'Per continuare completa:',
+        details: errors,
+      });
+      setTimeout(() => feedbackRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
+      return;
+    }
     clearFeedback();
     void persistDraft();
   };
 
   const handleStepClick = (step: number) => {
+    clearFeedback();
     setCurrentStep(step);
   };
 

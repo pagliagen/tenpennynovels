@@ -17,40 +17,65 @@
   @include forms.stepDescription;
 }
 
-.pointsSummary {
-  color: var(--color-text-primary);
-  font-weight: var(--font-weight-medium);
-  background: #000;
-  align-items: center;
-  gap: 12px;
-  padding: 0 12px;
+.pointsBanner {
   display: flex;
-}
-
-.pointsLabel {
-  font-size: var(--font-size-sm);
-  color: var(--color-primary);
-  font-weight: var(--font-weight-bold);
-  text-transform: uppercase;
-  letter-spacing: var(--letter-spacing-wide);
-}
-
-.pointsValue {
-  font-size: var(--font-size-sm);
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  margin-bottom: var(--spacing-sm);
+  padding: 6px 12px;
+  background: var(--color-bg-primary);
+  border-left: 4px solid var(--color-warning);
   color: var(--color-text-primary);
-  font-weight: var(--font-weight-semibold);
+  font-family: var(--font-primary);
+
+  &[data-state='done'] {
+    border-left-color: var(--color-success);
+  }
+
+  &[data-state='over'] {
+    border-left-color: var(--color-error);
+    background: var(--color-error-bg);
+  }
 }
 
-.pointsValid {
-  color: var(--color-success);
+.pointsHeadline {
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-bold);
+
+  strong {
+    color: var(--color-primary);
+    font-size: 1.15em;
+  }
+
+  [data-state='done'] > & {
+    color: var(--color-success-border);
+  }
+
+  [data-state='over'] > & strong {
+    color: var(--color-error-border);
+  }
 }
 
-.pointsExceeded {
-  color: var(--color-error);
+.pointsPools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs) var(--spacing-md);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.pointsHint {
+  color: var(--color-text-tertiary);
+  font-style: italic;
 }
 
 .section {
   position: relative;
+
+  & + & {
+    margin-top: var(--spacing-lg);
+  }
 }
 
 .sectionTitle {
@@ -84,7 +109,8 @@
 }
 
 .badge {
-  padding: 2px 8px;
+  max-width: 100%;
+  padding: 2px 6px;
   border-radius: 4px;
   font-size: var(--font-size-xs);
   background: var(--color-bg-secondary);
@@ -100,25 +126,25 @@
 
 .badgeBonus {
   @extend .badge;
-  background: #d4edda;
-  color: #155724;
+  background: var(--color-success-bg);
+  color: var(--color-text-primary);
   font-weight: bold;
-  border-color: #28a745;
+  border-color: var(--color-success-border);
 }
 
 .badgeRequired {
   @extend .badge;
-  background: #fff3cd;
-  color: #856404;
-  border-color: #ffc107;
+  background: var(--color-warning-bg);
+  color: var(--color-text-primary);
+  border-color: var(--color-warning-border);
   font-weight: bold;
 }
 
 .badgeOccupation {
   @extend .badge;
-  background: #cce5ff;
-  color: #004085;
-  border-color: #004085;
+  background: var(--color-info-bg);
+  color: var(--color-text-primary);
+  border-color: var(--color-info-border);
 }
 
 .totalInput {
@@ -179,7 +205,8 @@
 .skillName {
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-bold);
-  color: var(--color-text-primary);
+  color: #2b1d18; // testo scuro: la pagina del wizard è chiara (stesso valore di OccupationChoices)
+  overflow-wrap: anywhere;
 }
 
 .skillCardBody {
@@ -202,7 +229,12 @@
 }
 
 .skillCardFooter {
-  width: 100px;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: var(--spacing-xs);
+  width: 110px;
+  min-width: 0;
   flex-shrink: 0;
   flex-grow: 0;
   font-size: var(--font-size-xs);
@@ -220,5 +252,26 @@
 @media (max-width: 768px) {
   .skillsGrid {
     grid-template-columns: 1fr;
+  }
+}
+
+// Schermi stretti: il riepilogo occupa meno spazio (il suggerimento si legge nel
+// tooltip dei pool e nel testo delle sezioni sotto)
+@media (max-width: 768px) {
+  .pointsBanner {
+    padding: 4px 8px;
+  }
+
+  .pointsHeadline {
+    font-size: var(--font-size-sm);
+  }
+
+  .pointsPools {
+    font-size: var(--font-size-xs);
+    gap: 0 var(--spacing-sm);
+  }
+
+  .pointsHint {
+    display: none;
   }
 }
