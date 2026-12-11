@@ -166,7 +166,7 @@ export const SEO: React.FC<SEOProps> = ({
   description,
   canonical,
   ogType = 'website',
-  ogImage = 'https://tenpennynovels.com/images/og-image.jpg',
+  ogImage = 'https://tenpennynovels.com/images/og-image.png',
   ogImageWidth = '1200',
   ogImageHeight = '630',
   ogImageType = 'image/jpeg',
