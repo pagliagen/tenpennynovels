@@ -63,7 +63,7 @@
         border-right: none;
       }
 
-      &:first-child {
+      &.radioCell {
         text-align: center;
       }
     }
@@ -102,7 +102,7 @@
         border-right: none;
       }
 
-      &:first-child {
+      &.radioCell {
         text-align: center;
       }
 
@@ -204,4 +204,33 @@
   &:active {
     transform: scale(0.95);
   }
+}
+
+.totalInput {
+  width: 72px;
+  padding: 4px 6px;
+  text-align: center;
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-primary);
+  background: var(--color-bg-input);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+}
+
+.confirmRemoval {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}
+
+.errorText {
+  margin: var(--spacing-xs) 0 var(--spacing-sm);
+  padding: 6px 10px;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-error-border);
+  background: var(--color-error-bg);
+  border-left: 3px solid var(--color-error-border);
 }

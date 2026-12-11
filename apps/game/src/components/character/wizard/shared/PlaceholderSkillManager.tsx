@@ -11,12 +11,14 @@
 'use client';
 
 import { MAX_FOREIGN_LANGUAGES } from '@/lib/utils/creationRules';
+import { skillCreationCap } from '@/lib/utils/skillPools';
 import { useState } from 'react';
 
 import { useWizardStore } from '@/store/wizardStore';
 import styles from '@/styles/components/character/wizard/PlaceholderSkillManager.module.scss';
 import { logger } from '@/lib/logger';
 import { WarningIcon } from '../WarningIcon';
+import { SkillTotalInput } from './SkillTotalInput';
 
 interface PlaceholderSkillManagerProps {
   /** Placeholder skill definition from API */
@@ -25,6 +27,8 @@ interface PlaceholderSkillManagerProps {
   requiredMinimum: number;
   /** Step-level validation error for this placeholder (validateStep4), if any */
   error?: string;
+  /** Errori dello step: servono per quelli delle singole specializzazioni (skill_<id>) */
+  stepErrors?: Record<string, string>;
 }
 
 /**
@@ -40,9 +44,11 @@ export function PlaceholderSkillManager({
   placeholderSkill,
   requiredMinimum,
   error,
+  stepErrors = {},
 }: PlaceholderSkillManagerProps): JSX.Element {
-  const { skills, dynamicSkills, occupation, addDynamicSkill, removeDynamicSkill, setPrimaryDynamicSkill, updateSkill } =
+  const { skills, dynamicSkills, occupation, creationConfig, addDynamicSkill, removeDynamicSkill, setPrimaryDynamicSkill, updateSkill } =
     useWizardStore();
+  const [confirmingRemoval, setConfirmingRemoval] = useState<string | null>(null);
   const [isAdding, setIsAdding] = useState(false);
   const [specialization, setSpecialization] = useState('');
   const [inputError, setInputError] = useState('');
@@ -91,8 +97,7 @@ export function PlaceholderSkillManager({
     // Generate unique skill ID
     const skillId = `${placeholderSkill.id}-${trimmedSpec.toLowerCase().replace(/\s+/g, '-')}`;
 
-    // Add to dynamic skills (mai principale d'ufficio: la sceglie il giocatore
-    // col radio, ed è quella che spende dal pool Professione)
+    // Add to dynamic skills (la principale la marca setPrimaryDynamicSkill qui sotto)
     addDynamicSkill({
       skillId,
       name: placeholderSkill.name,
@@ -100,7 +105,7 @@ export function PlaceholderSkillManager({
       isPrimary: false,
     });
 
-    // Initialize skill breakdown (NO required bonus yet - user must select primary)
+    // Initialize skill breakdown (il bonus richiesto lo assegna setPrimaryDynamicSkill)
     updateSkill(skillId, {
       base: placeholderSkill.baseValue,
       requiredBonus: 0,
@@ -110,7 +115,14 @@ export function PlaceholderSkillManager({
       category: placeholderSkill.category,
     });
 
-    logger.info(`[PlaceholderSkillManager] Added ${placeholderSkill.name} (${trimmedSpec}) without bonus`);
+    // Sul listino della professione la prima specializzazione occupa lo slot: è
+    // principale d'ufficio (le successive restano libere, a carico del pool hobby).
+    // Il radio serve solo per spostare lo slot quando ce ne sono almeno due.
+    if (isOccupationPlaceholder && derivedSkills.length === 0) {
+      setPrimaryDynamicSkill(skillId);
+    }
+
+    logger.info(`[PlaceholderSkillManager] Added ${placeholderSkill.name} (${trimmedSpec})`);
 
     // Reset form
     setSpecialization('');
@@ -119,14 +131,22 @@ export function PlaceholderSkillManager({
 
   /**
    * Handle removing specialization
+   *
+   * Conferma inline (non `window.confirm`): il primo clic arma il pulsante, il
+   * secondo elimina. Se si toglie la principale e ne restano altre, la prima
+   * rimasta prende lo slot: lasciarlo vuoto riportava lo step in errore.
    */
   const handleRemove = (skillId: string) => {
-    if (!confirm('Rimuovere questa specializzazione?')) return;
-
     const wasPrimary = derivedSkills.find((ds) => ds.skillId === skillId)?.isPrimary === true;
+    const nextPrimary = derivedSkills.find((ds) => ds.skillId !== skillId);
 
     // removeDynamicSkill ripulisce anche il breakdown in `skills`
     removeDynamicSkill(skillId);
+    setConfirmingRemoval(null);
+
+    if (wasPrimary && isOccupationPlaceholder && nextPrimary) {
+      setPrimaryDynamicSkill(nextPrimary.skillId);
+    }
 
     logger.info(`[PlaceholderSkillManager] Removed ${skillId}${wasPrimary ? ' (was primary)' : ''}`);
   };
@@ -139,6 +159,9 @@ export function PlaceholderSkillManager({
     logger.info(`[PlaceholderSkillManager] Set primary: ${selectedSkillId}`);
   };
 
+  // Il radio ha senso solo se c'è da scegliere fra due o più specializzazioni
+  const showPrimaryColumn = isOccupationPlaceholder && derivedSkills.length > 1;
+
   // La principale è marcata esplicitamente: dedurla da requiredBonus > 0 non
   // funziona se la base del placeholder è già >= requiredMinimum (bonus = 0).
   const primarySkillId = isOccupationPlaceholder
@@ -149,14 +172,19 @@ export function PlaceholderSkillManager({
     <div className={styles.placeholderSkillManager}>
       {/* Header */}
       <div className={styles.placeholderHeader}>
-        <strong>{isOccupationPlaceholder ? '⚠️ ' : ''}{placeholderSkill.name}</strong>
+        <strong>{isOccupationPlaceholder ? (primarySkillId ? '✓ ' : '⚠️ ') : ''}{placeholderSkill.name}</strong>
         <WarningIcon message={error} />
         <span className={styles.placeholderNote}>
           {isOccupationPlaceholder
-            ? `Sul listino della professione: aggiungi almeno una ${placeholderTypeLabel} e selezionala come principale (${requiredMinimum} punti)`
+            ? `Sul listino della professione: aggiungi almeno una ${placeholderTypeLabel}. La prima è la principale: viene portata a ${requiredMinimum} (costo già detratto dal pool Professione).`
             : `Aggiungi una ${placeholderTypeLabel} se vuoi: nessun minimo richiesto, spende dal pool hobby`}
         </span>
       </div>
+      {error && (
+        <p role="alert" className={styles.errorText}>
+          {error}
+        </p>
+      )}
 
       {/* Derived Skills List */}
       {derivedSkills.length > 0 && (
@@ -164,11 +192,10 @@ export function PlaceholderSkillManager({
           <table className={styles.derivedSkillsTable}>
             <thead>
               <tr>
-                {isOccupationPlaceholder && <th>Principale</th>}
+                {showPrimaryColumn && <th className={styles.radioCell}>Principale</th>}
                 <th>Specializzazione</th>
                 <th>Base</th>
-                <th>Req.</th>
-                <th>Man.</th>
+                <th>Richiesti</th>
                 <th>Totale</th>
                 <th>Azioni</th>
               </tr>
@@ -184,41 +211,63 @@ export function PlaceholderSkillManager({
                 };
 
                 const isPrimary = ds.skillId === primarySkillId;
+                const cap = skillCreationCap(creationConfig, skill.occupationBonus);
+                const floor = skill.base + skill.requiredBonus + skill.occupationBonus;
+                const rowError = stepErrors[`skill_${ds.skillId}`] || stepErrors[`skill_${ds.skillId}_min`];
 
                 return (
                   <tr key={ds.skillId} className={isPrimary ? styles.primaryRow : ''}>
-                    {isOccupationPlaceholder && (
-                      <td>
+                    {showPrimaryColumn && (
+                      <td className={styles.radioCell}>
                         <input
                           type="radio"
                           name={`primary-${placeholderSkill.id}`}
                           checked={isPrimary}
                           onChange={() => handleSelectPrimary(ds.skillId)}
                           title={`Seleziona come principale (${requiredMinimum} punti)`}
+                          aria-label={`${ds.specialization} come principale`}
                         />
                       </td>
                     )}
                     <td>
                       <strong>{ds.specialization}</strong>
-                      {isPrimary && isOccupationPlaceholder && <span className={styles.primaryBadge}>★</span>}
+                      {isPrimary && isOccupationPlaceholder && <span className={styles.primaryBadge}>★ principale</span>}
+                      <WarningIcon message={rowError} />
                     </td>
                     <td>{skill.base}</td>
                     <td>{skill.requiredBonus > 0 ? `+${skill.requiredBonus}` : '-'}</td>
-                    <td>{skill.manualPoints}</td>
                     <td>
-                      <strong className={!isOccupationPlaceholder || skill.total >= requiredMinimum ? styles.validTotal : ''}>
-                        {skill.total}
-                      </strong>
+                      <SkillTotalInput
+                        value={skill.total}
+                        min={floor}
+                        max={cap}
+                        className={styles.totalInput}
+                        ariaLabel={`Punti totali per ${placeholderSkill.name} (${ds.specialization})`}
+                        onCommit={(total) => updateSkill(ds.skillId, { manualPoints: total - floor })}
+                      />
                     </td>
                     <td>
-                      <button
-                        type="button"
-                        onClick={() => handleRemove(ds.skillId)}
-                        className={styles.deleteButton}
-                        title="Rimuovi"
-                      >
-                        🗑️
-                      </button>
+                      {confirmingRemoval === ds.skillId ? (
+                        <span className={styles.confirmRemoval}>
+                          Rimuovere?
+                          <button type="button" onClick={() => handleRemove(ds.skillId)} className={styles.deleteButton}>
+                            Sì
+                          </button>
+                          <button type="button" onClick={() => setConfirmingRemoval(null)} className={styles.cancelButton}>
+                            No
+                          </button>
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setConfirmingRemoval(ds.skillId)}
+                          className={styles.deleteButton}
+                          title="Rimuovi"
+                          aria-label={`Rimuovi ${ds.specialization}`}
+                        >
+                          🗑️
+                        </button>
+                      )}
                     </td>
                   </tr>
                 );
@@ -226,7 +275,7 @@ export function PlaceholderSkillManager({
             </tbody>
           </table>
 
-          {isOccupationPlaceholder && !primarySkillId && (
+          {showPrimaryColumn && !primarySkillId && (
             <div className={styles.warningMessage}>
               ⚠️ Seleziona una {placeholderTypeLabel} come principale per soddisfare il requisito
             </div>

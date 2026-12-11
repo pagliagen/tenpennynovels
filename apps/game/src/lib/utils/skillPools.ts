@@ -200,6 +200,15 @@ export function computeSkillPoolUsage(
   };
 }
 
+/**
+ * Quanti punti restano da spendere in totale. Positivo = ne mancano ancora,
+ * negativo = ne sono stati spesi più di quelli disponibili. Il server pretende che
+ * si spendano tutti (validateCharacterSubmission): il giocatore deve vederlo.
+ */
+export function remainingSkillPoints(pools: SkillPools, usage: SkillPoolUsage): number {
+  return pools.totalPool - usage.totalSpent;
+}
+
 /** Tetto di un'abilità in creazione: il bonus professione è incluso nel totale */
 export function skillCreationCap(
   config: { skills?: { creationCap?: number; creationCapWithOccupation?: number } } | null | undefined,

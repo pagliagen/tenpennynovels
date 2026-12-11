@@ -19,6 +19,10 @@
   background-color: black;
   border-bottom: unset;
   padding-bottom: 50px;
+  // Colonna: la toolbar (altezza libera) sta sopra e il contenuto prende il resto.
+  // Con height: 100% sul contenuto una toolbar più alta di 20px ne tagliava il fondo.
+  display: flex;
+  flex-direction: column;
 }
 
 .wizardBodyBackground {
@@ -43,7 +47,7 @@
 .wizardContent {
   position: relative;
   overflow-y: overlay;
-  height: 100%;
+  flex: 1 1 auto;
   min-height: 0;
   width: 100%;
   padding-left: 10px;
