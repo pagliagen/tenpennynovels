@@ -14,7 +14,7 @@
  */
 
 import Link from 'next/link';
-import { useState, useEffect, useCallback, type CSSProperties } from 'react';
+import { useState, useEffect, useRef, useCallback, type CSSProperties } from 'react';
 
 import type { DocumentSubtype, SubtypeDocument } from '@/types/document';
 
@@ -34,6 +34,11 @@ export function SubtypeTreeView({ subtypes, type, currentPath }: SubtypeTreeView
   const [expandedSubtypes, setExpandedSubtypes] = useState<Set<string>>(
     () => new Set(subtypes.filter(s => s.expandedByDefault).map(s => s._id)),
   );
+  // Sottotipi già visti: il componente resta montato quando si cambia sezione
+  // (ambientazione ↔ regolamento) o arrivano dati nuovi, quindi l'inizializzatore
+  // sopra non basta. Un sottotipo mai visto prima si apre se `expandedByDefault`;
+  // quelli già visti non si toccano, per non annullare le scelte dell'utente.
+  const seenSubtypes = useRef<Set<string>>(new Set(subtypes.map(s => s._id)));
 
   const docContainsActivePath = useCallback((doc: SubtypeDocument): boolean => {
     const docPath = `/${type}/${doc.path}`;
@@ -65,6 +70,10 @@ export function SubtypeTreeView({ subtypes, type, currentPath }: SubtypeTreeView
     setExpandedSubtypes(prev => {
       const next = new Set(prev);
       subtypes.forEach(s => {
+        if (!seenSubtypes.current.has(s._id)) {
+          seenSubtypes.current.add(s._id);
+          if (s.expandedByDefault) next.add(s._id);
+        }
         if (subtypeContainsActivePath(s)) {
           next.add(s._id);
         }
