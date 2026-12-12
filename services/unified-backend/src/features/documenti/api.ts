@@ -14,6 +14,10 @@ export { EmbeddingService } from './services/EmbeddingService';
 export { searchPublicLore } from './services/PublicLoreSearch';
 export type { LorePassage } from './services/PublicLoreSearch';
 
+/** Sezioni pubbliche scelte a mano (archivio delle domande del Bibliotecario): risoluzione e ricerca, default-deny. */
+export { resolvePublicSections, searchPublicSections } from './services/PublicSections';
+export type { PublicSection, SectionChoice, SectionRef } from './services/PublicSections';
+
 /**
  * Il testo di gioco dentro l'ambientazione (frasi per giocatori): chi riusa l'ambientazione per far parlare il
  * mondo (bot dei PNG, bozze editoriali) lo toglie con `stripGameMeta`.

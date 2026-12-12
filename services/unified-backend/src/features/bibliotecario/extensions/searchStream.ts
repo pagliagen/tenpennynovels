@@ -25,7 +25,8 @@
 import { logger } from '@shared/utils/logger';
 import type { HookMap, ContextChunk } from '@core/extensions/points';
 import { KeeperClient } from '../services/KeeperClient';
-import { decideRoute, notCoveredMessage } from '../utils/answerRouting';
+import { decideRoute, MAX_SYNTHESIS_CHUNKS, notCoveredMessage } from '../utils/answerRouting';
+import { QuestionArchive } from '../services/QuestionArchive';
 
 // Rank 1 (risposta principale) + al più questi arricchimenti: oltre un certo
 // punto ogni fonte in più allunga la sequenza di chiamate LLM sequenziali
@@ -47,31 +48,66 @@ function sourceLabel(chunk: ContextChunk): { title: string; fullPath?: string } 
 export async function onSearchStream({ question, chunks, scope, sse, signal }: HookMap['documents.search.stream']): Promise<void> {
   if (signal.aborted) return;
 
+  // Una domanda già valutata da chi gestisce i documenti (stesso testo normalizzato): se c'è un testo da servire
+  // (scritto a mano o confermato) si serve così com'è, senza routing né modello. Se invece ci sono solo sezioni
+  // collegate, diventano il contesto del modello (sotto).
+  const reviewed = await QuestionArchive.findReusable(question, scope ?? '');
+  if (reviewed?.kind === 'answer') {
+    if (signal.aborted) return;
+    sse.send('ai_answer', { answer: reviewed.answer, sources: reviewed.sources, model: 'curated' });
+    logger.info('[Bibliotecario] risposta valutata', { question: question.slice(0, 120), scope });
+    void QuestionArchive.touch(reviewed.key);
+    return;
+  }
+
   // Il routing viene prima di tutto, anche del health check dell'AI: due esiti
   // su tre non la usano. Decisioni loggate per ritarare le soglie con traffico vero.
-  const route = decideRoute(question, chunks);
+  let route = decideRoute(question, chunks);
+  if (reviewed?.kind === 'context') {
+    // Le sezioni scelte a mano vanno per prime; il resto del contesto è quello che la ricerca aveva già trovato.
+    const pinned: ContextChunk[] = reviewed.sections.map((section) => ({
+      heading: section.heading,
+      content: section.text.substring(0, 1500),
+      source: { documentId: section.documentId, slug: section.slug, fullPath: section.fullPath, title: section.title },
+    }));
+    const found = route.mode === 'synthesis' ? route.chunks : [];
+    const isPinned = (chunk: ContextChunk): boolean => pinned.some((p) => p.source.documentId === chunk.source.documentId && p.source.slug === chunk.source.slug);
+    route = { mode: 'synthesis', chunks: [...pinned, ...found.filter((chunk) => !isPinned(chunk))].slice(0, MAX_SYNTHESIS_CHUNKS) };
+  }
+  const topCosine = Math.max(0, ...chunks.map((c) => c.vectorScore ?? 0));
+  // Archivio delle domande: fire-and-forget, non lancia e non rallenta la risposta.
+  const archive = (entry: { route: 'direct' | 'synthesis' | 'not_covered' | 'no_answer'; answer?: string; model?: string; sources?: { heading: string; title: string; fullPath?: string }[] }): void => {
+    void QuestionArchive.record({ question, scope: scope ?? '', topCosine, ...entry });
+  };
   logger.info('[Bibliotecario] route', {
     mode: route.mode,
     question: question.slice(0, 120),
     scope,
-    topCosine: Math.max(0, ...chunks.map((c) => c.vectorScore ?? 0)),
+    topCosine,
     candidates: chunks.length,
     ...(route.mode === 'direct' ? { matchedHeading: route.matchedHeading } : {}),
     ...(route.mode === 'synthesis' ? { contextChunks: route.chunks.length } : {}),
+    ...(reviewed?.kind === 'context' ? { pinnedSections: reviewed.sections.length } : {}),
   });
 
-  if (route.mode === 'direct') return; // il link alla sezione è già in cima ai risultati
+  if (route.mode === 'direct') {
+    archive({ route: 'direct', sources: [{ heading: route.matchedHeading, title: route.matchedHeading }] });
+    return; // il link alla sezione è già in cima ai risultati
+  }
 
   if (route.mode === 'not_covered') {
     // Stesso evento della risposta vera: la UI lo mostra senza modifiche e anche
     // nelle schede con il JS vecchio. Nessuna chiamata al modello.
-    sse.send('ai_answer', { answer: notCoveredMessage(scope), sources: [], model: 'static' });
+    const answer = notCoveredMessage(scope);
+    sse.send('ai_answer', { answer, sources: [], model: 'static' });
+    archive({ route: 'not_covered', answer, model: 'static' });
     return;
   }
 
   const healthy = await KeeperClient.isAiAvailable();
   if (!healthy) {
     logger.warn('[Bibliotecario] AI gateway non disponibile, nessuna risposta generata');
+    archive({ route: 'no_answer' });
     return;
   }
 
@@ -88,6 +124,7 @@ export async function onSearchStream({ question, chunks, scope, sse, signal }: H
 
   if (!answer?.success || !answer.answer) {
     logger.warn('[Bibliotecario] Risposta AI fallita o vuota');
+    archive({ route: 'no_answer' });
     return;
   }
 
@@ -95,6 +132,13 @@ export async function onSearchStream({ question, chunks, scope, sse, signal }: H
     answer: answer.answer,
     sources: answer.sources ?? [],
     model: answer.metadata?.model,
+  });
+
+  archive({
+    route: 'synthesis',
+    answer: answer.answer,
+    ...(answer.metadata?.model ? { model: answer.metadata.model } : {}),
+    sources: route.chunks.map((c) => ({ heading: c.heading ?? '', title: c.source.title ?? '', ...(c.source.fullPath ? { fullPath: c.source.fullPath } : {}) })),
   });
 
   let runningAnswer = answer.answer;
