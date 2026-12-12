@@ -11,9 +11,13 @@ import path from 'path';
 import { config } from '../config';
 import { logger } from '../utils/logger';
 
+export type EmbeddingKind = 'query' | 'passage';
+
 interface EmbeddingRequest {
   type?: 'embed' | 'moderate';
   text: string;
+  /** Solo per 'embed': 'query' per le domande, 'passage' (default) per il testo da indicizzare. */
+  kind?: EmbeddingKind;
 }
 
 interface EmbeddingResponse {
@@ -59,7 +63,9 @@ export class PythonEmbeddingService extends EventEmitter {
     return new Promise((resolve, reject) => {
       // Spawn Python process
       this.process = spawn(this.pythonPath, [this.scriptPath], {
-        stdio: ['pipe', 'pipe', 'pipe'] // stdin, stdout, stderr
+        stdio: ['pipe', 'pipe', 'pipe'], // stdin, stdout, stderr
+        // Il modello lo decide la config del worker, non lo script Python.
+        env: { ...process.env, EMBEDDING_MODEL: config.embeddings.model }
       });
 
       if (!this.process.stdout || !this.process.stdin || !this.process.stderr) {
@@ -162,8 +168,8 @@ export class PythonEmbeddingService extends EventEmitter {
   /**
    * Generate embedding
    */
-  async generateEmbedding(text: string): Promise<number[]> {
-    return this.sendRequest({ type: 'embed', text });
+  async generateEmbedding(text: string, kind: EmbeddingKind = 'passage'): Promise<number[]> {
+    return this.sendRequest({ type: 'embed', text, kind });
   }
 
   /**

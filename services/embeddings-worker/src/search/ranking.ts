@@ -4,7 +4,7 @@
 
 export type Ranking = 'hybrid' | 'keyword-first';
 
-interface Ranked { chunkId: string; rank: number; vectorScore?: number }
+interface Ranked { chunkId: string; rank: number; vectorScore?: number; matchStart?: number; matchEnd?: number }
 
 const RRF_K = 60;
 
@@ -14,7 +14,7 @@ const RRF_K = 60;
  * ordine, poi quelle trovate solo per significato.
  */
 export function mergeResults<T extends Ranked>(keyword: T[], semantic: T[], limit: number, ranking: Ranking) {
-  const merged = new Map<string, { data: T; score: number; vectorScore?: number; keywordHit: boolean }>();
+  const merged = new Map<string, { data: T; score: number; vectorScore?: number; matchStart?: number; matchEnd?: number; keywordHit: boolean }>();
 
   for (const r of keyword) {
     merged.set(r.chunkId, { data: r, score: 1 / (RRF_K + r.rank), keywordHit: true });
@@ -25,8 +25,10 @@ export function mergeResults<T extends Ranked>(keyword: T[], semantic: T[], limi
     if (existing) {
       existing.score += score;
       existing.vectorScore = r.vectorScore;
+      existing.matchStart = r.matchStart;
+      existing.matchEnd = r.matchEnd;
     } else {
-      merged.set(r.chunkId, { data: r, score, vectorScore: r.vectorScore, keywordHit: false });
+      merged.set(r.chunkId, { data: r, score, vectorScore: r.vectorScore, matchStart: r.matchStart, matchEnd: r.matchEnd, keywordHit: false });
     }
   }
 

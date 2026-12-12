@@ -65,6 +65,16 @@ describe('decideRoute', () => {
     assert.equal(route.mode, 'synthesis');
   });
 
+  it('la domanda sull\'anno (0.288, scala calibrata e5) passa se tre documenti convergono', () => {
+    // Misure 2026-12-12: «In che anno si ambienta il gioco?» → Presentazione 0.288, altri due documenti entro 0.02
+    const route = decideRoute('In che anno si ambienta il gioco?', [
+      chunk('', 0.288, 'd1', 'Presentazione'),
+      chunk('Campagna', 0.27, 'd2'),
+      chunk('Quartieri', 0.255, 'd3'),
+    ]);
+    assert.equal(route.mode, 'synthesis');
+  });
+
   it('una sola fonte forte (0.45) va in sintesi', () => {
     const route = decideRoute('Cosa succede se il mio personaggio è assente a lungo?', [
       chunk('Contenuto principale', 0.553, 'd1'),

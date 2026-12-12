@@ -54,3 +54,6 @@ export type {
   PublicDocumentType,
   RestrictedDocumentType,
 } from './constants/documentTypes';
+
+/** Estratto di una sezione per il contesto del modello (Bibliotecario): tutta, o una finestra attorno alla corrispondenza. */
+export { excerptAround, SECTION_CONTEXT_CHARS } from './utils/sectionExcerpt';

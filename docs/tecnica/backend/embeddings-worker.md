@@ -504,7 +504,8 @@ Support different models for different use cases:
 
 | Model | Dimensions | Use Case |
 |-------|-----------|----------|
-| paraphrase-multilingual-MiniLM-L12-v2 | 384 | General documents (current) |
+| intfloat/multilingual-e5-small | 384 | General documents (current, since 2026-12-12; needs `query: `/`passage: ` prefixes, added by the Python server) |
+| paraphrase-multilingual-MiniLM-L12-v2 | 384 | Previous model (128-token limit) |
 | all-MiniLM-L6-v2 | 384 | Fast, English-only |
 | paraphrase-multilingual-mpnet-base-v2 | 768 | Higher quality, slower |
 | text-embedding-ada-002 (OpenAI) | 1536 | Best quality, API cost |

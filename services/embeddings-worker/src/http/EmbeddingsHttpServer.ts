@@ -15,6 +15,8 @@ import { askWithContext, enrichAnswer } from '../services/qa/RAGPipeline';
 import { summarizeScene } from '../services/qa/SceneSummarizer';
 import { documentChunkIndex } from '../search/documentChunkIndex';
 import { keywordTiers, mergeTiers } from '../search/keywordSearch';
+import { groupPiecesBySection, pieceFetchLimit } from '../search/pieceGrouping';
+import { calibrateScore, rawThreshold } from '../search/scoreCalibration';
 import { mergeResults, type Ranking } from '../search/ranking';
 import { buildJudgePrompt, JUDGE_SCHEMA, JUDGE_SYSTEM, parseJudgement, parseJudgeRequest } from '../search/relevanceJudge';
 
@@ -84,7 +86,7 @@ export class EmbeddingsHttpServer {
         res.json({
           status: 'healthy',
           service: 'embeddings-worker',
-          model: 'paraphrase-multilingual-MiniLM-L12-v2',
+          model: config.embeddings.model,
           loaded: true,
           ...aiFields
         });
@@ -148,7 +150,7 @@ export class EmbeddingsHttpServer {
         }
 
         // Generate embedding
-        const embedding = await this.pythonService.generateEmbedding(query);
+        const embedding = await this.pythonService.generateEmbedding(query, 'query');
 
         // Execute search
         if (source === 'forum') {
@@ -391,33 +393,19 @@ export class EmbeddingsHttpServer {
       const filter: any = { must: [{ key: 'isActive', match: { value: true } }] };
       if (type) filter.must.push({ key: 'documentType', match: { value: type } });
 
+      // Un punto per pezzo di sezione: si chiedono più punti e si raggruppa per sezione (vedi pieceGrouping.ts)
       const results = await this.qdrant.search('document_chunks', {
         vector: embedding,
-        limit,
-        score_threshold: minScore,
+        limit: pieceFetchLimit(limit),
+        // minScore è sulla scala calibrata (vedi scoreCalibration.ts), Qdrant filtra sul coseno grezzo
+        score_threshold: rawThreshold(minScore, config.embeddings.model),
         filter
       });
 
-      return results.map((r, i) => {
-        // Runtime validation for Qdrant payload
-        if (!r.payload || typeof r.payload.chunkId !== 'string') {
-          logger.warn('Invalid Qdrant result: missing chunkId', { pointId: r.id });
-          return null;
-        }
-
-        return {
-          chunkId: r.payload.chunkId,
-          documentId: r.payload.documentId ?? '',
-          slug: r.payload.slug ?? '',
-          heading: r.payload.heading ?? '',
-          type: r.payload.documentType ?? '',
-          parentSlug: r.payload.parentSlug,
-          rank: i + 1,
-          // Coseno grezzo di Qdrant: l'RRF sotto è basato sul rank, quindi il
-          // primo risultato è sempre ~100% anche per una query senza risposta.
-          vectorScore: r.score
-        };
-      }).filter((item): item is NonNullable<typeof item> => item !== null);
+      return groupPiecesBySection(
+        results.map((r) => ({ score: calibrateScore(r.score, config.embeddings.model), payload: r.payload })),
+        limit
+      );
     } catch (error: any) {
       logger.error(`Vector search error: ${error.message}`);
       return [];
@@ -504,7 +492,7 @@ export class EmbeddingsHttpServer {
       const searchParams: any = {
         vector: embedding,
         limit,
-        score_threshold: minScore
+        score_threshold: rawThreshold(minScore, config.embeddings.model)
       };
 
       if (mustClauses.length > 0) {
@@ -616,7 +604,7 @@ export class EmbeddingsHttpServer {
       const searchParams: any = {
         vector: embedding,
         limit,
-        score_threshold: minScore
+        score_threshold: rawThreshold(minScore, config.embeddings.model)
       };
 
       if (mustClauses.length > 0) {
@@ -718,6 +706,9 @@ export class EmbeddingsHttpServer {
         score: item.score,
         // Additivi: assenti se il chunk è arrivato solo dalla ricerca keyword.
         vectorScore: item.vectorScore,
+        // Dove nel testo della sezione sta il pezzo che ha corrisposto per significato (assenti se solo per parola)
+        matchStart: item.matchStart,
+        matchEnd: item.matchEnd,
         keywordHit: item.keywordHit,
         headingHit: item.data.headingHit === true,
         type: item.data.type,

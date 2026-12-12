@@ -1,0 +1,746 @@
+{
+  "_nota": "Domande etichettate per misurare la ricerca vettoriale (Fase 0 del piano «ricerca per paragrafi», 2026-12-12). `expected`: sezioni (titolo del documento + slug) in cui sta la risposta, ne basta una. `must`: regex che deve comparire nel testo di OGNI sezione attesa (lo script lo verifica: l'etichetta non deve restare falsa quando i documenti cambiano). `uncovered`: domande a cui i documenti NON rispondono. Etichettate a mano sui documenti di produzione del 2026-12-12; se i documenti cambiano molto vanno riviste.",
+  "covered": [
+    {
+      "id": "anno",
+      "q": "In che anno si ambienta il gioco?",
+      "expected": [
+        [
+          "Presentazione",
+          "intro-content"
+        ]
+      ],
+      "must": "1895"
+    },
+    {
+      "id": "anno2",
+      "q": "In che anno è ambientato il gioco?",
+      "expected": [
+        [
+          "Presentazione",
+          "intro-content"
+        ]
+      ],
+      "must": "1895"
+    },
+    {
+      "id": "durata-campagna",
+      "q": "Quanto dura la campagna?",
+      "expected": [
+        [
+          "Presentazione",
+          "campagna-e-ritmo-di-gioco"
+        ],
+        [
+          "Interventi Master",
+          "campagna"
+        ]
+      ],
+      "must": "campagna"
+    },
+    {
+      "id": "pvp",
+      "q": "Si può combattere contro altri giocatori?",
+      "expected": [
+        [
+          "Presentazione",
+          "pve-e-pvp"
+        ]
+      ],
+      "must": "PvP|minaccia comune"
+    },
+    {
+      "id": "regina-morte",
+      "q": "Fino a quando regna la regina Vittoria?",
+      "expected": [
+        [
+          "Epoca vittoriana",
+          "crescita-demografica"
+        ]
+      ],
+      "must": "1901"
+    },
+    {
+      "id": "diari-regina",
+      "q": "Cosa racconta la regina Vittoria nei suoi diari?",
+      "expected": [
+        [
+          "Epoca vittoriana",
+          "regina-vittoria-e-puritanesimo"
+        ]
+      ],
+      "must": "diari"
+    },
+    {
+      "id": "voto-donne",
+      "q": "Le donne possono votare?",
+      "expected": [
+        [
+          "Epoca vittoriana",
+          "politica"
+        ]
+      ],
+      "must": "escluse dal voto"
+    },
+    {
+      "id": "forense",
+      "q": "Esistono le impronte digitali per le indagini?",
+      "expected": [
+        [
+          "Epoca vittoriana",
+          "scienza"
+        ]
+      ],
+      "must": "impronte digitali"
+    },
+    {
+      "id": "elettricita",
+      "q": "C'è la luce elettrica nelle case?",
+      "expected": [
+        [
+          "La città",
+          "elettricita"
+        ]
+      ],
+      "must": "elettricit"
+    },
+    {
+      "id": "river-wards",
+      "q": "Cosa sono i River Wards?",
+      "expected": [
+        [
+          "La città",
+          "quartieri"
+        ]
+      ],
+      "must": "River Wards"
+    },
+    {
+      "id": "campagna-sconosciuto",
+      "q": "Cosa succede a uno sconosciuto che arriva in campagna?",
+      "expected": [
+        [
+          "La città",
+          "quartieri"
+        ]
+      ],
+      "must": "arrivo di uno scon"
+    },
+    {
+      "id": "blackfriars",
+      "q": "Cos'è lo scandalo Blackfriars?",
+      "expected": [
+        [
+          "Lore",
+          "scandalo-blackfriars"
+        ]
+      ],
+      "must": "Blackfriars"
+    },
+    {
+      "id": "prospect",
+      "q": "Dove si ritrovano marinai e portuali?",
+      "expected": [
+        [
+          "Lore",
+          "intro-content"
+        ]
+      ],
+      "must": "Prospect of Whitby"
+    },
+    {
+      "id": "changeling",
+      "q": "Cos'è un changeling?",
+      "expected": [
+        [
+          "Folklore",
+          "leggende-e-miti"
+        ]
+      ],
+      "must": "changeling"
+    },
+    {
+      "id": "sonnambuli",
+      "q": "Chi sono i sonnambuli che vengono scambiati per spiriti?",
+      "expected": [
+        [
+          "Folklore",
+          "leggende-e-miti"
+        ]
+      ],
+      "must": "sonnambuli"
+    },
+    {
+      "id": "chiesa",
+      "q": "Andare in chiesa è obbligatorio?",
+      "expected": [
+        [
+          "FAQ",
+          "religione-e-funzione-sociale"
+        ]
+      ],
+      "must": "chiesa"
+    },
+    {
+      "id": "medico",
+      "q": "Quando si chiama un medico?",
+      "expected": [
+        [
+          "FAQ",
+          "cure-medicina-e-igiene"
+        ]
+      ],
+      "must": "medico"
+    },
+    {
+      "id": "telegrafo",
+      "q": "Come si comunica rapidamente?",
+      "expected": [
+        [
+          "FAQ",
+          "comunicazione-e-informazione"
+        ]
+      ],
+      "must": "telegramm"
+    },
+    {
+      "id": "illegale",
+      "q": "Un reato viene sempre perseguito?",
+      "expected": [
+        [
+          "FAQ",
+          "legge-e-criminalita"
+        ]
+      ],
+      "must": "illegale"
+    },
+    {
+      "id": "invenzioni",
+      "q": "Posso avere un veicolo a motore?",
+      "expected": [
+        [
+          "Attinenza storica",
+          "invenzioni-e-tecnologie"
+        ]
+      ],
+      "must": "veicolo"
+    },
+    {
+      "id": "droghe",
+      "q": "Posso usare l'oppio nel gioco?",
+      "expected": [
+        [
+          "Attinenza storica",
+          "sostanze-stupefacenti-e-dipendenze"
+        ]
+      ],
+      "must": "sostanze"
+    },
+    {
+      "id": "eta-minima",
+      "q": "Che età minima deve avere il personaggio?",
+      "expected": [
+        [
+          "Creazione guidata",
+          "eta-e-prestavolto"
+        ]
+      ],
+      "must": "pari o superiore"
+    },
+    {
+      "id": "revisione",
+      "q": "Entro quanto posso chiedere una revisione del personaggio?",
+      "expected": [
+        [
+          "Creazione guidata",
+          "revisione-del-personaggio"
+        ]
+      ],
+      "must": "primo mese"
+    },
+    {
+      "id": "inattivo",
+      "q": "Dopo quanto tempo un account è considerato inattivo?",
+      "expected": [
+        [
+          "Assenza prolungata",
+          "contenuto-principale"
+        ]
+      ],
+      "must": "inattivo"
+    },
+    {
+      "id": "ticket-apertura",
+      "q": "Come si apre un ticket?",
+      "expected": [
+        [
+          "Ticket",
+          "come-aprire-un-ticket"
+        ]
+      ],
+      "must": "categoria"
+    },
+    {
+      "id": "ticket-quando",
+      "q": "Quando devo usare un ticket?",
+      "expected": [
+        [
+          "Ticket",
+          "quando-usarli"
+        ]
+      ],
+      "must": "indagini"
+    },
+    {
+      "id": "gradi",
+      "q": "Cosa sono i gradi di successo?",
+      "expected": [
+        [
+          "Basic Role Playing",
+          "gradi-di-successo"
+        ]
+      ],
+      "must": "Critico"
+    },
+    {
+      "id": "parita-successo",
+      "q": "Chi vince se due personaggi ottengono lo stesso grado di successo?",
+      "expected": [
+        [
+          "Basic Role Playing",
+          "gradi-di-successo"
+        ]
+      ],
+      "must": "A parità di successo"
+    },
+    {
+      "id": "forzare",
+      "q": "Come si forza un tiro fallito?",
+      "expected": [
+        [
+          "Basic Role Playing",
+          "forzare-il-tiro"
+        ]
+      ],
+      "must": "forz"
+    },
+    {
+      "id": "tiro-idea",
+      "q": "A cosa serve il tiro idea?",
+      "expected": [
+        [
+          "Caratteristiche",
+          "tiro-idea"
+        ]
+      ],
+      "must": "Tiro Idea"
+    },
+    {
+      "id": "n-caratteristiche",
+      "q": "Quante caratteristiche ha un personaggio?",
+      "expected": [
+        [
+          "Caratteristiche",
+          "intro-content"
+        ]
+      ],
+      "must": "8"
+    },
+    {
+      "id": "punti-vita-def",
+      "q": "Cosa sono i punti vita?",
+      "expected": [
+        [
+          "Punti Vita",
+          "intro-content"
+        ],
+        [
+          "Caratteristiche",
+          "valori-secondari"
+        ]
+      ],
+      "must": "Punti Vita|PV"
+    },
+    {
+      "id": "zero-pv",
+      "q": "Cosa succede a un personaggio che arriva a zero punti vita?",
+      "expected": [
+        [
+          "Punti Vita",
+          "incoscienza-e-morte"
+        ]
+      ],
+      "must": "0 PV"
+    },
+    {
+      "id": "ripristino-pv",
+      "q": "Come si chiede allo staff il ripristino dei punti vita mancanti?",
+      "expected": [
+        [
+          "Punti Vita",
+          "punti-vita-recuperabili"
+        ]
+      ],
+      "must": "verifica dello Staff"
+    },
+    {
+      "id": "menomazioni",
+      "q": "Cosa sono le menomazioni permanenti?",
+      "expected": [
+        [
+          "Punti Vita",
+          "menomazioni-permanenti"
+        ]
+      ],
+      "must": "menomazione permanente"
+    },
+    {
+      "id": "sm-recupero",
+      "q": "Come si recupera la sanità mentale?",
+      "expected": [
+        [
+          "Sanità Mentale",
+          "recupero"
+        ]
+      ],
+      "must": "recupera"
+    },
+    {
+      "id": "sm-permanente",
+      "q": "Di quanto cala per sempre la sanità mentale massima dopo una follia?",
+      "expected": [
+        [
+          "Sanità Mentale",
+          "perdita"
+        ]
+      ],
+      "must": "1d3"
+    },
+    {
+      "id": "pedinare-cavallo",
+      "q": "Come si pedina qualcuno a cavallo o in carrozza?",
+      "expected": [
+        [
+          "Pedinare",
+          "mezzi-di-trasporto"
+        ]
+      ],
+      "must": "carrozza"
+    },
+    {
+      "id": "camuffarsi",
+      "q": "Posso travestirmi per non farmi riconoscere?",
+      "expected": [
+        [
+          "Pedinare",
+          "camuffarsi"
+        ]
+      ],
+      "must": "travestimento"
+    },
+    {
+      "id": "disarmo",
+      "q": "Come si disarma un avversario?",
+      "expected": [
+        [
+          "Armi ravvicinate",
+          "disarmo"
+        ],
+        [
+          "Armi a distanza",
+          "disarmo"
+        ]
+      ],
+      "must": "isarm"
+    },
+    {
+      "id": "estrazione",
+      "q": "Quanto ci vuole per estrarre un'arma?",
+      "expected": [
+        [
+          "Armi a distanza",
+          "estrazione-dellarma"
+        ],
+        [
+          "Armi ravvicinate",
+          "estrazione-dellarma"
+        ]
+      ],
+      "must": "estrarla"
+    },
+    {
+      "id": "tiro-nascosto",
+      "q": "Quale è l'unico tiro sociale nascosto?",
+      "expected": [
+        [
+          "Sociali",
+          "raggirare-tiro-nascosto"
+        ]
+      ],
+      "must": "Raggirare vs Empatia"
+    },
+    {
+      "id": "limite-sociali",
+      "q": "Quante volte si può usare una skill sociale in una giocata?",
+      "expected": [
+        [
+          "Sociali",
+          "limitazioni-ai-tiri-sociali-per-giocata"
+        ]
+      ],
+      "must": "giocata"
+    },
+    {
+      "id": "intimidire",
+      "q": "A cosa serve la skill Intimidire?",
+      "expected": [
+        [
+          "Skill",
+          "sociali"
+        ]
+      ],
+      "must": "Intimidire"
+    },
+    {
+      "id": "cavalcare",
+      "q": "Cosa permette di fare la skill Cavalcare?",
+      "expected": [
+        [
+          "Skill",
+          "fisiche"
+        ]
+      ],
+      "must": "Cavalcare"
+    },
+    {
+      "id": "orientamento",
+      "q": "A cosa serve l'Orientamento?",
+      "expected": [
+        [
+          "Skill",
+          "mentali"
+        ]
+      ],
+      "must": "Orientamento"
+    },
+    {
+      "id": "valutare-antico",
+      "q": "Che skill serve per riconoscere epoca e stile di un oggetto antico?",
+      "expected": [
+        [
+          "Skill",
+          "mentali"
+        ]
+      ],
+      "must": "epoca, stile"
+    },
+    {
+      "id": "scala-competenza",
+      "q": "Cosa significa avere una skill tra 01 e 20%?",
+      "expected": [
+        [
+          "Skill",
+          "scala-di-competenza"
+        ]
+      ],
+      "must": "01-20%"
+    },
+    {
+      "id": "ricettatore",
+      "q": "Che requisiti ha il ricettatore?",
+      "expected": [
+        [
+          "Esperienze pregresse",
+          "criminali"
+        ]
+      ],
+      "must": "RICETTATORE"
+    },
+    {
+      "id": "becchino",
+      "q": "Che bonus ha il becchino?",
+      "expected": [
+        [
+          "Esperienze pregresse",
+          "professioni-varie"
+        ]
+      ],
+      "must": "BECCHINO"
+    },
+    {
+      "id": "studente",
+      "q": "Quali contatti ha uno studente?",
+      "expected": [
+        [
+          "Esperienze pregresse",
+          "studiosi"
+        ]
+      ],
+      "must": "altri studenti"
+    },
+    {
+      "id": "occultismo-master",
+      "q": "Chi può assegnare punti di occultismo?",
+      "expected": [
+        [
+          "Occultismo",
+          "regole-fisse"
+        ]
+      ],
+      "must": "Solo il master"
+    },
+    {
+      "id": "png-trama",
+      "q": "Cosa sono i PNG di trama?",
+      "expected": [
+        [
+          "Utilizzo PNG",
+          "png-di-trama"
+        ]
+      ],
+      "must": "Staff"
+    },
+    {
+      "id": "gruppi-creazione",
+      "q": "Come si crea un gruppo di gioco?",
+      "expected": [
+        [
+          "Gruppi di gioco",
+          "creazione-gruppi"
+        ]
+      ],
+      "must": "gruppi"
+    },
+    {
+      "id": "congelata",
+      "q": "Cos'è una giocata congelata?",
+      "expected": [
+        [
+          "Estemporanee",
+          "giocate-congelate"
+        ]
+      ],
+      "must": "congelat"
+    },
+    {
+      "id": "contenuti-vietati",
+      "q": "Quali contenuti sono vietati?",
+      "expected": [
+        [
+          "Temi sensibili",
+          "contenuti-vietati"
+        ]
+      ],
+      "must": "esclusi dal gioco"
+    },
+    {
+      "id": "turni",
+      "q": "Come funzionano i turni delle azioni in chat?",
+      "expected": [
+        [
+          "Azioni, pensieri, turni",
+          "turni"
+        ]
+      ],
+      "must": "turn"
+    }
+  ],
+  "uncovered": [
+    {
+      "id": "n1",
+      "q": "Chi ha vinto i Mondiali di calcio del 2006?"
+    },
+    {
+      "id": "n2",
+      "q": "Qual è la capitale della Francia?"
+    },
+    {
+      "id": "n3",
+      "q": "Come si prepara la carbonara?"
+    },
+    {
+      "id": "n4",
+      "q": "Chi è il presidente degli Stati Uniti?"
+    },
+    {
+      "id": "n5",
+      "q": "Come si programma in Python?"
+    },
+    {
+      "id": "n6",
+      "q": "Quanto costa un biglietto aereo per Tokyo?"
+    },
+    {
+      "id": "n7",
+      "q": "Qual è la ricetta del tiramisù?"
+    },
+    {
+      "id": "n8",
+      "q": "Che tempo farà domani a Milano?"
+    },
+    {
+      "id": "n9",
+      "q": "Come si installa Windows su un computer?"
+    },
+    {
+      "id": "n10",
+      "q": "Quanti abitanti ha Tokyo?"
+    },
+    {
+      "id": "n11",
+      "q": "Chi ha scritto la Divina Commedia?"
+    },
+    {
+      "id": "n12",
+      "q": "Come funziona un motore a reazione?"
+    },
+    {
+      "id": "n13",
+      "q": "Chi era Sherlock Holmes?"
+    },
+    {
+      "id": "n14",
+      "q": "Cosa è successo al Titanic?"
+    },
+    {
+      "id": "n15",
+      "q": "Chi era Napoleone?"
+    },
+    {
+      "id": "n16",
+      "q": "Com'è la vita in Giappone nel 1895?"
+    },
+    {
+      "id": "n17",
+      "q": "Quanto costa una bicicletta?"
+    },
+    {
+      "id": "n18",
+      "q": "Qual è la squadra di calcio più forte di Londra?"
+    },
+    {
+      "id": "n19",
+      "q": "Che birra si beve nei pub?"
+    },
+    {
+      "id": "n20",
+      "q": "Dove si compra un gatto?"
+    },
+    {
+      "id": "n21",
+      "q": "Che hotel di lusso ci sono a Londra?"
+    },
+    {
+      "id": "n22",
+      "q": "Qual è il miglior gioco di ruolo da tavolo?"
+    },
+    {
+      "id": "n23",
+      "q": "Come si costruisce una casa?"
+    },
+    {
+      "id": "n24",
+      "q": "Come funziona un'auto elettrica?"
+    }
+  ]
+}

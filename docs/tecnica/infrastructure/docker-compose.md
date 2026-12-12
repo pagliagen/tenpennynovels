@@ -206,7 +206,7 @@ healthcheck:
 
 **Architecture**:
 - **HTTP Server** (port 5001): Sync embedding and hybrid search API for unified-backend
-- **Python Subprocess**: sentence-transformers (paraphrase-multilingual-MiniLM-L12-v2)
+- **Python Subprocess**: sentence-transformers (intfloat/multilingual-e5-small)
 - **Bull Queue**: Async embedding jobs with Dead Letter Queue for failed jobs
 
 **Configuration**:
@@ -228,7 +228,7 @@ ports:
   - "5001:5001"  # HTTP API for embeddings
 ```
 
-**Model**: paraphrase-multilingual-MiniLM-L12-v2 (384 dimensions)
+**Model**: intfloat/multilingual-e5-small (384 dimensions)
 **Performance**: ~50ms per embedding (cached), ~1.5s (first load)
 
 **API Endpoints**:

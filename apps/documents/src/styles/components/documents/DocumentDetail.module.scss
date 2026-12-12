@@ -264,17 +264,18 @@
 
   blockquote {
     font-size: inherit;
-    color: #a23925;
-    background-color: unset;
-    padding: unset;
+    color: #a13925;
+    padding: 18px;
     border: none;
     align-items: center;
     gap: 10px;
+    border-radius: 5px;
+    margin: 0 0 30px;
     padding-bottom: 20px;
     font-weight: 700;
+    background-color: #b5b7a5;
     display: flex;
     position: relative;
-    margin: 0 0 30px 0;
 
     &::before {
       content: '';

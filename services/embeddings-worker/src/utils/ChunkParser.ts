@@ -273,3 +273,149 @@ export function splitOversizedChunk(chunk: ParsedChunk, maxContentChars: number)
     splitTotal: pieces.length,
   }));
 }
+
+// ---------------------------------------------------------------------------
+// Pezzi per la ricerca vettoriale
+// ---------------------------------------------------------------------------
+
+/**
+ * Un vettore per sezione rappresenta male il testo lungo: il modello vecchio (paraphrase-MiniLM) leggeva solo
+ * 128 token (~550 caratteri) e scartava il resto, e anche con un modello da 512 token un vettore unico media
+ * argomenti diversi. Per questo la sezione si indicizza a pezzi (paragrafi) e il risultato si raggruppa di
+ * nuovo per sezione. Il testo mandato al modello è `titolo\nintestazione\n\npezzo`.
+ *
+ * 450 è misurato (`npm run question:eval`, 57 domande etichettate del 2026-12-12): con e5-small 300 e 450
+ * danno lo stesso r@1 (81%) e 450 ha la metà dei punti (544 contro 849 per 161 sezioni).
+ */
+export const VECTOR_PIECE_CHARS = 450;
+
+export interface TextPiece {
+  /** Testo del pezzo: sempre `content.slice(start, end)`. */
+  text: string;
+  /** Offset nel testo della sezione (`end` escluso). */
+  start: number;
+  end: number;
+}
+
+export interface PieceOptions {
+  /** Lunghezza massima di un pezzo (un pezzo la supera solo per assorbire un resto minuscolo). */
+  targetChars?: number;
+  /** Un pezzo più corto di così viene unito al vicino: con il prefisso titolo+intestazione sarebbe solo rumore. */
+  minChars?: number;
+  /** Quanto testo del pezzo precedente si ripete all'inizio del successivo (0 = nessuna sovrapposizione). */
+  overlapChars?: number;
+}
+
+interface Unit { start: number; end: number }
+
+/** Righe non vuote di `content` con i loro offset. */
+function lineUnits(content: string): Unit[] {
+  const units: Unit[] = [];
+  let cursor = 0;
+  for (const line of content.split('\n')) {
+    const lead = line.length - line.trimStart().length;
+    const trimmed = line.trim();
+    if (trimmed) units.push({ start: cursor + lead, end: cursor + lead + trimmed.length });
+    cursor += line.length + 1;
+  }
+  return units;
+}
+
+/** Frasi di una riga lunga (con offset assoluti); una frase ancora troppo lunga si taglia a confine di parola. */
+function sentenceUnits(content: string, line: Unit, maxChars: number): Unit[] {
+  const text = content.slice(line.start, line.end);
+  const sentences = text.match(/[^.!?…]+(?:[.!?…]+["»”)]*)?\s*/g) ?? [text];
+  const units: Unit[] = [];
+  let offset = line.start;
+  for (const sentence of sentences) {
+    const trimmed = sentence.trim();
+    const lead = sentence.length - sentence.trimStart().length;
+    if (trimmed) {
+      const start = offset + lead;
+      const end = start + trimmed.length;
+      if (trimmed.length <= maxChars) {
+        units.push({ start, end });
+      } else {
+        let from = start;
+        for (const cut of splitContentByBoundary(trimmed, maxChars)) {
+          const at = content.indexOf(cut, from);
+          const cutStart = at === -1 ? from : at;
+          units.push({ start: cutStart, end: cutStart + cut.length });
+          from = cutStart + cut.length;
+        }
+      }
+    }
+    offset += sentence.length;
+  }
+  return units;
+}
+
+/**
+ * Spezza il testo di una sezione in pezzi adatti alla ricerca vettoriale.
+ *
+ * Si impacchettano righe (paragrafi, voci di elenco) consecutive fino a
+ * `targetChars`; una riga più lunga si divide a confine di frase. I pezzi sono
+ * fette contigue di `content`: gli offset sono esatti, il testo non si perde e
+ * non si altera (senza sovrapposizione, ogni carattere sta in un solo pezzo).
+ * Un resto più corto di `minChars` si unisce al pezzo vicino, che per questo
+ * può superare `targetChars` di poco.
+ */
+export function splitIntoPieces(content: string, options: PieceOptions = {}): TextPiece[] {
+  const target = options.targetChars ?? VECTOR_PIECE_CHARS;
+  const minChars = options.minChars ?? Math.round(target * 0.3);
+  const overlap = options.overlapChars ?? 0;
+
+  const units = lineUnits(content).flatMap((line) =>
+    line.end - line.start <= target ? [line] : sentenceUnits(content, line, target)
+  );
+  if (units.length === 0) return [];
+
+  // Gruppi di unità consecutive, ciascuno entro `target` (misurato dal primo all'ultimo carattere).
+  const groups: Unit[][] = [];
+  let current: Unit[] = [];
+  for (const unit of units) {
+    const first = current[0];
+    if (first && unit.end - first.start > target) {
+      groups.push(current);
+      current = [];
+    }
+    current.push(unit);
+  }
+  if (current.length) groups.push(current);
+
+  const span = (group: Unit[]): number => (group[group.length - 1]?.end ?? 0) - (group[0]?.start ?? 0);
+
+  // Un gruppo troppo corto si fonde con il successivo (o, se è l'ultimo, con il precedente).
+  for (let i = 0; i < groups.length; ) {
+    const group = groups[i];
+    if (group && span(group) < minChars && groups.length > 1) {
+      const into = i + 1 < groups.length ? i + 1 : i - 1;
+      const neighbour = groups[into];
+      if (neighbour) {
+        groups[into] = into > i ? [...group, ...neighbour] : [...neighbour, ...group];
+        groups.splice(i, 1);
+        continue;
+      }
+    }
+    i++;
+  }
+
+  return groups.map((group, index) => {
+    let startUnit = group[0] as Unit;
+    // Sovrapposizione: si riportano all'inizio le ultime unità intere del pezzo precedente.
+    if (overlap > 0 && index > 0) {
+      const previous = groups[index - 1] as Unit[];
+      let carried = 0;
+      for (let u = previous.length - 1; u >= 0; u--) {
+        const unit = previous[u] as Unit;
+        const length = unit.end - unit.start;
+        if (carried + length > overlap) break;
+        carried += length;
+        startUnit = unit;
+      }
+    }
+    const start = startUnit.start;
+    const end = (group[group.length - 1] as Unit).end;
+    return { text: content.slice(start, end), start, end };
+  });
+}

@@ -24,3 +24,15 @@ test('fasce: una sezione resta nella fascia più alta e i rank sono progressivi'
   const merged = mergeTiers([[{ chunkId: 'b' }], [{ chunkId: 'a' }, { chunkId: 'b' }]], 10);
   assert.deepEqual(merged, [{ chunkId: 'b', rank: 1 }, { chunkId: 'a', rank: 2 }]);
 });
+
+test('il pezzo che ha corrisposto per significato arriva fino al risultato, anche se la sezione è stata trovata pure per parola', () => {
+  const merged = mergeResults(
+    [{ chunkId: 'a', rank: 1 }],
+    [{ chunkId: 'a', rank: 1, vectorScore: 0.8, matchStart: 400, matchEnd: 800 }, { chunkId: 'b', rank: 2, vectorScore: 0.7, matchStart: 0, matchEnd: 300 }],
+    10,
+    'hybrid'
+  );
+  const byId = Object.fromEntries(merged.map((m) => [m.data.chunkId, m]));
+  assert.deepEqual([byId.a?.matchStart, byId.a?.matchEnd], [400, 800]);
+  assert.deepEqual([byId.b?.matchStart, byId.b?.matchEnd], [0, 300]);
+});

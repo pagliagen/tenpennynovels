@@ -4,6 +4,7 @@ Python Embedding & Moderation Server - Subprocess per sentence-transformers + to
 Comunica con Node.js via JSON su stdin/stdout
 """
 
+import os
 import sys
 import json
 import logging
@@ -19,7 +20,12 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 # Model configuration
-MODEL_NAME = 'paraphrase-multilingual-MiniLM-L12-v2'
+# Il modello lo decide il worker Node (config.embeddings.model, passato come EMBEDDING_MODEL):
+# il default qui vale solo se lo script gira da solo. Cambiarlo invalida TUTTI i vettori già salvati.
+MODEL_NAME = os.environ.get('EMBEDDING_MODEL', 'intfloat/multilingual-e5-small')
+# I modelli e5 sono addestrati con un prefisso: «query: » sulla domanda, «passage: » sul testo cercato.
+# Senza, la qualità cala. Il prefisso si aggiunge solo qui, mai nei chiamanti.
+USES_E5_PREFIXES = 'e5' in MODEL_NAME.lower()
 MODERATION_MODEL_NAME = 'MilaNLProc/hate-ita'
 MAX_TEXT_LENGTH = 10000  # chars
 
@@ -81,7 +87,12 @@ class EmbeddingServer:
         if len(text) > MAX_TEXT_LENGTH:
             return {'success': False, 'error': f'Text too long (max {MAX_TEXT_LENGTH} chars)'}
 
-        embedding = self.model.encode(text, convert_to_numpy=True)
+        # kind: 'passage' (testo da indicizzare, default) o 'query' (domanda dell'utente)
+        kind = 'query' if request.get('kind') == 'query' else 'passage'
+        if USES_E5_PREFIXES:
+            text = ('query: ' if kind == 'query' else 'passage: ') + text
+
+        embedding = self.model.encode(text, convert_to_numpy=True, normalize_embeddings=True)
 
         return {
             'success': True,

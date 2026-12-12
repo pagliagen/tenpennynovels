@@ -20,27 +20,35 @@
 import type { ContextChunk } from '@core/extensions/points';
 
 /**
- * Misure sul server (MiniLM, 2026-10-16), coseno del miglior chunk:
- * non coperte 0.16-0.26 (Mondiali 2006: 0.252) · borderline coperte
- * 0.298-0.31 · dirette/trasversali 0.37-0.62. Il margine tra 0.252 e 0.298 è
- * stretto: i valori vanno ritarati con le decisioni loggate da `decideRoute`.
- * Dipendono dal modello di embedding: se cambia, rimisurare.
+ * I coseni qui sono sulla scala **calibrata** del worker (`embeddings-worker/src/search/scoreCalibration.ts`),
+ * non il coseno grezzo di e5-small, che è troppo compresso (0,745-0,914) per soglie fisse.
+ *
+ * Misure del 2026-12-12 (e5-small + pezzi, 57 domande con risposta, 24 senza risposta, `npm run question:eval`
+ * nel worker): non coperte 0-0,295 (la più alta: «Come funziona un'auto elettrica?», le fuori tema stanno a
+ * 0,0-0,27) · coperte, miglior sezione 0,21-0,66 (borderline «In che anno si ambienta il gioco?» 0,29).
+ * Con queste soglie: 3/57 coperte respinte (con 0,27 e single 0,4 erano 8/57), 1/24 non coperte accettate;
+ * misura in-sample (le soglie sono scelte sugli stessi dati). Dal vivo «Che anno è nel gioco?» stava a 0,2698:
+ * 0,27 la respingeva, da qui 0,26. Margine stretto: i valori vanno
+ * ritarati con le decisioni loggate da `decideRoute`; dipendono da modello e documenti. Prima (MiniLM,
+ * 2026-10-16) le non coperte stavano a 0,16-0,26 e le coperte a 0,30-0,62: la scala calibrata è fatta apposta
+ * per restare compatibile.
  */
-export const NOT_COVERED_BELOW = 0.27;
+export const NOT_COVERED_BELOW = 0.26;
 // Il controller recupera i match vettoriali da 0.1 (QUESTION_FETCH_MIN_SIMILARITY): deve restare sotto questa soglia.
 
 /** Un chunk entra nel contesto della sintesi solo se è almeno così vicino. */
 export const SYNTHESIS_MIN_COSINE = 0.25;
 
 /**
- * Con una sola fonte il contesto deve essere forte. Il 2026-10-16 "Dove posso
+ * Con una sola fonte il contesto deve essere forte (0,4 fino al 2026-12-12; con e5 e i pezzi respingeva 6 coperte
+ * su 57, a 0,30 sono 3). Il 2026-10-16 "Dove posso
  * giocare una quest in un posto poco frequentato?" in ambientazione (coseno
  * 0.298, un solo chunk: l'intro di un documento) ha prodotto una risposta con
  * Lambeth, Stepney e "foreste vicine a Londra", nessuna presente nei
  * documenti: il 4b riempie i vuoti. Sotto questa soglia serve convergenza di
  * almeno due documenti, altrimenti la domanda è di fatto non coperta.
  */
-export const SINGLE_SOURCE_MIN_COSINE = 0.4;
+export const SINGLE_SOURCE_MIN_COSINE = 0.3;
 
 /**
  * Quanto servono più chunk: oltre 3 il prefill su CPU (~30 tok/s) sfora il

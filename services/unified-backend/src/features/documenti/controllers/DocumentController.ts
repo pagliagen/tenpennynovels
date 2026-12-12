@@ -27,6 +27,10 @@ import { llm } from '@core/ai';
 import { redis } from '@config/runtime';
 import { judgeRelevance, JUDGE_TIMEOUT_MS, passesFallback } from '../utils/searchJudge';
 import { rankTermResults } from '../utils/termRanking';
+import { excerptAround, SECTION_CONTEXT_CHARS } from '../utils/sectionExcerpt';
+
+/** Quanto testo di una sezione vede il giudice di pertinenza: deve coincidere con JUDGE_MAX_TEXT_CHARS del worker (search/relevanceJudge.ts). */
+const JUDGE_EXCERPT_CHARS = 700;
 import type { ContextChunk } from '@core/extensions/points';
 
 /** Slug del chunk con il testo prima del primo titolo (vedi ChunkParser nel worker). */
@@ -544,7 +548,7 @@ export class DocumentController {
       const maxRrfScore = 2 / (RRF_K + 1);
 
       // Risultato mostrato → match di ricerca da cui deriva (coseno, keyword).
-      const sourceOf = new Map<object, { chunkId?: string; vectorScore?: number; keywordHit?: boolean; headingHit?: boolean }>();
+      const sourceOf = new Map<object, { chunkId?: string; vectorScore?: number; keywordHit?: boolean; headingHit?: boolean; matchStart?: number; matchEnd?: number }>();
 
       const toItem = (result: (typeof searchResults)[number]) => {
         const chunk = chunks.find(c => c.chunkId === result.chunkId);
@@ -591,6 +595,20 @@ export class DocumentController {
       const toItems = (found: typeof searchResults) =>
         found.map(toItem).filter((r): r is NonNullable<typeof r> => r !== null);
 
+      // Testo della sezione da dare al giudice o al modello: tutta se sta nel tetto, altrimenti una finestra
+      // attorno al pezzo che ha corrisposto. Gli offset valgono per il testo di UNA riga di `documentchunks`:
+      // per le sezioni ricomposte da più righe (splitTotal > 1, oltre 10000 caratteri) non si usano.
+      const matchedExcerpt = (
+        chunkId: string,
+        match: { matchStart?: number; matchEnd?: number } | undefined,
+        maxChars: number
+      ): string | undefined => {
+        const chunk = chunks.find(c => c.chunkId === chunkId);
+        if (!chunk) return undefined;
+        const single = (chunk.splitTotal ?? 1) <= 1;
+        return excerptAround(chunk.content, single ? match?.matchStart : undefined, single ? match?.matchEnd : undefined, maxChars);
+      };
+
       const validResults = toItems(listedResults);
 
       // Lista mostrata: per le domande, stesso criterio di prima (match vettoriale ≥
@@ -615,7 +633,7 @@ export class DocumentController {
             id: chunkIdOf(item),
             title: item.document.title,
             heading: item.matchHeading ?? '',
-            text: chunks.find(c => c.chunkId === chunkIdOf(item))?.content ?? item.document.content
+            text: matchedExcerpt(chunkIdOf(item), sourceOf.get(item), JUDGE_EXCERPT_CHARS) ?? item.document.content
           })),
           {
             isAvailable: () => llm.isAvailable(),
@@ -679,7 +697,7 @@ export class DocumentController {
         const chunk = chunkId ? chunks.find(c => c.chunkId === chunkId) : null;
         return {
           heading: r.matchHeading,
-          content: (chunk?.content || '').substring(0, 1500),
+          content: matchedExcerpt(chunkId ?? '', match, SECTION_CONTEXT_CHARS) ?? '',
           source: {
             documentId: r.document?._id?.toString(),
             slug: r.document?.slug,
