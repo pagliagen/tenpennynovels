@@ -7,7 +7,6 @@
  * @module game/utils/damageCalculator
  */
 
-import { SuccessDegree } from './successDegrees';
 
 /** Restituisce un intero fra 1 e `sides` */
 export type DieRoller = (sides: number) => number;
@@ -83,7 +82,6 @@ export interface DamageRollResult {
   rolls: number[];
   formula: string;
   damageBonus: number;
-  isCritical: boolean;
 }
 
 export interface DamageOptions {
@@ -95,13 +93,12 @@ export interface DamageOptions {
 }
 
 /**
- * Danno di un colpo andato a segno. Con successo estremo o critico i dadi
- * dell'arma si tirano una seconda volta (non il bonus né le costanti).
+ * Danno di un colpo andato a segno. Il grado di successo non lo cambia:
+ * nessun secondo tiro con successo estremo o critico (scelta di regolamento).
  */
 export function calculateDamage(
   formula: string,
   characterDamageBonus: string,
-  attackSuccessLevel: SuccessDegree,
   options: DamageOptions = {}
 ): DamageRollResult {
   const roll = options.roll ?? randomDie;
@@ -116,10 +113,7 @@ export function calculateDamage(
     total += damageBonus;
   }
 
-  const isCritical = attackSuccessLevel === 'extreme' || attackSuccessLevel === 'critical';
-  if (isCritical) total += rollTerms(parsed.dice, roll).total;
-
-  return { total: Math.max(0, total), rolls: base.rolls, formula, damageBonus, isCritical };
+  return { total: Math.max(0, total), rolls: base.rolls, formula, damageBonus };
 }
 
 /** Stessa soglia delle correzioni del master (core/character/sheet/masterEdit.ts) */

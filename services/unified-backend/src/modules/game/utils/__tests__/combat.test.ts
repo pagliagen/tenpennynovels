@@ -7,27 +7,23 @@ import { compareSuccessDegrees } from '../successDegrees';
 const max = (sides: number) => sides;
 
 test('il bonus al danno si applica con "bd" come lo scrivono gli oggetti', () => {
-  assert.equal(calculateDamage('1d6+bd', '+1d4', 'normal', { roll: max }).total, 10);
-  assert.equal(calculateDamage('1d4+2+db', '-2', 'normal', { roll: max }).total, 4);
-  assert.equal(calculateDamage('1d8', '+1d6', 'normal', { roll: max }).total, 8);
+  assert.equal(calculateDamage('1d6+bd', '+1d4', { roll: max }).total, 10);
+  assert.equal(calculateDamage('1d4+2+db', '-2', { roll: max }).total, 4);
+  assert.equal(calculateDamage('1d8', '+1d6', { roll: max }).total, 8);
 });
 
 test('formule con più dadi e costanti si leggono per intero', () => {
-  assert.equal(calculateDamage('1d8+1d6+3', '0', 'normal', { roll: max }).total, 17);
-  assert.equal(calculateDamage('1d3+1+bd', '0', 'normal', { roll: max }).total, 4);
+  assert.equal(calculateDamage('1d8+1d6+3', '0', { roll: max }).total, 17);
+  assert.equal(calculateDamage('1d3+1+bd', '0', { roll: max }).total, 4);
 });
 
 test('arco: metà del bonus anche se la formula non lo nomina', () => {
-  const result = calculateDamage('1d6', '+1d6', 'normal', { roll: max, applyBonusDamage: true, halfBonusDamage: true });
+  const result = calculateDamage('1d6', '+1d6', { roll: max, applyBonusDamage: true, halfBonusDamage: true });
   assert.equal(result.total, 9);
 });
 
-test('estremo e critico tirano di nuovo i soli dadi dell\'arma', () => {
-  assert.equal(calculateDamage('1d6+2+bd', '+1d4', 'extreme', { roll: max }).total, 18);
-});
-
 test('il danno non è mai negativo', () => {
-  assert.equal(calculateDamage('1d3+bd', '-2', 'normal', { roll: () => 1 }).total, 0);
+  assert.equal(calculateDamage('1d3+bd', '-2', { roll: () => 1 }).total, 0);
 });
 
 test('formule illeggibili vengono rifiutate', () => {

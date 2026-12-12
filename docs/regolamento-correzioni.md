@@ -79,7 +79,7 @@ Confrontare le righe con `scripts/seeders/data/occupations.csv` mentre si correg
 > Se entrambi i personaggi hanno dichiarato lo scontro, l'ordine si stabilisce con un tiro di Destrezza gestito in chat.
 
 **Calcolo del danno, sostituire** «Danno base a mani nude: 2 danni» **con:**
-> Danno a mani nude: 2 + bonus al danno. Con un successo estremo o critico il danno dell'arma (non il bonus) si somma una seconda volta; a mani nude i 2 punti base non raddoppiano perché non sono un dado.
+> Danno a mani nude: 2 + bonus al danno.
 
 **Punti ferita e KO, aggiungere:**
 > A 0 PF non si può né attaccare né essere attaccati. Un ferito che fallisce il tiro Costituzione non può difendersi: l'attacco va a segno se il tiro dell'attaccante riesce. Negli scontri non si muore (vedi Punti Vita).
@@ -93,7 +93,6 @@ Confrontare le righe con `scripts/seeders/data/occupations.csv` mentre si correg
 - **Parata**, aggiungere: «Si può parare solo con la skill di un'arma da botta o da taglio equipaggiata.»
 - **Disarmo**, sostituire «PG Y fa cadere l'arma cade e il personaggio viene disarmato» con «l'avversario perde l'arma. La perdita va rispettata in gioco (o registrata dal Master).»
 - «può subito contrattaccare» / «può contrattaccare»: aggiungere «dichiarando un nuovo attacco».
-- **Calcolo del danno**, aggiungere: «Con un successo estremo o critico i dadi dell'arma si tirano due volte.»
 
 ## Regole base → Armi a distanza
 
@@ -101,7 +100,7 @@ Confrontare le righe con `scripts/seeders/data/occupations.csv` mentre si correg
 - Selezione dell'arma: come in Armi ravvicinate. La skill **Armi pesanti** va aggiunta all'elenco.
 - **Estrazione, Mira e sparo, Sparo rapido**: aggiungere in testa alle tre sezioni: «Questi passaggi non sono automatici: li dichiarano i giocatori in azione e li verifica il Master.» Per lo sparo rapido: «il Master valuta se il grado ottenuto è sufficiente».
 - **Disarmo**: stessa correzione di Armi ravvicinate.
-- **Calcolo del danno**: «Danno totale: valore dell'arma. Le armi da fuoco non sommano il bonus al danno; gli archi ne sommano metà; le armi da lancio seguono quanto indicato sull'oggetto. Con un successo estremo o critico i dadi dell'arma si tirano due volte.»
+- **Calcolo del danno**: «Danno totale: valore dell'arma. Le armi da fuoco non sommano il bonus al danno; gli archi ne sommano metà; le armi da lancio seguono quanto indicato sull'oggetto.»
 
 ## Regole base → Punti Vita
 

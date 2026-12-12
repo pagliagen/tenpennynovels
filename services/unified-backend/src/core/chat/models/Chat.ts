@@ -127,7 +127,6 @@ export interface IChat extends Document {
     outcome?: 'hit' | 'miss' | 'parry' | 'dodge' | 'disarm' | 'attacker_wins' | 'defender_wins' | 'draw';
 
     damageDealt?: number; // Combat only (Phase 2)
-    isCriticalDamage?: boolean; // Combat only (Phase 2)
     damageFormula?: string; // Combat only (Phase 2)
 
     // For Raggirare (Phase 3)
@@ -348,7 +347,6 @@ export const ChatSchema = new Schema<IChat>({
       enum: ['hit', 'miss', 'parry', 'dodge', 'disarm', 'attacker_wins', 'defender_wins', 'draw']
     },
     damageDealt: Number,
-    isCriticalDamage: Boolean,
     damageFormula: String,
     messageForDefender: String,
     visibleToDefenderOnly: Boolean

@@ -115,7 +115,6 @@ export interface ConfrontationPayload {
   outcome?: 'hit' | 'miss' | 'parry' | 'dodge' | 'disarm' | 'attacker_wins' | 'defender_wins' | 'draw';
 
   damageDealt?: number;         // Combat only (Phase 2)
-  isCriticalDamage?: boolean;   // Combat only (Phase 2)
   damageFormula?: string;       // Combat only (Phase 2)
 
   // For Raggirare (Phase 3)

@@ -178,31 +178,6 @@
   gap: 8px;
 }
 
-.criticalDamage {
-  color: #ff4444;
-  text-shadow: 0 0 8px rgba(255, 68, 68, 0.6);
-  animation: pulse 1s ease-in-out infinite;
-}
-
-@keyframes pulse {
-  0%, 100% {
-    transform: scale(1);
-  }
-  50% {
-    transform: scale(1.05);
-  }
-}
-
-.criticalBadge {
-  font-size: 12px;
-  padding: 4px 8px;
-  background: rgba(255, 68, 68, 0.3);
-  border: 1px solid rgba(255, 68, 68, 0.6);
-  border-radius: 4px;
-  font-family: 'Georgia Pro', Georgia, serif;
-  letter-spacing: 1px;
-}
-
 .damageFormula {
   color: rgba(232, 212, 160, 0.6);
   font-family: 'Courier New', monospace;

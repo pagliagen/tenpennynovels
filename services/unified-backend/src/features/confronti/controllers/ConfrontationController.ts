@@ -290,14 +290,12 @@ export class ConfrontationController {
       const result = calculateDamage(
         weapon.damageFormula,
         attacker.derived?.bonusDamage || '0',
-        updateFields['confrontation.attackSuccessLevel'] as SuccessDegree,
         { applyBonusDamage: weapon.applyBonusDamage, halfBonusDamage: weapon.halfBonusDamage }
       );
       const { current, max } = ConfrontationController.currentHitPoints(defender);
       wound = { damage: result.total, hp: applyDamage(current, result.total), maxHP: max };
 
       updateFields['confrontation.damageDealt'] = result.total;
-      updateFields['confrontation.isCriticalDamage'] = result.isCritical;
       updateFields['confrontation.damageFormula'] = result.formula;
       if (weapon.name) updateFields['confrontation.weaponName'] = weapon.name;
     }

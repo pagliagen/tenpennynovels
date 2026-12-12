@@ -60,7 +60,6 @@ export interface ICombatEncounter extends Document {
     defenseSuccessLevel?: 'critical' | 'extreme' | 'hard' | 'normal' | 'failure' | 'fumble';
     outcome?: 'hit' | 'miss' | 'parry' | 'dodge' | 'disarm';
     damageRoll?: number; // Phase 2
-    isCriticalDamage?: boolean; // Phase 2
     modifier?: string; // e.g., "Tiro Rapido" (Phase 2)
     status: 'attacking' | 'waiting_defense' | 'resolved';
   };
@@ -176,7 +175,6 @@ const CombatEncounterSchema = new Schema<ICombatEncounter>(
         enum: ['hit', 'miss', 'parry', 'dodge', 'disarm'],
       },
       damageRoll: Number,
-      isCriticalDamage: Boolean,
       modifier: String,
       status: {
         type: String,
