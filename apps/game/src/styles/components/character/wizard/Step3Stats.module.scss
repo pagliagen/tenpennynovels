@@ -4,6 +4,7 @@
  */
 
 @use './wizard-forms' as forms;
+@use '../../../tokens/mobile' as *;
 
 .stepContent {
   @include forms.stepContent;
@@ -112,7 +113,7 @@
   @include forms.errorSummary;
 }
 
-@media (max-width: 768px) {
+@include mobile {
   .panels {
     grid-template-columns: 1fr;
   }

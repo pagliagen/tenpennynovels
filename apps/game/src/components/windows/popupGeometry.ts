@@ -9,7 +9,6 @@ export const POPUP_SIZE = { width: 960, height: 733 } as const;
 
 /** Sotto questa scala il testo dentro l'area utile non ci sta più */
 const MIN_SCALE = 0.8;
-export const POPUP_MOBILE_BREAKPOINT = 768;
 
 export function getPopupSize(viewportWidth: number, viewportHeight: number): { width: number; height: number } {
   const fit = Math.min((viewportWidth - 32) / POPUP_SIZE.width, (viewportHeight - 32) / POPUP_SIZE.height);

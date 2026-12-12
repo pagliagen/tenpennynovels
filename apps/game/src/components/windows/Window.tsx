@@ -20,7 +20,6 @@ import { useWindowManagerStore } from '@/store/windowManagerStore';
 import styles from '@/styles/components/windows/Window.module.scss';
 import type { WindowState } from '@/types/window-manager';
 
-import { POPUP_MOBILE_BREAKPOINT } from './popupGeometry';
 import { useWindowShell } from './useWindowShell';
 import { popupKey, popupTitle } from './windowTitles';
 
@@ -32,7 +31,7 @@ interface WindowProps {
 export function Window({ windowState, children }: WindowProps): JSX.Element {
   const { focusWindow, minimizeWindow, closeWindow } = useWindowManagerStore();
   const { id, position, size, zIndex } = windowState;
-  const { isMobile, startDrag } = useWindowShell(windowState, POPUP_MOBILE_BREAKPOINT);
+  const { isMobile, startDrag } = useWindowShell(windowState);
   const key = popupKey(windowState.data);
   const title = popupTitle(windowState.data);
 

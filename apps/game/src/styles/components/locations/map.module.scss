@@ -1,4 +1,5 @@
 @use "../../variables" as *;
+@use '../../tokens/mobile' as *;
 
 /**
  * Locations Map Styles
@@ -191,7 +192,7 @@
    RESPONSIVE DESIGN
    ======================================== */
 
-@media (max-width: 1024px) {
+@include mobile {
   .mapContainer {
     padding: 16px;
   }
@@ -207,7 +208,7 @@
   }
 }
 
-@media (max-width: 768px) {
+@include mobile {
   .districtButton,
   .collapseButton {
     font-size: 0.65rem;

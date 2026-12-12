@@ -8,7 +8,7 @@
 import { useMemo, type ReactNode } from 'react';
 import classNames from 'classnames';
 
-import { SHEET_CROP, SHEET_MOBILE_BREAKPOINT } from '@/components/character/sheet/sheetGeometry';
+import { SHEET_CROP } from '@/components/character/sheet/sheetGeometry';
 import { SheetWindowContext } from '@/components/character/sheet/SheetWindowContext';
 import { useWindowManagerStore } from '@/store/windowManagerStore';
 import styles from '@/styles/components/character/sheet/SheetWindow.module.scss';
@@ -24,7 +24,7 @@ interface SheetWindowProps {
 export function SheetWindow({ windowState, children }: SheetWindowProps): JSX.Element {
   const { focusWindow, minimizeWindow, closeWindow } = useWindowManagerStore();
   const { id, position, size, zIndex, isMinimized } = windowState;
-  const { isMobile, startDrag } = useWindowShell(windowState, SHEET_MOBILE_BREAKPOINT);
+  const { isMobile, startDrag } = useWindowShell(windowState);
 
   const controls = useMemo(
     () => ({

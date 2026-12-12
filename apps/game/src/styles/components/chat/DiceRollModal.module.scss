@@ -1,4 +1,5 @@
 @use './_variables' as *;
+@use '../../tokens/mobile' as *;
 
 /**
  * Dice Roll Modal Styles
@@ -288,7 +289,7 @@
 }
 
 /* Mobile Responsive */
-@media (max-width: 768px) {
+@include mobile {
   .modalContent {
     max-width: 100%;
     max-height: 90vh;
@@ -298,8 +299,9 @@
     font-size: 18px;
   }
 
+  // colonne fluide: 2 sul telefono stretto, 3+ appena c'è spazio (niente soglie)
   .diceTypeGrid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
   }
 
   .previewFormula {
@@ -307,11 +309,7 @@
   }
 }
 
-@media (max-width: 480px) {
-  .diceTypeGrid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
+@include mobile {
   .diceTypeButton {
     padding: 12px 8px;
 

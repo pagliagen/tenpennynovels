@@ -100,9 +100,10 @@
   @include victorian-scrollbar;
 }
 
-/* Mobile: niente disegno, schermo intero */
+/* Mobile (≤1279px): niente disegno, schermo intero sopra la tab bar (--mobile-tabbar-h e --app-height: useMobileViewport) */
 .window.mobile {
-  inset: 0;
+  inset: 0 0 auto 0;
+  height: calc(var(--app-height, 100dvh) - var(--mobile-tabbar-h, 0px));
   display: flex;
   flex-direction: column;
   background: #000;
@@ -121,19 +122,33 @@
   .tab {
     order: -2;
     width: auto;
-    height: 52px;
-    padding: 0 96px;
+    height: 56px;
+    // simmetrico: lascia spazio al solo «Chiudi» (44px), il titolo usa il resto
+    padding: 0 56px;
     cursor: default;
+  }
+
+  .title {
+    font-size: clamp(18px, 5.4vw, 25px);
   }
 
   .actions {
     position: absolute;
-    top: 8px;
-    right: 8px;
+    top: 6px;
+    right: 6px;
     left: auto;
-    width: 80px;
-    height: 36px;
+    width: 44px;
+    height: 44px;
     gap: 8px;
+  }
+
+  // Sulla shell mobile non c'è la barra delle finestre ridotte: resta solo «Chiudi»
+  .minimizeBtn {
+    display: none;
+  }
+
+  .actions {
+    width: auto;
   }
 
   .minimizeBtn,

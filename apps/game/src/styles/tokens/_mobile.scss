@@ -1,0 +1,18 @@
+/**
+ * Unico breakpoint "mobile" del gioco.
+ *
+ * ≤1279px = layout mobile/tablet (shell dedicata, vedi components/layout/mobile).
+ * ≥1280px = layout desktop, con la sola eccezione dei 1600px (sidebar fissa
+ * oltre, drawer sotto). Nessun altro breakpoint ammesso: sotto 1280 il layout
+ * è fluido (clamp, flex, grid), non a soglie.
+ *
+ * Il valore è speculare a MOBILE_MAX_WIDTH in hooks/useIsCompactLayout.ts:
+ * tenerli allineati.
+ */
+$mobile-max: 1279px;
+
+@mixin mobile {
+  @media (max-width: $mobile-max) {
+    @content;
+  }
+}

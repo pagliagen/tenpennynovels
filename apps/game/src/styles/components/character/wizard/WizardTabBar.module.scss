@@ -1,3 +1,4 @@
+@use '../../../tokens/mobile' as *;
 /**
  * WizardTabBar - Tab bar for character creation wizard
  * Dark Victorian theme. Uses design tokens only.
@@ -71,22 +72,84 @@
   text-overflow: ellipsis;
 }
 
-@media (max-width: 768px) {
+/* Il numero serve solo sul telefono, dove i passi stanno in una riga che scorre */
+.tabNumber {
+  display: none;
+}
+
+@include mobile {
   .tabBar {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    gap: 6px;
+    padding: 0 var(--spacing-sm);
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
   }
 
+  // Chip: «1 Informazioni base ✓». Tutte con l'etichetta, così si capisce dove si è
   .tab {
-    flex: 1 1 calc(50% - var(--spacing-xs));
-    font-size: var(--font-size-xs);
-    padding: var(--spacing-xs) var(--spacing-sm);
+    flex: 0 0 auto;
+    min-height: 44px;
+    gap: 6px;
+    padding: 0 14px;
+    font-size: var(--font-size-sm);
+    scroll-snap-align: center;
+    border-radius: 22px;
+    background-color: rgba(#c9c6ad, 0.18);
+    color: #e8dfc0;
+    border: 1px solid rgba(#c9c6ad, 0.35);
+
+    &:hover {
+      color: #e8dfc0;
+    }
+
+    &.tabActive {
+      transform: none;
+      outline: none;
+      background-color: #c9c6ad;
+      border-color: #c9c6ad;
+      color: #1a1408;
+      font-weight: var(--font-weight-bold);
+    }
+  }
+
+  .tabNumber {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 1px solid currentColor;
+    font-size: 12px;
+    line-height: 1;
   }
 
   .tabLabel {
-    display: none;
+    display: inline;
   }
 
-  .tab .tabIcon {
-    margin: 0 auto;
+  .tabIcon {
+    width: auto;
+    height: auto;
+    font-size: var(--font-size-sm);
+    text-shadow: none;
+  }
+
+  /* Su fondo scuro il verde/ambra devono restare leggibili */
+  .tab:not(.tabActive) {
+    &.tabValid .tabIcon {
+      color: #5fd38a;
+    }
+
+    &.tabInvalid .tabIcon {
+      color: #f0b43c;
+    }
   }
 }

@@ -1,4 +1,5 @@
 @use 'tokens' as *;
+@use '../../../tokens/mobile' as *;
 
 $paper-width: 483px;
 $paper-height: 707px;
@@ -182,7 +183,7 @@ $paper-height: 707px;
   text-align: center;
 }
 
-@media (max-width: 759px) {
+@include mobile {
   .layer {
     position: static;
     flex-shrink: 0;

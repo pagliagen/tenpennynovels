@@ -1,4 +1,5 @@
 @use '../../variables' as *;
+@use '../../tokens/mobile' as *;
 
 /* Misure dal mockup, sull'area interna del popup (641×429) */
 
@@ -394,7 +395,7 @@
 }
 
 /* Mobile: margini simmetrici; la motivazione ha una fascia sua sopra il nome */
-@media (max-width: 767px) {
+@include mobile {
   .tabs,
   .divider {
     margin-right: 14px;

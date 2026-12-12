@@ -1,3 +1,5 @@
+import { useEffect, useRef } from 'react';
+
 import styles from '@/styles/components/character/wizard/WizardTabBar.module.scss';
 
 const STEP_LABELS: Record<number, string> = {
@@ -17,6 +19,12 @@ export interface WizardTabBarProps {
 
 export function WizardTabBar({ currentStep, onStepClick, stepValidation }: WizardTabBarProps) {
   const steps = [1, 2, 3, 4, 5, 6] as const;
+  const activeRef = useRef<HTMLButtonElement>(null);
+
+  // Su mobile la barra scorre in orizzontale: il passo attivo resta sempre in vista
+  useEffect(() => {
+    activeRef.current?.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+  }, [currentStep]);
 
   return (
     <nav className={styles.tabBar} role="tablist" aria-label="Passi del wizard">
@@ -27,6 +35,7 @@ export function WizardTabBar({ currentStep, onStepClick, stepValidation }: Wizar
         return (
           <button
             key={step}
+            ref={isActive ? activeRef : undefined}
             type="button"
             role="tab"
             aria-selected={isActive}
@@ -36,6 +45,7 @@ export function WizardTabBar({ currentStep, onStepClick, stepValidation }: Wizar
             }`}
             onClick={() => onStepClick(step)}
           >
+            <span className={styles.tabNumber} aria-hidden>{step}</span>
             <span className={styles.tabIcon} aria-hidden>
               {isValid ? '✓' : '✗'}
             </span>

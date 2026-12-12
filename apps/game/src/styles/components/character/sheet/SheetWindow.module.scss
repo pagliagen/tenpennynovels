@@ -2,8 +2,10 @@
   position: fixed;
   pointer-events: none;
 
+  // Schermo intero sopra la tab bar (--mobile-tabbar-h e --app-height: useMobileViewport)
   &.mobile {
-    inset: 0;
+    inset: 0 0 auto 0;
+    height: calc(var(--app-height, 100dvh) - var(--mobile-tabbar-h, 0px));
     pointer-events: auto;
   }
 

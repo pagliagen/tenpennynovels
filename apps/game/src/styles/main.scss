@@ -25,9 +25,9 @@
 @use 'tokens/transforms' as *;
 
 /* ===========================
-   2. MIXINS
+   2. MIXINS (breakpoint mobile)
    =========================== */
-@use 'mixins/breakpoints' as *;
+@use 'tokens/mobile' as *;
 
 /* ===========================
    3. BASE STYLES

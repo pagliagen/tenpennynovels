@@ -12,6 +12,7 @@
  */
 
 @use '../variables' as *;
+@use '../tokens/mobile' as *;
 
 /* ========================================
    CUSTOM FONTS
@@ -139,4 +140,25 @@ a {
 * {
   scrollbar-width: thin;
   scrollbar-color: rgba(184, 134, 11, 0.5) rgba(139, 69, 19, 0.1);
+}
+
+
+/* ========================================
+   MOBILE (≤1279px)
+   ======================================== */
+
+@include mobile {
+  // Il viewport non blocca più lo zoom (accessibilità): per non far zoomare iOS
+  // al focus, i campi di testo restano ≥16px.
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1em);
+  }
+
+  // Nessun rimbalzo della pagina dietro la shell a schermo intero
+  html,
+  body {
+    overscroll-behavior: none;
+  }
 }

@@ -22,7 +22,6 @@ export const SHEET_SIZE = { width, height: Math.round((width * SHEET_CROP.height
 const MAX_SCALE = 1;
 /** Sotto questa scala il testo diventa illeggibile */
 const MIN_SCALE = 0.83;
-export const SHEET_MOBILE_BREAKPOINT = 760;
 
 export function getSheetScale(viewportWidth: number, viewportHeight: number): number {
   const fit = Math.min((viewportWidth - 32) / SHEET_SIZE.width, (viewportHeight - 32) / SHEET_SIZE.height);

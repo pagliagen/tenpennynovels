@@ -2,22 +2,17 @@
  * Comportamento comune alle due cornici (popup e scheda personaggio):
  * soglia mobile e trascinamento.
  */
-import { useCallback, useEffect, useRef, useState, type MouseEvent as ReactMouseEvent } from 'react';
+import { useCallback, useEffect, useRef, type MouseEvent as ReactMouseEvent } from 'react';
 
+import { useIsMobile } from '@/hooks/useIsCompactLayout';
 import { useWindowManagerStore } from '@/store/windowManagerStore';
 import type { WindowState } from '@/types/window-manager';
 
-export function useWindowShell({ id, position, size }: WindowState, mobileBreakpoint: number) {
+export function useWindowShell({ id, position, size }: WindowState) {
   const updatePosition = useWindowManagerStore((s) => s.updatePosition);
-  const [isMobile, setIsMobile] = useState(false);
+  // ≤1279px: schermo intero, niente trascinamento (breakpoint unico del gioco)
+  const isMobile = useIsMobile();
   const dragOffset = useRef<{ x: number; y: number } | null>(null);
-
-  useEffect(() => {
-    const check = () => setIsMobile(window.innerWidth < mobileBreakpoint);
-    check();
-    window.addEventListener('resize', check);
-    return () => window.removeEventListener('resize', check);
-  }, [mobileBreakpoint]);
 
   useEffect(() => {
     const move = (event: MouseEvent) => {

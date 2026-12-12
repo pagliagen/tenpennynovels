@@ -4,6 +4,7 @@
  */
 
 @use 'wizard-forms' as forms;
+@use '../../../tokens/mobile' as *;
 
 .stepContent {
   @include forms.stepContent;
@@ -232,13 +233,25 @@ input#currentOccupation {
 } 
  
 // Responsive
-@media (max-width: 1024px) {
+@include mobile {
   .panels {
     grid-template-columns: 1fr;
   }
 
-  .formGroup {
+  // Un campo per riga: a due colonne «Genere» o l'altezza con l'unità restavano
+  // larghi pochi caratteri. Il lavoro vero lo fa il flex di .formGroup.
+  .formRow {
     grid-template-columns: 1fr;
+    gap: var(--spacing-md);
+  }
+
+  .formGroup {
+    min-height: 44px;
+
+    > input,
+    > select {
+      min-height: 44px;
+    }
   }
 
   .stamp {

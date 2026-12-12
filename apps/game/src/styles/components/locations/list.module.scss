@@ -1,4 +1,5 @@
 @use "../../variables" as *;
+@use '../../tokens/mobile' as *;
 
 /**
  * Location Tree List Styles
@@ -189,7 +190,7 @@
    RESPONSIVE DESIGN
    ======================================== */
 
-@media (max-width: 768px) {
+@include mobile {
   .nodeContent {
     padding: 10px 12px;
     gap: 8px;

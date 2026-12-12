@@ -1,4 +1,5 @@
 @use '../../variables' as *;
+@use '../../tokens/mobile' as *;
 
 /**
  * Barra dei popup ridotti: fascia scura, un riquadro per finestra
@@ -45,7 +46,7 @@ $text: #dcb877;
   }
 
   /* Hide on mobile */
-  @media (max-width: 768px) {
+  @include mobile {
     display: none;
   }
 }

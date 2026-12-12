@@ -1,52 +1,47 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useSyncExternalStore } from 'react';
 
 /**
- * Sotto questa soglia la sidebar collassa a drawer (GameLayout) e la Bacheca
- * prende tutta la larghezza invece del 50vw laterale (ForumModal.module.scss
- * ha lo stesso valore nella sua media query - tienili allineati).
+ * Breakpoint del gioco. Ne esistono solo due oltre i 1280px:
+ *
+ * - `MOBILE_MAX_WIDTH` (1279): sotto la shell mobile/tablet (header, tab bar,
+ *   pannelli a schermo intero, vedi components/layout/mobile). Speculare a
+ *   `$mobile-max` in styles/tokens/_mobile.scss: tenerli allineati.
+ * - `COMPACT_LAYOUT_BREAKPOINT` (1600): tra 1280 e 1599 la sidebar è un drawer
+ *   e la Bacheca prende tutta la larghezza (ForumModal.module.scss ha la stessa
+ *   soglia nella sua media query).
  */
+export const MOBILE_MAX_WIDTH = 1279;
 export const COMPACT_LAYOUT_BREAKPOINT = 1600;
 
-/**
- * True sotto COMPACT_LAYOUT_BREAKPOINT. Unica fonte di verità condivisa tra
- * i componenti che devono sapere se sono in layout compatto (GameLayout,
- * ForumModal, ...) - evita resize listener duplicati con soglie che possono
- * disallinearsi nel tempo.
- */
-export function useIsCompactLayout(): boolean {
-  const [isCompact, setIsCompact] = useState(false);
+function useMediaQuery(query: string): boolean {
+  // matchMedia al posto di resize + innerWidth: un solo listener per query, e il
+  // valore giusto già al primo render (niente flash del layout desktop sul telefono).
+  const subscribe = useCallback(
+    (onChange: () => void) => {
+      const mql = window.matchMedia(query);
+      mql.addEventListener('change', onChange);
+      return () => mql.removeEventListener('change', onChange);
+    },
+    [query]
+  );
+  return useSyncExternalStore(
+    subscribe,
+    () => window.matchMedia(query).matches,
+    () => false
+  );
+}
 
-  useEffect(() => {
-    const checkLayout = () => setIsCompact(window.innerWidth < COMPACT_LAYOUT_BREAKPOINT);
-    checkLayout();
-    window.addEventListener('resize', checkLayout);
-    return () => window.removeEventListener('resize', checkLayout);
-  }, []);
-
-  return isCompact;
+/** True a ≤1279px: shell mobile/tablet. */
+export function useIsMobile(): boolean {
+  return useMediaQuery(`(max-width: ${MOBILE_MAX_WIDTH}px)`);
 }
 
 /**
- * Sotto questa soglia la struttura desktop (topbar a icone fisse, sidebar a
- * drawer, Bacheca overlay) lascia il posto allo shell mobile a 3 pannelli
- * (Presenti | Game | Bacheca via MobileTabBar) - vedi GameLayout.tsx. Soglia
- * indipendente da COMPACT_LAYOUT_BREAKPOINT: 1024-1599px continua a
- * funzionare come oggi (drawer sidebar, Bacheca full-width), sotto i 1024
- * cambia la struttura stessa, non solo le dimensioni.
+ * True sotto COMPACT_LAYOUT_BREAKPOINT: sidebar a drawer e Bacheca a tutta
+ * larghezza. Include anche la fascia mobile (≤1279), dove però vince la shell.
  */
-export const MOBILE_SHELL_BREAKPOINT = 1024;
-
-export function useIsMobileShell(): boolean {
-  const [isMobileShell, setIsMobileShell] = useState(false);
-
-  useEffect(() => {
-    const checkLayout = () => setIsMobileShell(window.innerWidth < MOBILE_SHELL_BREAKPOINT);
-    checkLayout();
-    window.addEventListener('resize', checkLayout);
-    return () => window.removeEventListener('resize', checkLayout);
-  }, []);
-
-  return isMobileShell;
+export function useIsCompactLayout(): boolean {
+  return useMediaQuery(`(max-width: ${COMPACT_LAYOUT_BREAKPOINT - 1}px)`);
 }

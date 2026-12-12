@@ -1,4 +1,5 @@
 @use "../../variables" as *;
+@use '../../tokens/mobile' as *;
 
 /**
  * Locations Error Boundary Styles
@@ -181,7 +182,7 @@
    RESPONSIVE DESIGN
    ======================================== */
 
-@media (max-width: 768px) {
+@include mobile {
   .errorContainer {
     padding: 16px;
   }

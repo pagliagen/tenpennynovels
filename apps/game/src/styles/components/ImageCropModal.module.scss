@@ -1,4 +1,5 @@
 @use '../variables' as *;
+@use '../tokens/mobile' as *;
 
 /**
  * ImageCropModal styles
@@ -206,7 +207,7 @@
 }
 
 /* Mobile responsiveness */
-@media (max-width: 768px) {
+@include mobile {
   .modalContent {
     min-height: 400px;
   }

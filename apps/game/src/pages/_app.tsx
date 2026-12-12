@@ -103,7 +103,7 @@ export default function App({ Component, pageProps }: AppProps): JSX.Element {
         }
 
         // Clean URL (remove query param) for better UX
-        router.replace(router.pathname, undefined, { shallow: true });
+        router.replace(router.asPath.split('?')[0] ?? '/', undefined, { shallow: true });
       } catch (error) {
         logger.error('[App] Failed to save sessionId to sessionStorage:', { error });
       }
@@ -177,7 +177,7 @@ export default function App({ Component, pageProps }: AppProps): JSX.Element {
   return (
     <QueryClientProvider client={queryClient}>
       <Head>
-        <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
       </Head>
       {/* Auth Initializer - Verifies session before rendering */}
       <AuthInitializer>
