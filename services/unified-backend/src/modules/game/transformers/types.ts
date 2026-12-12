@@ -166,7 +166,6 @@ export interface EnrichedConfrontation {
   outcome?: 'hit' | 'miss' | 'parry' | 'dodge' | 'disarm' | 'attacker_wins' | 'defender_wins' | 'draw';
 
   damageDealt?: number;
-  isCriticalDamage?: boolean;
   damageFormula?: string;
 
   // Raggirare (Empatia rileva la bugia): testo di rivelazione, integrato in
