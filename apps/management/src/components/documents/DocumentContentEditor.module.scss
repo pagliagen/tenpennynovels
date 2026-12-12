@@ -82,6 +82,102 @@
       padding-left: $spacing-xl;
     }
 
+    // Blocchi di layout: stessa resa del sito (classi blk-*), con un contorno
+    // tratteggiato che nel foglio ne mostra i confini.
+    div[data-layout] {
+      margin: 0 0 0.9em;
+      padding: 6px;
+      border: 1px dashed rgba(0, 0, 0, 0.25);
+      border-radius: 4px;
+    }
+
+    div[data-layout='row'],
+    div[data-layout='cols-2'],
+    div[data-layout='cols-3'] {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 24px;
+
+      > div[data-layout-col] {
+        flex: 1 1 0;
+        min-width: 12rem;
+      }
+    }
+
+    div[data-layout='cols-2'] > div[data-layout-col] { flex-basis: calc(50% - 24px); }
+    div[data-layout='cols-3'] > div[data-layout-col] { flex-basis: calc(33.333% - 24px); }
+
+    // Colonna: contorno leggero, così nel foglio si vede dove scrivere.
+    div[data-layout-col] {
+      padding: 4px 6px;
+      outline: 1px dotted rgba(0, 0, 0, 0.2);
+
+      > :first-child { margin-top: 0; }
+      > :last-child { margin-bottom: 0; }
+    }
+
+    div[data-layout='callout'] {
+      padding: 12px 18px;
+      border: 1px dashed rgba(0, 0, 0, 0.25);
+      border-left: 4px solid currentColor;
+      background: rgba(128, 128, 128, 0.12);
+    }
+
+    // Foglietto (Quote): stesso disegno del sito, più le etichette dei tre ruoli
+    // (solo nel foglio dell'editor, non nel contenuto).
+    div[data-layout='quote'] {
+      position: relative;
+      margin: 34px 4% 36px 5%;
+      padding: 21px 25px 17px;
+      border: 1px dashed rgba(0, 0, 0, 0.25);
+      background: #e4e6d4;
+      color: #34443a;
+
+      &::after {
+        content: '';
+        position: absolute;
+        top: -30px;
+        right: -10px;
+        width: 60px;
+        height: 64px;
+        background: url('/images/quote-stamp.png') center / contain no-repeat;
+        transform: rotate(9deg);
+        pointer-events: none;
+      }
+
+      > div[data-layout-col] {
+        position: relative;
+        padding-top: 14px;
+
+        &::before {
+          position: absolute;
+          top: 0;
+          left: 6px;
+          color: rgba(0, 0, 0, 0.4);
+          font: 600 10px/1 sans-serif;
+          letter-spacing: 0.06em;
+          text-transform: uppercase;
+          pointer-events: none;
+          user-select: none;
+        }
+      }
+      > div[data-layout-col]:nth-child(1)::before { content: 'Testo'; }
+      > div[data-layout-col]:nth-child(2)::before { content: 'Fonte'; }
+      > div[data-layout-col]:nth-child(3)::before { content: 'Luogo e data'; }
+
+      > div[data-layout-col]:nth-child(1) {
+        font-family: 'Special Elite', 'Courier New', monospace;
+        font-size: 0.9em;
+        > p:first-of-type { padding-right: 36px; }
+      }
+      > div[data-layout-col]:nth-child(n + 2) {
+        font-size: 0.8em;
+        text-align: right;
+        color: #58634e;
+      }
+      > div[data-layout-col]:nth-child(2) { font-weight: 600; border-top: 1px solid #bdc3ac; margin-top: 12px; }
+    }
+
     blockquote {
       margin: 1em 0;
       padding-left: 14px;

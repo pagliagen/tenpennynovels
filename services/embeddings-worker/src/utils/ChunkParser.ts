@@ -158,9 +158,13 @@ function extractTextFromNode(node: TipTapNode): string {
     return node.text;
   }
 
-  // Node with content children
+  // Node with content children. Se i figli sono blocchi (paragrafi dentro una
+  // citazione o un blocco di layout) vanno separati, altrimenti l'ultima parola
+  // di uno si incolla alla prima del successivo ("unocolonna").
   if (node.content && Array.isArray(node.content)) {
-    return node.content.map(extractTextFromNode).join('');
+    const children = node.content as TipTapNode[];
+    const inline = children.every((c) => c.type === 'text' || c.type === 'hardBreak' || c.type === 'image');
+    return children.map(extractTextFromNode).join(inline ? '' : '\n');
   }
 
   // Handle specific node types

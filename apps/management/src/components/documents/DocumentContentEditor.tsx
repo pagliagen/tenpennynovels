@@ -16,6 +16,7 @@ import TableCell from '@tiptap/extension-table-cell';
 import TableHeader from '@tiptap/extension-table-header';
 
 import { DocumentImage } from '@/lib/tiptap/documentImage';
+import { LayoutBlock, LayoutColumn } from '@/lib/tiptap/layoutBlock';
 import { PasteHardBreakSplit } from '@/lib/tiptap/hardBreaks';
 import { PasteColorCleanup } from '@/lib/tiptap/pasteColorCleanup';
 import { EditorToolbar } from './editor/EditorToolbar';
@@ -101,6 +102,9 @@ export const DocumentContentEditor: React.FC<DocumentContentEditorProps> = ({
       TableRow,
       TableCell,
       TableHeader,
+      // Div con classe da un registro chiuso (lib/tiptap/layoutBlock.ts).
+      LayoutBlock,
+      LayoutColumn,
       // Deve stare dopo TextStyle/Color/Highlight: ripulisce i mark che quelli
       // hanno appena parsato dall'HTML incollato.
       PasteColorCleanup,
