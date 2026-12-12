@@ -4,10 +4,12 @@ import {
   AlignCenter, AlignJustify, AlignLeft, AlignRight, Bold, Code2, Italic, List, ListOrdered, Quote, Redo2, RemoveFormatting, Strikethrough, Table2, Underline, Undo2
 } from 'lucide-react';
 
+import { findLayoutBlock, isLayoutVariant, LAYOUT_VARIANTS } from '@/lib/tiptap/layoutBlock';
 import { toggleHeadingOnLine } from '@/lib/tiptap/hardBreaks';
 import { CUSTOM_SIZE_VALUE, FONT_SIZES, isKnownFontSize, NORMAL_SIZE_VALUE } from '@/lib/tiptap/fontSizes';
 import { ColorPopover } from './ColorPopover';
 import { ImageBar } from './ImageBar';
+import { LayoutBar } from './LayoutBar';
 import { TableBar } from './TableBar';
 import { ToolbarButton } from './ToolbarButton';
 import { UrlPopover } from './UrlPopover';
@@ -48,6 +50,16 @@ function changeBlock(editor: Editor, next: Block) {
     return;
   }
   toggleHeadingOnLine(editor, next === 'h2' ? 2 : 3);
+}
+
+function currentLayout(editor: Editor): string {
+  const found = findLayoutBlock(editor.state);
+  return found && isLayoutVariant(found.node.attrs.variant) ? found.node.attrs.variant : '';
+}
+
+function changeLayout(editor: Editor, value: string) {
+  if (value === 'none') editor.chain().focus().unsetLayoutBlock().run();
+  else if (isLayoutVariant(value)) editor.chain().focus().setLayoutBlock(value).run();
 }
 
 export const EditorToolbar: React.FC<{ editor: Editor }> = ({ editor }) => {
@@ -135,6 +147,19 @@ export const EditorToolbar: React.FC<{ editor: Editor }> = ({ editor }) => {
         <ToolbarButton icon={ListOrdered} label="Elenco numerato" active={editor.isActive('orderedList')} onClick={() => chain().toggleOrderedList().run()} />
         <ToolbarButton icon={Quote} label="Citazione" active={editor.isActive('blockquote')} onClick={() => chain().toggleBlockquote().run()} />
         <ToolbarButton icon={Code2} label="Blocco di codice" active={editor.isActive('codeBlock')} onClick={() => chain().toggleCodeBlock().run()} />
+        <select
+          className={styles.select}
+          aria-label="Layout: avvolge i blocchi selezionati"
+          title="Layout: avvolge i blocchi selezionati"
+          value={currentLayout(editor)}
+          onChange={(event) => changeLayout(editor, event.target.value)}
+        >
+          <option value="">Layout…</option>
+          {LAYOUT_VARIANTS.map((v) => (
+            <option key={v.value} value={v.value}>{v.label}</option>
+          ))}
+          {currentLayout(editor) && <option value="none">Togli layout</option>}
+        </select>
         <ToolbarButton
           icon={Table2}
           label="Inserisci tabella"
@@ -144,6 +169,7 @@ export const EditorToolbar: React.FC<{ editor: Editor }> = ({ editor }) => {
 
       {editor.isActive('image') && <ImageBar editor={editor} />}
       {editor.isActive('table') && <TableBar editor={editor} />}
+      {findLayoutBlock(editor.state) && <LayoutBar editor={editor} />}
     </>
   );
 };

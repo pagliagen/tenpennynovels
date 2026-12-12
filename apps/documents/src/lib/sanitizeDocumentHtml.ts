@@ -16,13 +16,20 @@ import DOMPurify from 'isomorphic-dompurify';
 const ALLOWED_TAGS = [
   'p', 'br', 'strong', 'em', 'u', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
   'ul', 'ol', 'li', 'blockquote', 'a', 'img', 'code', 'pre', 'hr',
-  'table', 'thead', 'tbody', 'tr', 'th', 'td', 's', 'mark', 'sub', 'sup', 'span'
+  'table', 'thead', 'tbody', 'tr', 'th', 'td', 's', 'mark', 'sub', 'sup', 'span', 'div'
 ];
 
 const ALLOWED_ATTR = ['href', 'title', 'alt', 'src', 'class', 'id', 'target', 'rel', 'style', 'width'];
 
 /** Stesso limite di `imageWidth` in HtmlGenerator.ts. */
 const IMAGE_WIDTH = /^[1-9]\d{0,3}$/;
+
+/**
+ * Classi ammesse su `<div>`: i blocchi di layout dell'editor (registro chiuso,
+ * `LAYOUT_BLOCK_CLASSES` in HtmlGenerator.ts). Un `div` con altre classi perde
+ * l'attributo, ma tiene il contenuto.
+ */
+export const LAYOUT_CLASSES = ['blk-row', 'blk-cols-2', 'blk-cols-3', 'blk-callout', 'blk-quote', 'blk-col'];
 
 const ALLOWED_STYLE_PROPERTIES = new Set(['color', 'background-color']);
 
@@ -59,6 +66,10 @@ interface AttributeHookData {
 function restrictStyleToColors(node: Element, data: AttributeHookData): void {
   if (data.attrName === 'width') {
     data.keepAttr = node.nodeName === 'IMG' && IMAGE_WIDTH.test(data.attrValue.trim());
+    return;
+  }
+  if (data.attrName === 'class' && node.nodeName === 'DIV') {
+    data.keepAttr = LAYOUT_CLASSES.includes(data.attrValue.trim());
     return;
   }
   if (data.attrName !== 'style') return;

@@ -149,6 +149,109 @@
   :global(.ta-right) { text-align: right; }
   :global(.ta-justify) { text-align: justify; hyphens: auto; }
 
+  // Blocchi di layout scelti nell'editor (registro chiuso: LAYOUT_BLOCK_CLASSES
+  // in HtmlGenerator.ts, LAYOUT_CLASSES in sanitizeDocumentHtml.ts).
+  :global(.blk-row),
+  :global(.blk-cols-2),
+  :global(.blk-cols-3) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $spacing-sm; 
+    align-items: center;
+
+    p {
+      margin-bottom: 0;
+    }
+
+    // Ogni colonna è un `div.blk-col` con i suoi paragrafi, elenchi, ecc.
+    > :global(.blk-col) {
+      flex: 1 1 0;
+      min-width: 12rem;
+    }
+  }
+  :global(.blk-cols-2) > :global(.blk-col) { flex-basis: calc(50% - #{$spacing-lg}); }
+  :global(.blk-cols-3) > :global(.blk-col) { flex-basis: calc(33.333% - #{$spacing-lg}); }
+
+  :global(.blk-col) > :first-child { margin-top: 0; }
+  :global(.blk-col) > :last-child { margin-bottom: 0; }
+
+  :global(.blk-callout) {
+    margin: 0 0 $spacing-lg;
+    padding: $spacing-md $spacing-lg;
+    border-left: 4px solid currentColor;
+    background: rgba(128, 128, 128, 0.12);
+  }
+
+  // «Foglietto» (layout Quote): biglietto di carta con francobollo. Tre colonne
+  // impilate con un ruolo fisso: 1 testo, 2 fonte, 3 luogo e data. Il francobollo
+  // è decorativo (immagine di sfondo `quote-stamp.png`, non fa parte del contenuto).
+  :global(.blk-quote) {
+    position: relative;
+    isolation: isolate;
+    display: flow-root;
+    margin: 34px 4% 36px 5%;
+    padding: 21px 25px 17px;
+    color: #34443a;
+    overflow-wrap: anywhere;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: #e4e6d4;
+      transform: rotate(-0.9deg);
+      clip-path: polygon(0 0.8%, 99.8% 0, 99.5% 33%, 100% 67%, 99.6% 99.7%, 72% 99.2%, 41% 100%, 0 99%);
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      top: -30px;
+      right: -10px;
+      width: 60px;
+      height: 64px;
+      background: url('/images/quote-stamp.png') center / contain no-repeat;
+      transform: rotate(9deg);
+    }
+
+    > :global(.blk-col) > p { margin: 0; }
+
+    // 1 · testo
+    > :global(.blk-col):nth-child(1) {
+      font-family: var(--font-special-elite, 'Courier New'), 'Courier New', monospace;
+      font-size: 0.9em;
+      line-height: 1.65;
+      text-align: left;
+      // Lo spazio del francobollo: il testo non gli passa sotto.
+      > p:first-child { padding-right: 36px; }
+      > p + p { margin-top: 0.6em; }
+    }
+
+    // 2 · fonte (sotto un filetto) e 3 · luogo e data
+    > :global(.blk-col):nth-child(2),
+    > :global(.blk-col):nth-child(3) {
+      font-family: $font-body;
+      font-size: 0.8em;
+      line-height: 1.4;
+      text-align: right;
+      color: #58634e;
+    }
+    > :global(.blk-col):nth-child(2) {
+      margin-top: 12px;
+      padding-top: 7px;
+      border-top: 1px solid #bdc3ac;
+      font-weight: 600;
+    }
+
+    @media (max-width: 600px) {
+      margin: 29px 2% 28px;
+      padding: 17px 15px 14px;
+      &::after { top: -23px; right: -3px; width: 42px; height: 45px; }
+      > :global(.blk-col):nth-child(1) > p:first-child { padding-right: 26px; }
+    }
+  }
+
   h1,
   h2,
   h3,

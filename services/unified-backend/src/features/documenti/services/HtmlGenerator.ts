@@ -143,6 +143,23 @@ function nodeToHtml(node: TipTapNode, injectHeadingIds: boolean): string {
       return '<br>';
     }
 
+    // ========== BLOCCO DI LAYOUT ==========
+    case 'layoutBlock': {
+      const content = (node.content || [])
+        .map(child => nodeToHtml(child, injectHeadingIds))
+        .join('');
+      const cls = LAYOUT_BLOCK_CLASSES[String(node.attrs?.variant ?? '')];
+      // Variante sconosciuta: si perde il layout, non il contenuto.
+      return cls ? `<div class="${cls}">${content}</div>` : content;
+    }
+
+    case 'layoutColumn': {
+      const content = (node.content || [])
+        .map(child => nodeToHtml(child, injectHeadingIds))
+        .join('');
+      return `<div class="${LAYOUT_COLUMN_CLASS}">${content}</div>`;
+    }
+
     // ========== IMAGE ==========
     case 'image': {
       return imageToHtml(node);
@@ -213,6 +230,23 @@ export const ALIGN_CLASSES: Record<string, string> = {
   right: 'ta-right',
   justify: 'ta-justify'
 };
+
+/**
+ * Blocchi di layout (`div` con classe): variante dell'editor → classe del sito.
+ * Registro CHIUSO: niente classi o `style` liberi. ⚠️ Da tenere allineato in
+ * tre posti (niente npm workspace): `apps/management/src/lib/tiptap/layoutBlock.ts`,
+ * `LAYOUT_CLASSES` in `apps/documents/src/lib/sanitizeDocumentHtml.ts` e le
+ * classi `blk-*` in `DocumentDetail.module.scss` (test di allineamento in management).
+ */
+export const LAYOUT_BLOCK_CLASSES: Record<string, string> = {
+  row: 'blk-row',
+  'cols-2': 'blk-cols-2',
+  'cols-3': 'blk-cols-3',
+  callout: 'blk-callout',
+  quote: 'blk-quote'
+};
+
+export const LAYOUT_COLUMN_CLASS = 'blk-col';
 
 function alignClassAttr(node: TipTapNode): string {
   const cls = ALIGN_CLASSES[String(node.attrs?.textAlign ?? '')];

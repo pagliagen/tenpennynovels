@@ -58,3 +58,20 @@ void describe('sanitizeDocumentHtml: immagini', () => {
     assert.doesNotMatch(sanitizeDocumentHtml('<table width="900"><tr><td>x</td></tr></table>'), /width=/);
   });
 });
+
+describe('sanitizeDocumentHtml: blocchi di layout', () => {
+  it('tiene il div con una classe del registro', () => {
+    const html = '<div class="blk-row"><div class="blk-col"><p>a</p></div><div class="blk-col"><p>b</p></div></div>';
+    assert.equal(sanitizeDocumentHtml(html), html);
+  });
+
+  it('toglie classi estranee e style dal div, tiene il contenuto', () => {
+    for (const html of [
+      '<div class="evil"><p>a</p></div>',
+      '<div class="blk-row evil"><p>a</p></div>',
+      '<div style="display:flex;position:fixed"><p>a</p></div>'
+    ]) {
+      assert.equal(sanitizeDocumentHtml(html), '<div><p>a</p></div>', html);
+    }
+  });
+});

@@ -57,6 +57,14 @@ const bahnschrift = localFont({
   preload: true,
 });
 
+// Macchina da scrivere del «foglietto» (layout Quote). Apache 2.0, licenza in public/fonts.
+const specialElite = localFont({
+  src: '../../public/fonts/special-elite.ttf',
+  variable: '--font-special-elite',
+  display: 'swap',
+  preload: false,
+});
+
 /** Devtools caricati solo sul client e solo in dev (pacchetto in devDependencies, assente in prod) */
 const ReactQueryDevtools = process.env.NODE_ENV === 'development'
   ? dynamic(
@@ -139,7 +147,7 @@ export default function App({ Component, pageProps }: AppProps) {
         </>
       )}
 
-      <div className={`${thriftedAttire.variable} ${lesMysteres.variable} ${bahnschrift.variable}`}>
+      <div className={`${thriftedAttire.variable} ${lesMysteres.variable} ${bahnschrift.variable} ${specialElite.variable}`}>
         <AuthInitializer>
           {isEmbedPreview ? (
             <Component {...pageProps} />
