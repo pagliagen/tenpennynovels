@@ -958,18 +958,22 @@ CharacterSchema.pre('save', async function(this: ICharacter) {
     pendingApprovalDocs.add(this);
   }
 
-  // characterPermissions: draft = deny read + wizard only; pending = deny chat/postal; approved = []
+  // characterPermissions: draft = deny chat/postal + wizard; pending = deny chat/postal; approved = []
+  // Una bozza PUÒ leggere le schede altrui (solo campi pubblici): `-game:character:read` non va
+  // più aggiunto. La propria scheda non si apre da bozza perché il frontend porta al wizard.
   const DRAFT_PENDING_DENIES = ['-game:chat:send', '-game:postal:send'];
-  const DRAFT_ONLY = ['-game:character:read', 'game:character:wizard'];
+  const DRAFT_ONLY = ['game:character:wizard'];
+  // Residuo dei documenti salvati prima del 2026-12-12: va tolto al prossimo cambio di stato
+  const LEGACY_DENIES = ['-game:character:read'];
   if (this.isModified('playerStatus') || this.isNew) {
     if (this.playerStatus === 'draft') {
       const base = [...DRAFT_PENDING_DENIES, ...DRAFT_ONLY];
       this.characterPermissions = Array.isArray(this.characterPermissions)
-        ? [...new Set([...this.characterPermissions.filter(p => !base.includes(p)), ...base])]
+        ? [...new Set([...this.characterPermissions.filter(p => !base.includes(p) && !LEGACY_DENIES.includes(p)), ...base])]
         : base.slice();
     } else if (this.playerStatus === 'pending') {
       this.characterPermissions = Array.isArray(this.characterPermissions)
-        ? [...new Set([...this.characterPermissions.filter(p => !DRAFT_PENDING_DENIES.includes(p) && !DRAFT_ONLY.includes(p)), ...DRAFT_PENDING_DENIES])]
+        ? [...new Set([...this.characterPermissions.filter(p => !DRAFT_PENDING_DENIES.includes(p) && !DRAFT_ONLY.includes(p) && !LEGACY_DENIES.includes(p)), ...DRAFT_PENDING_DENIES])]
         : DRAFT_PENDING_DENIES.slice();
     } else {
       this.characterPermissions = [];

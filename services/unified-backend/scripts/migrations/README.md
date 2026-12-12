@@ -168,3 +168,9 @@ redis-cli TTL session:abc123-uuid
 # -1 = key esiste senza expire
 # N > 0 = secondi rimanenti
 ```
+
+### 002 - Le bozze leggono le schede altrui (2026-12-12)
+
+**Problema:** `-game:character:read` salvato in `characterPermissions` di ogni bozza → 403 su `?view=sheet` di altri personaggi.
+
+**Soluzione:** l'hook di `Character.ts` non lo aggiunge più; lo script toglie il residuo dai documenti esistenti (`--dry-run` per contare). **In produzione va eseguito dopo il deploy** (backup prima).
