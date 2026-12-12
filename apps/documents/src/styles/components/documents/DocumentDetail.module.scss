@@ -169,6 +169,18 @@
       min-width: 12rem;
     }
   }
+  :global(.blk-col) {
+    p {
+      margin-bottom: 0;
+      display: flex;
+      align-items: center;
+      gap: $spacing-sm;
+
+      img {
+        margin: unset;
+      }
+    }
+  }
   :global(.blk-cols-2) > :global(.blk-col) { flex-basis: calc(50% - #{$spacing-lg}); }
   :global(.blk-cols-3) > :global(.blk-col) { flex-basis: calc(33.333% - #{$spacing-lg}); }
 
