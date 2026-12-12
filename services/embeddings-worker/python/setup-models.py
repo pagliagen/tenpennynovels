@@ -4,6 +4,7 @@ Setup script to pre-download HuggingFace models for embeddings-worker
 Run this once after installing requirements.txt on a new server
 """
 
+import os
 import sys
 import logging
 
@@ -16,9 +17,10 @@ logger = logging.getLogger(__name__)
 def download_embedding_model():
     """Download sentence-transformers embedding model"""
     try:
-        logger.info("Downloading embedding model: paraphrase-multilingual-MiniLM-L12-v2")
+        name = os.environ.get('EMBEDDING_MODEL', 'intfloat/multilingual-e5-small')
+        logger.info(f"Downloading embedding model: {name}")
         from sentence_transformers import SentenceTransformer
-        model = SentenceTransformer('paraphrase-multilingual-MiniLM-L12-v2')
+        model = SentenceTransformer(name)
         logger.info(f"✅ Embedding model downloaded (dimension: {model.get_sentence_embedding_dimension()})")
         return True
     except Exception as e:

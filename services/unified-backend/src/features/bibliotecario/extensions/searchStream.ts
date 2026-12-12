@@ -27,6 +27,7 @@ import type { HookMap, ContextChunk } from '@core/extensions/points';
 import { KeeperClient } from '../services/KeeperClient';
 import { decideRoute, MAX_SYNTHESIS_CHUNKS, notCoveredMessage } from '../utils/answerRouting';
 import { QuestionArchive } from '../services/QuestionArchive';
+import { excerptAround, SECTION_CONTEXT_CHARS } from '../../documenti/api';
 
 // Rank 1 (risposta principale) + al più questi arricchimenti: oltre un certo
 // punto ogni fonte in più allunga la sequenza di chiamate LLM sequenziali
@@ -67,7 +68,7 @@ export async function onSearchStream({ question, chunks, scope, sse, signal }: H
     // Le sezioni scelte a mano vanno per prime; il resto del contesto è quello che la ricerca aveva già trovato.
     const pinned: ContextChunk[] = reviewed.sections.map((section) => ({
       heading: section.heading,
-      content: section.text.substring(0, 1500),
+      content: excerptAround(section.text, undefined, undefined, SECTION_CONTEXT_CHARS),
       source: { documentId: section.documentId, slug: section.slug, fullPath: section.fullPath, title: section.title },
     }));
     const found = route.mode === 'synthesis' ? route.chunks : [];

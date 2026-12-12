@@ -115,5 +115,5 @@ pm2 restart tenpennynovels-embeddings-worker
 
 - **Docker**: Se usi Docker, i modelli vengono scaricati automaticamente durante il build (vedi Dockerfile riga 25-26)
 - **PM2**: Su Ubuntu con PM2, devi scaricare manualmente i modelli con `setup-models.py`
-- **Dimensione**: ~1GB totale (paraphrase-multilingual-MiniLM-L12-v2 ~400MB + MilaNLProc/hate-ita ~500MB)
+- **Dimensione**: ~1GB totale (intfloat/multilingual-e5-small ~470MB + MilaNLProc/hate-ita ~500MB)
 - **Cache**: I modelli vengono salvati in `~/.cache/huggingface/` e riutilizzati tra restart

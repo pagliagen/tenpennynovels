@@ -59,8 +59,8 @@ export const config = {
   // RAG "Bibliotecario" — budget di prompt e risposta (la lunghezza decide anche la spesa).
   qa: {
     maxAnswerTokens: Number.parseInt(process.env.QA_MAX_ANSWER_TOKENS || '250', 10),
-    maxContextChars: Number.parseInt(process.env.QA_MAX_CONTEXT_CHARS || '6000', 10),
-    maxChunkChars: Number.parseInt(process.env.QA_MAX_CHUNK_CHARS || '1500', 10),
+    maxContextChars: Number.parseInt(process.env.QA_MAX_CONTEXT_CHARS || '12000', 10),
+    maxChunkChars: Number.parseInt(process.env.QA_MAX_CHUNK_CHARS || '4000', 10),
     // Arricchimento progressivo (Bibliotecario): risposta più breve della
     // principale, è un'aggiunta puntuale non un altro paragrafo completo.
     maxEnrichmentTokens: Number.parseInt(process.env.QA_MAX_ENRICHMENT_TOKENS || '150', 10),
@@ -80,7 +80,11 @@ export const config = {
 
   // Embedding service constants
   embeddings: {
-    model: 'paraphrase-multilingual-MiniLM-L12-v2',
+    // Cambiare modello rende inutilizzabili TUTTI i vettori salvati (Qdrant e `contentEmbedding` in Mongo):
+    // lo rileva `embeddingMigration.ts` all'avvio e ricalcola tutto. Deve combaciare con il Dockerfile.
+    // Dal 2026-12-12 e5-small (retrieval, 512 token) al posto di paraphrase-multilingual-MiniLM-L12-v2
+    // (simmetrico, 128 token): misurato con `npm run question:eval` (r@1 su 57 domande 42% → 81%).
+    model: process.env.EMBEDDING_MODEL || 'intfloat/multilingual-e5-small',
     dimensions: 384,
     cacheTTL: 3600, // 1 hour
     // Deve combaciare con MAX_TEXT_LENGTH in python/embedding_server.py:

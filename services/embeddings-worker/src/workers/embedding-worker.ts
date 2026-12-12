@@ -34,7 +34,8 @@ import {
 import { PythonEmbeddingService, ModerationResult } from '../services/PythonEmbeddingService';
 import { DLQService } from '../services/DLQService';
 import { ensureDocumentChunkIndex } from '../search/documentChunkIndex';
-import { parseChunks, ParsedChunk, ChunkPiece, splitOversizedChunk } from '../utils/ChunkParser';
+import { chatText, forumPostText, INDEXED_DOCUMENT_TYPES, newDocumentEventId, planMigration } from './embeddingMigration';
+import { parseChunks, ParsedChunk, ChunkPiece, splitIntoPieces, splitOversizedChunk } from '../utils/ChunkParser';
 import { config } from '../config';
 import { logger } from '../utils/logger';
 import {
@@ -43,6 +44,19 @@ import {
 } from '../utils/validation';
 
 // Lock Redis per documentId: v. handleDocumentEvent per il perché.
+/**
+ * Layout dei vettori di un documento, scritto su ogni riga di `documentchunks`: 1 = un punto Qdrant per pezzo
+ * (vedi VECTOR_PIECE_CHARS). Chi legge righe senza questo campo ha vettori vecchi (uno per sezione).
+ */
+export const VECTOR_LAYOUT = 1;
+
+interface VectorPiece {
+  embedding: number[];
+  /** Offset del pezzo nel testo della sezione (`end` escluso). */
+  start: number;
+  end: number;
+}
+
 const DOCUMENT_LOCK_TTL_MS = 60_000; // margine ampio: un documento con molte sezioni non in cache può richiedere diversi secondi
 const DOCUMENT_LOCK_MAX_WAIT_MS = 30_000; // entro la finestra di retry di BullMQ (3 tentativi, backoff da 2s)
 const DOCUMENT_LOCK_POLL_INTERVAL_MS = 250;
@@ -180,10 +194,16 @@ export class EmbeddingWorker {
         logger.info('📦 Creating Qdrant collection: document_chunks');
         await this.qdrant.createCollection('document_chunks', {
           vectors: {
-            size: 384, // paraphrase-multilingual-MiniLM-L12-v2
+            size: config.embeddings.dimensions,
             distance: 'Cosine'
           }
         });
+      }
+
+      // Indici sui campi con cui si filtra (cancellazione dei pezzi, ricerca per tipo): senza indice Qdrant
+      // scorre tutti i punti. Idempotente.
+      for (const [field, schema] of [['chunkId', 'keyword'], ['documentId', 'keyword'], ['documentType', 'keyword'], ['pieceIndex', 'integer']] as const) {
+        await this.qdrant.createPayloadIndex('document_chunks', { field_name: field, field_schema: schema, wait: true });
       }
 
       if (!hasDocuments) {
@@ -466,6 +486,120 @@ export class EmbeddingWorker {
     logger.info(`   - ${REDIS_CHANNELS.EMBEDDING_FORUM_POST_DELETED}`);
     logger.info(`   - ${REDIS_CHANNELS.EMBEDDING_ONGAME_MESSAGE_CREATED}`);
     logger.info(`   - ${REDIS_CHANNELS.EMBEDDING_OFFGAME_MESSAGE_CREATED}`);
+
+    // In background: non deve ritardare l'avvio (la ricerca per parola funziona subito)
+    void this.migrateEmbeddingsIfNeeded().catch((error) => logger.error('❌ Migrazione dei vettori fallita (si riprova al prossimo avvio):', error));
+  }
+
+  /**
+   * Se il modello (o il layout dei vettori) è cambiato rispetto a quanto salvato, ricalcola tutto.
+   * Vedi embeddingMigration.ts per il perché e per cosa si rifà.
+   */
+  private async migrateEmbeddingsIfNeeded(): Promise<void> {
+    const db = mongoose.connection.db;
+    if (!db) throw new Error('MongoDB connection not available');
+    const wanted = { model: config.embeddings.model, layout: VECTOR_LAYOUT };
+    const stateCollection = db.collection<{ _id: string } & Record<string, unknown>>('embedding_state');
+    const saved = await stateCollection.findOne({ _id: 'embeddings' });
+    if (planMigration(saved as Partial<typeof wanted> | null, wanted) === 'none') return;
+
+    logger.info(`🔁 Migrazione dei vettori: ${saved ? `${String(saved.model)} (layout ${String(saved.layout)})` : 'nessuno stato salvato'} → ${wanted.model} (layout ${wanted.layout})`);
+
+    // 1. Documenti: collection vuota e tutti i documenti pubblici riaccodati. Prima si svuota, poi si accoda.
+    for (const name of ['document_chunks', 'documents']) {
+      await this.qdrant.deleteCollection(name);
+    }
+    await this.ensureCollections();
+
+    const documents = await db.collection('documents')
+      .find({ type: { $in: INDEXED_DOCUMENT_TYPES }, deletedAt: null })
+      .toArray();
+    for (const doc of documents) {
+      await this.queue.add('embedding-event', {
+        eventId: newDocumentEventId(),
+        timestamp: new Date(),
+        documentId: doc._id.toString(),
+        title: doc.title,
+        content: doc.content || '',
+        contentDelta: doc.contentDelta,
+        type: doc.type
+      }, { jobId: `reindex-${doc._id.toString()}-${wanted.layout}-${Date.now()}` });
+    }
+    logger.info(`   📄 ${documents.length} documenti riaccodati`);
+
+    // 2. Forum e chat: vettore ricalcolato sul posto
+    const forum = await this.reembedForumPosts();
+    const chats = await this.reembedChatMessages();
+    logger.info(`   💬 ${forum} post del forum e ${chats} messaggi di chat ricalcolati`);
+
+    await stateCollection.updateOne({ _id: 'embeddings' }, { $set: { ...wanted, migratedAt: new Date() } }, { upsert: true });
+    logger.info('✅ Migrazione dei vettori completata (i documenti si rigenerano in coda)');
+  }
+
+  /** Punti di una collection Qdrant, con il loro payload, a pagine. */
+  private async *scrollPoints(collection: string): AsyncGenerator<{ id: string | number; payload: Record<string, unknown> }> {
+    let offset: string | number | Record<string, unknown> | null | undefined;
+    do {
+      const page = await this.qdrant.scroll(collection, { limit: 100, with_payload: true, with_vector: false, ...(offset ? { offset } : {}) });
+      for (const point of page.points) yield { id: point.id, payload: (point.payload ?? {}) as Record<string, unknown> };
+      offset = page.next_page_offset as typeof offset;
+    } while (offset);
+  }
+
+  private async reembedForumPosts(): Promise<number> {
+    const db = mongoose.connection.db;
+    if (!db) return 0;
+    let count = 0;
+    for await (const point of this.scrollPoints('forum_posts')) {
+      const postId = String(point.payload.postId ?? '');
+      const post = mongoose.isValidObjectId(postId)
+        ? await db.collection('forum_posts').findOne({ _id: new mongoose.Types.ObjectId(postId) }, { projection: { content: 1 } })
+        : null;
+      if (!post) {
+        await this.qdrant.delete('forum_posts', { wait: true, points: [point.id] });
+        continue;
+      }
+      const text = forumPostText({
+        authorCharacterName: String(point.payload.authorCharacterName ?? ''),
+        topicSlug: String(point.payload.topicSlug ?? ''),
+        discussionSlug: String(point.payload.discussionSlug ?? ''),
+        content: String(post.content ?? '')
+      });
+      const embedding = await this.embedWithCache(text);
+      if (!embedding) continue;
+      await this.qdrant.upsert('forum_posts', { wait: true, points: [{ id: point.id, vector: embedding, payload: point.payload }] });
+      count++;
+    }
+    return count;
+  }
+
+  private async reembedChatMessages(): Promise<number> {
+    const db = mongoose.connection.db;
+    if (!db) return 0;
+    let count = 0;
+    for await (const point of this.scrollPoints('chat_messages')) {
+      const chatId = String(point.payload.chatId ?? '');
+      const chat = mongoose.isValidObjectId(chatId)
+        ? await db.collection('chats').findOne({ _id: new mongoose.Types.ObjectId(chatId) }, { projection: { content: 1, characterName: 1, locationName: 1 } })
+        : null;
+      if (!chat) {
+        await this.qdrant.delete('chat_messages', { wait: true, points: [point.id] });
+        continue;
+      }
+      const embedding = await this.embedWithCache(chatText({
+        characterName: String(chat.characterName ?? ''),
+        locationName: String(chat.locationName ?? ''),
+        content: String(chat.content ?? '')
+      }));
+      if (!embedding) continue;
+      await this.qdrant.upsert('chat_messages', { wait: true, points: [{ id: point.id, vector: embedding, payload: point.payload }] });
+      await db.collection('chats').updateOne(
+        { _id: chat._id },
+        { $set: { contentEmbedding: embedding, embeddingModel: config.embeddings.model, embeddingGeneratedAt: new Date() } }
+      );
+      count++;
+    }
+    return count;
   }
 
   /**
@@ -513,6 +647,25 @@ export class EmbeddingWorker {
    * sicurezza — è solo una chiave Redis — ma evita il finding S4790 e il
    * costo è irrilevante rispetto all'embedding.
    */
+  /** Embedding di un testo da indicizzare, con la cache Redis (chiave legata al modello). */
+  private async embedWithCache(text: string): Promise<number[] | null> {
+    const cacheKey = this.embeddingCacheKey(text);
+    if (this.redis) {
+      const cached = await this.redis.get(cacheKey);
+      if (cached) return JSON.parse(cached) as number[];
+    }
+    const embedding = await this.generateEmbedding(text);
+    if (embedding && this.redis) {
+      await this.redis.setEx(cacheKey, config.embeddings.cacheTTL, JSON.stringify(embedding));
+    }
+    return embedding;
+  }
+
+  /** La chiave contiene il modello: con un modello diverso una vecchia voce in cache darebbe un vettore dello spazio sbagliato. */
+  private embeddingCacheKey(text: string): string {
+    return `embedding:${config.embeddings.model.split('/').pop()}:${this.hashContent(text)}`;
+  }
+
   private hashContent(content: string): string {
     return crypto.createHash('sha256').update(content).digest('hex');
   }
@@ -659,37 +812,27 @@ export class EmbeddingWorker {
 
       for (const chunk of pieces) {
         try {
-          const chunkText = `${event.title}\n${chunk.heading}\n\n${chunk.content}`;
-
-          // Check cache
-          const cacheKey = `embedding:${this.hashContent(chunkText)}`;
-          let embedding: number[] | null = null;
-
-          if (this.redis) {
-            const cached = await this.redis.get(cacheKey);
-            if (cached) {
-              embedding = JSON.parse(cached);
-            }
-          }
-
-          // Generate embedding if not cached
-          if (!embedding) {
-            embedding = await this.generateEmbedding(chunkText);
+          // Il vettore non è uno solo per sezione: la sezione si spezza in pezzi piccoli (paragrafi) e ognuno
+          // ha il suo punto in Qdrant, così ogni parte del testo è raggiungibile (vedi VECTOR_PIECE_CHARS).
+          // Mongo ed Elasticsearch restano a livello di sezione.
+          const vectorPieces: VectorPiece[] = [];
+          for (const textPiece of splitIntoPieces(chunk.content)) {
+            const pieceText = `${event.title}\n${chunk.heading}\n\n${textPiece.text}`;
+            const embedding = await this.embedWithCache(pieceText);
             if (!embedding) {
-              const error = new Error(`Failed to generate embedding for chunk: ${chunk.heading}`);
-              logger.error(`   ❌ ${error.message}`);
-              errors.push(error);
+              errors.push(new Error(`Failed to generate embedding for chunk: ${chunk.heading}`));
+              logger.error(`   ❌ Failed to generate embedding for chunk: ${chunk.heading}`);
               continue;
             }
-
-            // Cache for 1 hour
-            if (this.redis) {
-              await this.redis.setEx(cacheKey, config.embeddings.cacheTTL, JSON.stringify(embedding));
-            }
+            vectorPieces.push({ embedding, start: textPiece.start, end: textPiece.end });
+          }
+          if (vectorPieces.length === 0) {
+            // Sezione senza testo (solo intestazione): resta cercabile per parola, nessun punto vettoriale
+            logger.warn(`   ⚠️  Sezione senza testo da vettorizzare: ${chunk.heading}`);
           }
 
           // Save chunk to MongoDB + Qdrant + ElasticSearch
-          await this.saveDocumentChunk(event.documentId, event.title, chunk, embedding, event.type, chunk.splitIndex, chunk.splitTotal);
+          await this.saveDocumentChunk(event.documentId, event.title, chunk, vectorPieces, event.type, chunk.splitIndex, chunk.splitTotal);
           currentChunkKeys.add(`${event.documentId}:${chunk.slug}:${chunk.splitIndex}`);
           processedChunks++;
 
@@ -730,7 +873,7 @@ export class EmbeddingWorker {
       const text = `${event.title}\n\n${event.content}`;
 
       // ✅ Check cache first
-      const cacheKey = `embedding:${this.hashContent(text)}`;
+      const cacheKey = this.embeddingCacheKey(text);
       if (this.redis) {
         const cached = await this.redis.get(cacheKey);
         if (cached) {
@@ -792,7 +935,7 @@ export class EmbeddingWorker {
       const text = `${event.characterName} a ${locationName}: ${event.content}`;
 
       // ✅ Check cache for embedding
-      const cacheKey = `embedding:${this.hashContent(text)}`;
+      const cacheKey = this.embeddingCacheKey(text);
       let embedding: number[] | null = null;
 
       if (this.redis) {
@@ -848,7 +991,7 @@ export class EmbeddingWorker {
 
       const text = `${event.authorCharacterName} in ${event.topicSlug}/${event.discussionSlug}: ${event.content}`;
 
-      const cacheKey = `embedding:${this.hashContent(text)}`;
+      const cacheKey = this.embeddingCacheKey(text);
       let embedding: number[] | null = null;
 
       if (this.redis) {
@@ -1466,7 +1609,7 @@ export class EmbeddingWorker {
     documentId: string,
     title: string,
     chunk: ParsedChunk,
-    embedding: number[],
+    vectorPieces: VectorPiece[],
     documentType: 'ambientazione' | 'regolamento' | 'lore',
     splitIndex: number = 0,
     splitTotal: number = 1
@@ -1512,6 +1655,8 @@ export class EmbeddingWorker {
             splitTotal,
             isActive: true,
             embeddingModel: config.embeddings.model,
+            vectorPieces: vectorPieces.length,
+            vectorLayout: VECTOR_LAYOUT,
             lastUpdated: new Date()
           }
         },
@@ -1522,26 +1667,43 @@ export class EmbeddingWorker {
       // Don't throw - continue with Qdrant/ES
     }
 
-    // ✅ Save to Qdrant (vector search)
-    await this.qdrant.upsert('document_chunks', {
+    // ✅ Save to Qdrant (vector search): un punto per pezzo. Il pezzo 0 mantiene l'id storico della sezione.
+    if (vectorPieces.length > 0) {
+      await this.qdrant.upsert('document_chunks', {
+        wait: true,
+        points: vectorPieces.map((piece, pieceIndex) => ({
+          id: pieceIndex === 0 ? pointId : this.stableUUID(`${chunkKey}#p${pieceIndex}`),
+          vector: piece.embedding,
+          payload: {
+            chunkId,
+            documentId,
+            slug: chunk.slug,
+            heading: chunk.heading,
+            documentType,
+            headingLevel: chunk.headingLevel,
+            parentSlug: chunk.parentSlug,
+            splitIndex,
+            splitTotal,
+            isActive: true,
+            order: chunk.order,
+            pieceIndex,
+            pieceTotal: vectorPieces.length,
+            pieceStart: piece.start,
+            pieceEnd: piece.end
+          }
+        }))
+      });
+    }
+    // Una sezione accorciata o riscritta ha meno pezzi di prima: i punti in eccesso vanno tolti
+    // (e, se non ci sono più pezzi, tutti quelli della sezione)
+    await this.qdrant.delete('document_chunks', {
       wait: true,
-      points: [{
-        id: pointId,
-        vector: embedding,
-        payload: {
-          chunkId,
-          documentId,
-          slug: chunk.slug,
-          heading: chunk.heading,
-          documentType,
-          headingLevel: chunk.headingLevel,
-          parentSlug: chunk.parentSlug,
-          splitIndex,
-          splitTotal,
-          isActive: true,
-          order: chunk.order
-        }
-      }]
+      filter: {
+        must: [
+          { key: 'chunkId', match: { value: chunkId } },
+          { key: 'pieceIndex', range: { gte: vectorPieces.length } }
+        ]
+      }
     });
 
     // ✅ Save to ElasticSearch (keyword search)
@@ -1691,16 +1853,16 @@ export class EmbeddingWorker {
     logger.info(`   🧹 Pruning ${stale.length} stale chunk(s) for document ${documentId} (sezioni rinominate/rimosse)`);
 
     const staleChunkIds = stale.map((doc) => `${documentId}:${doc.slug}:${doc.splitIndex}`);
-    const stalePointIds = staleChunkIds.map((key) => this.stableUUID(key));
 
     await db.collection('documentchunks').deleteMany({
       _id: { $in: stale.map((doc) => doc._id) }
     });
 
     try {
+      // Per filtro e non per id: una sezione ha un punto per pezzo
       await this.qdrant.delete('document_chunks', {
         wait: true,
-        points: stalePointIds
+        filter: { must: [{ key: 'chunkId', match: { any: staleChunkIds } }] }
       });
     } catch (error) {
       logger.error('❌ Failed to prune stale chunks from Qdrant:', error);

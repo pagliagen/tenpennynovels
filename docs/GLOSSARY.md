@@ -131,7 +131,7 @@ Terminologia Victorian e tecnica usata nel progetto TenPennyNovels.
 
 **Embeddings**
 - Vector representation di testo (384 dimensioni)
-- Model: paraphrase-multilingual-MiniLM-L12-v2
+- Model: intfloat/multilingual-e5-small (dal 2026-12-12; prima paraphrase-multilingual-MiniLM-L12-v2)
 - Usato per semantic search
 
 **Vector Database**
