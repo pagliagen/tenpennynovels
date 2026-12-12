@@ -35,7 +35,7 @@ export interface ILinkedSection {
 export const MAX_LINKED_SECTIONS = 5;
 
 export interface ILibrarianQuestion extends Document {
-  /** sha1(scope|normalized): chiave di raggruppamento. */
+  /** sha256(scope|normalized): chiave di raggruppamento (non è un uso di sicurezza). */
   key: string;
   question: string;
   normalized: string;

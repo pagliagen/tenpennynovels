@@ -20,5 +20,5 @@ export function normalizeQuestion(question: string): string {
 }
 
 export function questionKey(normalized: string, scope: string): string {
-  return createHash('sha1').update(`${scope}|${normalized}`).digest('hex');
+  return createHash('sha256').update(`${scope}|${normalized}`).digest('hex');
 }
