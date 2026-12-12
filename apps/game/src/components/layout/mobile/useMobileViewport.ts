@@ -17,7 +17,11 @@ const TABBAR_HEIGHT = 'calc(56px + env(safe-area-inset-bottom, 0px))';
  *   tab bar si nasconde per lasciare spazio alla chat). Lo usano anche finestre e
  *   Bacheca per non coprirla.
  *
- * Le variabili si tolgono allo smontaggio: a ≥1280px non devono esistere.
+ * `html[data-mobile-shell]` fa sì che il documento non scorra: `body` ha `min-height: 100vh`,
+ * e su telefono `100vh` è più alto dell'area visibile (barra del browser), per cui la pagina
+ * scorreva di decine di pixel portandosi dietro la tab bar.
+ *
+ * Variabili e attributo si tolgono allo smontaggio: a ≥1280px non devono esistere.
  */
 export function useMobileViewport(): { keyboardOpen: boolean } {
   const [keyboardOpen, setKeyboardOpen] = useState(false);
@@ -25,6 +29,8 @@ export function useMobileViewport(): { keyboardOpen: boolean } {
   useEffect(() => {
     const root = document.documentElement;
     const vv = window.visualViewport;
+    // Marca html: il CSS globale blocca lo scroll del documento solo con la shell montata
+    root.dataset.mobileShell = 'true';
     let maxHeight = vv?.height ?? window.innerHeight;
 
     const update = () => {
@@ -62,6 +68,7 @@ export function useMobileViewport(): { keyboardOpen: boolean } {
       document.removeEventListener('focusout', update);
       root.style.removeProperty('--app-height');
       root.style.removeProperty('--mobile-tabbar-h');
+      delete root.dataset.mobileShell;
     };
   }, []);
 

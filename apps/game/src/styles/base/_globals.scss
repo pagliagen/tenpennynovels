@@ -161,4 +161,15 @@ a {
   body {
     overscroll-behavior: none;
   }
+
+  // Shell montata (attributo messo da useMobileViewport): il documento è alto quanto
+  // l'area visibile e non scorre. `body` ha min-height: 100vh, che su telefono è più
+  // alto della viewport visibile: la pagina scorreva portandosi dietro la tab bar.
+  html[data-mobile-shell],
+  html[data-mobile-shell] body,
+  html[data-mobile-shell] #__next {
+    height: var(--app-height, 100dvh);
+    min-height: 0;
+    overflow: hidden;
+  }
 }
