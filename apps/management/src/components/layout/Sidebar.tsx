@@ -74,7 +74,8 @@ const NAV_ITEMS: NavItem[] = [
     children: [
       { key: 'documents-list', label: 'Lista Documenti', href: '/documents/document-list', permission: 'documents.list' },
       { key: 'documents-subtypes', label: 'Sottotipi', href: '/documents/subtypes', permission: 'documents.list' },
-      { key: 'documents-seo', label: 'SEO Documenti', href: '/documents/seo-documents', permission: 'documents.list' }
+      { key: 'documents-seo', label: 'SEO Documenti', href: '/documents/seo-documents', permission: 'documents.list' },
+      { key: 'documents-librarian', label: 'Domande Bibliotecario', href: '/documents/librarian-questions', permission: 'librarian.questions.manage' }
     ]
   },
   {

@@ -72,6 +72,9 @@ export const AdminPermissions = {
   CHAT_VIEW_REPORTS: 'chat.view_reports',
   CHAT_SCENES_MANAGE: 'chat.scenes.manage',
 
+  // Bibliotecario (1)
+  LIBRARIAN_QUESTIONS_MANAGE: 'librarian.questions.manage',
+
   // Items (5)
   ITEMS_ACCESS: 'items.access',
   ITEMS_DETAIL_VIEW: 'items.detail.view',
@@ -157,6 +160,7 @@ export const AdminRolePermissions: Record<string, AdminPermission[]> = {
     AdminPermissions.DOCUMENTS_CREATE,
     AdminPermissions.DOCUMENTS_UPDATE,
     AdminPermissions.DOCUMENTS_PUBLISH,
+    AdminPermissions.LIBRARIAN_QUESTIONS_MANAGE,
     AdminPermissions.LOCATIONS_READ,
     AdminPermissions.LOCATIONS_UPDATE,
     AdminPermissions.CHAT_SEARCH_MESSAGES,
@@ -195,6 +199,7 @@ export const AdminRolePermissions: Record<string, AdminPermission[]> = {
     AdminPermissions.DOCUMENTS_UPDATE,
     AdminPermissions.DOCUMENTS_DELETE,
     AdminPermissions.DOCUMENTS_PUBLISH,
+    AdminPermissions.LIBRARIAN_QUESTIONS_MANAGE,
     AdminPermissions.LOCATIONS_CREATE,
     AdminPermissions.LOCATIONS_READ,
     AdminPermissions.LOCATIONS_UPDATE,
