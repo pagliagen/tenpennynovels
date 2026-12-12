@@ -315,8 +315,8 @@
 
   img {
     max-width: 100%;
-    height: auto; 
-    margin: $spacing-lg 0;
+    height: auto;  
+    display: inline;
   }
 
   // Posizione scelta nell'editor del gestionale (classi da IMAGE_ALIGN_CLASSES
