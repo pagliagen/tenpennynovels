@@ -43,8 +43,8 @@ export const DocumentImage = Image.extend({
   resize: {
     enabled: true,
     directions: ['top-left', 'top-right', 'bottom-left', 'bottom-right'],
-    minWidth: 60,
-    minHeight: 40,
+    minWidth: 20,
+    minHeight: 20,
     // Con le proporzioni libere un'immagine si deforma al primo trascinamento,
     // e il sito ignora comunque l'altezza.
     alwaysPreserveAspectRatio: true
