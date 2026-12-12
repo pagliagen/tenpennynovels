@@ -6,7 +6,7 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: $spacing-md; 
+  padding: $spacing-md;
   user-select: text;
 }
 
@@ -39,7 +39,7 @@
   letter-spacing: $letter-spacing-wide;
   text-align: center;
   flex: 1;
-  text-transform: uppercase; 
+  text-transform: uppercase;
   user-select: text;
 
   @include mobile {
@@ -138,16 +138,36 @@
   // HTML iniettato (nomi di classe non hashati, quindi :global) e relativo al
   // testo che lo circonda (em). Scala e valori ammessi: FONT_SIZE_CLASSES in
   // services/unified-backend/.../HtmlGenerator.ts; DOMPurify ammette già `class`.
-  :global(.fs-sm) { font-size: 0.85em; }
-  :global(.fs-lg) { font-size: 1.2em; }
-  :global(.fs-xl) { font-size: 1.5em; }
-  :global(.fs-xxl) { font-size: 2em; }
+  :global(.fs-sm) {
+    font-size: 0.85em;
+  }
+
+  :global(.fs-lg) {
+    font-size: 1.2em;
+  }
+
+  :global(.fs-xl) {
+    font-size: 1.5em;
+  }
+
+  :global(.fs-xxl) {
+    font-size: 2em;
+  }
 
   // Allineamento di paragrafi e titoli scelto nell'editor (sinistra è il
   // default e non ha classe). Valori ammessi: ALIGN_CLASSES in HtmlGenerator.ts.
-  :global(.ta-center) { text-align: center; }
-  :global(.ta-right) { text-align: right; }
-  :global(.ta-justify) { text-align: justify; hyphens: auto; }
+  :global(.ta-center) {
+    text-align: center;
+  }
+
+  :global(.ta-right) {
+    text-align: right;
+  }
+
+  :global(.ta-justify) {
+    text-align: justify;
+    hyphens: auto;
+  }
 
   // Blocchi di layout scelti nell'editor (registro chiuso: LAYOUT_BLOCK_CLASSES
   // in HtmlGenerator.ts, LAYOUT_CLASSES in sanitizeDocumentHtml.ts).
@@ -156,7 +176,7 @@
   :global(.blk-cols-3) {
     display: flex;
     flex-wrap: wrap;
-    gap: $spacing-sm; 
+    gap: $spacing-sm;
     align-items: center;
 
     p {
@@ -169,6 +189,7 @@
       min-width: 12rem;
     }
   }
+
   :global(.blk-col) {
     p {
       margin-bottom: 0;
@@ -181,11 +202,22 @@
       }
     }
   }
-  :global(.blk-cols-2) > :global(.blk-col) { flex-basis: calc(50% - #{$spacing-lg}); }
-  :global(.blk-cols-3) > :global(.blk-col) { flex-basis: calc(33.333% - #{$spacing-lg}); }
 
-  :global(.blk-col) > :first-child { margin-top: 0; }
-  :global(.blk-col) > :last-child { margin-bottom: 0; }
+  :global(.blk-cols-2)> :global(.blk-col) {
+    flex-basis: calc(50% - #{$spacing-lg});
+  }
+
+  :global(.blk-cols-3)> :global(.blk-col) {
+    flex-basis: calc(33.333% - #{$spacing-lg});
+  }
+
+  :global(.blk-col)> :first-child {
+    margin-top: 0;
+  }
+
+  :global(.blk-col)> :last-child {
+    margin-bottom: 0;
+  }
 
   :global(.blk-callout) {
     margin: 0 0 $spacing-lg;
@@ -227,7 +259,9 @@
       transform: rotate(9deg);
     }
 
-    > :global(.blk-col) > p { margin: 0; }
+    > :global(.blk-col)>p {
+      margin: 0;
+    }
 
     // 1 · testo
     > :global(.blk-col):nth-child(1) {
@@ -235,9 +269,15 @@
       font-size: 0.8em;
       line-height: 1.65;
       text-align: left;
+
       // Lo spazio del francobollo: il testo non gli passa sotto.
-      > p:first-child { padding-right: 36px; }
-      > p + p { margin-top: 0.6em; }
+      >p:first-child {
+        padding-right: 36px;
+      }
+
+      >p+p {
+        margin-top: 0.6em;
+      }
     }
 
     // 2 · fonte (sotto un filetto) e 3 · luogo e data
@@ -248,7 +288,12 @@
       line-height: 1.4;
       text-align: right;
       color: #58634e;
+
+      p {
+        display: inline;
+      }
     }
+
     > :global(.blk-col):nth-child(2) {
       margin-top: 12px;
       padding-top: 7px;
@@ -259,8 +304,17 @@
     @media (max-width: 600px) {
       margin: 29px 2% 28px;
       padding: 17px 15px 14px;
-      &::after { top: -23px; right: -3px; width: 42px; height: 45px; }
-      > :global(.blk-col):nth-child(1) > p:first-child { padding-right: 26px; }
+
+      &::after {
+        top: -23px;
+        right: -3px;
+        width: 42px;
+        height: 45px;
+      }
+
+      > :global(.blk-col):nth-child(1)>p:first-child {
+        padding-right: 26px;
+      }
     }
   }
 
@@ -282,9 +336,9 @@
   }
 
   // <p> dentro le voci di lista/tabella: niente margine dei paragrafi.
-  li > p,
-  td > p,
-  th > p {
+  li>p,
+  td>p,
+  th>p {
     margin-bottom: 0;
   }
 
@@ -430,7 +484,7 @@
 
   img {
     max-width: 100%;
-    height: auto;  
+    height: auto;
     display: inline;
   }
 
@@ -459,6 +513,7 @@
   }
 
   @include mobile {
+
     :global(.img-left),
     :global(.img-right) {
       float: none;
@@ -575,6 +630,7 @@
     }
   }
 }
+
 // Parole cercate (lib/search/highlight.ts).
 .documentContent mark[data-search-mark] {
   background-color: rgba(229, 166, 95, 0.55);
