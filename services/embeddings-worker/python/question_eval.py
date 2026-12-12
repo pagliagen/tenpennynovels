@@ -11,7 +11,7 @@ import sys
 import numpy as np
 from sentence_transformers import SentenceTransformer
 
-data = json.load(open(sys.argv[1], encoding='utf-8'))
+data = json.load(sys.stdin)
 model_name = data['model']
 model = SentenceTransformer(model_name, local_files_only=True)
 E5 = 'e5' in model_name.lower()

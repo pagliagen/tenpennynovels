@@ -2,7 +2,7 @@
  * Misura la ricerca vettoriale sulle DOMANDE (Fase 0 del piano «ricerca per
  * paragrafi»): confronta sezioni intere e pezzi, senza toccare Qdrant.
  *
- *   npx tsx src/scripts/questionEval.ts [--out file.json] [--pieces 450,300] [--model nome]
+ *   npx tsx src/scripts/questionEval.ts [--pieces 450,300] [--model nome]
  *
  * Legge le sezioni da Mongo (`documentchunks`, ricomposte per `splitIndex`),
  * le spezza con `splitIntoPieces` (lo stesso codice del worker) e passa tutto
@@ -12,7 +12,7 @@
  * Il testo embeddato è `titolo\nintestazione\n\ntesto`, come nel worker.
  */
 import { spawnSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { MongoClient } from 'mongodb';
@@ -87,10 +87,13 @@ async function main(): Promise<void> {
     sections: v.sections.map((s) => ({ id: `${s.title}#${s.slug}`, prefix: `${s.title}\n${s.heading}\n\n`, pieces: s.pieces })),
   })) };
 
-  const inputPath = arg('out') ?? path.join(process.env.TMPDIR || '/tmp', 'question-eval-input.json');
-  writeFileSync(inputPath, JSON.stringify(input));
+  // L'input passa da stdin: nessun file temporaneo, nessun percorso da riga di comando
   const python = process.env.PYTHON || path.join(__dirname, '../../python/venv/bin/python');
-  const result = spawnSync(python, ['-I', path.join(__dirname, '../../python/question_eval.py'), inputPath], { stdio: 'inherit' });
+  const result = spawnSync(python, ['-I', path.join(__dirname, '../../python/question_eval.py')], {
+    input: JSON.stringify(input),
+    maxBuffer: 1 << 28,
+    stdio: ['pipe', 'inherit', 'inherit'],
+  });
   if (result.status) process.exitCode = result.status;
 }
 
