@@ -4,6 +4,7 @@
  */
 
 @use 'wizard-forms' as forms;
+@use '../../../tokens/mobile' as *;
 
 .stepContent {
   @include forms.stepContent;
@@ -243,13 +244,13 @@
   border-top: 1px solid var(--color-border-light);
 }
 
-@media (max-width: 1024px) {
+@include mobile {
   .skillsGrid {
     grid-template-columns: repeat(2, 1fr);
   }
 }
 
-@media (max-width: 768px) {
+@include mobile {
   .skillsGrid {
     grid-template-columns: 1fr;
   }
@@ -257,7 +258,7 @@
 
 // Schermi stretti: il riepilogo occupa meno spazio (il suggerimento si legge nel
 // tooltip dei pool e nel testo delle sezioni sotto)
-@media (max-width: 768px) {
+@include mobile {
   .pointsBanner {
     padding: 4px 8px;
   }

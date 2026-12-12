@@ -1,4 +1,5 @@
 @use './_variables' as *;
+@use '../../tokens/mobile' as *;
 
 /**
  * Message Card Styles
@@ -306,25 +307,23 @@
   }
 }
 
-/* RESPONSIVE DESIGN */
-@media (max-width: 768px) {
+/* MOBILE (≤1279px): colonna avatar fluida, da 56px (telefono) a 100px (tablet largo) */
+@include mobile {
   .messageCard {
     padding: $spacing-md $spacing-lg;
   }
 
-  // A 375-414px la colonna sinistra fissa da 100px mangiava ~27% della riga
-  // prima del contenuto del messaggio - qui diventa proporzionata.
   .messageCardLeft {
-    min-width: 56px;
-    max-width: 56px;
+    min-width: clamp(56px, 9vw, 100px);
+    max-width: clamp(56px, 9vw, 100px);
     gap: 4px;
   }
 
   .messageAvatar {
-    width: 48px;
-    height: 48px;
-    min-width: 48px;
-    min-height: 48px;
+    width: clamp(48px, 8vw, 80px);
+    height: clamp(48px, 8vw, 80px);
+    min-width: clamp(48px, 8vw, 80px);
+    min-height: clamp(48px, 8vw, 80px);
   }
 
   .characterName,

@@ -1,4 +1,5 @@
 @use './_variables' as *;
+@use '../../tokens/mobile' as *;
 
 .overlay {
   position: fixed;
@@ -35,6 +36,19 @@
   @media (max-width: 1600px) {
     width: 100%;
     max-width: none;
+  }
+}
+
+// Shell mobile (≤1279px): la Bacheca sta sopra la tab bar, nell'altezza reale
+// dell'area visibile (--app-height e --mobile-tabbar-h: useMobileViewport)
+@include mobile {
+  .overlay {
+    inset: 0 0 auto 0;
+    height: calc(var(--app-height, 100dvh) - var(--mobile-tabbar-h, 0px));
+  }
+
+  .modal {
+    border-left: none;
   }
 }
 

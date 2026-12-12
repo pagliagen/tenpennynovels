@@ -1,4 +1,5 @@
 @use 'tokens' as *;
+@use '../../../tokens/mobile' as *;
 
 .page {
   padding-right: 4px;
@@ -624,7 +625,7 @@
   }
 }
 
-@media (max-width: 759px) {
+@include mobile {
   .stats,
   .stats.three {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -656,7 +657,7 @@
   }
 }
 
-@media (max-width: 759px) {
+@include mobile {
   .growth.master li {
     grid-template-columns: minmax(0, 1fr) 44px 48px 96px 78px;
   }

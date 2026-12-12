@@ -1,4 +1,5 @@
 @use '../../variables' as *;
+@use '../../tokens/mobile' as *;
 
 /**
  * Connection Status Overlay Styles
@@ -258,7 +259,7 @@
 }
 
 // Responsive
-@media (max-width: 768px) {
+@include mobile {
   .card {
     padding: 32px 24px;
   }

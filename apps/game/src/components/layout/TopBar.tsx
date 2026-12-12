@@ -32,7 +32,7 @@ import styles from '@/styles/components/TopBar.module.scss';
 import { logger } from '@/lib/logger';
 import { useRouter } from 'next/router';
 
-import { BankIcon, DocumentIcon, KeyIcon, MaskIcon, RegistryIcon, ShopIcon } from './utilityIcons';
+import { BankIcon, KeyIcon, MaskIcon, RegistryIcon, ShopIcon } from './utilityIcons';
 
 /**
  * Top Bar Props
@@ -121,9 +121,6 @@ interface TopBarProps {
 
   /** Avatar del personaggio, mostrato nel toggle sidebar quando visibile */
   sidebarToggleAvatar?: string;
-
-  /** Shell mobile (sotto MOBILE_SHELL_BREAKPOINT): icone ridotte, Bacheca raggiunta via MobileTabBar */
-  isMobileShell?: boolean;
 }
 
 /**
@@ -175,7 +172,6 @@ export function TopBar({
   isSidebarOpen = false,
   onToggleSidebar,
   sidebarToggleAvatar,
-  isMobileShell = false,
 }: TopBarProps): JSX.Element {
   const router = useRouter();
 
@@ -356,26 +352,24 @@ export function TopBar({
               />
             </button>
 
-            {/* Forum (Bacheca) - Popup. Nella shell mobile è raggiunta dalla MobileTabBar */}
-            {!isMobileShell && (
-              <button
-                type="button"
-                onClick={onForumClick}
-                className={styles.iconButton}
-                title={unreadForumCount > 0 ? `Bacheca (${unreadForumCount} argomenti con novità)` : 'Bacheca'}
-              >
-                <img
-                  src="/images/topbar/button-forum.png"
-                  alt="Bacheca"
-                  className={styles.iconImage}
-                />
-                {unreadForumCount > 0 && (
-                  <span className={styles.notificationBadge}>
-                    {unreadForumCount > 99 ? '99+' : unreadForumCount}
-                  </span>
-                )}
-              </button>
-            )}
+            {/* Forum (Bacheca) - Popup */}
+            <button
+              type="button"
+              onClick={onForumClick}
+              className={styles.iconButton}
+              title={unreadForumCount > 0 ? `Bacheca (${unreadForumCount} argomenti con novità)` : 'Bacheca'}
+            >
+              <img
+                src="/images/topbar/button-forum.png"
+                alt="Bacheca"
+                className={styles.iconImage}
+              />
+              {unreadForumCount > 0 && (
+                <span className={styles.notificationBadge}>
+                  {unreadForumCount > 99 ? '99+' : unreadForumCount}
+                </span>
+              )}
+            </button>
 
             {/* OnGame Mail (Victorian Post) - Popup */}
             <button
@@ -566,44 +560,27 @@ export function TopBar({
                           <span>Cambio password</span>
                         </button>
                       )}
-
-                      {/* Shell mobile: Documenti non ha un'icona propria, vive qui */}
-                      {isMobileShell && (
-                        <a
-                          id="tpn_documenti_hub"
-                          href={documentsUrl}
-                          target="tpn_documenti"
-                          rel="noopener noreferrer"
-                          className={styles.featureHubItem}
-                          onClick={() => setIsFeatureHubOpen(false)}
-                        >
-                          <DocumentIcon />
-                          <span>Documenti</span>
-                        </a>
-                      )}
                     </div>
                   </div>
                 </div>
               )}
             </div>
 
-            {/* Documents - Link to new page. Nella shell mobile vive nel menu Utilità sopra */}
-            {!isMobileShell && (
-              <a
-                id="tpn_documenti"
-                href={documentsUrl}
-                target="tpn_documenti"
-                rel="noopener noreferrer"
-                className={styles.iconButton}
-                title="Documenti"
-              >
-                <img
-                  src="/images/topbar/button-documents.png"
-                  alt="Documenti"
-                  className={styles.iconImage}
-                />
-              </a>
-            )}
+            {/* Documents - Link to new page */}
+            <a
+              id="tpn_documenti"
+              href={documentsUrl}
+              target="tpn_documenti"
+              rel="noopener noreferrer"
+              className={styles.iconButton}
+              title="Documenti"
+            >
+              <img
+                src="/images/topbar/button-documents.png"
+                alt="Documenti"
+                className={styles.iconImage}
+              />
+            </a>
 
             {/* Tickets - Popup */}
             <button

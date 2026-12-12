@@ -29,11 +29,6 @@
   z-index: 100;
   margin: 0 auto;
 
-  // Shell mobile (useIsMobileShell, useIsCompactLayout.ts): niente più
-  // larghezza fissa, la topbar segue il contenitore.
-  @media (max-width: 1023px) {
-    width: 100%;
-  }
 }
 
 .utilityButtonsContainer {
@@ -47,9 +42,7 @@
   flex-direction: column;
   align-items: flex-end;
 
-  @media (max-width: 1150px) {
-    right: 5px;
-  } 
+ 
 }
 
 /* ========================================
@@ -187,24 +180,6 @@
 // Shell mobile: icone e cerchio location più piccoli, il set stesso è già
 // ridotto a monte (TopBar.tsx, isMobileShell) - senza restringerle non
 // basterebbe comunque a stare in una larghezza da telefono.
-@media (max-width: 1023px) {
-  .iconsContainerLeft,
-  .iconsContainerRight {
-    height: 48px;
-
-    > button,
-    > a,
-    > .featureHubAnchor > button {
-      margin-top: 14px;
-    }
-  }
-
-  .iconButton {
-    width: 48px;
-    height: 48px;
-  }
-}
-
 
 .iconImage {
   object-fit: contain;
@@ -345,31 +320,7 @@
   }
 
   // Qui il pulsante è troppo vicino al bordo sinistro: pannello agganciato allo schermo
-  @media (max-width: 1023px) {
-    position: fixed;
-    top: 96px;
-    right: 12px;
-    width: min(480px, calc(100vw - 24px));
-    max-height: calc(100dvh - 120px);
-    overflow-y: auto;
 
-    &::before {
-      display: none;
-    }
-  }
-
-  @media (max-width: 600px) {
-    .featureHubColumns {
-      grid-template-columns: 1fr;
-    }
-
-    .featureHubColumn + .featureHubColumn {
-      border-left: 0;
-      border-top: 1px solid rgba($ink, 0.2);
-      margin-top: 8px;
-      padding: 12px 0 0;
-    }
-  }
 }
 
 .notificationBadge {
@@ -432,10 +383,6 @@
   // Shell mobile: stesse proporzioni (2:1), più piccolo - il nome location
   // ha già un auto-fit (TopBar.tsx useLayoutEffect) che lo scala di
   // conseguenza, nessuna modifica separata necessaria lì.
-  @media (max-width: 1023px) {
-    width: 140px;
-    height: 70px;
-  }
 }
 
 .locationImage {

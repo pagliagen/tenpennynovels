@@ -1,4 +1,5 @@
 @use '../../variables' as *;
+@use '../../tokens/mobile' as *;
 
 /**
  * OnGame Mail System Styles
@@ -325,7 +326,7 @@
   word-wrap: break-word;
   position: relative;
 
-  @media (max-width: 768px) {
+  @include mobile {
     max-width: 85%;
   }
 

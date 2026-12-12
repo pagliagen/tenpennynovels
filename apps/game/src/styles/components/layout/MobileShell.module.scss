@@ -1,0 +1,418 @@
+@use '../../variables' as *;
+
+/**
+ * Shell mobile (≤1279px): header sottile, contenuto, tab bar, menu a bottom sheet.
+ * Fluida: nessuna soglia interna. Le altezze usano --app-height (visual viewport,
+ * impostata da useMobileViewport) con ripiego su 100dvh.
+ *
+ * `.shell` NON crea uno stacking context (position relative senza z-index): finestre,
+ * Bacheca e menu sono fixed con z-index propri e la tab bar sta sopra di loro.
+ *
+ * @module styles/components/layout/MobileShell
+ */
+
+$header-h: 68px;
+$tabbar-h: 56px;
+$z-sheet-backdrop: 1900;
+$z-sheet: 1910;
+$z-tabbar: 1920;
+
+.shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: var(--app-height, 100dvh);
+  overflow: hidden;
+  color: var(--color-text-primary);
+}
+
+/* ========================================
+   HEADER
+   ======================================== */
+
+.header {
+  position: relative;
+  z-index: 100;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: calc(#{$header-h} + env(safe-area-inset-top, 0px));
+  padding: env(safe-area-inset-top, 0px) max(10px, env(safe-area-inset-right, 0px)) 0 max(10px, env(safe-area-inset-left, 0px));
+  background: linear-gradient(180deg, #000 0%, #0b0b0b 100%);
+  border-bottom: 2px solid $gold-30;
+}
+
+.headerButton {
+  position: relative;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid $gold-60;
+  background: rgba(20, 16, 10, 0.9);
+  color: $gold;
+  cursor: pointer;
+
+  &:active {
+    background: $gold-20;
+  }
+}
+
+.headerAvatar {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 50%;
+  border: 2px solid $gold-70;
+  background: #000;
+  cursor: pointer;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.headerLocation {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 100%;
+  min-height: 44px;
+  padding: 0 8px;
+  background: none;
+  border: none;
+  color: $parchment;
+  cursor: pointer;
+}
+
+.headerLocationName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: 'Les Mysteres de Paris', 'Playfair Display', serif;
+  font-size: clamp(20px, 5.2vw, 30px);
+  // Il font decorativo ha ascendenti alti: con line-height 1 e overflow nascosto
+  // (per l'ellissi) il bordo superiore delle lettere veniva tagliato
+  line-height: 1.5;
+  padding: 2px 0;
+  letter-spacing: 0.02em;
+}
+
+.headerLocationCaret {
+  flex: 0 0 auto;
+  color: $gold;
+  font-size: 12px;
+}
+
+/* ========================================
+   BODY
+   ======================================== */
+
+.body {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ========================================
+   TAB BAR
+   ======================================== */
+
+.tabBar {
+  position: relative;
+  z-index: $z-tabbar;
+  flex: 0 0 auto;
+  display: flex;
+  height: calc(#{$tabbar-h} + env(safe-area-inset-bottom, 0px));
+  padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  background: linear-gradient(180deg, rgba(20, 20, 20, 0.98), rgba(8, 8, 8, 0.98));
+  border-top: 2px solid $gold-30;
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.5);
+}
+
+.tab {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 0;
+  background: none;
+  border: none;
+  color: $text-secondary;
+  font-family: $font-serif;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tabActive {
+  color: $gold;
+  box-shadow: inset 0 3px 0 $gold;
+}
+
+.tabIcon {
+  position: relative;
+  display: flex;
+  line-height: 0;
+}
+
+.tabLabel {
+  font-size: 11px;
+  letter-spacing: 0.03em;
+}
+
+.badge {
+  position: absolute;
+  top: -6px;
+  right: -10px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 9px;
+  background: #a13925;
+  color: #fff;
+  font-family: $font-serif;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 17px;
+  text-align: center;
+}
+
+/* ========================================
+   MENU (bottom sheet)
+   ======================================== */
+
+.sheetBackdrop {
+  position: fixed;
+  inset: 0;
+  bottom: var(--mobile-tabbar-h, 0px);
+  z-index: $z-sheet-backdrop;
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: var(--mobile-tabbar-h, 0px);
+  z-index: $z-sheet;
+  max-height: calc(var(--app-height, 100dvh) - var(--mobile-tabbar-h, 0px) - 40px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 8px max(14px, env(safe-area-inset-right, 0px)) 18px max(14px, env(safe-area-inset-left, 0px));
+  /* oltre i 720px il foglio non si allarga: resta una colonna centrata */
+  width: min(100%, 720px);
+  margin: 0 auto;
+  background: #14100a;
+  border: 1px solid $gold-30;
+  border-bottom: none;
+  border-radius: 14px 14px 0 0;
+  box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.6);
+  animation: sheetUp 0.22s ease-out;
+}
+
+@keyframes sheetUp {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.sheetGrip {
+  width: 38px;
+  height: 4px;
+  margin: 2px auto 10px;
+  border-radius: 2px;
+  background: $gold-40;
+}
+
+.profile {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  background: rgba(245, 245, 245, 0.04);
+  border: 1px solid $gold-30;
+  border-radius: 10px;
+  color: $parchment;
+  text-align: left;
+  cursor: pointer;
+}
+
+.profileAvatar {
+  flex: 0 0 auto;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2px solid $gold-60;
+  object-fit: cover;
+}
+
+.profileText {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.profileName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: 'Les Mysteres de Paris', 'Playfair Display', serif;
+  font-size: 22px;
+  line-height: 1.1;
+  color: $gold;
+}
+
+.profileHint {
+  font-size: 13px;
+  color: $text-secondary;
+}
+
+.envStrip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 10px 2px 4px;
+  color: $text-secondary;
+  font-size: 14px;
+}
+
+.envDate {
+  font-family: 'Les Mysteres de Paris', 'Playfair Display', serif;
+  font-size: 18px;
+  color: $parchment;
+}
+
+.envItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  img {
+    width: 28px;
+    height: 28px;
+    object-fit: contain;
+  }
+}
+
+.group {
+  margin-top: 10px;
+}
+
+.groupTitle {
+  margin: 0 0 4px 4px;
+  font-family: $font-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: $gold-80;
+}
+
+.itemList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  /* una colonna sul telefono, due appena c'è spazio: senza soglie */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 4px 10px;
+}
+
+.item {
+  width: 100%;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 10px;
+  background: none;
+  border: none;
+  border-radius: 8px;
+  color: $parchment;
+  font-family: $font-serif;
+  font-size: 16px;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+
+  &:active:not(:disabled) {
+    background: $gold-20;
+  }
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+.itemIcon {
+  flex: 0 0 auto;
+  display: flex;
+  width: 24px;
+  height: 24px;
+  color: $gold;
+
+  svg {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+.itemText {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.itemLabel {
+  line-height: 1.2;
+}
+
+.itemHint {
+  font-size: 12px;
+  color: $text-secondary;
+}
+
+.badgeInline {
+  flex: 0 0 auto;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 11px;
+  background: #a13925;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 22px;
+  text-align: center;
+}

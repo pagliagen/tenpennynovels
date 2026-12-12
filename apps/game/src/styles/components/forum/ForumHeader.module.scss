@@ -1,4 +1,5 @@
 @use './_variables' as *;
+@use '../../tokens/mobile' as *;
 
 .header {
   display: flex;
@@ -21,11 +22,10 @@
     border-bottom: 1px solid $gold;
   }
 
-  // Sotto MOBILE_SHELL_BREAKPOINT (useIsCompactLayout.ts) la riga singola non
-  // ci sta più: HOME/SEGNALIBRI (min-width 108px l'una) + una ricerca che si
+  // ≤1279px (mixin mobile) la riga singola non ci sta più: HOME/SEGNALIBRI (min-width 108px l'una) + una ricerca che si
   // rifiutava di restringersi (flex:0 0 auto, min-width 180px) tagliavano il
   // bordo destro. La ricerca passa su una riga propria a piena larghezza.
-  @media (max-width: 1023px) {
+  @include mobile {
     flex-wrap: wrap;
     height: auto;
     min-height: $forum-header-height;
@@ -138,7 +138,7 @@
     @include victorian-search-stripe(-5px);
   }
 
-  @media (max-width: 1023px) {
+  @include mobile {
     flex: 1 1 100%;
     margin-left: 0;
     order: 3; // dopo riduci/tab/breadcrumb/chiudi, sulla riga successiva
@@ -151,7 +151,7 @@
   min-width: 180px;
   height: 30px;
 
-  @media (max-width: 1023px) {
+  @include mobile {
     width: 100%;
     min-width: 0;
   }

@@ -1,3 +1,4 @@
+@use '../../../tokens/mobile' as *;
 .wizardContainer {
   position: relative;
   display: flex;
@@ -236,5 +237,43 @@
       left: 0;
       font-style: normal;
     }
+  }
+}
+
+@include mobile {
+  .wizardContainer {
+    border-radius: 0;
+  }
+
+  // Il bordo «carta» da 10px+10px di margine e padding toglie quasi 60px di larghezza
+  .wizardBody {
+    margin: 0 6px;
+    border-width: 4px;
+    padding: 4px 4px 0;
+    padding-bottom: 12px;
+  }
+
+  .wizardBodyBackground {
+    top: 4px;
+    left: 4px;
+    right: 4px;
+    bottom: 4px;
+    // una sola pagina: la costura del libro a metà non ha senso su una colonna
+    background-image: none;
+    background-color: #c9c6ad;
+
+    &.step6 {
+      background-color: black;
+    }
+  }
+
+  .wizardContent {
+    padding-left: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .feedbackBanner {
+    margin: 0 var(--spacing-sm) var(--spacing-sm);
   }
 }

@@ -1,4 +1,5 @@
 @use "../variables" as *;
+@use '../tokens/mobile' as *;
 
 /**
  * Presenti Online Page Styles
@@ -220,7 +221,7 @@
    RESPONSIVE
    ======================================== */
 
-@media (max-width: 768px) {
+@include mobile {
   .presencePage {
     padding: 16px;
   }

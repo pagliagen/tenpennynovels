@@ -1,4 +1,5 @@
 @use '../variables' as *;
+@use '../tokens/mobile' as *;
 
 /**
  * Game Layout Styles
@@ -259,15 +260,6 @@
   width: 100%;
   min-width: 1024px; 
   flex: 1; 
-
-  // Sotto MOBILE_SHELL_BREAKPOINT (useIsCompactLayout.ts) il floor da 1024px
-  // sparisce: la struttura cambia (shell mobile a 3 pannelli, MobileTabBar),
-  // non solo le dimensioni. flex:1 è necessario qui: la base è flex:0 (nessuna
-  // delle tre media query sopra copre sotto i 1024px), senza sarebbe 0px di
-  // larghezza - invisibile ma senza scroll orizzontale, quindi silenzioso.
-  @media (max-width: 1023px) {
-    min-width: 0;
-  }
 }
 
 .locations {
@@ -286,12 +278,6 @@
   margin-left: auto;
   width: 100%;
 
-  // Shell mobile: la MobileTabBar è fixed in fondo allo schermo (56px +
-  // safe-area) - senza questo padding coprirebbe l'ultima riga di contenuto
-  // (es. il bottone Invia della chat).
-  @media (max-width: 1023px) {
-    padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px));
-  }
   max-width: calc(100% - 150px); 
 
   // Custom scrollbar styling
@@ -529,9 +515,11 @@
    RESPONSIVE
    ======================================== */
 
-@media (max-width: 768px) {
+/* Popup opzioni (audio/chat): sulla shell mobile stanno nella larghezza dello schermo */
+@include mobile {
   .utilityPopupContent {
-    min-width: 90%;
-    max-width: 90%;
+    min-width: 0;
+    width: calc(100vw - 24px);
+    max-width: 600px;
   }
 }

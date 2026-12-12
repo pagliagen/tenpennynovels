@@ -1,3 +1,4 @@
+@use '../../../tokens/mobile' as *;
 .header {
   flex-shrink: 0;
 }
@@ -41,4 +42,26 @@
     content: '';
     border-bottom: 1px solid #d4af37;
 }
+}
+
+
+@include mobile {
+  .titleRow {
+    padding: var(--spacing-sm) var(--spacing-md);
+  }
+
+  // Il nome del PG è già nell'header della shell: qui toglierebbe solo spazio
+  .characterName {
+    display: none;
+  }
+
+  .wizardTitle {
+    padding: 0 0 6px;
+    font-size: var(--font-size-lg);
+    white-space: nowrap;
+  }
+
+  .header {
+    padding-bottom: var(--spacing-xs);
+  }
 }

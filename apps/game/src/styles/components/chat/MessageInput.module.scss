@@ -1,4 +1,5 @@
 @use './_variables' as *;
+@use '../../tokens/mobile' as *;
 
 /**
  * Message Input Styles
@@ -263,25 +264,104 @@
   }
 }
 
-/* RESPONSIVE DESIGN */
-@media (max-width: 768px) {
+
+/* MOBILE (≤1279px): barra azioni su una riga scorrevole + textarea con Invia affiancato */
+@include mobile {
   .messageInput {
-    padding: $spacing-lg $spacing-xl;
+    padding: 8px max(10px, env(safe-area-inset-right, 0px)) 8px max(10px, env(safe-area-inset-left, 0px));
   }
 
   .messageInputGrid,
   .messageInputGrid.hasAuthColumn {
-    grid-template-columns: 1fr;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .columnActions,
+  .columnAuth {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    // Sfuma il bordo destro: indica che la riga scorre
+    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+
+    > * {
+      flex: 0 0 auto;
+    }
+
+    .actionButton {
+      width: auto;
+      min-height: 44px;
+      white-space: nowrap;
+    }
+
+    .iconButton {
+      width: 44px;
+      padding: 0;
+    }
   }
 
   .columnAuth {
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: flex-start;
+    order: 1;
+  }
+
+  .columnMain {
+    order: 2;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      'text send'
+      'count send';
+    gap: 2px 8px;
+    align-items: end;
+  }
+
+  .quickActionsRow {
+    display: contents;
+  }
+
+  .iconButton {
+    width: 44px;
+    height: 44px;
+  }
+
+  .textarea {
+    grid-area: text;
+    min-height: 52px;
+    max-height: 38vh;
+    resize: none;
+    field-sizing: content; // cresce con il testo dove supportato
+  }
+
+  // Il campo cresce da solo: il pulsante «espandi» non serve
+  .expandCollapseButton {
+    display: none;
+  }
+
+  .mainFooter {
+    display: contents;
+  }
+
+  .characterCounter {
+    grid-area: count;
+    justify-self: start;
+    font-size: 12px;
   }
 
   .submitButton {
-    flex: 1;
+    grid-area: send;
+    align-self: end;
+    min-height: 52px;
+    padding: 0 $spacing-xl;
   }
 }
 

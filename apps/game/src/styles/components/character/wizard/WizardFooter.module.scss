@@ -1,3 +1,4 @@
+@use '../../../tokens/mobile' as *;
 .footer {
   flex-shrink: 0;
   display: flex;
@@ -54,5 +55,35 @@
 
   50% {
     box-shadow: var(--shadow-golden-glow);
+  }
+}
+
+@include mobile {
+  .footer {
+    gap: var(--spacing-sm);
+    padding: var(--spacing-sm);
+  }
+
+  .helpText {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    font-size: var(--font-size-xs);
+    line-height: 1.3;
+  }
+
+  .actions {
+    flex: 0 0 auto;
+  }
+
+  .buttonPrimary,
+  .submitButton {
+    min-height: 44px;
+    padding: 0 var(--spacing-md);
+    font-size: var(--font-size-sm);
+    border: 1px solid #d4af37;
+    border-radius: 6px;
+    background: rgba(212, 175, 55, 0.12);
   }
 }

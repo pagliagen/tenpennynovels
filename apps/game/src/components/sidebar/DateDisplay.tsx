@@ -15,7 +15,7 @@ import styles from '@/styles/components/DateDisplay.module.scss';
 
 const GAME_YEAR = 1839;
 
-function formatDisplayDate(date: Date): string {
+export function formatDisplayDate(date: Date): string {
   const pad = (n: number) => n.toString().padStart(2, '0');
   const day = pad(date.getDate());
   const month = pad(date.getMonth() + 1);
