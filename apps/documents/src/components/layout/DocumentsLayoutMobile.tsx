@@ -85,7 +85,7 @@ export function DocumentsLayoutMobile({ children }: DocumentsLayoutMobileProps):
             href="/manuale-master"
             className={`${styles.menuTab} ${isActiveSection('/manuale-master') ? styles.active : ''}`}
           >
-            Manuale Master
+            Master
           </Link>
         )}
         {isAuthenticated && (

@@ -225,7 +225,7 @@ export const DOCUMENT_TYPE_CONFIGS: Record<DocumentType, DocumentTypeConfig> = {
   },
   'manuale-master': {
     key: 'manuale-master',
-    label: 'Manuale Master',
+    label: 'Master',
     icon: '',
     color: '#6b4a86',
     priority: 0,
