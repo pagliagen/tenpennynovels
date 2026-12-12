@@ -234,7 +234,7 @@
     isolation: isolate;
     display: flow-root;
     margin: 34px 4% 36px 5%;
-    padding: 21px 25px 17px;
+    padding: 32px 25px 24px;
     color: #34443a;
     overflow-wrap: anywhere;
 
@@ -244,14 +244,13 @@
       inset: 0;
       z-index: -1;
       background: #e4e6d4;
-      transform: rotate(-0.9deg);
-      clip-path: polygon(0 0.8%, 99.8% 0, 99.5% 33%, 100% 67%, 99.6% 99.7%, 72% 99.2%, 41% 100%, 0 99%);
+      transform: rotate(-1.9deg);
     }
 
     &::after {
       content: '';
       position: absolute;
-      top: -15px;
+      top: 4px;
       right: -10px;
       width: 60px;
       height: 64px;
