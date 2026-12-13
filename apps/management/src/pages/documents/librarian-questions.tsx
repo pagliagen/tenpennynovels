@@ -295,7 +295,12 @@ export default function LibrarianQuestionsPage(): React.ReactElement {
               <tbody>
                 {data.list.map((row) => (
                   <tr key={row._id}>
-                    <td className={styles.question}>{row.question}</td>
+                    <td className={styles.question}>
+                      {row.question}
+                      {(row.correctedAnswer || row.answer) && (
+                        <span className={styles.answerPreview}>{row.correctedAnswer ? `✎ ${row.correctedAnswer}` : row.answer}</span>
+                      )}
+                    </td>
                     <td>{SCOPE_LABELS[row.scope] ?? row.scope}</td>
                     <td>{ROUTE_LABELS[row.route]}</td>
                     <td>{row.topCosine.toFixed(2)}</td>
