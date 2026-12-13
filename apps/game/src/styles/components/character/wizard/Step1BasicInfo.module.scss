@@ -133,7 +133,7 @@
   border-bottom: 1px solid #c4b5a0 !important;
   border-radius: 0 !important;
   line-height: 1.4;
-  margin-left: 16px;
+  margin-left: 4px;
 
   &:focus {
     outline: none;
@@ -259,4 +259,12 @@ input#currentOccupation {
 .input[readonly] {
   opacity: 0.65;
   cursor: not-allowed;
+}
+
+@include wz.short-desktop {
+  .input,
+  .select {
+    padding-left: 2px;
+    padding-right: 2px;
+  }
 }
