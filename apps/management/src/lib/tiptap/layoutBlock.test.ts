@@ -95,7 +95,7 @@ describe('layoutBlock: schema e comandi', () => {
     expect(editor.getHTML()).toContain('blk-callout');
     expect((editor.getHTML().match(/layout="/g) ?? []).length).toBe(1);
     editor.commands.unsetLayoutBlock();
-    expect(editor.getHTML()).toBe('<p>uno</p><p>due</p><p></p><p></p>'.replace('<p></p><p></p>', '<p></p><p></p>'));
+    expect(editor.getHTML()).toBe('<p>uno</p><p>due</p><p></p><p></p>');
   });
 
   it('rilegge dall\'HTML solo i div con classe del registro', () => {
