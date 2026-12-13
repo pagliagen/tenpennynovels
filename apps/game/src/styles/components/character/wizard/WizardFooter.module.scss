@@ -7,7 +7,13 @@
   justify-content: space-between;
   padding: var(--spacing-sm) var(--spacing-md);
   background: wz.$petrol;
-  gap: var(--spacing-md);
+  gap: var(--spacing-md); 
+  --wz-frame: clamp(14px, 1.35vw, 26px);
+  --wz-gap: clamp(12px, 1.25vw, 24px);
+  border-left: var(--wz-frame) solid wz.$paper;
+  border-right: var(--wz-frame) solid wz.$paper;
+  margin-left: 10px;
+  margin-right: 10px;
 }
 
 .helpText {
