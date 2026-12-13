@@ -52,6 +52,7 @@ export function PlaceholderSkillManager({
   const [isAdding, setIsAdding] = useState(false);
   const [specialization, setSpecialization] = useState('');
   const [inputError, setInputError] = useState('');
+  const [showInfo, setShowInfo] = useState(false);
 
   // Find all dynamic skills derived from this placeholder
   const derivedSkills = dynamicSkills.filter((ds) => ds.name === placeholderSkill.name);
@@ -168,169 +169,180 @@ export function PlaceholderSkillManager({
     ? derivedSkills.find((ds) => ds.isPrimary)?.skillId
     : undefined;
 
+  const listNote = isOccupationPlaceholder
+    ? `Sul listino della professione: aggiungi almeno una ${placeholderTypeLabel}. La prima è la principale: viene portata a ${requiredMinimum} (costo già detratto dal pool Professione).`
+    : `Aggiungi una ${placeholderTypeLabel} se vuoi: nessun minimo richiesto, spende dal pool hobby.`;
+
   return (
-    <div className={styles.placeholderSkillManager}>
-      {/* Header */}
-      <div className={styles.placeholderHeader}>
-        <strong>{isOccupationPlaceholder ? (primarySkillId ? '✓ ' : '⚠️ ') : ''}{placeholderSkill.name}</strong>
-        <WarningIcon message={error} />
-        <span className={styles.placeholderNote}>
-          {isOccupationPlaceholder
-            ? `Sul listino della professione: aggiungi almeno una ${placeholderTypeLabel}. La prima è la principale: viene portata a ${requiredMinimum} (costo già detratto dal pool Professione).`
-            : `Aggiungi una ${placeholderTypeLabel} se vuoi: nessun minimo richiesto, spende dal pool hobby`}
+    <section className={styles.block}>
+      <div className={styles.title}>
+        <span className={styles.name}>
+          {placeholderSkill.name}
+          <button
+            type="button"
+            className={styles.info}
+            aria-expanded={showInfo}
+            aria-label={`Descrizione ${placeholderSkill.name}`}
+            onClick={() => setShowInfo(!showInfo)}
+          >
+            ⓘ
+          </button>
+          <WarningIcon message={error} />
         </span>
+        {isOccupationPlaceholder && <span className={styles.tagRequired}>REQ</span>}
+        {isLanguage && (
+          <span className={styles.counter}>
+            {derivedSkills.length}/{MAX_FOREIGN_LANGUAGES}
+          </span>
+        )}
       </div>
+
+      {showInfo && (
+        <p className={styles.note}>
+          {placeholderSkill.description} {listNote}
+        </p>
+      )}
       {error && (
         <p role="alert" className={styles.errorText}>
           {error}
         </p>
       )}
 
-      {/* Derived Skills List */}
-      {derivedSkills.length > 0 && (
-        <div className={styles.derivedSkillsList}>
-          <table className={styles.derivedSkillsTable}>
-            <thead>
-              <tr>
-                {showPrimaryColumn && <th className={styles.radioCell}>Principale</th>}
-                <th>Specializzazione</th>
-                <th>Base</th>
-                <th>Richiesti</th>
-                <th>Totale</th>
-                <th>Azioni</th>
-              </tr>
-            </thead>
-            <tbody>
-              {derivedSkills.map((ds) => {
-                const skill = skills[ds.skillId] || {
-                  base: placeholderSkill.baseValue,
-                  requiredBonus: 0,
-                  manualPoints: 0,
-                  occupationBonus: 0,
-                  total: placeholderSkill.baseValue,
-                };
+      {derivedSkills.map((ds) => {
+        const skill = skills[ds.skillId] || {
+          base: placeholderSkill.baseValue,
+          requiredBonus: 0,
+          manualPoints: 0,
+          occupationBonus: 0,
+          total: placeholderSkill.baseValue,
+        };
 
-                const isPrimary = ds.skillId === primarySkillId;
-                const cap = skillCreationCap(creationConfig, skill.occupationBonus);
-                const floor = skill.base + skill.requiredBonus + skill.occupationBonus;
-                const rowError = stepErrors[`skill_${ds.skillId}`] || stepErrors[`skill_${ds.skillId}_min`];
+        const isPrimary = ds.skillId === primarySkillId;
+        const cap = skillCreationCap(creationConfig, skill.occupationBonus);
+        const floor = skill.base + skill.requiredBonus + skill.occupationBonus;
+        const rowError = stepErrors[`skill_${ds.skillId}`] || stepErrors[`skill_${ds.skillId}_min`];
+        const commit = (total: number) => updateSkill(ds.skillId, { manualPoints: total - floor });
+        const label = `${placeholderSkill.name} (${ds.specialization})`;
 
-                return (
-                  <tr key={ds.skillId} className={isPrimary ? styles.primaryRow : ''}>
-                    {showPrimaryColumn && (
-                      <td className={styles.radioCell}>
-                        <input
-                          type="radio"
-                          name={`primary-${placeholderSkill.id}`}
-                          checked={isPrimary}
-                          onChange={() => handleSelectPrimary(ds.skillId)}
-                          title={`Seleziona come principale (${requiredMinimum} punti)`}
-                          aria-label={`${ds.specialization} come principale`}
-                        />
-                      </td>
-                    )}
-                    <td>
-                      <strong>{ds.specialization}</strong>
-                      {isPrimary && isOccupationPlaceholder && <span className={styles.primaryBadge}>★ principale</span>}
-                      <WarningIcon message={rowError} />
-                    </td>
-                    <td>{skill.base}</td>
-                    <td>{skill.requiredBonus > 0 ? `+${skill.requiredBonus}` : '-'}</td>
-                    <td>
-                      <SkillTotalInput
-                        value={skill.total}
-                        min={floor}
-                        max={cap}
-                        className={styles.totalInput}
-                        ariaLabel={`Punti totali per ${placeholderSkill.name} (${ds.specialization})`}
-                        onCommit={(total) => updateSkill(ds.skillId, { manualPoints: total - floor })}
-                      />
-                    </td>
-                    <td>
-                      {confirmingRemoval === ds.skillId ? (
-                        <span className={styles.confirmRemoval}>
-                          Rimuovere?
-                          <button type="button" onClick={() => handleRemove(ds.skillId)} className={styles.deleteButton}>
-                            Sì
-                          </button>
-                          <button type="button" onClick={() => setConfirmingRemoval(null)} className={styles.cancelButton}>
-                            No
-                          </button>
-                        </span>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => setConfirmingRemoval(ds.skillId)}
-                          className={styles.deleteButton}
-                          title="Rimuovi"
-                          aria-label={`Rimuovi ${ds.specialization}`}
-                        >
-                          🗑️
-                        </button>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-
-          {showPrimaryColumn && !primarySkillId && (
-            <div className={styles.warningMessage}>
-              ⚠️ Seleziona una {placeholderTypeLabel} come principale per soddisfare il requisito
+        return (
+          <div key={ds.skillId} className={styles.entry}>
+            <div className={styles.entryName}>
+              <strong>{ds.specialization}</strong>
+              <WarningIcon message={rowError} />
+              {confirmingRemoval === ds.skillId ? (
+                <span className={styles.confirmRemoval}>
+                  Rimuovere?
+                  <button type="button" onClick={() => handleRemove(ds.skillId)}>
+                    Sì
+                  </button>
+                  <button type="button" onClick={() => setConfirmingRemoval(null)}>
+                    No
+                  </button>
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  className={styles.remove}
+                  onClick={() => setConfirmingRemoval(ds.skillId)}
+                  title="Rimuovi"
+                  aria-label={`Rimuovi ${ds.specialization}`}
+                >
+                  ×
+                </button>
+              )}
             </div>
-          )}
-        </div>
+
+            <div className={styles.entryValues}>
+              <span className={styles.detail}>
+                <span>Base {skill.base}%</span>
+                {skill.requiredBonus > 0 && <span className={styles.tagRequired}>REQ · {skill.requiredBonus} pt</span>}
+                {showPrimaryColumn ? (
+                  <label className={styles.primary}>
+                    <input
+                      type="radio"
+                      name={`primary-${placeholderSkill.id}`}
+                      checked={isPrimary}
+                      onChange={() => handleSelectPrimary(ds.skillId)}
+                    />
+                    Principale
+                  </label>
+                ) : (
+                  isPrimary && <span>★ principale</span>
+                )}
+              </span>
+
+              <div className={styles.score}>
+                <button
+                  type="button"
+                  aria-label={`Riduci ${label}`}
+                  disabled={skill.total <= floor}
+                  onClick={() => commit(skill.total - 1)}
+                >
+                  −
+                </button>
+                <SkillTotalInput
+                  value={skill.total}
+                  min={floor}
+                  max={cap}
+                  className={styles.totalInput}
+                  ariaLabel={`Punti totali per ${label}`}
+                  onCommit={commit}
+                />
+                <button
+                  type="button"
+                  aria-label={`Aumenta ${label}`}
+                  disabled={skill.total >= cap}
+                  onClick={() => commit(skill.total + 1)}
+                >
+                  +
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })}
+
+      {showPrimaryColumn && !primarySkillId && (
+        <p className={styles.errorText}>Seleziona una {placeholderTypeLabel} come principale.</p>
       )}
 
-      {/* Add Form */}
-      {!isAdding && (
-        <button
-          type="button"
-          onClick={() => setIsAdding(true)}
-          className={styles.addButton}
-        >
+      {isAdding ? (
+        <div className={styles.addForm}>
+          <input
+            type="text"
+            value={specialization}
+            onChange={(e) => { setSpecialization(e.target.value); setInputError(''); }}
+            placeholder={getPlaceholderExample(placeholderSkill.placeholderType)}
+            aria-label={`Nuova ${placeholderTypeLabel}`}
+            className={styles.inputText}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                handleAdd();
+              }
+            }}
+          />
+          <button type="button" onClick={handleAdd}>
+            Aggiungi
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setIsAdding(false);
+              setSpecialization('');
+              setInputError('');
+            }}
+          >
+            Annulla
+          </button>
+          {inputError && <p className={styles.errorText}>{inputError}</p>}
+        </div>
+      ) : (
+        <button type="button" onClick={() => setIsAdding(true)} className={styles.addButton}>
           + Aggiungi {placeholderTypeLabel}
         </button>
       )}
-
-      {isAdding && (
-        <div className={styles.addForm}>
-          <div className={styles.addFormRow}>
-            <input
-              type="text"
-              value={specialization}
-              onChange={(e) => { setSpecialization(e.target.value); setInputError(''); }}
-              placeholder={getPlaceholderExample(placeholderSkill.placeholderType)}
-              className={`${styles.inputText} ${inputError ? styles.inputTextError : ''}`}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault();
-                  handleAdd();
-                }
-              }}
-            />
-            <button type="button" onClick={handleAdd} className={styles.confirmButton}>
-              Aggiungi
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setIsAdding(false);
-                setSpecialization('');
-                setInputError('');
-              }}
-              className={styles.cancelButton}
-            >
-              Annulla
-            </button>
-          </div>
-          {inputError && (
-            <div className={styles.inputErrorMessage}>{inputError}</div>
-          )}
-        </div>
-      )}
-    </div>
+    </section>
   );
 }
 

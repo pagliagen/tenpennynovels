@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 
 import styles from '@/styles/components/character/wizard/WizardTabBar.module.scss';
 
-const STEP_LABELS: Record<number, string> = {
+export const STEP_LABELS: Record<number, string> = {
   1: 'Informazioni base',
   2: 'Esperienze pregresse',
   3: 'Caratteristiche',

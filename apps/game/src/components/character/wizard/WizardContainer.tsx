@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/router';
-import { useEffect, useRef, useMemo, useState, useCallback } from 'react';
+import { useEffect, useRef, useMemo, useState, useCallback, type ReactNode } from 'react';
 
 import { useCharacterForWizard, useCreateCharacter, useUpdateCharacter } from '@/hooks/useCharacter';
 import { characterApi } from '@/lib/api/character';
@@ -20,10 +20,10 @@ import { Step4Skills } from './steps/Step4Skills';
 import { Step5Background } from './steps/Step5Background';
 import { Step6Review } from './steps/Step6Review';
 import { validateAllSteps } from './validation/wizardValidation';
+import { EyeIcon } from './EyeIcon';
 import { WizardFooter } from './WizardFooter';
 import { WizardHeader } from './WizardHeader';
 import { WizardSlotsProvider, useWizardSlots } from './WizardSlotsContext';
-import { WizardStepToolbar } from './WizardStepToolbar';
 
 type SubmitFeedback = {
   type: 'success' | 'error' | 'validation';
@@ -37,12 +37,17 @@ interface WizardContainerProps {
   onSubmittingChange?: (isSubmitting: boolean) => void;
 }
 
-const STEP_HELP_TEXTS: Record<number, string> = {
-  1: 'Inserisci le informazioni base del tuo personaggio.',
+const STEP_HELP_TEXTS: Record<number, ReactNode> = {
+  1: (
+    <>
+      Compila tutti i campi richiesti. I campi marcati con <EyeIcon visible /> sono visibili solo a te e allo staff.
+      Segni particolari, patologie e fedina penale possono restare vuoti.
+    </>
+  ),
   2: "Scegli l'occupazione o esperienza pregressa del tuo personaggio fino ad ora. Questa scelta influenzerà il background e le sue abilità.",
   3: 'Distribuisci 400 punti tra le 8 statistiche base del personaggio.',
   4: 'Assegna i punti abilità in base alla tua occupazione e intelligenza.',
-  5: 'Sviluppa la storia e la personalità del tuo personaggio.',
+  5: 'Sviluppa la storia e la personalità del tuo personaggio. Il background è visibile solo a te e allo staff.',
   6: 'Controlla tutti i dati e invia per approvazione.',
 };
 
@@ -85,7 +90,7 @@ function useStoreHydrated(): boolean {
 
 function WizardContainerInner({ characterId, onSubmittingChange }: WizardContainerProps): JSX.Element {
   const router = useRouter();
-  const { toolbarContent, footerActionsContent } = useWizardSlots();
+  const { footerActionsContent } = useWizardSlots();
   const { selectedCharacter, setSelectedCharacter, setGamePermissions, setAdminPanelAccessFromSession, setCharacterBan } =
     useAuthStore();
   const {
@@ -454,7 +459,6 @@ function WizardContainerInner({ characterId, onSubmittingChange }: WizardContain
       />
       <div className={styles.wizardBody}>
         <div className={`${styles.wizardBodyBackground} ${currentStep === 6 ? styles.step6 : ''}`}></div>
-        <WizardStepToolbar>{toolbarContent}</WizardStepToolbar>
         <div className={styles.wizardContent}>
           {submitFeedback && (
             <div

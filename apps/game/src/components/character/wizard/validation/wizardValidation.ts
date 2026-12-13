@@ -66,6 +66,17 @@ export function validateStep1(
       errors.weight = `Peso deve essere tra ${weightMin} e ${weightMax} ${weightUnit}`;
     }
   }
+  const requiredTexts = {
+    maritalStatus: 'Stato civile è obbligatorio',
+    eyeColor: 'Colore degli occhi è obbligatorio',
+    hairColor: 'Colore dei capelli è obbligatorio',
+    educationTitle: 'Titolo di studio è obbligatorio',
+  } as const;
+  for (const [field, message] of Object.entries(requiredTexts)) {
+    if (!basicInfo[field as keyof typeof requiredTexts]?.trim()) {
+      errors[field] = message;
+    }
+  }
   if (!occupation.currentOccupation || occupation.currentOccupation.trim() === '') {
     errors.currentOccupation = 'Occupazione attuale è obbligatoria';
   }

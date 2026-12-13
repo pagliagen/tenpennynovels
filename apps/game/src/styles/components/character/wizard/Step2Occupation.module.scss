@@ -4,16 +4,100 @@
  */
 
 @use './wizard-forms' as forms;
+@use './wizard-palette' as wz;
+@use '../../../tokens/mobile' as *;
 
 .stepContent {
   @include forms.stepContent;
+  overflow: visible; // altrimenti la barra non resta agganciata
 }
 
+.tools {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-md);
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: wz.$petrol;
+  font-family: wz.$body-font;
+}
+
+// Stessa resa di «RIEPILOGO PUNTI» in Caratteristiche
+.chosen {
+  color: wz.$orange;
+  font-family: var(--font-heading-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+
+  strong {
+    color: wz.$paper;
+  }
+}
+
+.search,
+.category {
+  padding: 6px 10px;
+  border: 1px solid rgba(wz.$paper, 0.25);
+  border-radius: 4px;
+  background: #17302c;
+  color: wz.$paper;
+  font-family: wz.$body-font;
+  font-size: 14px;
+}
+
+.search {
+  flex: 1;
+  min-width: 140px;
+}
+
+.categoryHeading {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin: var(--spacing-md) var(--spacing-lg) var(--spacing-sm);
+  color: wz.$green;
+  font-family: var(--font-heading-secondary);
+  font-size: var(--font-size-xl);
+  text-transform: uppercase;
+
+  &::after {
+    content: '';
+    order: 1;
+    flex: 1;
+    border-bottom: 1px solid rgba(wz.$green, 0.25);
+  }
+
+  small {
+    order: 2;
+    font-family: wz.$body-font;
+    font-size: 12px;
+  }
+}
+
+// Due colonne = le due pagine del libro
 .grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 60px;
-  padding: var(--spacing-md);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--spacing-sm) 48px;
+  padding: 0 var(--spacing-md);
+}
+
+.count {
+  margin: var(--spacing-md);
+  color: wz.$green;
+  font-family: wz.$body-font;
+  font-size: 12px;
+}
+
+@include mobile {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .errorSummary {
