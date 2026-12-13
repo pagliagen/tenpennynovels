@@ -7,7 +7,7 @@ import styles from '@/styles/components/character/wizard/WizardFooter.module.scs
 interface WizardFooterProps {
   currentStep: number;
   totalSteps: number;
-  helpText: string;
+  helpText: ReactNode;
   onNext: () => void;
   onSubmit: () => void;
   isSubmitting?: boolean;

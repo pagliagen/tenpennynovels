@@ -2,7 +2,7 @@
  * Step 4: Skills Component
  *
  * Skill allocation with budget enforcement (200 + INT/2 points).
- * Shows skill breakdown and occupation bonuses.
+ * Registro unico delle abilità, con filtri, ricerca e contatori dei punti.
  *
  * @module components/character/wizard/steps/Step4Skills
  * @since 2.0.0
@@ -10,7 +10,7 @@
 
 'use client';
 
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
 import { useSkills, useOccupations } from '@/hooks/useCharacterCreation';
 import { computeSkillPools, computeSkillPoolUsage, isOccupationSkill, remainingSkillPoints, skillCreationCap } from '@/lib/utils/skillPools';
@@ -21,10 +21,22 @@ import styles from '@/styles/components/character/wizard/Step4Skills.module.scss
 import { OccupationChoices } from '../shared/OccupationChoices';
 import { PlaceholderSkillManager } from '../shared/PlaceholderSkillManager';
 import { SkillTotalInput } from '../shared/SkillTotalInput';
-import { useWizardToolbar } from '../WizardSlotsContext';
 import { WarningIcon } from '../WarningIcon';
 import { logger } from '@/lib/logger';
 
+
+const CATEGORY_LABELS: Record<string, string> = {
+  artistic: 'Arti',
+  combat: 'Combattimento',
+  financial: 'Finanza',
+  general: 'Generali',
+  knowledge: 'Conoscenze',
+  physical: 'Fisiche',
+  social: 'Sociali',
+  technical: 'Tecniche',
+};
+
+const categoryLabel = (category: string): string => CATEGORY_LABELS[category] ?? category;
 
 /**
  * Step 4: Skills Component
@@ -51,35 +63,9 @@ export function Step4Skills(): JSX.Element {
   const isOver = remaining < 0 || usage.baseOverflow > 0;
   const budgetState = isOver ? 'over' : remaining === 0 ? 'done' : 'open';
 
-  useWizardToolbar(() => (
-    <div className={styles.pointsBanner} data-state={budgetState} role="status" aria-live="polite">
-      <div className={styles.pointsHeadline}>
-        {budgetState === 'done' && <span>✓ Hai speso tutti i punti</span>}
-        {budgetState === 'open' && (
-          <span>
-            Ti restano <strong>{remaining}</strong> punti da spendere (vanno spesi tutti)
-          </span>
-        )}
-        {budgetState === 'over' && (
-          <span>
-            Hai speso <strong>{Math.max(-remaining, usage.baseOverflow)}</strong> punti in più del disponibile
-          </span>
-        )}
-      </div>
-      <div className={styles.pointsPools}>
-        <span title="Per le abilità del listino della professione">
-          Professione ({occupationFormula}) {usage.spentOcc}/{pools.occPool}
-        </span>
-        <span title="Per tutte le altre abilità">
-          Hobby ({hobbyFormula}) {usage.spentHobby}/{pools.hobbyPool}
-        </span>
-        <span title="Si usano solo quando Professione e Hobby sono esauriti">
-          Liberi {usage.baseUsed}/{pools.basePool}
-        </span>
-        <span className={styles.pointsHint}>I punti obbligatori della professione sono già detratti.</span>
-      </div>
-    </div>
-  ), [usage.spentOcc, usage.spentHobby, usage.baseUsed, usage.baseOverflow, pools.occPool, pools.hobbyPool, pools.basePool, occupationFormula, hobbyFormula, remaining, budgetState]);
+  const [filter, setFilter] = useState('all');
+  const [search, setSearch] = useState('');
+  const [openInfo, setOpenInfo] = useState<string | null>(null);
 
   // Initialize skills with base values from API (resolve formulas with current stats)
   useEffect(() => {
@@ -251,109 +237,247 @@ export function Step4Skills(): JSX.Element {
   // Required minimum from global config (occupation.requiredSkillMinimum), default 30
   const requiredSkillMinimum = creationConfig?.occupation?.requiredSkillMinimum ?? 30;
 
+  const selectedOccupation = occupations?.find((occ) => occ.id === occupation.occupationId);
+
+  /** Valori di riga: quello salvato o, finché non c'è, la base */
+  const rows = allSkills.map((skillDef) => {
+    const base = resolveSkillBaseValue(skillDef.baseFormula, skillDef.baseValue, stats);
+    const skill = skills[skillDef.id] || {
+      base,
+      requiredBonus: 0,
+      manualPoints: 0,
+      occupationBonus: 0,
+      total: base,
+    };
+    const isRequired =
+      isOccupationSkill(skillDef.id, dynamicSkills, occupation) || skill.requiredBonus > 0;
+    return { skillDef, skill, isRequired, isBonus: skill.occupationBonus > 0 };
+  });
+
+  const categories = [...new Set(allSkills.map((s) => s.category))].sort((a, b) =>
+    categoryLabel(a).localeCompare(categoryLabel(b), 'it')
+  );
+  const filters = [
+    { key: 'all', label: 'Tutte' },
+    { key: 'required', label: `Requisiti ${rows.filter((r) => r.isRequired).length}` },
+    { key: 'bonus', label: `Bonus ${rows.filter((r) => r.isBonus).length}` },
+    ...categories.map((category) => ({ key: category, label: categoryLabel(category) })),
+  ];
+
+  const term = search.trim().toLocaleLowerCase('it');
+  const matches = (name: string) => name.toLocaleLowerCase('it').includes(term);
+
+  const visibleRows = rows
+    .filter(({ skillDef, isRequired, isBonus }) => {
+      if (!matches(skillDef.name)) return false;
+      if (filter === 'all') return true;
+      if (filter === 'required') return isRequired;
+      if (filter === 'bonus') return isBonus;
+      return skillDef.category === filter;
+    });
+
+  const visiblePlaceholders = placeholderSkills.filter((placeholder) => {
+    const onList = (occupation.requiredPlaceholderSkills || []).includes(placeholder.name);
+    const specializations = dynamicSkills.filter((ds) => ds.name === placeholder.name);
+    if (!matches(placeholder.name) && !specializations.some((ds) => matches(ds.specialization ?? ''))) {
+      return false;
+    }
+    if (filter === 'all') return true;
+    if (filter === 'required') return onList;
+    return placeholder.category === filter;
+  });
+
+  // Le specializzazioni (lingue) stanno nel registro, al loro posto nell'ordine
+  const entries = [
+    ...visibleRows.map((row) => ({ ...row, name: row.skillDef.name })),
+    ...visiblePlaceholders.map((placeholder) => ({
+      placeholder,
+      name: placeholder.name,
+      isRequired: (occupation.requiredPlaceholderSkills || []).includes(placeholder.name),
+      isBonus: false,
+    })),
+  ].sort(
+    (a, b) =>
+      (filter === 'all'
+        ? Number(b.isRequired) - Number(a.isRequired) || Number(b.isBonus) - Number(a.isBonus)
+        : 0) || a.name.localeCompare(b.name, 'it')
+  );
+
+  const poolBoxes = [
+    { name: 'Professione', spent: usage.spentOcc, total: pools.occPool, note: occupationFormula, title: 'Per le abilità del listino della professione' },
+    { name: 'Hobby', spent: usage.spentHobby, total: pools.hobbyPool, note: hobbyFormula, title: 'Per tutte le altre abilità' },
+    { name: 'Liberi', spent: usage.baseUsed, total: pools.basePool, note: 'per ultimi', title: 'Si usano solo quando Professione e Hobby sono esauriti' },
+  ];
+
   return (
     <div className={styles.stepContent} data-step="skills">
-      <div className={styles.skillsContent}>
-        {usage.totalSpent > pools.totalPool && (
-          <div className={styles.warningBox}>
-            ⚠️ Hai speso più punti di quanti ne siano ora disponibili (probabilmente EDU o INT sono cambiati tornando allo Step 3). Riduci qualche abilità per rientrare nel budget.
+      <div className={styles.topBar}>
+        <div className={styles.head}>
+          <div className={styles.job}>
+            <strong>{selectedOccupation?.name ?? 'Nessuna esperienza'}</strong>
+            <small>Registro delle abilità · massimo {skillCreationCap(creationConfig, 0)}%</small>
           </div>
-        )}
-
-        {choiceSlots.length > 0 && (
-          <div className={styles.section}>
-            <h3 className={styles.sectionTitle}>Abilità a scelta della professione</h3>
-            <OccupationChoices slots={requiredSlots} error={errors.slotChoices} />
-          </div>
-        )}
-
-        {/* Placeholder Skills (specializations like Lingua Straniera) */}
-        {placeholderSkills.length > 0 && (
-          <div className={styles.section}>
-            <h3 className={styles.sectionTitle}>Abilità con Specializzazione</h3>
-            {placeholderSkills.map((placeholderSkill) => (
-              <PlaceholderSkillManager
-                key={placeholderSkill.id}
-                placeholderSkill={placeholderSkill}
-                requiredMinimum={requiredSkillMinimum}
-                error={errors[`placeholder_${placeholderSkill.name}`]}
-                stepErrors={errors}
-              />
+          <div className={styles.pools}>
+            {poolBoxes.map((pool) => (
+              <div key={pool.name} className={styles.pool} title={pool.title}>
+                <span>{pool.name}</span>
+                <span>
+                  <b>{pool.total - pool.spent}</b> / {pool.total} disponibili
+                </span>
+                <span>{pool.note}</span>
+              </div>
             ))}
-          </div>
-        )}
-
-        {/* All Skills - 3 Column Layout */}
-        <div className={styles.section}>
-          <h3 className={styles.sectionTitle}>Tutte le abilità</h3>
-          <div className={styles.skillsGrid}>
-            {allSkills.map((skillDef) => {
-              const rbFiltered = resolveSkillBaseValue(skillDef.baseFormula, skillDef.baseValue, stats);
-              const skill = skills[skillDef.id] || {
-                base: rbFiltered,
-                requiredBonus: 0,
-                manualPoints: 0,
-                occupationBonus: 0,
-                total: rbFiltered,
-              };
-
-              const maxTotal = skillCreationCap(creationConfig, skill.occupationBonus);
-              const minTotal = skill.base + skill.requiredBonus + skill.occupationBonus;
-              const isAtCap = skill.total >= maxTotal;
-              const skillError = errors[`skill_${skillDef.id}`] || errors[`skill_${skillDef.id}_min`];
-
-              return (
-                <div key={skillDef.id} className={styles.skillCard}>
-                  <div className={styles.skillCardHeader}>
-                    <strong className={styles.skillName}>{skillDef.name}</strong>
-                    <WarningIcon message={skillError} />
-                  </div>
-
-                  <div className={styles.skillCardBody}>
-                    <SkillTotalInput
-                      value={skill.total}
-                      min={minTotal}
-                      max={maxTotal}
-                      onCommit={(total) => handleTotalChange(skillDef.id, total)}
-                      className={styles.totalInput}
-                      disabled={'lockedForPlayer' in skillDef && skillDef.lockedForPlayer}
-                      title={'lockedForPlayer' in skillDef && skillDef.lockedForPlayer ? 'La assegna solo il master, durante il gioco' : undefined}
-                      ariaLabel={`Punti totali per ${skillDef.name}`}
-                    />
-                    {isAtCap && (
-                      <span className={styles.capWarning} title={`Limite massimo (${maxTotal}) raggiunto`}>
-                        ⚠️ Max
-                      </span>
-                    )}
-                  </div>
-
-                    <div className={styles.skillCardFooter}>
-                    <div className={styles.badgeRow}>
-                        <span className={styles.badgeBase}>Base: {skill.base}</span>
-                    </div>
-                      {skill.occupationBonus > 0 && (
-                        <span className={styles.badgeBonus} title="Non conta verso il budget">
-                          +{skill.occupationBonus}
-                        </span>
-                      )}
-                      {isOccupationSkill(skillDef.id, dynamicSkills, occupation) && (
-                        <span className={styles.badgeOccupation} title="Sul listino della professione: spende dal pool EDUxN">
-                          Professione
-                        </span>
-                      )}
-                      {skill.requiredBonus > 0 && (
-                        <span className={styles.badgeRequired} title={`Abilità obbligatoria, portata a ${requiredSkillMinimum}`}>
-                          Richiesta
-                        </span>
-                      )}
-                    </div>
-                </div>
-              );
-            })}
           </div>
         </div>
 
+        <p className={styles.headline} data-state={budgetState} role="status" aria-live="polite">
+          {budgetState === 'done' && <>✓ Hai speso tutti i punti</>}
+          {budgetState === 'open' && (
+            <>
+              Ti restano <strong>{remaining}</strong> punti da spendere (vanno spesi tutti)
+            </>
+          )}
+          {budgetState === 'over' && (
+            <>
+              Hai speso <strong>{Math.max(-remaining, usage.baseOverflow)}</strong> punti in più del disponibile
+            </>
+          )}
+          <span> I punti obbligatori della professione sono già detratti.</span>
+        </p>
+
+        <div className={styles.filters}>
+          {filters.map(({ key, label }) => (
+            <button
+              key={key}
+              type="button"
+              className={`${styles.filter} ${filter === key ? styles.filterActive : ''}`}
+              aria-pressed={filter === key}
+              onClick={() => setFilter(key)}
+            >
+              {label}
+            </button>
+          ))}
+          <input
+            type="search"
+            className={styles.search}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Cerca abilità…"
+            aria-label="Cerca abilità"
+          />
+        </div>
       </div>
+
+      {usage.totalSpent > pools.totalPool && (
+        <div className={styles.warningBox}>
+          ⚠️ Hai speso più punti di quanti ne siano ora disponibili (probabilmente EDU o INT sono cambiati in Caratteristiche). Riduci qualche abilità per rientrare nel budget.
+        </div>
+      )}
+
+      {choiceSlots.length > 0 && (
+        <div className={styles.choices}>
+          <OccupationChoices slots={requiredSlots} error={errors.slotChoices} />
+        </div>
+      )}
+
+      <div className={styles.register}>
+        {entries.map((entry) => {
+          if ('placeholder' in entry) {
+            const { placeholder } = entry;
+            return (
+              <PlaceholderSkillManager
+                key={placeholder.id}
+                placeholderSkill={placeholder}
+                requiredMinimum={requiredSkillMinimum}
+                error={errors[`placeholder_${placeholder.name}`]}
+                stepErrors={errors}
+              />
+            );
+          }
+          const { skillDef, skill, isBonus } = entry;
+          const maxTotal = skillCreationCap(creationConfig, skill.occupationBonus);
+          const minTotal = skill.base + skill.requiredBonus + skill.occupationBonus;
+          const isLocked = 'lockedForPlayer' in skillDef && Boolean(skillDef.lockedForPlayer);
+          const lockedTitle = isLocked ? 'La assegna solo il master, durante il gioco' : undefined;
+          const skillError = errors[`skill_${skillDef.id}`] || errors[`skill_${skillDef.id}_min`];
+
+          return (
+            <div key={skillDef.id} className={styles.row}>
+              <div className={styles.rowText}>
+                <span className={styles.name}>
+                  {skillDef.name}
+                  <button
+                    type="button"
+                    className={styles.info}
+                    aria-expanded={openInfo === skillDef.id}
+                    aria-label={`Descrizione ${skillDef.name}`}
+                    onClick={() => setOpenInfo(openInfo === skillDef.id ? null : skillDef.id)}
+                  >
+                    ⓘ
+                  </button>
+                  <WarningIcon message={skillError} />
+                </span>
+                <span className={styles.detail}>
+                  <span>Base {skill.base}%</span>
+                  {skill.requiredBonus > 0 ? (
+                    <span className={styles.tagRequired} title={`Abilità obbligatoria, portata a ${requiredSkillMinimum}`}>
+                      REQ · {skill.requiredBonus} pt
+                    </span>
+                  ) : (
+                    isOccupationSkill(skillDef.id, dynamicSkills, occupation) && (
+                      <span className={styles.tagRequired} title="Sul listino della professione: spende dal pool EDUxN">
+                        Professione
+                      </span>
+                    )
+                  )}
+                  {isBonus && (
+                    <span className={styles.tagBonus} title="Non conta verso il budget">
+                      BONUS +{skill.occupationBonus}
+                    </span>
+                  )}
+                  {skill.total >= maxTotal && <span title={`Limite massimo (${maxTotal}) raggiunto`}>Max</span>}
+                </span>
+              </div>
+
+              <div className={styles.score} title={lockedTitle}>
+                <button
+                  type="button"
+                  aria-label={`Riduci ${skillDef.name}`}
+                  disabled={isLocked || skill.total <= minTotal}
+                  onClick={() => handleTotalChange(skillDef.id, skill.total - 1)}
+                >
+                  −
+                </button>
+                <SkillTotalInput
+                  value={skill.total}
+                  min={minTotal}
+                  max={maxTotal}
+                  onCommit={(total) => handleTotalChange(skillDef.id, total)}
+                  className={styles.totalInput}
+                  disabled={isLocked}
+                  title={lockedTitle}
+                  ariaLabel={`Punti totali per ${skillDef.name}`}
+                />
+                <button
+                  type="button"
+                  aria-label={`Aumenta ${skillDef.name}`}
+                  disabled={isLocked || skill.total >= maxTotal}
+                  onClick={() => handleTotalChange(skillDef.id, skill.total + 1)}
+                >
+                  +
+                </button>
+              </div>
+
+              {openInfo === skillDef.id && <p className={styles.description}>{skillDef.description}</p>}
+            </div>
+          );
+        })}
+      </div>
+
+      {visibleRows.length + visiblePlaceholders.length === 0 && (
+        <p className={styles.count}>Nessuna abilità trovata.</p>
+      )}
+      <p className={styles.count}>{visibleRows.length} abilità · registro unico</p>
     </div>
   );
 }

@@ -15,9 +15,7 @@ import { useWizardStore } from '@/store/wizardStore';
 import styles from '@/styles/components/character/wizard/Step3Stats.module.scss';
 
 import { DerivedStatCard } from '../shared/DerivedStatCard';
-import { getOccupationImage } from '../shared/OccupationIconMap';
 import { StatControl } from '../shared/StatControl';
-import { useWizardToolbar } from '../WizardSlotsContext';
 import { WarningIcon } from '../WarningIcon';
 
 
@@ -54,35 +52,21 @@ export function Step3Stats(): JSX.Element {
   const statsAbove80 = (Object.values(stats) as number[]).filter((v) => v > 80).length;
 
   const selectedOcc = occupations?.find((o) => o.id === occupation.occupationId);
-  const occImage = selectedOcc ? getOccupationImage(selectedOcc.image) : null;
   const combinedError = Object.values(errors).filter(Boolean).join(' — ');
-
-  useWizardToolbar(() => (
-    <>
-      <div className={styles.toolbarLeft}>
-        {occImage && (
-          <img
-            src={occImage}
-            alt={selectedOcc?.name || 'Occupazione'}
-            width={28}
-            height={28}
-            className={styles.occIcon}
-          />
-        )}
-      </div>
-      <div className={styles.pointsSummary}>
-        <span className={styles.pointsLabel}>RIEPILOGO PUNTI:</span>
-        <span
-          className={`${styles.pointsValue} ${total === TOTAL_STAT_POINTS ? styles.pointsValid : total > TOTAL_STAT_POINTS ? styles.pointsExceeded : ''}`}
-        >
-          utilizzati {total}/{TOTAL_STAT_POINTS} | rimanenti {remaining}
-        </span>
-      </div>
-    </>
-  ), [occImage, selectedOcc?.name, total, remaining]);
 
   return (
     <div className={styles.stepContent} data-step="stats">
+      <div className={styles.summary}>
+        <strong className={styles.job}>{selectedOcc?.name ?? 'Nessuna esperienza'}</strong>
+        <div className={styles.pointsSummary}>
+          <span className={styles.pointsLabel}>RIEPILOGO PUNTI:</span>
+          <span
+            className={`${styles.pointsValue} ${total === TOTAL_STAT_POINTS ? styles.pointsValid : total > TOTAL_STAT_POINTS ? styles.pointsExceeded : ''}`}
+          >
+            utilizzati {total}/{TOTAL_STAT_POINTS} | rimanenti {remaining}
+          </span>
+        </div>
+      </div>
 
       {statsAbove80 > MAX_STATS_ABOVE_80 && (
         <div className={styles.warningBox}>

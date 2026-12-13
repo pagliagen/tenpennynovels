@@ -1,90 +1,19 @@
 /**
- * Step4Skills - Skills allocation step styles
- * Uses CSS custom properties only. No local SCSS variables.
+ * Step4Skills - registro delle abilità
  */
 
 @use 'wizard-forms' as forms;
+@use 'wizard-palette' as wz;
 @use '../../../tokens/mobile' as *;
 
 .stepContent {
   @include forms.stepContent;
+  overflow: visible; // altrimenti i filtri non restano agganciati
+  font-family: wz.$body-font;
 }
 
 .stepTitle {
   @include forms.stepTitle;
-}
-
-.stepDescription {
-  @include forms.stepDescription;
-}
-
-.pointsBanner {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  width: 100%;
-  margin-bottom: var(--spacing-sm);
-  padding: 6px 12px;
-  background: var(--color-bg-primary);
-  border-left: 4px solid var(--color-warning);
-  color: var(--color-text-primary);
-  font-family: var(--font-primary);
-
-  &[data-state='done'] {
-    border-left-color: var(--color-success);
-  }
-
-  &[data-state='over'] {
-    border-left-color: var(--color-error);
-    background: var(--color-error-bg);
-  }
-}
-
-.pointsHeadline {
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-bold);
-
-  strong {
-    color: var(--color-primary);
-    font-size: 1.15em;
-  }
-
-  [data-state='done'] > & {
-    color: var(--color-success-border);
-  }
-
-  [data-state='over'] > & strong {
-    color: var(--color-error-border);
-  }
-}
-
-.pointsPools {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-xs) var(--spacing-md);
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
-}
-
-.pointsHint {
-  color: var(--color-text-tertiary);
-  font-style: italic;
-}
-
-.section {
-  position: relative;
-
-  & + & {
-    margin-top: var(--spacing-lg);
-  }
-}
-
-.sectionTitle {
-  @include forms.sectionTitle;
-}
-
-.helpText {
-  @include forms.helpText;
 }
 
 .infoBox {
@@ -99,180 +28,245 @@
   @include forms.warningBox;
 }
 
-.skillsContent {
-  width: 100%;
+.topBar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
 }
 
-.badgeRow {
+.head {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--spacing-xs);
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--spacing-md);
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: wz.$petrol;
 }
 
-.badge {
-  max-width: 100%;
-  padding: 2px 6px;
-  border-radius: 4px;
-  font-size: var(--font-size-xs);
-  background: var(--color-bg-secondary);
-  border: 1px solid var(--color-border-light);
-  font-family: var(--font-primary);
-}
+.job {
+  display: flex;
+  flex-direction: column;
+  color: wz.$paper;
+  font-size: 12px;
 
-.badgeBase {
-  @extend .badge;
-  background: var(--color-bg-tertiary);
-  color: var(--color-text-secondary);
-}
-
-.badgeBonus {
-  @extend .badge;
-  background: var(--color-success-bg);
-  color: var(--color-text-primary);
-  font-weight: bold;
-  border-color: var(--color-success-border);
-}
-
-.badgeRequired {
-  @extend .badge;
-  background: var(--color-warning-bg);
-  color: var(--color-text-primary);
-  border-color: var(--color-warning-border);
-  font-weight: bold;
-}
-
-.badgeOccupation {
-  @extend .badge;
-  background: var(--color-info-bg);
-  color: var(--color-text-primary);
-  border-color: var(--color-info-border);
-}
-
-.totalInput {
-  @include forms.inputBase;
-  width: 100%;
-  text-align: center;
-  font-weight: bold;
-}
-
-.budgetCostLabel {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-secondary);
-  white-space: nowrap;
-
-  &[data-warning="true"] {
-    color: var(--color-warning);
-    font-weight: bold;
+  strong {
+    color: wz.$orange;
+    font-family: var(--font-heading-secondary);
+    font-size: var(--font-size-xl);
+    text-transform: uppercase;
   }
 }
 
-.capWarning {
-  color: var(--color-error);
-  animation: pulse 1s ease-in-out infinite;
-}
-
-@keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.5; }
-}
-
-.error {
-  @include forms.error;
-}
-
-// 3-column grid layout for all skills
-.skillsGrid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--spacing-md);
-  margin-top: var(--spacing-md);
-}
-
-.skillCard {
+.pools {
   display: flex;
-  gap: var(--spacing-xs);
-  transition: box-shadow 0.2s ease; 
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
 }
 
-.skillCardHeader {
+.pool {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  width: 100px;
-  flex-shrink: 0;
-  flex-grow: 0;
+  min-width: 120px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  background: wz.$paper;
+  color: wz.$green;
+  font-size: 12px;
+  text-transform: uppercase;
+
+  b {
+    color: wz.$red;
+    font-size: var(--font-size-lg);
+  }
 }
 
-.skillName {
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-bold);
-  color: #2b1d18; // testo scuro: la pagina del wizard è chiara (stesso valore di OccupationChoices)
+.headline {
+  margin: 0;
+  padding: 4px var(--spacing-md) var(--spacing-sm);
+  background: wz.$petrol;
+  color: wz.$paper;
+  font-size: 14px;
+
+  strong {
+    color: wz.$orange;
+  }
+
+  span {
+    opacity: 0.65;
+    font-size: 12px;
+  }
+
+  &[data-state='over'] {
+    background: wz.$red;
+
+    strong {
+      color: wz.$paper;
+    }
+  }
+}
+
+.choices {
+  padding: var(--spacing-sm) var(--spacing-md);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: wz.$petrol;
+}
+
+.filter,
+.search {
+  padding: 5px 10px;
+  border: 1px solid rgba(wz.$paper, 0.25);
+  border-radius: 4px;
+  background: transparent;
+  color: wz.$paper;
+  font-family: wz.$body-font;
+  font-size: 13px;
+}
+
+.filter {
+  cursor: pointer;
+}
+
+.filterActive {
+  background: wz.$paper;
+  color: wz.$red;
+}
+
+.search {
+  flex: 1;
+  min-width: 160px;
+  background: #17302c;
+}
+
+.register {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  align-items: start;
+  column-gap: var(--spacing-md);
+  padding: var(--spacing-sm) var(--spacing-md);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--spacing-xs);
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(wz.$green, 0.18);
+  color: wz.$green;
+}
+
+.rowText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.name {
+  font-size: 14px;
+  font-weight: 700;
   overflow-wrap: anywhere;
 }
 
-.skillCardBody {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-  margin-top: var(--spacing-xs);
-  width: 100%;
-  flex-grow: 1;
-  flex-shrink: 1;
-
-  .totalInput {
-    flex: 1;
-  }
-
-  .capWarning {
-    font-size: var(--font-size-xs);
-    white-space: nowrap;
-  }
+.info {
+  margin-left: 4px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  cursor: pointer;
 }
 
-.skillCardFooter {
+.detail {
   display: flex;
   flex-wrap: wrap;
-  align-content: flex-start;
-  gap: var(--spacing-xs);
-  width: 110px;
-  min-width: 0;
-  flex-shrink: 0;
-  flex-grow: 0;
-  font-size: var(--font-size-xs);
-  color: var(--color-text-secondary);
-  padding-top: 4px;
-  border-top: 1px solid var(--color-border-light);
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
 }
 
-@include mobile {
-  .skillsGrid {
-    grid-template-columns: repeat(2, 1fr);
+.tagRequired,
+.tagBonus {
+  padding: 0 5px;
+  border-radius: 3px;
+  background: wz.$red;
+  color: #fff;
+}
+
+.tagBonus {
+  background: wz.$petrol;
+  color: wz.$orange;
+}
+
+.score {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+
+  button {
+    width: 24px;
+    height: 28px;
+    border: 1px solid rgba(wz.$green, 0.35);
+    border-radius: 3px;
+    background: transparent;
+    color: wz.$green;
+    cursor: pointer;
+
+    &:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
   }
 }
 
-@include mobile {
-  .skillsGrid {
-    grid-template-columns: 1fr;
-  }
-}
+.totalInput {
+  width: 44px;
+  height: 28px;
+  border: 1px solid rgba(wz.$green, 0.35);
+  border-radius: 3px;
+  background: rgba(#fff, 0.35);
+  color: wz.$green;
+  font-family: wz.$body-font;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+  appearance: textfield;
 
-// Schermi stretti: il riepilogo occupa meno spazio (il suggerimento si legge nel
-// tooltip dei pool e nel testo delle sezioni sotto)
-@include mobile {
-  .pointsBanner {
-    padding: 4px 8px;
-  }
-
-  .pointsHeadline {
-    font-size: var(--font-size-sm);
-  }
-
-  .pointsPools {
-    font-size: var(--font-size-xs);
-    gap: 0 var(--spacing-sm);
-  }
-
-  .pointsHint {
+  &::-webkit-inner-spin-button {
     display: none;
+  }
+}
+
+.description {
+  grid-column: 1 / -1;
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.count {
+  margin: var(--spacing-sm) var(--spacing-md);
+  color: wz.$green;
+  font-size: 12px;
+}
+
+@include mobile {
+  .topBar {
+    position: static;
+  }
+
+  .register {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .score button {
+    width: 36px;
+    height: 36px;
   }
 }

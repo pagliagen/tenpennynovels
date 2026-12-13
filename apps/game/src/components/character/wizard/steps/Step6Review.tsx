@@ -14,6 +14,7 @@
 import { useWizardStore } from '@/store/wizardStore';
 import styles from '@/styles/components/character/wizard/Step6Review.module.scss';
 import { logger } from '@/lib/logger';
+import { STEP_LABELS } from '../WizardTabBar';
 
 interface Step6ReviewProps {
   onSubmit: () => Promise<void>;
@@ -35,7 +36,7 @@ export function Step6Review({ onSubmit, isSubmitting }: Step6ReviewProps): JSX.E
   const allErrorsList: Array<{ step: string; error: string }> = Object.entries(validation.errors).map(
     ([key, error]) => {
       const stepMatch = key.match(/^step(\d+)_/);
-      return { step: stepMatch?.[1] ?? '-', error };
+      return { step: STEP_LABELS[Number(stepMatch?.[1])] ?? 'Altro', error };
     }
   );
 
@@ -59,7 +60,7 @@ export function Step6Review({ onSubmit, isSubmitting }: Step6ReviewProps): JSX.E
           <ul className={styles.errorList}>
             {allErrorsList.map(({ step, error }, index) => (
               <li key={`${step}-${index}`}>
-                <strong>Step {step}:</strong> {error}
+                <strong>{step}:</strong> {error}
               </li>
             ))}
           </ul>

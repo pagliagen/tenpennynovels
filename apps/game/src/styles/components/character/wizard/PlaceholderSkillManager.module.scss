@@ -1,236 +1,157 @@
 /**
- * PlaceholderSkillManager - Placeholder skill specialization manager styles
- * Uses CSS custom properties only. No local SCSS variables.
+ * PlaceholderSkillManager - specializzazioni (es. lingue) come voce del registro abilità
  */
 
-@use 'wizard-forms' as forms;
+@use 'wizard-palette' as wz;
+@use '../../../tokens/mobile' as *;
 
-.placeholderSkillManager {
-  background: var(--color-bg-secondary);
-  border: var(--border-ornate);
-  border-radius: var(--radius-md);
-  padding: var(--spacing-md);
-  margin-top: var(--spacing-md);
-}
-
-.placeholderHeader {
+.block {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-xs);
-  margin-bottom: var(--spacing-md);
-  padding-bottom: var(--spacing-sm);
-  border-bottom: var(--border-default);
+  gap: 6px;
+  margin: 8px 0;
+  padding: 8px;
+  border: 1px solid rgba(wz.$green, 0.3);
+  border-radius: 4px;
+  background: rgba(wz.$green, 0.07);
+  color: wz.$green;
+  font-family: wz.$body-font;
+  font-size: 12px;
 
-  strong {
-    font-size: var(--font-size-base);
-    color: var(--color-text-primary);
-    font-family: var(--font-primary);
-  }
-}
+  button {
+    padding: 2px 8px;
+    border: 1px solid rgba(wz.$green, 0.35);
+    border-radius: 3px;
+    background: transparent;
+    color: wz.$green;
+    font-family: wz.$body-font;
+    cursor: pointer;
 
-.placeholderNote {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
-  font-style: italic;
-}
-
-.derivedSkillsList {
-  margin-bottom: var(--spacing-md);
-}
-
-.derivedSkillsTable {
-  width: 100%;
-  background: var(--color-bg-secondary);
-  border: var(--border-default);
-  border-radius: var(--radius-md);
-  border-collapse: collapse;
-  overflow: hidden;
-
-  thead {
-    background: var(--color-bg-tertiary);
-    border-bottom: var(--border-default);
-
-    th {
-      padding: var(--spacing-sm) var(--spacing-md);
-      text-align: left;
-      font-size: var(--font-size-sm);
-      font-weight: var(--font-weight-bold);
-      color: var(--color-primary);
-      border-right: 1px solid var(--border-default);
-      font-family: var(--font-primary);
-
-      &:last-child {
-        border-right: none;
-      }
-
-      &.radioCell {
-        text-align: center;
-      }
-    }
-  }
-
-  tbody {
-    tr {
-      border-bottom: 1px solid var(--border-default);
-      transition: background-color 0.2s ease;
-
-      &:last-child {
-        border-bottom: none;
-      }
-
-      &:hover {
-        background: var(--color-bg-tertiary);
-      }
-
-      &.primaryRow {
-        background: rgba(212, 175, 55, 0.1);
-        font-weight: var(--font-weight-semibold);
-
-        &:hover {
-          background: rgba(212, 175, 55, 0.15);
-        }
-      }
-    }
-
-    td {
-      padding: var(--spacing-sm) var(--spacing-md);
-      font-size: var(--font-size-sm);
-      color: var(--color-text-primary);
-      border-right: 1px solid var(--border-default);
-
-      &:last-child {
-        border-right: none;
-      }
-
-      &.radioCell {
-        text-align: center;
-      }
-
-      input[type='radio'] {
-        cursor: pointer;
-        width: 18px;
-        height: 18px;
-        accent-color: var(--color-primary);
-      }
+    &:disabled {
+      opacity: 0.35;
+      cursor: default;
     }
   }
 }
 
-.primaryBadge {
-  display: inline-block;
-  margin-left: var(--spacing-xs);
-  color: var(--color-primary);
-  font-size: var(--font-size-base);
+.title,
+.entryName,
+.entryValues,
+.detail,
+.score,
+.primary,
+.confirmRemoval {
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
 
-.validTotal {
-  color: var(--color-success);
+.name {
+  font-size: 14px;
+  font-weight: 700;
 }
 
-.warningMessage {
-  background: var(--color-warning-bg);
-  border: var(--border-width-base) solid var(--color-warning);
-  border-radius: var(--radius-sm);
-  padding: var(--spacing-sm) var(--spacing-md);
-  margin-top: var(--spacing-sm);
-  color: var(--color-warning);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
+.block .info {
+  margin-left: 4px;
+  padding: 0;
+  border: none;
+}
+
+.counter {
+  margin-left: auto;
+}
+
+.tagRequired {
+  padding: 0 5px;
+  border-radius: 3px;
+  background: wz.$red;
+  color: #fff;
+}
+
+.note,
+.errorText {
+  margin: 0;
+  line-height: 1.4;
+}
+
+.errorText {
+  color: wz.$red;
+  font-weight: 700;
+}
+
+.entry {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(wz.$green, 0.18);
+}
+
+.entryName {
+  font-size: 13px;
+
+  .remove,
+  .confirmRemoval {
+    margin-left: auto;
+  }
+}
+
+.entryValues {
+  justify-content: space-between;
+}
+
+.detail {
+  flex-wrap: wrap;
+}
+
+.score button {
+  width: 24px;
+  height: 28px;
+  padding: 0;
+}
+
+.totalInput {
+  width: 44px;
+  height: 28px;
+  border: 1px solid rgba(wz.$green, 0.35);
+  border-radius: 3px;
+  background: rgba(#fff, 0.35);
+  color: wz.$green;
+  font-family: wz.$body-font;
+  font-size: 14px;
+  font-weight: 700;
   text-align: center;
-}
+  appearance: textfield;
 
-.addButton {
-  @include forms.buttonSecondary;
-  width: 100%;
+  &::-webkit-inner-spin-button {
+    display: none;
+  }
 }
 
 .addForm {
   display: flex;
-  flex-direction: column;
-  gap: var(--spacing-xs);
-  padding: var(--spacing-sm);
-  background: var(--color-bg-tertiary);
-  border: var(--border-default);
-  border-radius: var(--radius-sm);
-  margin-top: var(--spacing-sm);
-}
-
-.addFormRow {
-  display: flex;
-  gap: var(--spacing-sm);
-  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
 }
 
 .inputText {
-  @include forms.inputBase;
-  flex: 1;
+  flex: 1 1 100%;
+  padding: 4px 8px;
+  border: 1px solid rgba(wz.$green, 0.35);
+  border-radius: 3px;
+  background: rgba(#fff, 0.35);
+  color: wz.$green;
+  font-family: wz.$body-font;
+  font-size: 13px;
 }
 
-.inputTextError {
-  @include forms.inputError;
+.addButton {
+  align-self: flex-start;
 }
 
-.inputErrorMessage {
-  color: var(--color-error);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-  padding-left: var(--spacing-xs);
-}
-
-.confirmButton {
-  @include forms.buttonPrimary;
-  white-space: nowrap;
-}
-
-.cancelButton {
-  @include forms.buttonSecondary;
-  white-space: nowrap;
-}
-
-.deleteButton {
-  padding: var(--spacing-xs) var(--spacing-sm);
-  background: var(--color-bg-secondary);
-  border: var(--border-width-base) solid var(--color-error);
-  border-radius: var(--radius-sm);
-  font-size: var(--font-size-base);
-  cursor: pointer;
-  transition: all 0.2s ease;
-
-  &:hover {
-    background: var(--color-error-bg);
-    transform: scale(1.05);
+@include mobile {
+  .score button {
+    width: 36px;
+    height: 36px;
   }
-
-  &:active {
-    transform: scale(0.95);
-  }
-}
-
-.totalInput {
-  width: 72px;
-  padding: 4px 6px;
-  text-align: center;
-  font-weight: var(--font-weight-bold);
-  color: var(--color-text-primary);
-  background: var(--color-bg-input);
-  border: 1px solid var(--color-primary);
-  border-radius: var(--radius-sm);
-}
-
-.confirmRemoval {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-  font-size: var(--font-size-sm);
-  white-space: nowrap;
-}
-
-.errorText {
-  margin: var(--spacing-xs) 0 var(--spacing-sm);
-  padding: 6px 10px;
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-error-border);
-  background: var(--color-error-bg);
-  border-left: 3px solid var(--color-error-border);
 }

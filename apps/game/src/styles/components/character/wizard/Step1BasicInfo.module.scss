@@ -3,6 +3,7 @@
  * 50/50 layout like Step3Stats
  */
 
+@use 'wizard-palette' as wz;
 @use 'wizard-forms' as forms;
 @use '../../../tokens/mobile' as *;
 
@@ -19,6 +20,7 @@
   gap: var(--spacing-lg);
   padding-left: var(--spacing-lg);
   padding-right: var(--spacing-lg);
+  padding-top: var(--spacing-lg);
 }
 
 .formColumn {
@@ -98,7 +100,7 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.3px;
-  color: #2c2416 !important;
+  color: wz.$green !important;
   font-family: 'Thrifted Attire', var(--font-primary);
   padding-left: 16px; // Space for eye icon or empty space for alignment
  
@@ -106,7 +108,7 @@
   svg {
     width: 12px;
     height: 12px;
-    color: #a23925;
+    color: wz.$red;
     flex-shrink: 0;
     margin-left: -16px; // Pull back into the padding space
     margin-right: 4px;
@@ -114,22 +116,17 @@
 }
 
 .unit {
-  font-size: 0.75rem;
-  font-family: var(--font-primary);
+  font-size: 12px;
+  font-family: wz.$body-font;
   color: #8b7355;
-  font-style: italic;
-}
-
-.required {
-  color: #a23925;
-  margin-left: 2px;
+  font-style: normal;
 }
 
 .input,
 .select {
   padding: 2px 6px;
-  font-size: 0.75rem;
-  font-family: var(--font-primary);
+  font-size: 14px;
+  font-family: wz.$body-font;
   background: transparent !important;
   color: #2c2416 !important;
   border: none !important;
@@ -165,8 +162,8 @@
   padding: 6px 8px;
   height: 47px;
   margin-left: 16px;
-  font-size: 0.65rem;
-  font-family: var(--font-primary);
+  font-size: 14px;
+  font-family: wz.$body-font;
   resize: none;
   background: rgba(0, 0, 0, 0.2) !important;
   color: #2c2416 !important;
@@ -181,26 +178,27 @@
   &::placeholder {
     color: #8b7355 !important;
     font-style: italic;
-    font-size: 0.75rem;
+    font-size: 14px;
   }
 }
 
 .helpText {
-  font-size: 0.6rem;
+  font-family: wz.$body-font;
+  font-size: 12px;
   color: #8b7355;
-  font-style: italic;
+  font-style: normal;
   margin-top: -2px;
   margin-left: 16px;
 }
 
 .error {
-  color: #a23925;
+  color: wz.$red;
   font-size: 0.7rem;
   margin-top: 2px;
 }
 
 .inputError {
-  border-bottom-color: #a23925 !important;
+  border-bottom-color: wz.$red !important;
 }
 
 .formRow + .formGroupFull {

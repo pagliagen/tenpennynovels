@@ -15,7 +15,6 @@ import { useMemo, useState } from 'react';
 import { validateStep5 } from '../validation/wizardValidation';
 import { useWizardStore } from '@/store/wizardStore';
 import styles from '@/styles/components/character/wizard/Step5Background.module.scss';
-import { EyeIcon } from '../EyeIcon';
 import { WarningIcon } from '../WarningIcon';
 
 /**
@@ -51,9 +50,6 @@ export function Step5Background(): JSX.Element {
     updateBackground({ [field]: value });
   };
 
-  // Tutto il background finisce nel BG privato della scheda (proprietario e master).
-  const isPrivate = (_configKey: string): boolean => true;
-
   return (
     <div className={styles.stepContent} data-step="background">
       <div className={styles.panels}>
@@ -62,7 +58,7 @@ export function Step5Background(): JSX.Element {
           {/* STORIA IN BREVE */}
           <div className={styles.formGroupFull}>
             <label htmlFor="briefHistory" className={styles.label}>
-              <EyeIcon visible={isPrivate('briefHistory')} /> STORIA IN BREVE
+              STORIA IN BREVE
               <WarningIcon message={errors.briefHistory} />
             </label>
             <textarea
@@ -85,7 +81,7 @@ export function Step5Background(): JSX.Element {
           {/* FATTI SALIENTI */}
           <div className={styles.formGroupFull}>
             <label htmlFor="significantEvents" className={styles.label}>
-              <EyeIcon visible={isPrivate('significantEvents')} /> FATTI SALIENTI
+              FATTI SALIENTI
             </label>
             <textarea
               id="significantEvents"
@@ -110,7 +106,7 @@ export function Step5Background(): JSX.Element {
           {/* RELAZIONI IMPORTANTI */}
           <div className={styles.formGroupFull}>
             <label htmlFor="importantRelationships" className={styles.label}>
-              <EyeIcon visible={isPrivate('importantRelationships')} /> RELAZIONI IMPORTANTI
+              RELAZIONI IMPORTANTI
             </label>
             <textarea
               id="importantRelationships"
@@ -132,7 +128,7 @@ export function Step5Background(): JSX.Element {
           {/* PERSONALITÀ */}
           <div className={styles.formGroupFull}>
             <label htmlFor="personality" className={styles.label}>
-              <EyeIcon visible={isPrivate('personality')} /> PERSONALITÀ
+              PERSONALITÀ
               <WarningIcon message={errors.personality} />
             </label>
             <textarea
@@ -155,7 +151,7 @@ export function Step5Background(): JSX.Element {
           {/* IDEOLOGIA/CREDO */}
           <div className={styles.formGroupFull}>
             <label htmlFor="ideology" className={styles.label}>
-              <EyeIcon visible={isPrivate('ideology')} /> IDEOLOGIA/CREDO
+              IDEOLOGIA/CREDO
             </label>
             <textarea
               id="ideology"

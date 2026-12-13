@@ -1,3 +1,4 @@
+@use 'wizard-palette' as wz;
 @use '../../../tokens/mobile' as *;
 .wizardContainer {
   position: relative;
@@ -7,6 +8,20 @@
   min-height: 0;
   background-color: black;
   border-radius: 10px;
+
+  // Qui dentro il «giallo» è l'arancio standard. I token composti (bordi) vanno
+  // ridefiniti: var(--color-primary) dentro di loro è già risolto su :root.
+  --color-primary: #{wz.$orange};
+  --color-primary-hover: #ffb96b;
+  --color-primary-active: #e8913a;
+  --color-border-primary: #{wz.$orange};
+  --color-border-focus: #{wz.$orange};
+  --color-warning: #{wz.$orange};
+  --color-warning-border: #{wz.$orange};
+  --border-default: var(--border-width-thin) solid #{wz.$orange};
+  --border-ornate: var(--border-width-base) solid #{wz.$orange};
+  --border-focus: var(--border-width-base) solid #{wz.$orange};
+  --shadow-golden-glow: 0 0 12px #{rgba(wz.$orange, 0.45)};
 }
 
 .wizardBody {
@@ -15,9 +30,12 @@
   overflow-y: hidden;
   margin-left: 10px;
   margin-right: 10px;
-  border: 10px solid #c9c6ad;
-  padding: 10px 10px 0 10px;
-  background-color: black;
+  // Proporzioni delle tavole (a 1920px: bordo carta ~26px, filo petrolio ~24px)
+  --wz-frame: clamp(14px, 1.35vw, 26px);
+  --wz-gap: clamp(12px, 1.25vw, 24px);
+  border: var(--wz-frame) solid wz.$paper;
+  padding: var(--wz-gap) var(--wz-gap) 0;
+  background-color: wz.$petrol;
   border-bottom: unset;
   padding-bottom: 50px;
   // Colonna: la toolbar (altezza libera) sta sopra e il contenuto prende il resto.
@@ -28,20 +46,20 @@
 
 .wizardBodyBackground {
   position: absolute;
-  top: 10px;
-  left: 10px;
-  right: 10px;
-  bottom: 10px; 
+  top: var(--wz-gap);
+  left: var(--wz-gap);
+  right: var(--wz-gap);
+  bottom: var(--wz-gap);
   background-image: linear-gradient(to right,
-      #c9c6ad 0%,
-      #c9c6ad 48%,
-      #a9a690 50%,
-      #c9c6ad 52%,
-      #c9c6ad 100%);
+      wz.$paper 0%,
+      wz.$paper 48%,
+      wz.$paper-fold 50%,
+      wz.$paper 52%,
+      wz.$paper 100%);
 
   &.step6 {
     background-image: none;
-    background-color: black;
+    background-color: wz.$petrol;
   }
 }
 
@@ -51,7 +69,6 @@
   flex: 1 1 auto;
   min-height: 0;
   width: 100%;
-  padding-left: 10px;
 
   &::-webkit-scrollbar {
     width: 10px;
@@ -62,11 +79,11 @@
   }
 
   &::-webkit-scrollbar-thumb {
-    background: rgba(184, 134, 11, 0.5);
+    background: rgba(255, 167, 72, 0.5);
     border-radius: 5px;
 
     &:hover {
-      background: rgba(184, 134, 11, 0.7);
+      background: rgba(255, 167, 72, 0.7);
     }
   }
 }
@@ -208,7 +225,7 @@
   }
 
   .feedbackDetails {
-    border-top-color: rgba(184, 134, 11, 0.3);
+    border-top-color: rgba(255, 167, 72, 0.3);
 
     li {
       color: var(--color-warning-border);
@@ -221,14 +238,14 @@
   padding: 0;
   margin: var(--spacing-sm) 0 0;
   padding-top: var(--spacing-sm);
-  border-top: 1px dashed rgba(184, 134, 11, 0.4);
+  border-top: 1px dashed rgba(255, 167, 72, 0.4);
 
   li {
     font-size: var(--font-size-sm);
     padding: var(--spacing-xs) 0;
     padding-left: var(--spacing-md);
     position: relative;
-    color: var(--color-warning-border, #b8860b);
+    color: var(--color-warning-border, #{wz.$orange});
     font-style: italic;
 
     &::before {
@@ -260,10 +277,10 @@
     bottom: 4px;
     // una sola pagina: la costura del libro a metà non ha senso su una colonna
     background-image: none;
-    background-color: #c9c6ad;
+    background-color: wz.$paper;
 
     &.step6 {
-      background-color: black;
+      background-color: wz.$petrol;
     }
   }
 

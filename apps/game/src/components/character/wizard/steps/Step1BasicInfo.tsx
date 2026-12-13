@@ -162,7 +162,7 @@ export function Step1BasicInfo({ fieldVisibility }: Step1BasicInfoProps): JSX.El
             <div className={styles.formGroupFull}>
               <div className={styles.formGroup}>
                 <label htmlFor="lastName" className={styles.label}>
-                  <EyeIcon visible={isPrivate('surname')} /> COGNOME <span className={styles.required}>*</span>
+                  <EyeIcon visible={isPrivate('surname')} /> COGNOME
                   <WarningIcon message={errors.lastName} />
                 </label>
                 <input
@@ -185,7 +185,7 @@ export function Step1BasicInfo({ fieldVisibility }: Step1BasicInfoProps): JSX.El
             <div className={styles.formGroupFull}>
               <div className={styles.formGroup}>
                 <label htmlFor="birthDate" className={styles.label}>
-                  <EyeIcon visible={isPrivate('birthDate', false)} /> DATA DI NASCITA <span className={styles.required}>*</span>
+                  <EyeIcon visible={isPrivate('birthDate', false)} /> DATA DI NASCITA
                   <WarningIcon message={errors.birthDate} />
                 </label>
                 <input
@@ -227,7 +227,7 @@ export function Step1BasicInfo({ fieldVisibility }: Step1BasicInfoProps): JSX.El
           <div className={styles.formRow}>
             <div className={styles.formGroup}>
               <label htmlFor="gender" className={styles.label}>
-                <EyeIcon visible={isPrivate('gender')} /> GENERE <span className={styles.required}>*</span>
+                <EyeIcon visible={isPrivate('gender')} /> GENERE
                 <WarningIcon message={errors.gender} />
               </label>
               <select
@@ -245,12 +245,13 @@ export function Step1BasicInfo({ fieldVisibility }: Step1BasicInfoProps): JSX.El
             <div className={styles.formGroup}>
               <label htmlFor="maritalStatus" className={styles.label}>
                 <EyeIcon visible={isPrivate('maritalStatus', false)} /> STATO CIVILE
+                <WarningIcon message={errors.maritalStatus} />
               </label>
               <select
                 id="maritalStatus"
                 value={basicInfo.maritalStatus}
                 onChange={(e) => handleChange('maritalStatus', e.target.value)}
-                className={styles.select}
+                className={`${styles.select} ${errors.maritalStatus ? styles.inputError : ''}`}
               >
                 <option value="">Seleziona...</option>
                 <option value="single">Celibe/Nubile</option>
@@ -266,7 +267,7 @@ export function Step1BasicInfo({ fieldVisibility }: Step1BasicInfoProps): JSX.El
           <div className={styles.formRow}>
             <div className={styles.formGroup}>
               <label htmlFor="height" className={styles.label}>
-                <EyeIcon visible={isPrivate('height')} /> ALTEZZA <span className={styles.required}>*</span>
+                <EyeIcon visible={isPrivate('height')} /> ALTEZZA
                 <WarningIcon message={errors.height} />
               </label>
               <input
@@ -282,7 +283,7 @@ export function Step1BasicInfo({ fieldVisibility }: Step1BasicInfoProps): JSX.El
 
             <div className={styles.formGroup}>
               <label htmlFor="weight" className={styles.label}>
-                <EyeIcon visible={isPrivate('weight')} /> PESO <span className={styles.required}>*</span>
+                <EyeIcon visible={isPrivate('weight')} /> PESO
                 <WarningIcon message={errors.weight} />
               </label>
               <input
@@ -301,14 +302,15 @@ export function Step1BasicInfo({ fieldVisibility }: Step1BasicInfoProps): JSX.El
           <div className={styles.formRow}>
             <div className={styles.formGroup}>
               <label htmlFor="eyeColor" className={styles.label}>
-                OCCHI
+                <EyeIcon visible={false} /> OCCHI
+                <WarningIcon message={errors.eyeColor} />
               </label>
               <input
                 type="text"
                 id="eyeColor"
                 value={basicInfo.eyeColor}
                 onChange={(e) => handleChange('eyeColor', e.target.value)}
-                className={styles.input}
+                className={`${styles.input} ${errors.eyeColor ? styles.inputError : ''}`}
                 maxLength={50}
                 placeholder="es. Azzurri"
               />
@@ -316,14 +318,15 @@ export function Step1BasicInfo({ fieldVisibility }: Step1BasicInfoProps): JSX.El
 
             <div className={styles.formGroup}>
               <label htmlFor="hairColor" className={styles.label}>
-                CAPELLI
+                <EyeIcon visible={false} /> CAPELLI
+                <WarningIcon message={errors.hairColor} />
               </label>
               <input
                 type="text"
                 id="hairColor"
                 value={basicInfo.hairColor}
                 onChange={(e) => handleChange('hairColor', e.target.value)}
-                className={styles.input}
+                className={`${styles.input} ${errors.hairColor ? styles.inputError : ''}`}
                 maxLength={50}
                 placeholder="es. Castani"
               />
@@ -350,7 +353,7 @@ export function Step1BasicInfo({ fieldVisibility }: Step1BasicInfoProps): JSX.El
           {/* SEGNI PARTICOLARI VISIBILI */}
           <div className={styles.formGroupFull}>
             <label htmlFor="visibleMarks" className={styles.label}>
-              SEGNI PARTICOLARI VISIBILI
+              <EyeIcon visible={false} /> SEGNI PARTICOLARI VISIBILI
             </label>
             <textarea
               id="visibleMarks"
@@ -407,13 +410,14 @@ export function Step1BasicInfo({ fieldVisibility }: Step1BasicInfoProps): JSX.El
             <div className={styles.formGroup}>
               <label htmlFor="educationTitle" className={styles.label}>
                 <EyeIcon visible={isPrivate('educationTitle', false)} /> TITOLO DI STUDIO
+                <WarningIcon message={errors.educationTitle} />
               </label>
               <input
                 type="text"
                 id="educationTitle"
                 value={basicInfo.educationTitle}
                 onChange={(e) => handleChange('educationTitle', e.target.value)}
-                className={styles.input}
+                className={`${styles.input} ${errors.educationTitle ? styles.inputError : ''}`}
                 placeholder="es. Laurea in Legge, Diploma..."
               />
             </div>
@@ -426,7 +430,7 @@ export function Step1BasicInfo({ fieldVisibility }: Step1BasicInfoProps): JSX.El
           <div className={styles.formGroupFull}>
             <div className={styles.formGroup}>
               <label htmlFor="currentOccupation" className={styles.label}>
-                <EyeIcon visible={isPrivate('occupation')} /> OCCUPAZIONE ATTUALE<span className={styles.required}>*</span>
+                <EyeIcon visible={isPrivate('occupation')} /> OCCUPAZIONE ATTUALE
                 <WarningIcon message={errors.currentOccupation} />
               </label>
               <input

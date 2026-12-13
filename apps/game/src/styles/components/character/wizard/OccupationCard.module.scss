@@ -3,17 +3,21 @@
  * Uses design tokens only. No local SCSS variables.
  */
 
+@use 'wizard-palette' as wz;
 @use 'wizard-forms' as forms;
 
 .card {
   @include forms.boxConteiner; 
+  background: wz.$petrol;
+  box-shadow: 0 0 0 3px wz.$petrol;
   display: flex;
   flex-direction: column;
   width: 100%;
   text-align: left; 
   cursor: pointer;
   transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-  max-width: calc(100% - 50px);
+  max-width: none;
+  margin: 3px 0 10px;
   
   &:hover {
     transform: translateY(-2px);
@@ -26,8 +30,8 @@
 }
 
 .cardSelected {
-  border-color: var(--color-primary);
-  box-shadow: var(--shadow-golden-glow);
+  border-color: wz.$red;
+  box-shadow: 0 0 0 5px wz.$red;
 }
 
 .header {
@@ -63,12 +67,8 @@
 .body {
   flex: 1; 
   margin-top: 10px;
-  max-height: 120px;
-  overflow-y: auto;
-  scrollbar-gutter: stable;
-  padding-right: 10px; 
-  font-family: 'Merriweather', serif;
-  font-size: 10px;
+  font-family: wz.$body-font;
+  font-size: 13px;
 
   p {
     margin: 0;
@@ -78,9 +78,9 @@
 
 .description {
   margin: 0;
-  font-size: var(--font-size-sm);
+  font-size: 13px;
   color: var(--color-text-secondary);
-  line-height: 1.5;
+  line-height: 1.45;
 }
 
 .footer {
@@ -94,7 +94,9 @@
   flex-direction: column;
   flex-basis: 50%;
   max-width: 50%;
-  font-size: 10px;
+  padding-right: var(--spacing-sm);
+  font-family: wz.$body-font;
+  font-size: 12px;
 }
 
 .infoLabel {
@@ -105,5 +107,5 @@
 
 .infoValue {
   font: inherit;
-  color: var(--color-text-secondary);
+  color: wz.$orange;
 }

@@ -3,6 +3,7 @@
  * Uses design tokens only (no local SCSS variables).
  */
 
+@use 'wizard-palette' as wz;
 .root { 
   position: relative;
   font-family: var(--font-primary);
@@ -47,15 +48,16 @@
 }
 
 .formula {
+  font-family: wz.$body-font;
   display: block;
   font-size: var(--font-size-xs);
   color: var(--color-text-tertiary);
-  font-style: italic;
   margin-bottom: var(--spacing-xs);
   text-align: center;
 }
 
 .description {
+  font-family: wz.$body-font;
   font-size: var(--font-size-xs);
   color: var(--color-text-tertiary);
   margin: var(--spacing-xs) 0 0;

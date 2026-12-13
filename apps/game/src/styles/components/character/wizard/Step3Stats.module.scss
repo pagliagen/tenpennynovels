@@ -4,41 +4,44 @@
  */
 
 @use './wizard-forms' as forms;
+@use './wizard-palette' as wz;
 @use '../../../tokens/mobile' as *;
 
 .stepContent {
   @include forms.stepContent;
+  overflow: visible; // altrimenti il riepilogo non resta agganciato
 }
 
-.toolbarLeft {
+.summary {
+  position: sticky;
+  top: 0;
+  z-index: 5;
   display: flex;
   align-items: center;
-  gap: var(--spacing-sm);
-  padding-left: 30px;
-  padding-top: 8px;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: wz.$petrol;
 }
 
-.occIcon {
+.job {
+  color: wz.$orange;
+  font-family: var(--font-heading-secondary);
   font-size: var(--font-size-xl);
-  object-fit: contain;
-  object-position: top center;
-  // Le immagini delle occupazioni sono quadrate, su fondo rosso: la tacca a V in basso
-  // (il «triangolino» del segnalibro) si ritaglia qui, così resta uguale per tutte.
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+  text-transform: uppercase;
 }
 
 .pointsSummary {
-  color: var(--color-text-primary);
-  font-weight: var(--font-weight-medium);
-  cursor: pointer;
-  background: #000;
+  display: flex;
   align-items: center;
   gap: 12px;
-  padding: 0 12px;
-  display: flex; 
+  margin-left: auto;
+  color: wz.$paper;
+  font-weight: var(--font-weight-medium);
 }
 
 .pointsLabel {
+  font-family: var(--font-heading-secondary);
   font-size: var(--font-size-sm);
   color: var(--color-primary);
   font-weight: var(--font-weight-bold);
@@ -47,6 +50,7 @@
 }
 
 .pointsValue {
+  font-family: wz.$body-font;
   font-size: var(--font-size-sm);
   color: var(--color-text-primary);
   font-weight: var(--font-weight-semibold);
@@ -91,8 +95,8 @@
 }
 
 .panelDescription {
+  font-family: wz.$body-font;
   color: var(--color-text-tertiary);
-  font-family: var(--font-secondary);
   font-size: var(--font-size-sm);
   margin-bottom: var(--spacing-md);
 }

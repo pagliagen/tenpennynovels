@@ -3,6 +3,7 @@
  * Layout: oval numeric input on the left, label + description on the right.
  */
 
+@use 'wizard-palette' as wz;
 .root {
   display: flex;
   align-items: center;
@@ -37,7 +38,7 @@
   &:focus {
     outline: none;
     border-color: var(--color-primary);
-    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.15);
+    box-shadow: 0 0 0 3px rgba(255, 167, 72, 0.15);
   }
 
   &::-webkit-inner-spin-button,
@@ -79,7 +80,7 @@
 }
 
 .description {
-  font-family: var(--font-secondary);
+  font-family: wz.$body-font;
   font-size: var(--font-size-xs);
   color: var(--color-text-tertiary);
   line-height: var(--line-height-normal);

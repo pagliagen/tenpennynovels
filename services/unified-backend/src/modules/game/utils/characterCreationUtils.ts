@@ -265,6 +265,24 @@ export async function validateCharacterSubmission(character: ICharacter, config:
     result.isValid = false;
   }
 
+  // Stessi campi obbligatori del wizard: segni particolari, patologie e fedina restano facoltativi.
+  const requiredTexts: Array<[string | undefined, string]> = [
+    [character.surname, 'Il cognome'],
+    [character.height, 'L\'altezza'],
+    [character.weight, 'Il peso'],
+    [character.eyeColor, 'Il colore degli occhi'],
+    [character.hairColor, 'Il colore dei capelli'],
+    [character.maritalStatus, 'Lo stato civile'],
+    [character.educationTitle, 'Il titolo di studio'],
+    [character.currentOccupation, 'L\'occupazione attuale']
+  ];
+  for (const [value, label] of requiredTexts) {
+    if (!String(value ?? '').trim()) {
+      result.errors.push(`${label}: campo obbligatorio`);
+      result.isValid = false;
+    }
+  }
+
   // ====== STATS VALIDATION ======
   // Use the config object passed in (loaded via CharacterCreationConfigService.loadConfig())
   // to ensure consistency with what the API serves to the frontend.

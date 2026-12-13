@@ -6,13 +6,15 @@
  * Uses global design tokens exclusively.
  */
 
+@use 'wizard-palette' as wz;
+
 @mixin boxConteiner {
-  background: var(--color-bg-secondary);
+  background: wz.$petrol;
   border: var(--border-ornate);
   border-radius: var(--radius-md);
   padding: 10px;
   margin: 3px var(--spacing-lg) 10px;
-  box-shadow: 0 0 0px 3px var(--color-bg-secondary);
+  box-shadow: 0 0 0px 3px wz.$petrol;
 
 }
 
@@ -67,7 +69,7 @@
   &:focus {
     outline: none;
     border-color: var(--color-primary);
-    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.15);
+    box-shadow: 0 0 0 3px rgba(255, 167, 72, 0.15);
   }
 
   &::placeholder {

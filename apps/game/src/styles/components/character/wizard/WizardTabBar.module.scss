@@ -1,3 +1,4 @@
+@use 'wizard-palette' as wz;
 @use '../../../tokens/mobile' as *;
 /**
  * WizardTabBar - Tab bar for character creation wizard
@@ -19,25 +20,26 @@
   justify-content: center;
   gap: var(--spacing-xs);
   padding: var(--spacing-sm) var(--spacing-md);
-  background-color: rgba(#c9c6ad, 0.8);
+  background-color: wz.$tab;
   border: none;
   border-bottom: var(--border-width-base) solid transparent;
-  color: black;
-  font-family: var(--font-primary);
-  font-size: var(--font-size-sm);
+  color: wz.$green;
+  font-family: var(--font-heading-secondary);
+  font-size: clamp(14px, 1.15vw, 20px);
   font-weight: var(--font-weight-medium);
   cursor: pointer;
   transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
   border-radius: 5px 5px 0 0 ;
 
   &:hover {
-    color: red;
+    color: wz.$red;
   }
 
   &.tabActive { 
-    outline: 2px solid #c9c6ad;
+    outline: 2px solid wz.$paper;
     transform: translateY(-2px);
-    background-color: #c9c6ad;
+    background-color: wz.$paper;
+    color: wz.$red;
   }
 
   &:focus-visible { 
@@ -58,12 +60,12 @@
 
 /* Valid step: green checkmark */
 .tabValid .tabIcon {
-  color: var(--color-success);
+  color: wz.$red;
 }
 
 /* Invalid step: red/orange X */
 .tabInvalid .tabIcon {
-  color: var(--color-warning);
+  color: wz.$red;
 }
 
 .tabLabel {
@@ -101,9 +103,9 @@
     font-size: var(--font-size-sm);
     scroll-snap-align: center;
     border-radius: 22px;
-    background-color: rgba(#c9c6ad, 0.18);
+    background-color: rgba(wz.$paper, 0.18);
     color: #e8dfc0;
-    border: 1px solid rgba(#c9c6ad, 0.35);
+    border: 1px solid rgba(wz.$paper, 0.35);
 
     &:hover {
       color: #e8dfc0;
@@ -112,8 +114,8 @@
     &.tabActive {
       transform: none;
       outline: none;
-      background-color: #c9c6ad;
-      border-color: #c9c6ad;
+      background-color: wz.$paper;
+      border-color: wz.$paper;
       color: #1a1408;
       font-weight: var(--font-weight-bold);
     }
