@@ -17,6 +17,10 @@
  *   npm run seed:dev:reindex-documents                   # pubblica gli eventi
  *   npm run seed:dev:reindex-documents -- --only-orphans # solo la pulizia degli orfani
  *   npm run seed:dev:reindex-documents -- --wait         # dopo, attende che l'indice sia allineato
+ *
+ * Sul server non c'è `.env.local`: si lancia `npx tsx seeders/ReindexDocuments.ts` esportando prima
+ * MONGO_URI (= MONGODB_URI del backend), REDIS_URL, QDRANT_URL e QDRANT_API_KEY (quest'ultima dal
+ * `.env.production` dell'embeddings-worker).
  */
 
 import crypto from 'crypto';
@@ -24,6 +28,11 @@ import Redis from 'ioredis';
 import { getConnection } from '../utils/connection.js';
 
 const QDRANT_URL = process.env.QDRANT_URL || 'http://localhost:6333';
+/** In produzione Qdrant richiede la chiave (quella dell'embeddings-worker); in locale non serve. */
+const QDRANT_HEADERS: Record<string, string> = {
+  'Content-Type': 'application/json',
+  ...(process.env.QDRANT_API_KEY ? { 'api-key': process.env.QDRANT_API_KEY } : {}),
+};
 /** Tipi che il backend indicizza (Document.post('save'): solo i pubblici). */
 const INDEXED_TYPES = ['ambientazione', 'regolamento'];
 /** Collection di Qdrant il cui payload ha `documentId`. */
@@ -41,7 +50,7 @@ async function indexedDocumentIds(collection: string): Promise<Set<string>> {
   do {
     const response = await fetch(`${QDRANT_URL}/collections/${collection}/points/scroll`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: QDRANT_HEADERS,
       body: JSON.stringify({ limit: 256, with_payload: ['documentId'], with_vector: false, ...(offset ? { offset } : {}) }),
     });
     if (!response.ok) throw new Error(`Qdrant ${collection}: ${response.status} ${(await response.text()).slice(0, 200)}`);
