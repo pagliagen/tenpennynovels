@@ -170,3 +170,15 @@
     color: $color-text-secondary;
   }
 }
+
+// Inizio della risposta sotto la domanda: due righe bastano per capire se ha risposto.
+.answerPreview {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  margin-top: 4px;
+  font-size: 0.85em;
+  opacity: 0.65;
+  overflow-wrap: anywhere;
+}
