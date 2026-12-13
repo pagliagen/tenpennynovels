@@ -8,12 +8,10 @@
   padding: var(--spacing-sm) var(--spacing-md);
   background: wz.$petrol;
   gap: var(--spacing-md); 
-  --wz-frame: clamp(14px, 1.35vw, 26px);
-  --wz-gap: clamp(12px, 1.25vw, 24px);
   border-left: var(--wz-frame) solid wz.$paper;
   border-right: var(--wz-frame) solid wz.$paper;
-  margin-left: 10px;
-  margin-right: 10px;
+  margin-left: var(--wz-side);
+  margin-right: var(--wz-side);
 }
 
 .helpText {
@@ -68,21 +66,20 @@
 
 @include mobile {
   .footer {
-    gap: var(--spacing-sm);
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
     padding: var(--spacing-sm);
   }
 
   .helpText {
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
+    flex: none;
     font-size: var(--font-size-xs);
     line-height: 1.3;
   }
 
   .actions {
-    flex: 0 0 auto;
+    justify-content: flex-end;
   }
 
   .buttonPrimary,
@@ -93,5 +90,12 @@
     border: 1px solid wz.$orange;
     border-radius: 6px;
     background: rgba(wz.$orange, 0.12);
+  }
+}
+
+@include wz.short-desktop {
+  .footer {
+    padding-top: 2px;
+    padding-bottom: 2px;
   }
 }

@@ -130,3 +130,16 @@
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+@include mobile {
+  .panels {
+    margin-top: var(--spacing-sm);
+    padding: 0 var(--spacing-sm);
+  }
+
+  .panelLeft,
+  .panelRight {
+    margin-left: 0;
+    margin-right: 0;
+  }
+}

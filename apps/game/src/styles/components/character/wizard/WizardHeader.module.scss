@@ -66,3 +66,18 @@
     padding-bottom: var(--spacing-xs);
   }
 }
+
+@include wz.short-desktop {
+  .titleRow {
+    padding: 6px var(--spacing-md);
+  }
+
+  .wizardTitle {
+    font-size: var(--font-size-lg);
+    padding-bottom: 4px;
+
+    &::before {
+      display: none;
+    }
+  }
+}

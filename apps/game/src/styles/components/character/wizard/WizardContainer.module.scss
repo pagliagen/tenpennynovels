@@ -9,6 +9,11 @@
   background-color: black;
   border-radius: 10px;
 
+  // Proporzioni delle tavole (a 1920px: bordo carta ~26px, filo petrolio ~24px)
+  --wz-side: 10px;
+  --wz-frame: clamp(14px, 1.35vw, 26px);
+  --wz-gap: clamp(12px, 1.25vw, 24px);
+
   // Qui dentro il «giallo» è l'arancio standard. I token composti (bordi) vanno
   // ridefiniti: var(--color-primary) dentro di loro è già risolto su :root.
   --color-primary: #{wz.$orange};
@@ -28,16 +33,13 @@
   position: relative;
   flex: 1;
   overflow-y: hidden;
-  margin-left: 10px;
-  margin-right: 10px;
-  // Proporzioni delle tavole (a 1920px: bordo carta ~26px, filo petrolio ~24px)
-  --wz-frame: clamp(14px, 1.35vw, 26px);
-  --wz-gap: clamp(12px, 1.25vw, 24px);
+  margin-left: var(--wz-side);
+  margin-right: var(--wz-side);
   border: var(--wz-frame) solid wz.$paper;
   padding: var(--wz-gap) var(--wz-gap) 0;
   background-color: wz.$petrol;
   border-bottom: unset;
-  padding-bottom: 50px;
+  padding-bottom: var(--wz-gap);
   // Colonna: la toolbar (altezza libera) sta sopra e il contenuto prende il resto.
   // Con height: 100% sul contenuto una toolbar più alta di 20px ne tagliava il fondo.
   display: flex;
@@ -260,21 +262,17 @@
 @include mobile {
   .wizardContainer {
     border-radius: 0;
+    --wz-side: 6px;
+    --wz-frame: 4px;
+    --wz-gap: 4px;
   }
 
   // Il bordo «carta» da 10px+10px di margine e padding toglie quasi 60px di larghezza
   .wizardBody {
-    margin: 0 6px;
-    border-width: 4px;
-    padding: 4px 4px 0;
-    padding-bottom: 12px;
+    padding-bottom: var(--wz-gap);
   }
 
   .wizardBodyBackground {
-    top: 4px;
-    left: 4px;
-    right: 4px;
-    bottom: 4px;
     // una sola pagina: la costura del libro a metà non ha senso su una colonna
     background-image: none;
     background-color: wz.$paper;
@@ -292,5 +290,12 @@
 
   .feedbackBanner {
     margin: 0 var(--spacing-sm) var(--spacing-sm);
+  }
+}
+
+@include wz.short-desktop {
+  .wizardContainer {
+    --wz-frame: 10px;
+    --wz-gap: 8px;
   }
 }

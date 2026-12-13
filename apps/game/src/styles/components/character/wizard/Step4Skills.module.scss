@@ -257,10 +257,6 @@
 }
 
 @include mobile {
-  .topBar {
-    position: static;
-  }
-
   .register {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -268,5 +264,74 @@
   .score button {
     width: 36px;
     height: 36px;
+  }
+}
+
+// Poco spazio (portatili e telefoni): resta agganciata solo la riga dei filtri
+@mixin compact-head {
+  .topBar {
+    display: contents;
+  }
+
+  .filters {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+  }
+
+  .head {
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+
+  .pool {
+    min-width: 0;
+    text-transform: none;
+
+    span:last-child {
+      display: none;
+    }
+
+    b {
+      font-size: var(--font-size-base);
+    }
+  }
+}
+
+@include wz.short-desktop {
+  @include compact-head;
+
+  .job strong {
+    font-size: var(--font-size-lg);
+  }
+}
+
+@include mobile {
+  @include compact-head;
+
+  .pools {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .pool {
+    padding: 4px 6px;
+  }
+
+  // Una riga che scorre: a capo occupava mezzo schermo
+  .filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+
+  .filter {
+    flex: 0 0 auto;
+    min-height: 36px;
+  }
+
+  .search {
+    flex: 0 0 160px;
+    order: -1;
   }
 }
