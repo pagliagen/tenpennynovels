@@ -327,23 +327,24 @@ export function Step4Skills(): JSX.Element {
                 <span>{pool.note}</span>
               </div>
             ))}
+            <p className={styles.headline} data-state={budgetState} role="status" aria-live="polite">
+              {budgetState === 'done' && <>✓ Hai speso tutti i punti.</>}
+              {budgetState === 'open' && (
+                <>
+                  Ti restano <strong>{remaining}</strong> punti da spendere (vanno spesi tutti).
+                </>
+              )}
+              {budgetState === 'over' && (
+                <>
+                  Hai speso <strong>{Math.max(-remaining, usage.baseOverflow)}</strong> punti in più del disponibile.
+                </>
+              )}
+              <div>I punti obbligatori della professione sono già detratti.</div>
+            </p>
           </div>
         </div>
 
-        <p className={styles.headline} data-state={budgetState} role="status" aria-live="polite">
-          {budgetState === 'done' && <>✓ Hai speso tutti i punti</>}
-          {budgetState === 'open' && (
-            <>
-              Ti restano <strong>{remaining}</strong> punti da spendere (vanno spesi tutti)
-            </>
-          )}
-          {budgetState === 'over' && (
-            <>
-              Hai speso <strong>{Math.max(-remaining, usage.baseOverflow)}</strong> punti in più del disponibile
-            </>
-          )}
-          <span> I punti obbligatori della professione sono già detratti.</span>
-        </p>
+        {choiceSlots.length > 0 && <OccupationChoices slots={requiredSlots} error={errors.slotChoices} />}
 
         <div className={styles.filters}>
           {filters.map(({ key, label }) => (
@@ -374,98 +375,94 @@ export function Step4Skills(): JSX.Element {
         </div>
       )}
 
-      {choiceSlots.length > 0 && (
-        <div className={styles.choices}>
-          <OccupationChoices slots={requiredSlots} error={errors.slotChoices} />
-        </div>
-      )}
+      <div className={styles.registerFrame}>
+        <div className={styles.register}>
+          {entries.map((entry) => {
+            if ('placeholder' in entry) {
+              const { placeholder } = entry;
+              return (
+                <PlaceholderSkillManager
+                  key={placeholder.id}
+                  placeholderSkill={placeholder}
+                  requiredMinimum={requiredSkillMinimum}
+                  error={errors[`placeholder_${placeholder.name}`]}
+                  stepErrors={errors}
+                />
+              );
+            }
+            const { skillDef, skill, isBonus } = entry;
+            const maxTotal = skillCreationCap(creationConfig, skill.occupationBonus);
+            const minTotal = skill.base + skill.requiredBonus + skill.occupationBonus;
+            const isLocked = 'lockedForPlayer' in skillDef && Boolean(skillDef.lockedForPlayer);
+            const lockedTitle = isLocked ? 'La assegna solo il master, durante il gioco' : undefined;
+            const skillError = errors[`skill_${skillDef.id}`] || errors[`skill_${skillDef.id}_min`];
 
-      <div className={styles.register}>
-        {entries.map((entry) => {
-          if ('placeholder' in entry) {
-            const { placeholder } = entry;
             return (
-              <PlaceholderSkillManager
-                key={placeholder.id}
-                placeholderSkill={placeholder}
-                requiredMinimum={requiredSkillMinimum}
-                error={errors[`placeholder_${placeholder.name}`]}
-                stepErrors={errors}
-              />
-            );
-          }
-          const { skillDef, skill, isBonus } = entry;
-          const maxTotal = skillCreationCap(creationConfig, skill.occupationBonus);
-          const minTotal = skill.base + skill.requiredBonus + skill.occupationBonus;
-          const isLocked = 'lockedForPlayer' in skillDef && Boolean(skillDef.lockedForPlayer);
-          const lockedTitle = isLocked ? 'La assegna solo il master, durante il gioco' : undefined;
-          const skillError = errors[`skill_${skillDef.id}`] || errors[`skill_${skillDef.id}_min`];
+              <div key={skillDef.id} className={styles.row}>
+                <div className={styles.rowText}>
+                  <span className={styles.name}>
+                    {skillDef.name}
+                    <button
+                      type="button"
+                      className={styles.info}
+                      aria-expanded={openInfo === skillDef.id}
+                      aria-label={`Descrizione ${skillDef.name}`}
+                      onClick={() => setOpenInfo(openInfo === skillDef.id ? null : skillDef.id)}
+                    >
+                      ⓘ
+                    </button>
+                    <WarningIcon message={skillError} />
+                  </span>
+                  <span className={styles.detail}>
+                    <span>Base {skill.base}%</span>
+                    {skill.requiredBonus > 0 && (
+                      <span className={styles.tagRequired} title={`Abilità obbligatoria, portata a ${requiredSkillMinimum}`}>
+                        REQ · {skill.requiredBonus} pt
+                      </span>
+                    )}
+                    {isBonus && (
+                      <span className={styles.tagBonus} title="Non conta verso il budget">
+                        BONUS +{skill.occupationBonus}
+                      </span>
+                    )}
+                    {skill.total >= maxTotal && <span title={`Limite massimo (${maxTotal}) raggiunto`}>Max</span>}
+                  </span>
+                </div>
 
-          return (
-            <div key={skillDef.id} className={styles.row}>
-              <div className={styles.rowText}>
-                <span className={styles.name}>
-                  {skillDef.name}
+                <div className={styles.score} title={lockedTitle}>
                   <button
                     type="button"
-                    className={styles.info}
-                    aria-expanded={openInfo === skillDef.id}
-                    aria-label={`Descrizione ${skillDef.name}`}
-                    onClick={() => setOpenInfo(openInfo === skillDef.id ? null : skillDef.id)}
+                    aria-label={`Riduci ${skillDef.name}`}
+                    disabled={isLocked || skill.total <= minTotal}
+                    onClick={() => handleTotalChange(skillDef.id, skill.total - 1)}
                   >
-                    ⓘ
+                    −
                   </button>
-                  <WarningIcon message={skillError} />
-                </span>
-                <span className={styles.detail}>
-                  <span>Base {skill.base}%</span>
-                  {skill.requiredBonus > 0 && (
-                    <span className={styles.tagRequired} title={`Abilità obbligatoria, portata a ${requiredSkillMinimum}`}>
-                      REQ · {skill.requiredBonus} pt
-                    </span>
-                  )}
-                  {isBonus && (
-                    <span className={styles.tagBonus} title="Non conta verso il budget">
-                      BONUS +{skill.occupationBonus}
-                    </span>
-                  )}
-                  {skill.total >= maxTotal && <span title={`Limite massimo (${maxTotal}) raggiunto`}>Max</span>}
-                </span>
-              </div>
+                  <SkillTotalInput
+                    value={skill.total}
+                    min={minTotal}
+                    max={maxTotal}
+                    onCommit={(total) => handleTotalChange(skillDef.id, total)}
+                    className={styles.totalInput}
+                    disabled={isLocked}
+                    title={lockedTitle}
+                    ariaLabel={`Punti totali per ${skillDef.name}`}
+                  />
+                  <button
+                    type="button"
+                    aria-label={`Aumenta ${skillDef.name}`}
+                    disabled={isLocked || skill.total >= maxTotal}
+                    onClick={() => handleTotalChange(skillDef.id, skill.total + 1)}
+                  >
+                    +
+                  </button>
+                </div>
 
-              <div className={styles.score} title={lockedTitle}>
-                <button
-                  type="button"
-                  aria-label={`Riduci ${skillDef.name}`}
-                  disabled={isLocked || skill.total <= minTotal}
-                  onClick={() => handleTotalChange(skillDef.id, skill.total - 1)}
-                >
-                  −
-                </button>
-                <SkillTotalInput
-                  value={skill.total}
-                  min={minTotal}
-                  max={maxTotal}
-                  onCommit={(total) => handleTotalChange(skillDef.id, total)}
-                  className={styles.totalInput}
-                  disabled={isLocked}
-                  title={lockedTitle}
-                  ariaLabel={`Punti totali per ${skillDef.name}`}
-                />
-                <button
-                  type="button"
-                  aria-label={`Aumenta ${skillDef.name}`}
-                  disabled={isLocked || skill.total >= maxTotal}
-                  onClick={() => handleTotalChange(skillDef.id, skill.total + 1)}
-                >
-                  +
-                </button>
+                {openInfo === skillDef.id && <p className={styles.description}>{skillDef.description}</p>}
               </div>
-
-              {openInfo === skillDef.id && <p className={styles.description}>{skillDef.description}</p>}
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
       </div>
 
       {visibleRows.length + visiblePlaceholders.length === 0 && (

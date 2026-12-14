@@ -28,7 +28,7 @@
   align-items: center;
 }
 
-.buttonPrimary, .submitButton {
+.buttonPrimary {
   padding: var(--spacing-button-y) var(--spacing-button-x);
   font-size: var(--font-size-base);
   cursor: pointer;
@@ -52,18 +52,6 @@
   } 
 } 
 
-@keyframes submitPulse {
-
-  0%,
-  100% {
-    box-shadow: var(--shadow-sm);
-  }
-
-  50% {
-    box-shadow: var(--shadow-golden-glow);
-  }
-}
-
 @include mobile {
   .footer {
     flex-direction: column;
@@ -82,8 +70,7 @@
     justify-content: flex-end;
   }
 
-  .buttonPrimary,
-  .submitButton {
+  .buttonPrimary {
     min-height: 44px;
     padding: 0 var(--spacing-md);
     font-size: var(--font-size-sm);

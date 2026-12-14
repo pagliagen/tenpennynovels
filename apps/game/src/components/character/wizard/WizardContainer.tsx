@@ -48,7 +48,7 @@ const STEP_HELP_TEXTS: Record<number, ReactNode> = {
   3: 'Distribuisci 400 punti tra le 8 statistiche base del personaggio.',
   4: 'Assegna i punti abilità in base alla tua occupazione e intelligenza.',
   5: 'Sviluppa la storia e la personalità del tuo personaggio. Il background è visibile solo a te e allo staff.',
-  6: 'Controlla tutti i dati e invia per approvazione.',
+  6: 'Controlla i dati prima dell\'invio allo staff.',
 };
 
 export function WizardContainer({ characterId, onSubmittingChange }: WizardContainerProps): JSX.Element {
@@ -417,7 +417,7 @@ function WizardContainerInner({ characterId, onSubmittingChange }: WizardContain
       case 3: return <Step3Stats />;
       case 4: return <Step4Skills />;
       case 5: return <Step5Background />;
-      case 6: return <Step6Review onSubmit={handleSubmit} isSubmitting={isSubmitting} />;
+      case 6: return <Step6Review onSubmit={handleSubmit} onGoToStep={handleStepClick} isSubmitting={isSubmitting} />;
       default: return null;
     }
   };
@@ -503,7 +503,6 @@ function WizardContainerInner({ characterId, onSubmittingChange }: WizardContain
         totalSteps={6}
         helpText={STEP_HELP_TEXTS[currentStep] || ''}
         onNext={handleNext}
-        onSubmit={handleSubmit}
         isSubmitting={isSubmitting || isSavingDraft}
         customActions={footerActionsContent}
       />

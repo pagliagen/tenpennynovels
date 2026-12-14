@@ -1,6 +1,5 @@
 /**
- * Step6Review - Conferma (matching wizard6.png)
- * Centered card with confirmation message or validation errors
+ * Step6Review - scheda di carta su fondo petrolio con il riepilogo delle sezioni
  */
 
 @use 'wizard-palette' as wz;
@@ -9,156 +8,92 @@
 
 .stepContent {
   @include forms.stepContent;
-  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 100%;
   padding: var(--spacing-xl);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 400px;
-} 
+}
 
-// ERROR STATE: Validation errors box
-.errorBox {
-  background: wz.$paper; // Beige background like wizard6.png
-  border: 2px solid wz.$red;
-  border-radius: 8px;
-  padding: var(--spacing-xl);
-  max-width: 600px;
+.card {
   width: 100%;
-
-  h4 {
-    color: wz.$red;
-    font-size: var(--font-size-lg);
-    font-family: 'Thrifted Attire', var(--font-primary);
-    margin: 0 0 var(--spacing-md);
-    text-transform: uppercase;
-  }
+  max-width: 950px;
+  padding: clamp(22px, 3vw, 55px);
+  border-radius: 12px;
+  background: wz.$paper;
+  color: wz.$green;
+  font-family: wz.$body-font;
+  font-size: 15px;
+  text-align: center;
 
   p {
-    color: #2c2416; // Dark text on beige background
-    font-size: var(--font-size-sm);
     margin: 0 0 var(--spacing-md);
-    font-family: wz.$body-font;
   }
 }
 
-.errorList {
-  list-style: none;
+.checks {
+  max-width: 630px;
+  margin: var(--spacing-lg) auto;
   padding: 0;
-  margin: 0;
-
-  li {
-    padding: var(--spacing-xs) 0;
-    color: #2c2416;
-    font-size: var(--font-size-sm);
-    font-family: wz.$body-font;
-
-    strong {
-      color: wz.$red;
-      font-weight: 600;
-    }
-
-    &:not(:last-child) {
-      border-bottom: 1px solid rgba(193, 39, 45, 0.2);
-    }
-  }
-}
-
-// SUCCESS STATE: Confirmation box
-.confirmBox {
-  background: wz.$paper;
-  border: 2px solid #c4b5a0;
-  border-radius: 8px;
-  padding: var(--spacing-xl);
-  max-width: 700px;
-  width: 100%;
-  text-align: center;
-}
-
-.confirmMessage {
-  margin-bottom: var(--spacing-xl);
-}
-
-.confirmTitle {
-  font-size: var(--font-size-xl);
-  font-family: 'Thrifted Attire', var(--font-primary);
-  color: #2c2416;
-  font-weight: 700;
-  margin: 0 0 var(--spacing-md);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.confirmSubtitle {
-  font-size: var(--font-size-base);
-  font-family: wz.$body-font;
-  color: #2c2416;
-  font-weight: 600;
-  margin: 0 0 var(--spacing-lg);
-}
-
-.confirmText {
-  font-size: var(--font-size-sm);
-  font-family: wz.$body-font;
-  color: #4a4035;
-  line-height: 1.6;
-  margin: 0 0 var(--spacing-md);
+  list-style: none;
   text-align: left;
+}
 
-  &:last-of-type {
-    margin-bottom: 0;
+.check {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: 6px 0;
+  border-bottom: 1px solid wz.$paper-fold;
+  font-size: 14px;
+}
+
+.iconValid {
+  color: wz.$green;
+}
+
+.iconInvalid {
+  color: wz.$red;
+}
+
+.openButton {
+  padding: 6px 12px;
+  border: 1px solid wz.$paper-fold;
+  border-radius: 4px;
+  background: transparent;
+  color: wz.$green;
+  font-family: wz.$body-font;
+  font-size: 13px;
+  cursor: pointer;
+
+  &:hover {
+    border-color: wz.$green;
   }
 }
 
 .submitButton {
+  padding: 12px 34px;
+  border: none;
+  border-radius: 12px;
   background: wz.$red;
   color: wz.$orange;
-  border: none;
-  border-radius: 6px;
-  padding: var(--spacing-md) var(--spacing-xl);
-  font-size: var(--font-size-base);
-  font-family: 'Thrifted Attire', var(--font-primary);
-  font-weight: 700;
+  font-family: var(--font-heading-secondary);
+  font-size: var(--font-size-xl);
   text-transform: uppercase;
-  letter-spacing: 1px;
   cursor: pointer;
-  transition: all 0.2s ease;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
-
-  &:hover:not(:disabled) {
-    background: #b4432d;
-    transform: translateY(-1px);
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
-  }
-
-  &:active:not(:disabled) {
-    transform: translateY(0);
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-  }
 
   &:disabled {
-    background: #6d6d6d;
+    opacity: 0.5;
     cursor: not-allowed;
-    opacity: 0.6;
   }
 }
 
-// Responsive
 @include mobile {
   .stepContent {
+    padding: var(--spacing-sm);
+  }
+
+  .card {
     padding: var(--spacing-md);
-  }
-
-  .confirmBox,
-  .errorBox {
-    max-width: 100%;
-  }
-
-  .confirmTitle {
-    font-size: var(--font-size-lg);
-  }
-
-  .confirmText {
-    font-size: var(--font-size-xs);
   }
 }

@@ -33,11 +33,13 @@
   flex-grow: 0;
   flex-shrink: 0;
   display: block;
-  font-size: 10px; 
+  font-size: 10px;  
+  font-family: 'Bahnschrift SemiLight', serif;
+  font-size: 16px;
 }
 
 .value {
-  font-size: 12px; 
+  font-size: 16px; 
   flex-grow: 1;
   flex-shrink: 1;
   display: block; 
@@ -45,6 +47,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  font-family: 'Bahnschrift SemiLight', serif;
+  color: #a13925;
 }
 
 .formula {
@@ -54,6 +58,8 @@
   color: var(--color-text-tertiary);
   margin-bottom: var(--spacing-xs);
   text-align: center;
+  font-family: 'Bahnschrift SemiLight', serif;
+  color: #a13925;
 }
 
 .description {
@@ -62,4 +68,7 @@
   color: var(--color-text-tertiary);
   margin: var(--spacing-xs) 0 0;
   text-align: center;
+  font-family: 'Bahnschrift SemiLight', serif;
+  color: var(--color-primary);
+  line-height: 1.2;
 }
