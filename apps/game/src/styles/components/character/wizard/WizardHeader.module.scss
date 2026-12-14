@@ -1,5 +1,6 @@
 @use 'wizard-palette' as wz;
 @use '../../../tokens/mobile' as *;
+
 .header {
   flex-shrink: 0;
 }
@@ -17,7 +18,7 @@
   left: var(--spacing-md);
   font-size: var(--font-size-base);
   color: var(--color-text-secondary);
-  font-family: var(--font-primary);
+  font-family: 'Bahnschrift SemiLight', serif;
   font-weight: var(--font-weight-medium);
 }
 
@@ -25,24 +26,25 @@
   position: relative;
   font-size: var(--font-size-xl);
   color: var(--color-primary);
-  font-family: var(--font-heading-secondary);
+  font-family: var(--font-heading-primary);
   font-weight: var(--font-weight-bold);
   letter-spacing: var(--letter-spacing-wide);
+  line-height: 40px;
   text-align: center;
   border-bottom: 1px solid rgba(wz.$orange, 0.5);
   padding-left: 150px;
   padding-right: 150px;
   padding-bottom: 10px;
 
-  &::before {
+  &::after {
     position: absolute;
     width: 50%;
     bottom: -10px;
     left: 50%;
     transform: translateX(-50%);
     content: '';
-    border-bottom: 1px solid wz.$orange;
-}
+    border-bottom: 1px solid rgba(wz.$orange, 0.9);
+  }
 }
 
 
@@ -60,7 +62,7 @@
     padding: 0 0 6px;
     font-size: var(--font-size-lg);
     white-space: nowrap;
-  } 
+  }
 }
 
 @include wz.short-desktop {

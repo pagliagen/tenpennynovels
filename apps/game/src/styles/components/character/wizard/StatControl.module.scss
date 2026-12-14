@@ -29,8 +29,8 @@
   border: unset;
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-bold);
-  font-family: var(--font-primary);
-  color: black;
+  font-family: 'Bahnschrift SemiLight', serif;
+  color: #a13925;
   padding: unset;
   margin: unset;
   line-height: 32px;
@@ -54,8 +54,8 @@
 .percent { 
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-bold);
-  font-family: var(--font-primary);
-  color: black;
+  font-family: 'Bahnschrift SemiLight', serif;
+  color: #a13925;
   pointer-events: none;
   line-height: 32px;
 }
@@ -75,13 +75,13 @@
 .label {
   font-size: var(--font-size-base);
   font-weight: var(--font-weight-bold);
-  color: var(--color-text-primary);
-  line-height: var(--line-height-tight);
+  color: var(--color-primary);
+  line-height: 1.3;
 }
 
 .description {
   font-family: wz.$body-font;
   font-size: var(--font-size-xs);
   color: var(--color-text-tertiary);
-  line-height: var(--line-height-normal);
+  line-height: 1.3;
 }

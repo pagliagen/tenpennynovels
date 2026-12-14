@@ -97,6 +97,7 @@
 .table {
   width: 100%;
   border-collapse: collapse;
+  user-select: text;
 
   th {
     padding: $spacing-sm $spacing-md;
@@ -108,8 +109,7 @@
     letter-spacing: 0.5px;
     text-align: left;
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    cursor: default;
-    user-select: none;
+    cursor: default; 
 
     &.sortable {
       cursor: pointer;

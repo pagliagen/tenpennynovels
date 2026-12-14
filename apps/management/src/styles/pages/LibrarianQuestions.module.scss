@@ -60,6 +60,7 @@
 .table {
   width: 100%;
   border-collapse: collapse;
+  user-select: text;
 
   th,
   td {

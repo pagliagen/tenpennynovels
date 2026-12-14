@@ -35,8 +35,7 @@
 }
 
 .head {
-  display: flex;
-  flex-wrap: wrap;
+  display: flex; 
   justify-content: space-between;
   align-items: center;
   gap: var(--spacing-md);
@@ -61,7 +60,10 @@
 .pools {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--spacing-sm);
+  gap: 8px;
+  flex-grow: 0;
+  flex-shrink: 0;
+  width: 430px;
 }
 
 .pool {
@@ -74,6 +76,7 @@
   color: wz.$green;
   font-size: 12px;
   text-transform: uppercase;
+  flex: 1 1 calc((100% - 16px) / 3);
 
   b {
     color: wz.$red;
@@ -82,11 +85,12 @@
 }
 
 .headline {
-  margin: 0;
-  padding: 4px var(--spacing-md) var(--spacing-sm);
   background: wz.$petrol;
   color: wz.$paper;
   font-size: 14px;
+  line-height: 1.3;
+  padding: 0px;
+  margin: 0px;
 
   strong {
     color: wz.$orange;
@@ -104,10 +108,6 @@
       color: wz.$paper;
     }
   }
-}
-
-.choices {
-  padding: var(--spacing-sm) var(--spacing-md);
 }
 
 .filters {
@@ -144,12 +144,26 @@
   background: #17302c;
 }
 
+// Le colonne sono 1, 2, 4 o 6, mai dispari: si misura il registro, non la finestra
+.registerFrame {
+  container-type: inline-size;
+}
+
 .register {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
-  column-gap: var(--spacing-md);
+  column-gap: 30px;
   padding: var(--spacing-sm) var(--spacing-md);
+}
+
+// Soglie = colonne da almeno 250px, più spazi e margini
+@each $columns, $width in (2: 548px, 4: 1080px, 6: 1612px) {
+  @container (min-width: #{$width}) {
+    .register {
+      grid-template-columns: repeat(#{$columns}, minmax(0, 1fr));
+    }
+  }
 }
 
 .row {
@@ -157,7 +171,7 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: var(--spacing-xs);
-  padding: 8px 0;
+  padding: 8px 0px 8px 8px;
   border-bottom: 1px solid rgba(wz.$green, 0.18);
   color: wz.$green;
 }
@@ -188,7 +202,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
+  font-size: 11px;
+  color: #8b7355;
 }
 
 .tagRequired,
@@ -247,7 +262,7 @@
   grid-column: 1 / -1;
   margin: 4px 0 0;
   font-size: 12px;
-  line-height: 1.4;
+  line-height: 1.3;
 }
 
 .count {

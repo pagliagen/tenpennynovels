@@ -9,7 +9,6 @@ interface WizardFooterProps {
   totalSteps: number;
   helpText: ReactNode;
   onNext: () => void;
-  onSubmit: () => void;
   isSubmitting?: boolean;
   customActions?: ReactNode;
 }
@@ -19,7 +18,6 @@ export function WizardFooter({
   totalSteps,
   helpText,
   onNext,
-  onSubmit,
   isSubmitting = false,
   customActions,
 }: WizardFooterProps): JSX.Element {
@@ -30,16 +28,8 @@ export function WizardFooter({
       <span className={styles.helpText}>{helpText}</span>
       <div className={styles.actions}>
         {customActions}
-        {isLastStep ? (
-          <button
-            type="button"
-            onClick={onSubmit}
-            className={styles.submitButton}
-            disabled={isSubmitting}
-          >
-            {isSubmitting ? 'Invio in corso...' : 'Invia per Approvazione'}
-          </button>
-        ) : (
+        {/* L'invio sta nella scheda di Revisione */}
+        {!isLastStep && (
           <button
             type="button"
             onClick={onNext}
