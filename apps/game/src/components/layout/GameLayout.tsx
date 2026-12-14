@@ -345,7 +345,7 @@ export function GameLayout({ children }: GameLayoutProps): JSX.Element {
   };
 
   /**
-   * Open Character Directory window (Anagrafica)
+   * Open Character Directory window (Anagrafe)
    */
   const handleCharacterDirectoryClick = () => {
     openWindow('utility', {

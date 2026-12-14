@@ -1,5 +1,6 @@
 @use 'wizard-palette' as wz;
 @use '../../../tokens/mobile' as *;
+
 .wizardContainer {
   position: relative;
   display: flex;
@@ -58,6 +59,15 @@
       wz.$paper-fold 50%,
       wz.$paper 52%,
       wz.$paper 100%);
+
+  &:after { 
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    border: 1px solid #958469;
+    content: '';
+  }
 
   &.step6 {
     background-image: none;
@@ -296,6 +306,6 @@
 @include wz.short-desktop {
   .wizardContainer {
     --wz-frame: 10px;
-    --wz-gap: 8px;
+    --wz-gap: 15px;
   }
 }

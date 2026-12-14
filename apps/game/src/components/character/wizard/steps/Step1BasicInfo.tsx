@@ -84,7 +84,7 @@ export function Step1BasicInfo({ fieldVisibility }: Step1BasicInfoProps): JSX.El
     const [, , yearStr] = value.split('/');
     const year = Number(yearStr);
 
-        const minAge = ageMin;
+    const minAge = ageMin;
     // Anno massimo consentito = referenceYear - minAge (approssimazione veloce per
     // bloccare subito anni palesemente fuori range; il controllo preciso sull'età
     // reale calcolata da calculateAge avviene comunque sotto)
@@ -153,9 +153,6 @@ export function Step1BasicInfo({ fieldVisibility }: Step1BasicInfoProps): JSX.El
                   className={styles.input}
                 />
               </div>
-              <small className={styles.helpText}>
-                È il nome con cui accedi: non si può cambiare.
-              </small>
             </div>
 
 
@@ -174,9 +171,6 @@ export function Step1BasicInfo({ fieldVisibility }: Step1BasicInfoProps): JSX.El
                   placeholder="Cognome"
                 />
               </div>
-              <small className={styles.helpText}>
-                Indicare il cognome del personaggio.
-              </small>
             </div>
           </div>
 
@@ -197,9 +191,6 @@ export function Step1BasicInfo({ fieldVisibility }: Step1BasicInfoProps): JSX.El
                   placeholder="gg/mm/aaaa"
                 />
               </div>
-              <small className={styles.helpText}>
-                {errors.birthDate ? errors.birthDate : 'Indicare la data di nascita del personaggio.'}
-              </small>
             </div>
 
             <div className={styles.formGroupFull}>
@@ -218,7 +209,7 @@ export function Step1BasicInfo({ fieldVisibility }: Step1BasicInfoProps): JSX.El
                 />
               </div>
               <small className={styles.helpText}>
-                Indicare l'età apparente del personaggio.
+                Può differire dall'età reale.
               </small>
             </div>
           </div>
@@ -345,9 +336,6 @@ export function Step1BasicInfo({ fieldVisibility }: Step1BasicInfoProps): JSX.El
               className={styles.textarea}
               rows={3}
             />
-            <small className={styles.helpText}>
-              Indicare i segni particolari non visibili del personaggio.
-            </small>
           </div>
 
           {/* SEGNI PARTICOLARI VISIBILI */}
@@ -362,9 +350,6 @@ export function Step1BasicInfo({ fieldVisibility }: Step1BasicInfoProps): JSX.El
               className={styles.textarea}
               rows={3}
             />
-            <small className={styles.helpText}>
-              Indicare i segni particolari visibili del personaggio.
-            </small>
           </div>
         </div>
 
@@ -380,11 +365,9 @@ export function Step1BasicInfo({ fieldVisibility }: Step1BasicInfoProps): JSX.El
               value={basicInfo.pathologies}
               onChange={(e) => handleChange('pathologies', e.target.value)}
               className={styles.textarea}
+              placeholder="Condizioni mediche coerenti con il valore di Costituzione"
               rows={12}
             />
-            <small className={styles.helpText}>
-              Indicare le patologie del personaggio.
-            </small>
           </div>
 
           {/* FEDINA PENALE */}
@@ -398,11 +381,8 @@ export function Step1BasicInfo({ fieldVisibility }: Step1BasicInfoProps): JSX.El
               onChange={(e) => handleChange('criminalRecord', e.target.value)}
               className={styles.textarea}
               rows={8}
-              placeholder="Nessuna, oppure descrivi..."
+              placeholder="Elencare anno, luogo e reato commesso"
             />
-            <small className={styles.helpText}>
-              Indicare la fedina penale del personaggio.
-            </small>
           </div>
 
           {/* TITOLO DI STUDIO */}
@@ -422,7 +402,7 @@ export function Step1BasicInfo({ fieldVisibility }: Step1BasicInfoProps): JSX.El
               />
             </div>
             <small className={styles.helpText}>
-              Indicare il titolo di studio ed eventuale specializzazione, in coerenza con il valore di Educazione. Nessun PG è analfabeta e tutti sono in grado di leggere e scrivere.
+              Indicare titolo di studio ed eventuale specializzazione coerente con il valore di Educazione.
             </small>
           </div>
 
@@ -446,7 +426,7 @@ export function Step1BasicInfo({ fieldVisibility }: Step1BasicInfoProps): JSX.El
               />
             </div>
             <small className={styles.helpText}>
-              {errors.currentOccupation ? errors.currentOccupation : "Indicare l'occupazione attuale del personaggio."}
+              Può differire dall'esperienza pregressa.
             </small>
           </div>
         </div>

@@ -11,10 +11,11 @@
   font-family: var(--font-primary);
   padding: 0 10px;
   gap: 5px;
+  margin-left: 2px;
+  margin-right: 2px;
 }
 
-.tab {
-  flex: 1;
+.tab { 
   display: flex;
   align-items: center;
   justify-content: center;

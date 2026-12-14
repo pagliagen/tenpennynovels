@@ -31,7 +31,7 @@
   letter-spacing: var(--letter-spacing-wide);
   line-height: 40px;
   text-align: center;
-  border-bottom: 1px solid rgba(wz.$orange, 0.5);
+  border-bottom: 1px solid var(--color-primary);
   padding-left: 150px;
   padding-right: 150px;
   padding-bottom: 10px;
@@ -43,7 +43,7 @@
     left: 50%;
     transform: translateX(-50%);
     content: '';
-    border-bottom: 1px solid rgba(wz.$orange, 0.9);
+    border-bottom: 1px solid var(--color-primary);
   }
 }
 
@@ -72,7 +72,9 @@
 
   .wizardTitle {
     font-size: var(--font-size-lg);
-    padding-bottom: 4px;
+    padding-bottom: 5px;
+    margin-bottom: 20px;
+    margin-top: 10px;
 
     &::before {
       display: none;

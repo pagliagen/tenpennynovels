@@ -304,8 +304,8 @@ export function Step4Skills(): JSX.Element {
   );
 
   const poolBoxes = [
-    { name: 'Professione', spent: usage.spentOcc, total: pools.occPool, note: occupationFormula, title: 'Per le abilità del listino della professione' },
-    { name: 'Hobby', spent: usage.spentHobby, total: pools.hobbyPool, note: hobbyFormula, title: 'Per tutte le altre abilità' },
+    { name: 'Professionali', spent: usage.spentOcc, total: pools.occPool, note: occupationFormula, title: 'Per le abilità del listino della professione' },
+    { name: 'Personali', spent: usage.spentHobby, total: pools.hobbyPool, note: hobbyFormula, title: 'Per tutte le altre abilità' },
     { name: 'Liberi', spent: usage.baseUsed, total: pools.basePool, note: 'per ultimi', title: 'Si usano solo quando Professione e Hobby sono esauriti' },
   ];
 
@@ -327,7 +327,7 @@ export function Step4Skills(): JSX.Element {
                 <span>{pool.note}</span>
               </div>
             ))}
-            <p className={styles.headline} data-state={budgetState} role="status" aria-live="polite">
+            <p className={styles.headline} data-state={budgetState} role="status" hidden aria-live="polite">
               {budgetState === 'done' && <>✓ Hai speso tutti i punti.</>}
               {budgetState === 'open' && (
                 <>

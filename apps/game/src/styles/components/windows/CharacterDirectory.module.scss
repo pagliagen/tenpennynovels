@@ -9,12 +9,14 @@
   height: 100%;
   min-height: 0;
   padding: 10px 0 10px;
+  background: #0e0e0e;
+  border: 1px solid #d98a2b;
 }
 
 .filters,
 .divider {
-  margin-right: 81px;
-  margin-left: 44px;
+  margin-right: 40px;
+  margin-left: 40px;
 }
 
 .filters {
@@ -30,6 +32,7 @@
   flex-shrink: 0;
   width: 292px;
   height: 94px;
+  margin-top: 15px;
 }
 
 .letter {
@@ -63,7 +66,7 @@
 }
 
 .search {
-  width: 250px;
+  width: 180px;
   height: 25px;
   margin-top: 0;
   padding: 0 10px;
@@ -71,18 +74,15 @@
   border: none;
   border-radius: 3px;
   font-family: 'Bahnschrift SemiLight', $font-sans;
-  font-size: 12px;
+  font-size: 10px;
   color: #161616;
   text-align: center;
 
   &::placeholder {
     color: #161616;
-  }
-
-  &:focus {
-    outline: 2px solid $presenti-gold;
-    outline-offset: 1px;
-  }
+    text-align: center;
+    opacity: 0.5;
+  } 
 }
 
 .divider {
@@ -93,6 +93,8 @@
   display: block;
   width: 100%;
   height: auto;
+  margin-top: 10px;
+  margin-bottom: 30px;
 }
 
 .content {
@@ -170,6 +172,10 @@
 .info {
   flex: 1;
   min-width: 0;
+  height: 70px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .nameRow {

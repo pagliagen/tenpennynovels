@@ -10,8 +10,8 @@
 
 @mixin boxConteiner {
   background: wz.$petrol;
-  border: var(--border-ornate);
-  border-radius: var(--radius-md);
+  border: 1px solid #ffa748;  
+  border-radius: 10px;
   padding: 10px;
   margin: 3px var(--spacing-lg) 10px;
   box-shadow: 0 0 0px 3px wz.$petrol;
@@ -95,8 +95,8 @@
 }
 
 @mixin helpText {
-  font-size: var(--font-size-xs);
-  color: var(--color-text-tertiary);
+  font-size: 11px;
+  color: #909088;
   margin-top: var(--spacing-xs);
   font-style: italic;
 }
