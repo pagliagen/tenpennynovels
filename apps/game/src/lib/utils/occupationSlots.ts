@@ -51,7 +51,7 @@ export function describeSlots(slots: OccupationSlot[]): { fixed: string[]; choic
       if (slot.options[0]) fixed.push(slot.options[0].name);
       continue;
     }
-    const key = slot.group ?? slot.options.map((o) => o.skillId).sort().join('|');
+    const key = slot.group ?? slot.options.map((o) => o.skillId).sort((a, b) => a.localeCompare(b)).join('|');
     const entry = grouped.get(key);
     if (entry) entry.count += 1;
     else grouped.set(key, { slot, count: 1 });
