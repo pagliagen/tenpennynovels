@@ -117,7 +117,7 @@ export function MobileMenuSheet({
     {
       title: 'Personaggio e account',
       items: [
-        { key: 'directory', label: 'Anagrafica', icon: <RegistryIcon />, onClick: run(actions.onCharacterDirectory) },
+        { key: 'directory', label: 'Anagrafe', icon: <RegistryIcon />, onClick: run(actions.onCharacterDirectory) },
         { key: 'faceclaim', label: 'Il mio prestavolto', icon: <MaskIcon />, onClick: run(actions.onCharacterFaceClaim) },
         { key: 'password', label: 'Cambio password', icon: <KeyIcon />, onClick: run(actions.onChangePassword) },
         { key: 'tickets', label: 'Ticket', icon: <TicketIcon />, badge: unreadTicketsCount, onClick: run(actions.onTicket) },

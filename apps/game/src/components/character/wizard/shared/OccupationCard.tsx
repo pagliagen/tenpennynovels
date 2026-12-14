@@ -44,22 +44,24 @@ export function OccupationCard({ occupation, isSelected, onSelect }: OccupationC
 
       <footer className={styles.footer}>
         <div className={styles.infoSection}>
-          <span className={styles.infoLabel}>Contatti:</span>
-          <span className={styles.infoValue}>{occupation.contacts || '—'}</span>
+          <div className={styles.infoLabel}>Contatti:</div>
+          <div className={styles.infoValue}>{occupation.contacts || '—'}</div>
         </div>
         <div className={styles.infoSection}>
-          <span className={styles.infoLabel}>Requisiti:</span>
-          {(requirements.length > 0 ? requirements : ['—']).map((line) => (
-            <span key={line} className={styles.infoValue}>{line}</span>
-          ))}
+          <div className={styles.infoLabel}>Requisiti:</div>
+          <div className={styles.infoValue}>
+            {(requirements.length > 0 ? requirements : ['—']).map((line) => (
+              <span key={line}>{line}</span>
+            ))}
+          </div>
         </div>
         <div className={styles.infoSection}>
-          <span className={styles.infoLabel}>Guadagni:</span>
-          <span className={styles.infoValue}>{occupation.earnings || '—'}</span>
+          <div className={styles.infoLabel}>Guadagni:</div>
+          <div className={styles.infoValue}>{occupation.earnings || '—'}</div>
         </div>
         <div className={styles.infoSection}>
-          <span className={styles.infoLabel}>Bonus:</span>
-          <span className={styles.infoValue}>{bonusSkillInfo || '—'}</span>
+          <div className={styles.infoLabel}>Bonus:</div>
+          <div className={styles.infoValue}>{bonusSkillInfo || '—'}</div>
         </div>
       </footer>
     </button>

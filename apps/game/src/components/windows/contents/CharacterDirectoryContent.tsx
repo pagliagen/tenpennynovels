@@ -122,7 +122,7 @@ export function CharacterDirectoryContent(): JSX.Element {
           )}
         </div>
         <input
-          type="search"
+          type="text"
           className={styles.search}
           value={searchInput}
           onChange={(e) => setSearchInput(e.target.value)}

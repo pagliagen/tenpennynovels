@@ -10,7 +10,7 @@
  *   - Utility OnGame: character/game-world features (Mercato — wired to the
  *     market utility window; Banca — not yet built, shown disabled)
  *   - Utility OffGame: player-level features not tied to a single character
- *     (Anagrafica, il mio Prestavolto)
+ *     (Anagrafe, il mio Prestavolto)
  * - Separate ☰ menu (linguetta): audio/chat options, admin panel access
  *   (conditional), logout
  * - Admin panel access (conditional)
@@ -535,7 +535,7 @@ export function TopBar({
                           className={styles.featureHubItem}
                         >
                           <RegistryIcon />
-                          <span>Anagrafica</span>
+                          <span>Anagrafe</span>
                         </button>
                       )}
 

@@ -55,7 +55,7 @@
   font-size: 25px;
   letter-spacing: 0.02em;
   text-transform: uppercase;
-  color: $presenti-gold;
+  color: #d98a2c;
 }
 
 /* Pulsanti trasparenti sopra «– X» stampati nel disegno */
@@ -87,10 +87,10 @@
 }
 
 .panel {
-  left: 9.34%;
-  top: 14.7%;
-  width: 80.9%;
-  height: 70.9%;
+  left: 9%;
+  top: 15%;
+  width: 80%;
+  height: 70%;
   overflow: auto;
   background: var(--popup-panel-bg);
   border: 1px solid var(--popup-panel-border);

@@ -30,8 +30,8 @@
 }
 
 .cardSelected {
-  border-color: wz.$red;
-  box-shadow: 0 0 0 5px wz.$red;
+  border-color: #973325;
+  box-shadow: 0 0 0 5px #973325;
 }
 
 .header {
@@ -48,7 +48,7 @@
   line-height: 1;
   object-fit: contain;
   position: absolute;
-  top: -14px;
+  top: -15px;
   left: 0;
   // Le immagini delle occupazioni sono quadrate, su fondo rosso: la tacca a V in basso
   // (il «triangolino» del segnalibro) si ritaglia qui, così resta uguale per tutte.
@@ -68,12 +68,13 @@
   flex: 1; 
   margin-top: 10px;
   font-family: wz.$body-font;
-  font-size: 13px;
+  font-size: 12px;
   line-height: 1.2;
 
   p {
     margin: 0;
     font: inherit;
+    text-align: justify;
   }
 }
 
@@ -108,4 +109,5 @@
 .infoValue {
   font: inherit;
   color: wz.$orange;
+  line-height: 1.2;
 }

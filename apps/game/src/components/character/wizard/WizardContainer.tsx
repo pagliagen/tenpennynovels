@@ -41,7 +41,6 @@ const STEP_HELP_TEXTS: Record<number, ReactNode> = {
   1: (
     <>
       Compila tutti i campi richiesti. I campi marcati con <EyeIcon visible /> sono visibili solo a te e allo staff.
-      Segni particolari, patologie e fedina penale possono restare vuoti.
     </>
   ),
   2: "Scegli l'occupazione o esperienza pregressa del tuo personaggio fino ad ora. Questa scelta influenzerà il background e le sue abilità.",
