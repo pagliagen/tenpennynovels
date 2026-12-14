@@ -49,6 +49,8 @@ services/cdn-service/
 
 # Generated sitemaps (created by SitemapService cron)
 apps/landing/public/sitemap*.xml
+# Generato con la sitemap dei documenti
+apps/documents/public/llms.txt
 
 # Deploy-generated stamp for landing lastmod (written by CI before rsync)
 apps/landing/public/landing-sitemap-lastmod.txt

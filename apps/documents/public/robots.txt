@@ -1,11 +1,18 @@
 # Ten Penny Novels - Documents (Public Content)
-# Updated: 2026-03-21
+# Updated: 2026-12-14
 
 User-agent: *
 Allow: /
 Allow: /llms.txt
 
 # Block API routes only
+Disallow: /api/
+
+# Gemini (grounding e addestramento). Cloudflare antepone un blocco a questo file:
+# a parita' di regola Google applica l'Allow. Ha un gruppo proprio, quindi vanno ripetuti i Disallow.
+User-agent: Google-Extended
+User-agent: GoogleOther
+Allow: /
 Disallow: /api/
 
 # Sitemap

@@ -6,15 +6,19 @@
  *   - apps/documents/public/sitemap.xml → documenti.tenpennynovels.com URLs
  *
  * Each domain owns its sitemap: no cross-domain references, no sitemap index.
+ * The documents domain also gets llms.txt, built from the same public documents.
  */
 
 import fs from 'fs/promises';
 import path from 'path';
 // boundary-allow: debito dichiarato, SitemapService.ts resta fuori dalla feature documenti (Fase 6.5) fino al consolidamento del core (Fase 7)
 import Document from '@features/documenti/models/Document';
+// boundary-allow: stesso debito di Document, lettura dei soli sottotipi per llms.txt
+import DocumentSubtype from '@features/documenti/models/DocumentSubtype';
 import { logger } from '@shared/utils/logger';
 import { appConfig } from '@config/runtime';
 import { PUBLIC_DOCUMENT_TYPE_LIST } from '@features/documenti/api';
+import { buildLlmsTxt, type LlmsDocument, type LlmsSubtype } from './llmsTxt';
 
 const LANDING_DOMAIN = 'https://tenpennynovels.com';
 const DOCUMENTS_DOMAIN = 'https://documenti.tenpennynovels.com';
@@ -44,11 +48,14 @@ export class SitemapService {
       this.validateSitemapXml(landingXml, 'landing/sitemap.xml');
       await this.writeToDir(LANDING_OUTPUT_DIR, [['sitemap.xml', landingXml]]);
 
-      // Documents sitemap → apps/documents/public/sitemap.xml
-      const { xml: documentsXml, count: docCount } = await this.buildDocumentsSitemap();
+      // Documents sitemap + llms.txt → apps/documents/public/
+      const { xml: documentsXml, llmsTxt, count: docCount } = await this.buildDocumentsFiles();
 
       this.validateSitemapXml(documentsXml, 'documents/sitemap.xml');
-      await this.writeToDir(DOCUMENTS_OUTPUT_DIR, [['sitemap.xml', documentsXml]]);
+      await this.writeToDir(DOCUMENTS_OUTPUT_DIR, [
+        ['sitemap.xml', documentsXml],
+        ['llms.txt', llmsTxt],
+      ]);
 
       logger.info(
         `[SitemapService] Done. Landing: ${landingUrls.length} URLs, Documents: ${docCount} URLs`,
@@ -143,7 +150,7 @@ export class SitemapService {
     return parsedDate.toISOString().split('T')[0];
   }
 
-  private static async buildDocumentsSitemap(): Promise<{ xml: string; count: number }> {
+  private static async buildDocumentsFiles(): Promise<{ xml: string; llmsTxt: string; count: number }> {
     const documents = await Document.find({
       // Solo i tipi a lettura libera: un tipo riservato (manuale master) nella
       // sitemap ne pubblicherebbe l'URL a Google anche se la pagina è protetta.
@@ -153,7 +160,7 @@ export class SitemapService {
       visible: true,
       deletedAt: { $exists: false },
     })
-      .select('type path lastUpdated createdAt')
+      .select('type path lastUpdated createdAt title description order subtypeId')
       .lean();
 
     const urls: SitemapUrl[] = documents.map((doc: any) => ({
@@ -163,7 +170,16 @@ export class SitemapService {
       priority: 0.7,
     }));
 
-    return { xml: this.buildUrlsetXml(urls), count: urls.length };
+    const subtypes = await DocumentSubtype.find({ type: { $in: PUBLIC_DOCUMENT_TYPE_LIST } })
+      .select('title type order')
+      .lean();
+    const llmsTxt = buildLlmsTxt(
+      DOCUMENTS_DOMAIN,
+      subtypes as unknown as LlmsSubtype[],
+      documents as unknown as LlmsDocument[],
+    );
+
+    return { xml: this.buildUrlsetXml(urls), llmsTxt, count: urls.length };
   }
 
   private static buildUrlsetXml(urls: SitemapUrl[]): string {

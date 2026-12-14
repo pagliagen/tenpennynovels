@@ -113,6 +113,7 @@ Dockerfile
 # on every deploy, causing a 404 until the next successful generation.
 apps/landing/public/sitemap.xml
 apps/documents/public/sitemap.xml
+apps/documents/public/llms.txt
 
 # Servizio bot locale (solo macchina di sviluppo, non va in produzione)
 bot-service/
