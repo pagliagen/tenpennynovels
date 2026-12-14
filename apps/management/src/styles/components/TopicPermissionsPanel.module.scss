@@ -27,6 +27,7 @@
   width: 100%;
   border-collapse: collapse;
   font-size: 13px;
+  user-select: text;
 
   th, td {
     padding: $spacing-sm;
