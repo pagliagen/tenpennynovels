@@ -3,7 +3,7 @@
 import { Occupation } from '@/lib/api/characterCreation';
 import styles from '@/styles/components/character/wizard/OccupationCard.module.scss';
 
-import { slotLabel } from '@/lib/utils/occupationSlots';
+import { describeSlots } from '@/lib/utils/occupationSlots';
 
 import { getOccupationImage } from './OccupationIconMap';
 
@@ -15,10 +15,8 @@ interface OccupationCardProps {
 
 export function OccupationCard({ occupation, isSelected, onSelect }: OccupationCardProps): JSX.Element {
   const imageSrc = getOccupationImage(occupation.image);
-  const requiredSkillNames = (occupation.requiredSkillSlots || [])
-    .map(slotLabel)
-    .filter(Boolean)
-    .join(', ');
+  const { fixed, choices } = describeSlots(occupation.requiredSkillSlots || []);
+  const requirements = [fixed.join(', '), ...choices].filter(Boolean);
   const bonusSkillInfo = occupation.bonusSkills
     .map((s) => `${s.name} (+${s.bonusValue})`)
     .join(', ');
@@ -51,7 +49,9 @@ export function OccupationCard({ occupation, isSelected, onSelect }: OccupationC
         </div>
         <div className={styles.infoSection}>
           <span className={styles.infoLabel}>Requisiti:</span>
-          <span className={styles.infoValue}>{requiredSkillNames || '—'}</span>
+          {(requirements.length > 0 ? requirements : ['—']).map((line) => (
+            <span key={line} className={styles.infoValue}>{line}</span>
+          ))}
         </div>
         <div className={styles.infoSection}>
           <span className={styles.infoLabel}>Guadagni:</span>

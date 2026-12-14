@@ -44,8 +44,7 @@ export function WizardTabBar({ currentStep, onStepClick, stepValidation }: Wizar
               isValid ? styles.tabValid : styles.tabInvalid
             }`}
             onClick={() => onStepClick(step)}
-          >
-            <span className={styles.tabNumber} aria-hidden>{step}</span>
+          > 
             <span className={styles.tabIcon} aria-hidden>
               {isValid ? '✓' : '✗'}
             </span>

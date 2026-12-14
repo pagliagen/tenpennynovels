@@ -60,11 +60,7 @@
     padding: 0 0 6px;
     font-size: var(--font-size-lg);
     white-space: nowrap;
-  }
-
-  .header {
-    padding-bottom: var(--spacing-xs);
-  }
+  } 
 }
 
 @include wz.short-desktop {

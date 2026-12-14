@@ -419,16 +419,10 @@ export function Step4Skills(): JSX.Element {
                 </span>
                 <span className={styles.detail}>
                   <span>Base {skill.base}%</span>
-                  {skill.requiredBonus > 0 ? (
+                  {skill.requiredBonus > 0 && (
                     <span className={styles.tagRequired} title={`Abilità obbligatoria, portata a ${requiredSkillMinimum}`}>
                       REQ · {skill.requiredBonus} pt
                     </span>
-                  ) : (
-                    isOccupationSkill(skillDef.id, dynamicSkills, occupation) && (
-                      <span className={styles.tagRequired} title="Sul listino della professione: spende dal pool EDUxN">
-                        Professione
-                      </span>
-                    )
                   )}
                   {isBonus && (
                     <span className={styles.tagBonus} title="Non conta verso il budget">
