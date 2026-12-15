@@ -13,6 +13,12 @@ describe('master note input', () => {
     assert.equal(createMasterNoteSchema.safeParse({ category: 'altro', content: 'x' }).success, false);
   });
 
+  it('isPublic è opzionale (assente = non cambia) e deve essere un booleano', () => {
+    assert.equal(updateMasterNoteSchema.damage.parse({ damageType: 'physical', content: 'x' }).isPublic, undefined);
+    assert.equal(updateMasterNoteSchema.damage.parse({ damageType: 'physical', content: 'x', isPublic: true }).isPublic, true);
+    assert.equal(createMasterNoteSchema.safeParse({ category: 'damage', damageType: 'mental', content: 'x', isPublic: 'si' }).success, false);
+  });
+
   it('la modifica scarta i campi estranei e rifiuta date e operatori', () => {
     const out = updateMasterNoteSchema.damage.parse({ damageType: 'physical', content: 'x', category: 'general', authorName: 'y' });
     assert.deepEqual(Object.keys(out).sort(), ['content', 'damageType']);

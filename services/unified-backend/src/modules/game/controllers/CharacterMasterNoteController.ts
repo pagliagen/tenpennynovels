@@ -31,16 +31,13 @@ export class CharacterMasterNoteController {
         return;
       }
 
-      const isOwner = character.userId.toString() === userId;
-      const isMaster = isSheetMaster(req.character);
-      if (!isOwner && !isMaster) {
-        res.status(403).json(errorResponse('Accesso negato', 'ACCESS_DENIED', undefined, 403, getRequestId(req)));
-        return;
-      }
+      // Proprietario e master leggono tutto; chiunque altro solo le note rese pubbliche
+      const canSeePrivate = character.userId.toString() === userId || isSheetMaster(req.character);
 
       // Wrap in $eq per CodeQL's own guidance: guarantees a query-operator
       // object can never be interpreted as anything but a literal value to match.
       const filter: Record<string, unknown> = { characterId: { $eq: characterId }, deletedAt: null };
+      if (!canSeePrivate) filter.isPublic = true;
       if (category === 'general' || category === 'damage') {
         filter.category = { $eq: category };
       }
@@ -55,7 +52,7 @@ export class CharacterMasterNoteController {
 
   /**
    * POST /characters/:characterId/master-notes
-   * Solo master. body: { category, content } + { title, noteDate } oppure { damageType }
+   * Solo master. body: { category, content, isPublic? } + { title, noteDate } oppure { damageType }
    */
   static async createNote(req: Request<{ characterId: string }>, res: Response): Promise<void> {
     try {

@@ -26,8 +26,8 @@ async function unwrap<T>(promise: Promise<{ data: T }>): Promise<T> {
 export type DamageType = 'physical' | 'mental';
 
 export type MasterNoteInput =
-  | { category: 'general'; title: string; noteDate: string; content: string }
-  | { category: 'damage'; damageType: DamageType; content: string };
+  | { category: 'general'; title: string; noteDate: string; content: string; isPublic: boolean }
+  | { category: 'damage'; damageType: DamageType; content: string; isPublic: boolean };
 
 export interface MasterNote {
   _id: string;
@@ -39,6 +39,7 @@ export interface MasterNote {
   noteDate?: string;
   damageType?: DamageType;
   content: string;
+  isPublic: boolean;
   createdAt: string;
   updatedAt: string;
 }
