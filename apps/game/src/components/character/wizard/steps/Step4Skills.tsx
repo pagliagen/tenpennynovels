@@ -375,7 +375,7 @@ export function Step4Skills(): JSX.Element {
         </div>
       )}
 
-      <div className={styles.registerFrame}>
+      <div>
         <div className={styles.register}>
           {entries.map((entry) => {
             if ('placeholder' in entry) {
