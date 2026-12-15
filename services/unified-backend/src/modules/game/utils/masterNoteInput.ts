@@ -6,8 +6,9 @@ const noteDate = z.iso.date('Data non valida').transform((value) => new Date(val
 const damageType = z.enum(['physical', 'mental'], { error: 'Tipo di danno non valido' });
 
 /** Le note hanno titolo e data, i danni solo il tipo: la categoria non cambia più dopo la creazione */
-const general = z.object({ title, noteDate, content });
-const damage = z.object({ damageType, content });
+const isPublic = z.boolean({ error: 'Visibilità non valida' });
+const general = z.object({ title, noteDate, content, isPublic: isPublic.optional() });
+const damage = z.object({ damageType, content, isPublic: isPublic.optional() });
 
 export const createMasterNoteSchema = z.discriminatedUnion('category', [
   general.extend({ category: z.literal('general') }),

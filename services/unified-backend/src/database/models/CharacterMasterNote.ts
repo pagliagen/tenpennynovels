@@ -17,6 +17,8 @@ export interface ICharacterMasterNote extends Document {
   /** Solo danni */
   damageType?: 'physical' | 'mental';
   content: string;
+  /** Visibile a tutti. Se falsa la leggono solo il proprietario della scheda e i master (le note già esistenti restano riservate) */
+  isPublic: boolean;
   /** Eliminata: resta nel database ma non si legge più. Niente archivio transazionale, il Mongo non è un replica set */
   deletedAt?: Date;
   deletedBy?: Schema.Types.ObjectId;
@@ -62,6 +64,10 @@ const CharacterMasterNoteSchema = new Schema<ICharacterMasterNote>({
     required: true,
     trim: true,
     maxlength: 10000
+  },
+  isPublic: {
+    type: Boolean,
+    default: false
   },
   deletedAt: {
     type: Date

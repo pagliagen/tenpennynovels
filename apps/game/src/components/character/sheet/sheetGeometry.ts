@@ -9,7 +9,7 @@
 export const SHEET_CANVAS = { width: 1438, height: 870 } as const;
 
 /** Ingombro della scheda nel canvas del mockup (`.frame` nello SCSS ne è il disegno) */
-export const SHEET_CROP = { x: 41, y: 40, width: 1356, height: 779 } as const;
+export const SHEET_CROP = { x: 41, y: 15, width: 1364, height: 790 } as const;
 
 /** Larghezza di `.portrait` nello SCSS */
 const PORTRAIT_CANVAS_WIDTH = 454;

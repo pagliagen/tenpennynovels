@@ -33,7 +33,7 @@ export function NotesPage({ characterId, canWrite }: NotesPageProps): JSX.Elemen
 
   return (
     <div className={styles.page}>
-      <h1 className={`${styles.title} ${styles.sectionTitle}`}>Note master</h1>
+      <h1 className={`${styles.title} ${styles.sectionTitle}`}>Note</h1>
       <Section characterId={characterId} canWrite={canWrite} category="general" onEdit={setEditing} />
       <Section characterId={characterId} canWrite={canWrite} category="damage" onEdit={setEditing} />
     </div>
@@ -61,6 +61,7 @@ function Section({ characterId, canWrite, category, onEdit }: NotesPageProps & {
         <article key={note._id} className={styles.record}>
           <h3>{damage ? (note.damageType ? DAMAGE_LABELS[note.damageType] : 'Danno') : note.title || 'Annotazione'}</h3>
           {!damage && <div className={styles.recordMeta}>{formatDay(note.noteDate ?? note.createdAt)} · {note.authorName}</div>}
+          {canWrite && <div className={styles.recordMeta}>{note.isPublic ? 'Pubblica' : 'Riservata'}</div>}
           <p>{note.content}</p>
           {canWrite && (
             <div className={styles.itemActions}>
@@ -80,13 +81,14 @@ function NoteForm({ characterId, category, note, onDone }: Editing & { character
   const [noteDate, setNoteDate] = useState((note?.noteDate ?? note?.createdAt ?? new Date().toISOString()).slice(0, 10));
   const [damageType, setDamageType] = useState<DamageType>(note?.damageType ?? 'physical');
   const [content, setContent] = useState(note?.content ?? '');
+  const [isPublic, setPublic] = useState(note?.isPublic ?? false);
   const damage = category === 'damage';
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
     const input = damage
-      ? { category: 'damage' as const, damageType, content }
-      : { category: 'general' as const, title, noteDate, content };
+      ? { category: 'damage' as const, damageType, content, isPublic }
+      : { category: 'general' as const, title, noteDate, content, isPublic };
     save.mutate({ noteId: note?._id, input }, { onSuccess: onDone });
   };
 
@@ -117,6 +119,10 @@ function NoteForm({ characterId, category, note, onDone }: Editing & { character
       <label className={styles.field}>
         <span>{damage ? 'Descrizione' : 'Testo'}</span>
         <textarea value={content} maxLength={10000} rows={6} required onChange={(e) => setContent(e.target.value)} />
+      </label>
+      <label className={styles.check}>
+        <input type="checkbox" checked={isPublic} onChange={(e) => setPublic(e.target.checked)} />
+        <span>Pubblica: la vedono tutti. Altrimenti solo il proprietario della scheda e i master.</span>
       </label>
       <ErrorNote error={save.error} />
       <div className={styles.formActions}>

@@ -31,14 +31,11 @@ import { displayName } from './pages/ui';
 
 /** Zone della cornice da cui si trascina la finestra: [x, y, larghezza, altezza] */
 const DRAG_GRIPS: Array<[number, number, number, number]> = [
-  [83, 93, 525, 15],
-  [87, 108, 11, 606],
-  [1298, 108, 19, 275],
-  [1319, 108, 15, 605],
-  [100, 713, 420, 14],
-  [1075, 729, 237, 19],
-  [91, 82, 500, 18],
-  [109, 39, 360, 46]
+  [200, 22, 270, 45],
+  [478, 28, 150, 44],
+  [60, 90, 18, 620],
+  [1357, 80, 9, 640],
+  [515, 735, 800, 18]
 ];
 
 export function CharacterSheet({ data }: { data: CharacterSheetData }): JSX.Element {
@@ -52,7 +49,6 @@ export function CharacterSheet({ data }: { data: CharacterSheetData }): JSX.Elem
   const [editingAnagraphic, setEditingAnagraphic] = useState(false);
 
   const fullName = displayName(character);
-  const navItems = NAV_ITEMS.filter((item) => !item.privateOnly || capabilities.viewPrivate);
 
   const showAnagraphic = () => {
     setEditingAnagraphic(false);
@@ -78,6 +74,8 @@ export function CharacterSheet({ data }: { data: CharacterSheetData }): JSX.Elem
     if (editingAnagraphic && capabilities.editAnagraphic) return <AnagraphicForm character={character} onDone={showAnagraphic} />;
     // L'estraneo non ha pagine riservate, qualunque sia lo stato locale
     if (page === 'inventory') return <InventoryPage character={character} capabilities={capabilities} />;
+    // Le linguette sono sempre quattro; il backend manda a chi non è proprietario o master solo le note pubbliche
+    if (page === 'notes') return <NotesPage characterId={character._id} canWrite={capabilities.writeMasterNotes} />;
     const background = <BackgroundPage character={character} canEdit={capabilities.editPublicBackground} />;
     if (!capabilities.viewPrivate) return background;
     switch (page) {
@@ -87,8 +85,6 @@ export function CharacterSheet({ data }: { data: CharacterSheetData }): JSX.Elem
         return <DiaryPage character={character} capabilities={capabilities} />;
       case 'skills':
         return <SkillsPage character={character} capabilities={capabilities} />;
-      case 'notes':
-        return <NotesPage characterId={character._id} canWrite={capabilities.writeMasterNotes} />;
       default:
         return background;
     }
@@ -116,7 +112,7 @@ export function CharacterSheet({ data }: { data: CharacterSheetData }): JSX.Elem
       </div>
 
       <nav className={styles.nav} aria-label="Sezioni della scheda">
-        {navItems.map((item) => {
+        {NAV_ITEMS.map((item) => {
           const selected = item.key === 'anagraphic' ? anagraphicShown : !anagraphicShown && page === item.key;
           return (
             <button
