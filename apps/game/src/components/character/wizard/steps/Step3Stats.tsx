@@ -108,13 +108,13 @@ export function Step3Stats(): JSX.Element {
             />
             <DerivedStatCard
               label="Sanità Mentale"
-              value={derivedStats.sanity}
+              value={`${derivedStats.sanity} %`}
               formula="= POT"
               description="Resistenza alla follia. Diminuisce affrontando orrori soprannaturali. Max 99%."
             />
             <DerivedStatCard
               label="Tiro Idea"
-              value={derivedStats.ideaRoll}
+              value={`${derivedStats.ideaRoll} %`}
               formula="= INT"
               description="Lampo di intuizione per collegare indizi o ricordare informazioni cruciali."
             />
