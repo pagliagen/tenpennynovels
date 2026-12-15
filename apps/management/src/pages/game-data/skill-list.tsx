@@ -13,21 +13,16 @@ import type { Skill, SkillListParams, CreateSkillData } from '@/types/api/Skill'
 import styles from '@/styles/pages/SkillList.module.scss';
 
 const CATEGORY_OPTIONS = [
-  { value: 'general', label: 'Generale' },
-  { value: 'combat', label: 'Combattimento' },
-  { value: 'knowledge', label: 'Conoscenza' },
-  { value: 'social', label: 'Sociale' },
-  { value: 'technical', label: 'Tecnico' },
-  { value: 'special', label: 'Speciale' },
-  { value: 'criminal', label: 'Criminale' },
-  { value: 'physical', label: 'Fisico' },
-  { value: 'artistic', label: 'Artistico' },
-  { value: 'financial', label: 'Finanziario' },
-  { value: 'occult', label: 'Occulto' },
+  { value: 'knowledge', label: 'Accademiche' },
+  { value: 'arts_crafts', label: 'Arti e mestieri' },
+  { value: 'physical', label: 'Fisiche' },
+  { value: 'mental', label: 'Mentali' },
+  { value: 'social', label: 'Sociali' },
+  { value: 'financial', label: 'Finanza' },
 ];
 
 const EMPTY_FORM: CreateSkillData = {
-  name: '', baseValue: 0, category: 'general', description: '',
+  name: '', baseValue: 0, category: 'mental', description: '',
   visible: true, defaultSkill: false, isPlaceholder: false,
   placeholderType: '', predefinedValues: [], canRollWithoutPoints: false,
   lockedForPlayer: false,

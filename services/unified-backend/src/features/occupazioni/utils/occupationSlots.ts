@@ -17,7 +17,7 @@ export type SkillGroup = (typeof SKILL_GROUPS)[number];
 /** Sottogruppi della pagina "Skill" del regolamento, espressi come category */
 export const SKILL_GROUP_CATEGORIES: Record<SkillGroup, readonly string[]> = {
   accademiche: ['knowledge'],
-  arti_mestieri: ['artistic', 'technical'],
+  arti_mestieri: ['arts_crafts'],
 };
 
 /** Lingua Madre vale già quanto Educazione: sceglierla svuoterebbe lo slot */

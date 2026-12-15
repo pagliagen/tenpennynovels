@@ -1122,7 +1122,7 @@ export const useWizardStore = create<WizardStore>()(
             requiredBonus: breakdown?.requiredBonus || 0,
             manualPoints: breakdown?.manualPoints || 0,
             occupationBonus: breakdown?.occupationBonus || 0,
-            category: breakdown?.category || 'general',
+            category: breakdown?.category || 'mental',
           };
         });
 
@@ -1256,7 +1256,7 @@ export const useWizardStore = create<WizardStore>()(
             if (typeof value === 'number') {
               skillsObj[key] = {
                 total: value, base: 0, requiredBonus: 0,
-                manualPoints: value, occupationBonus: 0, category: 'general',
+                manualPoints: value, occupationBonus: 0, category: 'mental',
               };
             } else if (value && typeof value === 'object') {
               skillsObj[key] = value;
@@ -1304,7 +1304,7 @@ export const useWizardStore = create<WizardStore>()(
               manualPoints,
               occupationBonus,
               total: ds.value ?? base + requiredBonus + manualPoints + occupationBonus,
-              category: ds.category || 'general',
+              category: ds.category || 'mental',
             };
           });
         }

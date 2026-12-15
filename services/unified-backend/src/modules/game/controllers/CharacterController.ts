@@ -1038,7 +1038,7 @@ export class CharacterController {
                   requiredBonus: 0,
                   manualPoints: dynamicSkill.value || 0,
                   occupationBonus: 0,
-                  category: dynamicSkill.category || 'general'
+                  category: dynamicSkill.category || 'mental'
                 };
               }
             });
@@ -1053,7 +1053,7 @@ export class CharacterController {
                 requiredBonus: dynamicSkill.requiredBonus ?? 0,
                 manualPoints: dynamicSkill.manualPoints ?? 0,
                 occupationBonus: dynamicSkill.occupationBonus ?? 0,
-                category: dynamicSkill.category || 'general'
+                category: dynamicSkill.category || 'mental'
               };
             });
           }

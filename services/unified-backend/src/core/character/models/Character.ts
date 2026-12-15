@@ -19,7 +19,7 @@ export interface SkillBreakdown {
   requiredBonus: number;      // Auto-applied: (REQUIRED_SKILL_MINIMUM - base) for required skills
   manualPoints: number;       // Player-allocated points (ONLY these count toward budget)
   occupationBonus: number;    // From occupation.bonusSkills (BONUS_SKILL_POINTS)
-  category?: string;          // Skill category (general, combat, knowledge, social, artistic, technical, etc.)
+  category?: string;          // Skill category (knowledge, arts_crafts, physical, mental, social, financial)
 }
 
 export interface ICharacter extends Document, SoftDeleteMethods {

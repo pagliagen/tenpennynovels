@@ -4,7 +4,7 @@ import { softDeletePlugin, SoftDeleteMethods } from '../plugins/softDeletePlugin
 export interface ISkill extends Document, SoftDeleteMethods {
   name: string;
   baseValue: string | number; // Flexible: number, "VALUE:XX", or "FORMULA:CHAR[/N]"
-  category: 'general' | 'combat' | 'knowledge' | 'social' | 'technical' | 'special' | 'criminal' | 'physical' | 'artistic' | 'financial' | 'occult';
+  category: 'knowledge' | 'arts_crafts' | 'physical' | 'mental' | 'social' | 'financial';
   description: string;
   visible: boolean;
   defaultSkill: boolean;  // True se è una skill base per tutti i personaggi
@@ -21,17 +21,12 @@ export interface ISkill extends Document, SoftDeleteMethods {
 }
 
 export const SKILL_CATEGORY_LABELS: Record<string, string> = {
-  general: 'Generale',
-  combat: 'Combattimento',
-  knowledge: 'Conoscenza',
-  social: 'Sociale',
-  technical: 'Tecnico',
-  special: 'Speciale',
-  criminal: 'Criminale',
-  physical: 'Fisico',
-  artistic: 'Artistico',
-  financial: 'Finanziario',
-  occult: 'Occulto'
+  knowledge: 'Accademiche',
+  arts_crafts: 'Arti e mestieri',
+  physical: 'Fisiche',
+  mental: 'Mentali',
+  social: 'Sociali',
+  financial: 'Finanza'
 };
 
 const skillSchema = new Schema<ISkill>({
@@ -67,9 +62,9 @@ const skillSchema = new Schema<ISkill>({
   },
   category: {
     type: String,
-    enum: ['general', 'combat', 'knowledge', 'social', 'technical', 'special', 'criminal', 'physical', 'artistic', 'financial', 'occult'],
+    enum: ['knowledge', 'arts_crafts', 'physical', 'mental', 'social', 'financial'],
     required: true,
-    default: 'general'
+    default: 'mental'
   },
   description: {
     type: String,

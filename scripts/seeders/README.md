@@ -300,6 +300,15 @@ npm run update:dev:skill-rules               # dry-run
 npm run update:dev:skill-rules -- --apply    # same for update:prod:skill-rules
 ```
 
+### SkillCategoriesUpdate (targeted update)
+
+Aligns skill categories to the sections of the rulebook page «Skill» (`knowledge`, `arts_crafts`, `physical`, `mental`, `social`, `financial`), in `skills` and in the copy stored in `characters.skills[].category`. Idempotent. Run it together with the code that knows the new keys.
+
+```bash
+npm run update:dev:skill-categories               # dry-run
+npm run update:dev:skill-categories -- --apply    # same for update:prod:skill-categories
+```
+
 ### OccupationSeeder
 
 **Creates**: Victorian professions and occupations
