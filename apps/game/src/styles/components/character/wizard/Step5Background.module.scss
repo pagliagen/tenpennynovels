@@ -58,7 +58,7 @@
   letter-spacing: 0.3px;
   color: wz.$red;
   font-family: 'Thrifted Attire', var(--font-primary);
-  padding-left: 0;
+  padding-left: 15px;
 }
 
 .textarea {
@@ -71,6 +71,9 @@
   color: wz.$paper;
   border: 1px solid wz.$petrol;
   border-radius: 12px;
+  min-height: 100px;
+  height: 100px;
+  font-family: 'Bahnschrift SemiLight', serif;
 
   &:focus {
     outline: none;
@@ -106,7 +109,9 @@
   font-style: normal;
   margin-top: -2px;
   margin-left: 16px;
-}
+  color: #8b7355;
+  font-family: 'Bahnschrift SemiLight', serif;
+} 
 
 .error {
   color: wz.$red;
