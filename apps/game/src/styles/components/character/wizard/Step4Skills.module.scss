@@ -144,25 +144,20 @@
   background: #17302c;
 }
 
-// Le colonne sono 1, 2, 4 o 6, mai dispari: si misura il registro, non la finestra
-.registerFrame {
-  container-type: inline-size;
-}
-
 .register {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  // Colonne a soglie sulla finestra: ≥1280px 4, da 620px a 1279px 2, sotto 1
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: start;
   column-gap: 30px;
   padding: var(--spacing-sm) var(--spacing-md);
-}
 
-// Soglie = colonne da almeno 250px, più spazi e margini
-@each $columns, $width in (4: 548px, 6: 1080px, 8: 1600px) {
-  @container (min-width: #{$width}) {
-    .register {
-      grid-template-columns: repeat(#{$columns}, minmax(0, 1fr));
-    }
+  @media (max-width: 1279px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: 619px) {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -174,7 +169,6 @@
   padding: 8px 0px 8px 8px;
   border-bottom: 1px solid rgba(wz.$green, 0.18);
   color: wz.$green;
-  width: 240px;
 }
 
 .rowText {
@@ -273,10 +267,6 @@
 }
 
 @include mobile {
-  .register {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
   .score button {
     width: 36px;
     height: 36px;
