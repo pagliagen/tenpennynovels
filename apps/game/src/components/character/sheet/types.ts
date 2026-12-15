@@ -1,10 +1,10 @@
 export type SheetPage = 'background' | 'private' | 'diary' | 'skills' | 'inventory' | 'notes';
 
-export const NAV_ITEMS: Array<{ key: 'anagraphic' | SheetPage; label: string; privateOnly?: boolean }> = [
+export const NAV_ITEMS: Array<{ key: 'anagraphic' | SheetPage; label: string}> = [
   { key: 'anagraphic', label: 'Anagrafica' },
   { key: 'background', label: 'Background' },
   { key: 'inventory', label: 'Inventario' },
-  { key: 'notes', label: 'Note', privateOnly: true }
+  { key: 'notes', label: 'Note' }
 ];
 
 export const SIDE_ACTIONS: Array<{ key: SheetPage; label: string; icon: string; width: number; height: number }> = [

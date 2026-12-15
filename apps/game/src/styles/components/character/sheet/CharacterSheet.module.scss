@@ -31,10 +31,10 @@
 /* Il disegno fa da sfondo così com'è: include la fascia delle linguette e i segni «− X» */
 .frame {
   position: absolute;
-  left: 71.3px;
-  top: 40px;
-  width: 1296px;
-  height: 771.4px;
+  left: 47.1px;
+  top: 15.3px;
+  width: 1369.6px;
+  height: 809.3px;
   user-select: none;
 }
 
@@ -48,7 +48,7 @@
 .windowControls {
   position: absolute;
   left: 1285px;
-  top: 60px;
+  top: 35px;
   z-index: 10;
   display: flex;
   justify-content: space-between;
@@ -66,29 +66,33 @@
 
 .nav {
   position: absolute;
-  left: 624px;
-  top: 40px;
+  left: 635px;
+  top: 17px;
   z-index: 6;
   display: flex;
-  gap: 5px;
-  width: 661px;
-  height: 62px;
-  padding: 7.5px 7.5px 5px;
+  gap: 6.3px;
+  width: 646px;
+  height: 56px;
   pointer-events: auto;
 
+  /* Le quattro linguette sono nel disegno (carta #d6d7c0): qui restano etichetta e stato */
   button {
     flex: 1;
-    border-top: 1px solid transparent;
-    border-radius: 19px 19px 0 0;
-    background: $sheet-well;
-    color: $sheet-muted;
-    font-size: 20px;
+    padding-top: 6px;
+    border-radius: 14px 14px 0 0;
+    color: #3b3a2c;
+    font-size: 19px;
     letter-spacing: 1.9px;
     text-transform: uppercase;
 
-    &:hover,
+    &:hover {
+      color: #123d32;
+    }
+
+    /* La scelta si fonde con l'area scura sotto, come una linguetta aperta */
     &.selected {
-      border-top-color: $sheet-gold;
+      height: 57px;
+      background: $sheet-ink;
       color: $sheet-gold;
     }
   }
@@ -98,7 +102,7 @@
   @include reveal-on-hover('.portraitEdit');
   position: absolute;
   left: 102px;
-  top: 127px;
+  top: 96px;
   width: 454px;
   height: 602px;
   background: $sheet-well;
@@ -133,7 +137,7 @@
 .name {
   position: absolute;
   left: 180px;
-  top: 755px;
+  top: 725px;
   z-index: 6;
   width: 287px;
   overflow: hidden;
@@ -150,7 +154,7 @@
 .canvas .feather {
   position: absolute;
   left: 469px;
-  top: 757px;
+  top: 727px;
   z-index: 7;
   width: 30px;
   height: 30px;
@@ -165,7 +169,7 @@
 .player {
   position: absolute;
   left: 125px;
-  top: 777px;
+  top: 747px;
   z-index: 6;
   display: flex;
   gap: 2px;
@@ -187,7 +191,7 @@
 .panel {
   position: absolute;
   left: 585px;
-  top: 121px;
+  top: 90px;
   z-index: 2;
   width: 750px;
   height: 618px;
@@ -246,7 +250,7 @@
 .actions {
   position: absolute;
   left: 1340px;
-  top: 395px;
+  top: 365px;
   z-index: 7;
   display: flex;
   flex-direction: column;
@@ -276,7 +280,7 @@
 .canvas .outfit {
   position: absolute;
   left: 41px;
-  top: 623px;
+  top: 592px;
   z-index: 7;
   display: grid;
   place-items: center;
@@ -354,11 +358,24 @@
 
   .nav {
     height: 52px;
+    gap: 5px;
+    padding: 7.5px 7.5px 0;
     border-radius: 0;
 
     button {
+      padding-top: 0;
+      background: $sheet-well;
+      color: $sheet-muted;
       font-size: 13px;
       letter-spacing: 0.5px;
+
+      &:hover,
+      &.selected {
+        height: auto;
+        border-top: 1px solid $sheet-gold;
+        background: $sheet-well;
+        color: $sheet-gold;
+      }
     }
   }
 
