@@ -16,7 +16,7 @@ interface OccupationCardProps {
 export function OccupationCard({ occupation, isSelected, onSelect }: OccupationCardProps): JSX.Element {
   const imageSrc = getOccupationImage(occupation.image);
   const { fixed, choices } = describeSlots(occupation.requiredSkillSlots || []);
-  const requirements = [fixed.join(', '), ...choices].filter(Boolean);
+  const requirements = [fixed.join(', '), ...choices].filter(Boolean); 
   const bonusSkillInfo = occupation.bonusSkills
     .map((s) => `${s.name} (+${s.bonusValue})`)
     .join(', ');

@@ -36,7 +36,7 @@ const GROUP_CHOICE_LABELS: Record<SkillGroup, { one: string; many: string }> = {
   arti_mestieri: { one: 'abilità di arti e mestieri', many: 'abilità di arti e mestieri' },
 };
 
-const NUMBER_WORDS = ["Un'", 'Due ', 'Tre ', 'Quattro '];
+const NUMBER_WORDS = ["un'", 'due ', 'tre ', 'quattro '];
 
 /**
  * Requisiti in forma leggibile: le abilità fisse e una frase per ogni scelta.
@@ -63,7 +63,7 @@ export function describeSlots(slots: OccupationSlot[]): { fixed: string[]; choic
       const label = GROUP_CHOICE_LABELS[slot.group];
       return `${number}${count === 1 ? label.one : label.many} a scelta`;
     }
-    const names = slot.options.map((o) => o.name).join(', ');
+    const names = slot.options.map((o) => o.name).join(', '); 
     return `${number}abilità a scelta fra: ${names}`;
   });
 
