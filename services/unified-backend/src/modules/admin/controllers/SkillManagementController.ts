@@ -324,7 +324,7 @@ export class SkillManagementController {
       const {
         name,
         baseValue = 0,
-        category = 'general',
+        category = 'mental',
         description,
         visible = true,
         defaultSkill = true,
@@ -349,7 +349,7 @@ export class SkillManagementController {
 
       // Convert Italian category to English for DB storage
       let englishCategory = category;
-      if (category && category !== 'general') {
+      if (category && category !== 'mental') {
         const converted = reverseCategoryTranslation(category);
         if (converted) {
           englishCategory = converted;

@@ -142,7 +142,7 @@ export class SkillController {
         character.dynamicSkills.forEach((dynamicSkill: any) => {
           skillsMap[dynamicSkill.skillName] = {
             value: dynamicSkill.value || 0,
-            category: dynamicSkill.category || 'general'
+            category: dynamicSkill.category || 'mental'
           };
         });
       }

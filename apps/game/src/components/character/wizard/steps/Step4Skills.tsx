@@ -26,14 +26,12 @@ import { logger } from '@/lib/logger';
 
 
 const CATEGORY_LABELS: Record<string, string> = {
-  artistic: 'Arti',
-  combat: 'Combattimento',
+  arts_crafts: 'Arti e mestieri',
   financial: 'Finanza',
-  general: 'Generali',
-  knowledge: 'Conoscenze',
+  knowledge: 'Accademiche',
+  mental: 'Mentali',
   physical: 'Fisiche',
   social: 'Sociali',
-  technical: 'Tecniche',
 };
 
 const categoryLabel = (category: string): string => CATEGORY_LABELS[category] ?? category;

@@ -1,49 +1,37 @@
 /**
  * Centralized Skill Categories Translation System
  *
+ * Le 6 categorie coincidono con le sezioni della pagina «Skill» del regolamento
+ * (scripts/seeders/data/skills.csv): non aggiungerne senza aggiornare la pagina.
+ *
  * DB stores categories in English, APIs return Italian translations
  * Management operations convert Italian → English before DB save
  */
 
 export type SkillCategory =
-  | 'general'
-  | 'combat'
   | 'knowledge'
-  | 'social'
-  | 'technical'
-  | 'special'
-  | 'criminal'
+  | 'arts_crafts'
   | 'physical'
-  | 'artistic'
-  | 'financial'
-  | 'occult';
+  | 'mental'
+  | 'social'
+  | 'financial';
 
 export const SKILL_CATEGORY_TRANSLATIONS: Record<SkillCategory, string> = {
-  general: 'Generali',
-  combat: 'Combattimento',
-  knowledge: 'Conoscenza',
-  social: 'Sociali',
-  technical: 'Tecniche',
-  special: 'Speciali',
-  criminal: 'Criminali',
+  knowledge: 'Accademiche',
+  arts_crafts: 'Arti e mestieri',
   physical: 'Fisiche',
-  artistic: 'Artistiche',
-  financial: 'Finanziarie',
-  occult: 'Occulte'
+  mental: 'Mentali',
+  social: 'Sociali',
+  financial: 'Finanza'
 };
 
 export const SKILL_CATEGORY_DESCRIPTIONS: Record<SkillCategory, string> = {
-  general: 'Abilità di uso quotidiano e comune',
-  combat: 'Abilità di combattimento e tattiche militari',
   knowledge: 'Competenze accademiche e sapere intellettuale',
+  arts_crafts: 'Talenti creativi, mestieri e competenze tecniche',
+  physical: 'Capacità fisiche, atletiche e di combattimento',
+  mental: 'Percezione, ricerca, orientamento e abilità pratiche',
   social: 'Capacità di interazione e influenza sociale',
-  technical: 'Competenze tecniche e artigianali',
-  special: 'Abilità specializzate e non comuni',
-  criminal: 'Competenze illecite e furtive',
-  physical: 'Capacità fisiche e atletiche',
-  artistic: 'Talenti creativi e performativi',
-  financial: 'Competenze economiche e commerciali',
-  occult: 'Conoscenze esoteriche e paranormali'
+  financial: 'Competenze economiche e patrimonio'
 };
 
 /**

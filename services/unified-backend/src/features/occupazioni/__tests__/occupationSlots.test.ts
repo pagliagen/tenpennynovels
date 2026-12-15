@@ -23,8 +23,8 @@ const storia = skill(3, 'Storia', 'knowledge');
 const lingua = skill(4, 'Lingua straniera', 'knowledge', { isPlaceholder: true, baseValue: 1 });
 const madre = skill(5, 'Lingua Madre', 'knowledge', { baseValue: 'FORMULA:EDU' });
 const occultismo = skill(6, 'Occultismo', 'knowledge', { lockedForPlayer: true });
-const fotografia = skill(7, 'Fotografia', 'technical');
-const danza = skill(8, 'Danza', 'artistic');
+const fotografia = skill(7, 'Fotografia', 'arts_crafts');
+const danza = skill(8, 'Danza', 'arts_crafts');
 const catalog = [ammaliare, persuadere, storia, lingua, madre, occultismo, fotografia, danza];
 
 const names = (skills: Array<SlotSkill | null>) => skills.map((s) => s?.name ?? null);

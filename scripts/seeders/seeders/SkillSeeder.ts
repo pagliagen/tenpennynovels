@@ -19,6 +19,10 @@ const CSV_PATH = join(__dirname, '../data/skills.csv');
 // cresce solo in gioco). Modificabile in seguito dal pannello gestione skill (campo lockedForPlayer).
 const LOCKED_FOR_PLAYER_SKILLS = ['Occultismo'];
 
+// Sezioni della pagina «Skill» del regolamento (documenti): 1:1 con le categorie.
+// Accademiche, Arti e mestieri, Fisiche, Mentali, Sociali, Finanza.
+const VALID_CATEGORIES = ['knowledge', 'arts_crafts', 'physical', 'mental', 'social', 'financial'];
+
 interface SkillRow {
   name: string;
   baseValue: string;
@@ -67,11 +71,6 @@ async function seedSkills() {
       return;
     }
 
-    if (existingCount > 0) {
-      console.log(`   🗑️  Clearing ${existingCount} existing skills...`);
-      await skillsCol.deleteMany({});
-    }
-
     console.log('   📄 Reading skills from CSV...');
     const fileContent = readFileSync(CSV_PATH, 'utf-8');
     const records = parse(fileContent, {
@@ -83,6 +82,19 @@ async function seedSkills() {
     }) as SkillRow[];
 
     console.log(`   📊 Parsed ${records.length} skills from CSV\n`);
+
+    const invalid = records.filter(r => !VALID_CATEGORIES.includes(r.category));
+    if (invalid.length > 0) {
+      throw new Error(
+        `Categoria non valida (ammesse: ${VALID_CATEGORIES.join(', ')}): ` +
+        invalid.map(r => `${r.name}=${r.category}`).join(', ')
+      );
+    }
+
+    if (existingCount > 0) {
+      console.log(`   🗑️  Clearing ${existingCount} existing skills...`);
+      await skillsCol.deleteMany({});
+    }
 
     const skills = records
       .filter(r => r.name && r.description)
