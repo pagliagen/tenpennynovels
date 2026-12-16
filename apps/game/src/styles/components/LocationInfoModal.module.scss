@@ -215,3 +215,15 @@
   font-size: 13px;
   font-style: normal;
 }
+
+// Il riferimento è un collegamento esterno: sottolineato sempre, non affidato al solo colore.
+.curiosityLink {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+
+  &:hover,
+  &:focus-visible {
+    color: #e3ddd0;
+  }
+}

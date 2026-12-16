@@ -75,7 +75,7 @@ export async function findPlaces(query: PlaceQuery): Promise<KnownPlace[]> {
 export interface HereInfo {
   /** Avviso temporaneo del luogo in cui si trova il bot, o null. */
   notice: string | null;
-  curiosities: { quote: string; district: string; place: string; title: string }[];
+  curiosities: { quote: string; reference: string }[];
 }
 
 /**
@@ -92,7 +92,7 @@ export async function getHereInfo(locationId: string): Promise<HereInfo> {
   return {
     notice: loc?.notice?.trim() ? loc.notice.trim() : null,
     curiosities: (loc?.curiosities ?? []).map((c: ILocationCuriosity) => ({
-      quote: c.quote, district: c.district, place: c.place, title: c.title,
+      quote: c.quote, reference: c.reference,
     })),
   };
 }

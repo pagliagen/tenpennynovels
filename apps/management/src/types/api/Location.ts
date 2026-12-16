@@ -39,12 +39,13 @@ export interface LocationManagement {
   modifiedBy: string;
 }
 
-/** Citazione + riferimento «distretto | luogo | titolo». */
+/** Citazione + riferimento scritto a mano («Westminster | Parliament Square | Gli occhi della regina»). */
 export interface LocationCuriosity {
   quote: string;
-  district: string;
-  place: string;
-  title: string;
+  /** Un'unica stringa libera: nel gioco è il link. */
+  reference: string;
+  /** Dove porta il riferimento (http/https), opzionale. */
+  source?: string;
 }
 
 export interface Location {

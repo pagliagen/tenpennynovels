@@ -63,7 +63,7 @@ test('il vocabolario autorizzato contiene luoghi, quartieri e distretti mostrati
 
 const HERE = {
   notice: 'Transito delle carrozze temporaneamente sospeso',
-  curiosities: [{ quote: 'Una lancetta sopra il Big Ben segnala un segreto.', district: 'Westminster', place: 'Parliament Square', title: 'Gli occhi della regina' }],
+  curiosities: [{ quote: 'Una lancetta sopra il Big Ben segnala un segreto.', reference: 'Westminster | Parliament Square | Gli occhi della regina' }],
 };
 
 test('avviso del luogo: con una richiesta entra nel prompt, senza richiesta no (un 12B lo ripeterebbe sempre)', () => {
@@ -76,8 +76,8 @@ test('avviso del luogo: con una richiesta entra nel prompt, senza richiesta no (
 test('curiosità: solo per le domande di lore, e il loro testo è autorizzato nel vocabolario', () => {
   const k = { places: [], lore: lore(false), here: HERE };
   const text = knowledgeLines({ tags: [], placeName: null, needsLore: true }, k).join('\n');
-  assert.match(text, /Una lancetta sopra il Big Ben.*Gli occhi della regina, Parliament Square, Westminster/);
-  assert.ok(knowledgeVocabulary(k).includes('Westminster'));
+  assert.match(text, /Una lancetta sopra il Big Ben.*Westminster \| Parliament Square \| Gli occhi della regina/);
+  assert.ok(knowledgeVocabulary(k).includes('Westminster | Parliament Square | Gli occhi della regina'));
   assert.ok(knowledgeVocabulary(k).includes(HERE.notice));
 });
 

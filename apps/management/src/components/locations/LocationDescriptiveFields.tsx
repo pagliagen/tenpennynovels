@@ -3,7 +3,8 @@
  *
  * La pericolosità è un registro chiuso deciso dal backend (`/admin/locations/danger-levels`);
  * la nota è testo libero e temporanea (si toglie a mano); le curiosità sono 0..N coppie
- * citazione + riferimento «distretto | luogo | titolo». Tutto arriva al gioco (popup info
+ * citazione + riferimento (un'unica stringa scritta a mano, es. «Westminster | Parliament Square | Gli occhi
+ * della regina») che nel gioco è il link al «Link esterno». Tutto arriva al gioco (popup info
  * della location) e al bot.
  */
 
@@ -16,21 +17,36 @@ import styles from '@/styles/components/PositionsEditor.module.scss';
 
 /** Stessi limiti del backend (`core/location/constants/locationCuriosities.ts`). */
 export const MAX_CURIOSITIES = 10;
-const LIMITS = { quote: 400, reference: 100, notice: 300 } as const;
+const LIMITS = { quote: 400, reference: 200, notice: 300, source: 500 } as const;
 
-const FIELDS: (keyof LocationCuriosity)[] = ['quote', 'district', 'place', 'title'];
+/** I due campi obbligatori: il link (`source`) è facoltativo. */
+const FIELDS: (keyof Omit<LocationCuriosity, 'source'>)[] = ['quote', 'reference'];
+
+/** Il link è facoltativo, ma se c'è deve essere http/https (come nel backend). */
+function isValidSource(value: string | undefined): boolean {
+  const v = (value ?? '').trim();
+  if (v === '') return true;
+  try {
+    const { protocol } = new URL(v);
+    return v.length <= LIMITS.source && (protocol === 'http:' || protocol === 'https:');
+  } catch {
+    return false;
+  }
+}
 
 const isBlank = (c: LocationCuriosity): boolean => FIELDS.every((f) => c[f].trim() === '');
 const isComplete = (c: LocationCuriosity): boolean => FIELDS.every((f) => c[f].trim() !== '');
 
 /** Una riga a metà (alcuni campi sì, altri no) il backend la rifiuta: il modale non deve inviarla. */
 export function hasIncompleteCuriosity(curiosities: LocationCuriosity[] | undefined): boolean {
-  return (curiosities ?? []).some((c) => !isBlank(c) && !isComplete(c));
+  return (curiosities ?? []).some((c) => (!isBlank(c) && !isComplete(c)) || !isValidSource(c.source));
 }
 
 /** Toglie le righe vuote lasciate aperte per sbaglio. */
 export function withoutBlankCuriosities(curiosities: LocationCuriosity[] | undefined): LocationCuriosity[] {
-  return (curiosities ?? []).filter((c) => !isBlank(c));
+  return (curiosities ?? [])
+    .filter((c) => !isBlank(c))
+    .map(({ source, ...rest }) => (source?.trim() ? { ...rest, source: source.trim() } : rest));
 }
 
 export interface LocationDescriptivePatch {
@@ -113,31 +129,26 @@ export function LocationDescriptiveFields({
                 placeholder="es. Una lancetta sopra il Big Ben segnala…"
               />
               <FormField
-                label="Distretto"
-                name={`curiosity-district-${index}`}
-                value={c.district}
+                label="Riferimento"
+                name={`curiosity-reference-${index}`}
+                value={c.reference}
                 maxLength={LIMITS.reference}
-                onChange={(e: FormFieldChangeEvent) => update(index, 'district', e.target.value)}
-                placeholder="es. Westminster"
+                onChange={(e: FormFieldChangeEvent) => update(index, 'reference', e.target.value)}
+                placeholder="es. Westminster | Parliament Square | Gli occhi della regina"
+                helpText="Testo libero: nel gioco è il link sotto la citazione."
               />
               <FormField
-                label="Luogo"
-                name={`curiosity-place-${index}`}
-                value={c.place}
-                maxLength={LIMITS.reference}
-                onChange={(e: FormFieldChangeEvent) => update(index, 'place', e.target.value)}
-                placeholder="es. Parliament Square"
-              />
-              <FormField
-                label="Titolo"
-                name={`curiosity-title-${index}`}
-                value={c.title}
-                maxLength={LIMITS.reference}
-                onChange={(e: FormFieldChangeEvent) => update(index, 'title', e.target.value)}
-                placeholder="es. Gli occhi della regina"
+                label="Link esterno (URL)"
+                name={`curiosity-source-${index}`}
+                value={c.source ?? ''}
+                maxLength={LIMITS.source}
+                onChange={(e: FormFieldChangeEvent) => update(index, 'source', e.target.value)}
+                placeholder="https://…"
+                helpText="Dove porta il riferimento, in una nuova scheda. Senza link, il riferimento resta testo semplice."
+                {...(isValidSource(c.source) ? {} : { error: 'Inserisci un indirizzo che inizi con http:// o https://' })}
               />
               {!isBlank(c) && !isComplete(c) && (
-                <p className={formStyles.tagHint}>Compila tutti e quattro i campi, o rimuovi la curiosità.</p>
+                <p className={formStyles.tagHint}>Compila citazione e riferimento, o rimuovi la curiosità.</p>
               )}
             </div>
           ))}
@@ -146,7 +157,7 @@ export function LocationDescriptiveFields({
             <button
               type="button"
               className={styles.addBtn}
-              onClick={() => onChange({ curiosities: [...curiosities, { quote: '', district: '', place: '', title: '' }] })}
+              onClick={() => onChange({ curiosities: [...curiosities, { quote: '', reference: '' }] })}
             >
               + Aggiungi curiosità
             </button>

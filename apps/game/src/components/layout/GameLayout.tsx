@@ -32,6 +32,7 @@ import { queryKeys } from '@/lib/api/queryClient';
 import { useAuthStore } from '@/store/authStore';
 import { useForumStore } from '@/store/forumStore';
 import { useGameStateStore } from '@/store/gameStateStore';
+import { QuickMap } from '@/components/quickMap/QuickMap';
 import { useLocationStore } from '@/store/locationStore';
 import { CHAT_NOTIFICATION_SOUND_FILES, uiSelectors, useUIStore } from '@/store/uiStore';
 import { useWindowManagerStore } from '@/store/windowManagerStore';
@@ -83,6 +84,7 @@ export function GameLayout({ children }: GameLayoutProps): JSX.Element {
   const [showAudioPopup, setShowAudioPopup] = useState(false);
   const [showChatPopup, setShowChatPopup] = useState(false);
   const [showLocationInfo, setShowLocationInfo] = useState(false);
+  const [showQuickMap, setShowQuickMap] = useState(false);
 
   // Chat auto-scroll preference (Opzioni Chat popup)
   const chatAutoScrollMode = useUIStore(uiSelectors.chatAutoScrollMode);
@@ -314,10 +316,11 @@ export function GameLayout({ children }: GameLayoutProps): JSX.Element {
   }, [currentLocationId, locations, rootLocation]);
 
   /**
-   * Navigate to locations/map page
+   * Open the quick map (book-style index of zones, quarters and locations).
+   * The graphic map at /locations is only shown on entering the game.
    */
   const handleQuickMapClick = () => {
-    router.push('/locations');
+    setShowQuickMap(true);
   };
 
   /**
@@ -499,6 +502,15 @@ export function GameLayout({ children }: GameLayoutProps): JSX.Element {
           dangerLabel={topBarLocationProps.dangerLabel}
           notice={topBarLocationProps.notice}
           onClose={() => setShowLocationInfo(false)}
+        />
+      )}
+
+      {/* Quick Map - zone → quarter → location index, with curiosities and "Entra in chat" */}
+      {showQuickMap && (
+        <QuickMap
+          locations={locations}
+          currentLocationId={currentLocationId}
+          onClose={() => setShowQuickMap(false)}
         />
       )}
 
