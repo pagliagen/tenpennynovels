@@ -19,7 +19,7 @@
   "dependencies": {
     "@elastic/elasticsearch": "^8.15.0",
     "@qdrant/js-client-rest": "^1.18.0",
-    "bullmq": "^5.81.2",
+    "bullmq": "^6.7.15",
     "dotenv": "^17.4.2",
     "express": "^4.21.2",
     "ioredis": "^5.11.1",
