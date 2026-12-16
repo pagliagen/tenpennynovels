@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import mongoose from 'mongoose';
 import {
   ApiResponse,
   LocationManagement,
@@ -9,6 +10,7 @@ import {
 import { AdminAuthMiddleware } from '../middleware/adminAuth';
 import { logger } from '../utils/logger';
 import { Location } from '@core/location/models/Location';
+import { validateReorder } from '@core/location/utils/reorder';
 import { locationTagList, sanitizeLocationTags } from '@core/location/constants/locationTags';
 import { locationDangerList, isLocationDangerLevel, DEFAULT_LOCATION_DANGER } from '@core/location/constants/locationDanger';
 import { sanitizeCuriosities, sanitizeNotice } from '@core/location/constants/locationCuriosities';
@@ -1239,20 +1241,34 @@ export class LocationManagementController {
    */
   static async reorderLocations(req: Request, res: Response): Promise<void> {
     try {
-      const { parentId, orderedIds } = req.body;
+      const { parentId, orderedIds } = req.body as { parentId?: unknown; orderedIds?: unknown };
+
+      const fail = (message: string, code: string): void => {
+        res.status(400).json(errorResponse(message, code, undefined, 400, getRequestId(req)));
+      };
 
       if (!Array.isArray(orderedIds) || orderedIds.length === 0) {
-        res.status(400).json(errorResponse(
-          'Lista orderedIds richiesta',
-          'ORDERED_IDS_REQUIRED',
-          undefined,
-          400,
-          getRequestId(req)
-        ));
+        fail('Lista orderedIds richiesta', 'ORDERED_IDS_REQUIRED');
+        return;
+      }
+      if (parentId != null && (typeof parentId !== 'string' || !mongoose.isValidObjectId(parentId))) {
+        fail('parentId non valido', 'INVALID_PARENT_ID');
+        return;
+      }
+      if (!orderedIds.every((id) => typeof id === 'string' && mongoose.isValidObjectId(id))) {
+        fail('orderedIds deve contenere solo id validi', 'INVALID_ORDERED_IDS');
         return;
       }
 
-      const bulkOps = orderedIds.map((id: string, index: number) => ({
+      // I fratelli si leggono dal DB: il client non decide chi appartiene a quale padre.
+      const siblings = await Location.find({ parentLocation: parentId ?? null }, { _id: 1 }).lean();
+      const problem = validateReorder(siblings.map((s) => String(s._id)), orderedIds);
+      if (problem) {
+        fail(problem, 'INVALID_REORDER');
+        return;
+      }
+
+      const bulkOps = (orderedIds as string[]).map((id, index) => ({
         updateOne: {
           filter: { _id: id },
           update: { $set: { sortOrder: index } }

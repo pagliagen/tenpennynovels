@@ -15,7 +15,8 @@ import { useConfirm } from '@/hooks/useConfirm';
 import {
   useLocationHierarchy,
   useLocationStats,
-  useDeleteLocation
+  useDeleteLocation,
+  useReorderLocations
 } from '@/hooks/api/useLocations';
 import { useNotificationStore } from '@/store/notificationStore';
 import type { LocationLevel } from '@/types/api/Location';
@@ -31,6 +32,7 @@ export default function LocationList() {
   const { data: hierarchy, isLoading: hierarchyLoading, error: hierarchyError } = useLocationHierarchy();
   const { data: stats } = useLocationStats();
   const deleteLocation = useDeleteLocation();
+  const reorderLocations = useReorderLocations();
   const { confirm, ConfirmDialogComponent } = useConfirm();
   const addNotification = useNotificationStore(state => state.addNotification);
 
@@ -44,6 +46,20 @@ export default function LocationList() {
   const handleEditLocation = (locationId: string) => {
     setSelectedLocationId(locationId);
     setEditModalOpen(true);
+  };
+
+  const handleReorder = (parentId: string | null, orderedIds: string[]) => {
+    // Update ottimistico nell'hook; qui solo l'errore (l'hook ha già rimesso l'ordine di prima).
+    reorderLocations.mutate(
+      { parentId, orderedIds },
+      {
+        onError: (error) =>
+          addNotification({
+            type: 'error',
+            message: error instanceof Error ? error.message : 'Errore nel riordino'
+          })
+      }
+    );
   };
 
   const handleDeleteLocation = async (locationId: string, locationName: string) => {
@@ -141,6 +157,7 @@ export default function LocationList() {
             onEditLocation={handleEditLocation}
             onCreateChild={handleCreateChild}
             onDeleteLocation={handleDeleteLocation}
+            onReorder={handleReorder}
           />
         )}
 

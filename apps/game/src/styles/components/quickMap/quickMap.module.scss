@@ -233,6 +233,15 @@ $body: 'Bahnschrift SemiLight', Bahnschrift, Arial, sans-serif;
     border-bottom: 1px solid var(--qm-rule);
     background: none;
     font-size: 14px;
+    outline: none;
+
+    &:focus {
+      border-bottom-color: var(--qm-ink);
+    }
+
+    &::-webkit-search-cancel-button {
+      appearance: none;
+    }
   }
 }
 
@@ -450,6 +459,10 @@ $body: 'Bahnschrift SemiLight', Bahnschrift, Arial, sans-serif;
   width: 43%;
   padding-bottom: 4px;
   border-bottom: 1px solid #b6bba7;
+
+  &:focus-within {
+    border-bottom-color: var(--qm-ink);
+  }
 }
 
 .searchInput {
@@ -459,7 +472,16 @@ $body: 'Bahnschrift SemiLight', Bahnschrift, Arial, sans-serif;
   background: none;
   text-align: right;
   font-size: 12px;
-  outline: none;
+  // Come nel prototipo: niente riquadro; il focus si vede dal filetto sotto (.searchBox:focus-within).
+  // Senza questa regola vince il riquadro generale del foglio (specificità maggiore).
+  outline: none !important;
+
+  // La × nativa del campo «search» si somma alla nostra (.clear): una sola.
+  &::-webkit-search-cancel-button,
+  &::-webkit-search-decoration {
+    appearance: none;
+    display: none;
+  }
 
   &::placeholder {
     color: var(--qm-muted);
