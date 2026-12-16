@@ -274,18 +274,12 @@
 }
 
 // Poco spazio (portatili e telefoni): resta agganciata solo la riga dei filtri
-@mixin compact-head {
-  .topBar {
-    display: contents;
-  }
-
-  .filters {
-    position: sticky;
-    top: 0;
+@mixin compact-head { 
+  .filters { 
     z-index: 5;
   }
 
-  .head {
+  .head { 
     padding-top: 4px;
     padding-bottom: 4px;
   }
