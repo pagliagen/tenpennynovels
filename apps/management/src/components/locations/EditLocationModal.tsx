@@ -10,6 +10,7 @@ import { FormField, type FormFieldChangeEvent } from '@/components/shared/FormFi
 import { ImageUploader } from '@/components/shared/ImageUploader';
 import { GenerateImageButton } from '@/components/shared/GenerateImageButton';
 import { PositionsEditor } from '@/components/locations/PositionsEditor';
+import { LocationSettingsFields } from '@/components/locations/LocationSettingsFields';
 import { LocationTagsEditor } from '@/components/locations/LocationTagsEditor';
 import { LocationDescriptiveFields, hasIncompleteCuriosity, withoutBlankCuriosities } from '@/components/locations/LocationDescriptiveFields';
 import { LocationAiSuggest } from '@/components/locations/LocationAiSuggest';
@@ -197,51 +198,12 @@ export function EditLocationModal({
             />
           </div>
 
-          <div className={styles.section}>
-            <h3>Impostazioni</h3>
-            <div className={styles.settingsGrid}>
-              <FormField
-                label="Visibile nella navigazione"
-                name="visible"
-                type="checkbox"
-                checked={formData.settings?.visible ?? true}
-                onChange={(e: FormFieldChangeEvent) => handleSettingChange('visible', e.target.checked)}
-              />
-              <FormField
-                label="Chat abilitata"
-                name="chat"
-                type="checkbox"
-                checked={formData.settings?.chat ?? true}
-                onChange={(e: FormFieldChangeEvent) => handleSettingChange('chat', e.target.checked)}
-              />
-              <FormField
-                label="Shop abilitato"
-                name="shop"
-                type="checkbox"
-                checked={formData.settings?.shop ?? false}
-                onChange={(e: FormFieldChangeEvent) => handleSettingChange('shop', e.target.checked)}
-              />
-              <FormField
-                label="Accesso privato"
-                name="private"
-                type="checkbox"
-                checked={formData.settings?.private ?? false}
-                onChange={(e: FormFieldChangeEvent) => handleSettingChange('private', e.target.checked)}
-              />
-            </div>
-          </div>
-
-          <div className={styles.row}>
-            <FormField
-              label="Max Occupanti"
-              name="maxOccupants"
-              type="number"
-              value={formData.maxOccupants || ''}
-              onChange={(e: FormFieldChangeEvent) => handleChange('maxOccupants', e.target.value ? parseInt(e.target.value) : undefined)}
-              min={1}
-              max={100}
-            />
-          </div>
+          <LocationSettingsFields
+            settings={formData.settings}
+            maxOccupants={formData.maxOccupants}
+            onSettingChange={handleSettingChange}
+            onMaxOccupantsChange={(value) => handleChange('maxOccupants', value)}
+          />
 
           <div className={styles.section}>
             <h3>Cosa c&apos;è qui (tag)</h3>
