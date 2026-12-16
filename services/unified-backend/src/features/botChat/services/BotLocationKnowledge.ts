@@ -1,4 +1,4 @@
-import { Location } from '@core/location/models/Location';
+import { Location, type ILocationCuriosity } from '@core/location/models/Location';
 import { type LocationTag } from '@core/location/constants/locationTags';
 import { escapeRegex } from '@shared/utils/validation';
 import { buildChain, byProximity, proximity, type HierarchyNode, type Proximity } from '../utils/proximity';
@@ -70,4 +70,29 @@ export async function findPlaces(query: PlaceQuery): Promise<KnownPlace[]> {
     })
     .sort(byProximity)
     .slice(0, MAX_PLACES);
+}
+
+export interface HereInfo {
+  /** Avviso temporaneo del luogo in cui si trova il bot, o null. */
+  notice: string | null;
+  curiosities: { quote: string; district: string; place: string; title: string }[];
+}
+
+/**
+ * Avviso e curiosità del luogo in cui si trova il bot. Stesso confine di `findPlaces`
+ * (default-deny): un luogo privato o non visibile non dà niente. Né pericolosità né altro
+ * arrivano al bot: solo questi due campi.
+ */
+export async function getHereInfo(locationId: string): Promise<HereInfo> {
+  const loc = await Location.findOne({
+    _id: locationId,
+    'settings.visible': true,
+    'settings.private': { $ne: true },
+  }).select('notice curiosities').lean();
+  return {
+    notice: loc?.notice?.trim() ? loc.notice.trim() : null,
+    curiosities: (loc?.curiosities ?? []).map((c: ILocationCuriosity) => ({
+      quote: c.quote, district: c.district, place: c.place, title: c.title,
+    })),
+  };
 }

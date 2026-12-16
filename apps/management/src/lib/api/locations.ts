@@ -6,7 +6,6 @@
 
 import { apiClient, withRetry } from './client';
 import type {
-  Location,
   LocationDetail,
   LocationListParams,
   LocationListResponse,
@@ -15,7 +14,8 @@ import type {
   CreateLocationData,
   UpdateLocationData,
   MapPosition,
-  LocationTagOption
+  LocationTagOption,
+  LocationDangerOption
 } from '@/types/api/Location';
 import type { ApiResponse } from '@/types/api/common';
 
@@ -69,6 +69,19 @@ export async function getLocationTags(): Promise<LocationTagOption[]> {
 }
 
 /**
+ * Registro dei livelli di pericolosità (elenco chiuso, deciso dal backend)
+ */
+export async function getLocationDangerLevels(): Promise<LocationDangerOption[]> {
+  const response = await withRetry(() =>
+    apiClient.get<ApiResponse<LocationDangerOption[]>>('/admin/locations/danger-levels')
+  );
+  if (!response.data.success || !response.data.data) {
+    throw new Error('Errore nel recupero dei livelli di pericolosità');
+  }
+  return response.data.data;
+}
+
+/**
  * Recupera dettaglio singola location
  */
 export async function getLocationById(id: string): Promise<LocationDetail> {
@@ -99,7 +112,7 @@ export async function createLocation(data: CreateLocationData): Promise<{ locati
  */
 export async function updateLocation(id: string, data: UpdateLocationData): Promise<void> {
   const response = await withRetry(() =>
-    apiClient.put<ApiResponse<any>>(`/admin/locations/${id}`, data)
+    apiClient.put<ApiResponse<unknown>>(`/admin/locations/${id}`, data)
   );
   if (!response.data.success) {
     throw new Error(response.data.error || 'Errore nell\'aggiornamento location');
@@ -112,7 +125,7 @@ export async function updateLocation(id: string, data: UpdateLocationData): Prom
  */
 export async function updateLocationMapPosition(id: string, mapPosition: MapPosition | null): Promise<void> {
   const response = await withRetry(() =>
-    apiClient.patch<ApiResponse<any>>(`/admin/locations/${id}/map-position`, { mapPosition })
+    apiClient.patch<ApiResponse<unknown>>(`/admin/locations/${id}/map-position`, { mapPosition })
   );
   if (!response.data.success) {
     throw new Error(response.data.error || 'Errore nell\'aggiornamento della posizione sulla mappa');

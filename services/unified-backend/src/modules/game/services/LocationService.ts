@@ -1,4 +1,5 @@
-import { Location, type ILocationPosition } from '@core/location/models/Location';
+import { Location, type ILocationPosition, type ILocationCuriosity } from '@core/location/models/Location';
+import { LOCATION_DANGER_DEFS, DEFAULT_LOCATION_DANGER, isLocationDangerLevel, type LocationDangerLevel } from '@core/location/constants/locationDanger';
 import { Character } from '@core/character/models/Character';
 import { checkLocationAccess } from '@core/location/services/checkLocationAccess';
 import { logger } from '../logger';
@@ -13,6 +14,10 @@ export interface AccessibleLocation {
   imageUrl?: string;
   image?: string; // Filename statico, fallback quando imageUrl non è definito
   descriptionImages?: string[]; // URL immagini mostrate accanto alla descrizione nel popup info location
+  curiosities?: Array<{ quote: string; district: string; place: string; title: string }>;
+  dangerLevel?: LocationDangerLevel;
+  dangerLabel?: string;
+  notice?: string;
 
   // Settings object
   settings: {
@@ -104,6 +109,7 @@ export class LocationService {
       for (const location of allLocations) {
         const hasAccess = await checkLocationAccess(location, character);
         if (hasAccess) {
+          const dangerLevel: LocationDangerLevel = isLocationDangerLevel(location.dangerLevel) ? location.dangerLevel : DEFAULT_LOCATION_DANGER;
           accessibleLocations.push({
             _id: location._id.toString(),
             slug: location.slug,
@@ -114,6 +120,15 @@ export class LocationService {
             imageUrl: location.imageUrl,
             image: location.image,
             descriptionImages: location.descriptionImages || [],
+            curiosities: (location.curiosities || []).map((c: ILocationCuriosity) => ({
+              quote: c.quote,
+              district: c.district,
+              place: c.place,
+              title: c.title
+            })),
+            dangerLevel: dangerLevel,
+            dangerLabel: LOCATION_DANGER_DEFS[dangerLevel].label,
+            ...(location.notice ? { notice: location.notice } : {}),
 
             // Settings object (CRITICAL - frontend expects this)
             settings: {

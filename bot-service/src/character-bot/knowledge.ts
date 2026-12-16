@@ -29,8 +29,16 @@ export interface KnownPlace {
   isCurrent: boolean;
 }
 
+/** Avviso temporaneo e curiosità del luogo in cui si trova il bot (autorati dal gestionale). */
+export interface HereInfo {
+  notice: string | null;
+  curiosities: { quote: string; district: string; place: string; title: string }[];
+}
+
 export interface BotKnowledge {
   places: KnownPlace[];
+  /** Assente con un backend più vecchio: si tratta come «niente». */
+  here?: HereInfo;
   lore: { covered: boolean; passages: { title: string; heading: string; text: string; score: number }[] };
 }
 
@@ -97,6 +105,15 @@ export function knowledgeLines(request: InfoRequest, knowledge: BotKnowledge | n
     }
   }
 
+  const here = knowledge.here;
+  if (here?.notice) {
+    lines.push(`Avviso valido adesso in questo posto (se pertinente alla domanda, riportalo a modo tuo; non ripeterlo se non c'entra): ${here.notice}`);
+  }
+  if (request.needsLore && here && here.curiosities.length > 0) {
+    lines.push('Curiosità di questo posto che conosci (usale solo se arricchiscono la risposta, senza citarne la fonte né aggiungere dettagli):');
+    for (const c of here.curiosities) lines.push(`- ${c.quote} (${c.title}, ${c.place}, ${c.district})`);
+  }
+
   lines.push(RULES);
   return lines;
 }
@@ -104,5 +121,7 @@ export function knowledgeLines(request: InfoRequest, knowledge: BotKnowledge | n
 /** Le parole che il blocco autorizza (nomi di luoghi e distretti): per il controllo sui nomi inventati. */
 export function knowledgeVocabulary(knowledge: BotKnowledge | null): string[] {
   if (!knowledge) return [];
-  return knowledge.places.flatMap((p) => [p.name, p.district ?? '', p.quartiere ?? '']).filter(Boolean);
+  const placeWords = knowledge.places.flatMap((p) => [p.name, p.district ?? '', p.quartiere ?? '']);
+  const hereWords = (knowledge.here?.curiosities ?? []).flatMap((c) => [c.quote, c.district, c.place, c.title]);
+  return [...placeWords, ...hereWords, knowledge.here?.notice ?? ''].filter(Boolean);
 }

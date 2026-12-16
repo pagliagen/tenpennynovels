@@ -73,7 +73,7 @@ interface MapMarkerProps {
 }
 
 function MapMarker({ node, kind, positioned, title, previewPosition }: MapMarkerProps): React.ReactElement {
-  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: node.id });
+  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: node._id });
   const effectivePosition = previewPosition ?? node.mapPosition;
 
   const style: React.CSSProperties = positioned && effectivePosition
@@ -183,12 +183,12 @@ export function LocationMapEditor({ tree }: LocationMapEditorProps): React.React
 
           {positioned.map(({ node, kind, districtName }) => (
             <MapMarker
-              key={node.id}
+              key={node._id}
               node={node}
               kind={kind}
               positioned
               title={kind === 'sottoquartiere' && districtName ? `${districtName} → ${node.name}` : node.name}
-              previewPosition={dragPreview?.id === node.id ? dragPreview.position : undefined}
+              previewPosition={dragPreview?.id === node._id ? dragPreview.position : undefined}
             />
           ))}
         </div>

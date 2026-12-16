@@ -39,8 +39,16 @@ export interface LocationManagement {
   modifiedBy: string;
 }
 
+/** Citazione + riferimento «distretto | luogo | titolo». */
+export interface LocationCuriosity {
+  quote: string;
+  district: string;
+  place: string;
+  title: string;
+}
+
 export interface Location {
-  id: string;
+  _id: string;
   name: string;
   slug: string;
   district: string;
@@ -53,6 +61,12 @@ export interface Location {
   descriptionImages: string[];
   /** Categorie del luogo (registro chiuso lato backend): le legge il bot per rispondere senza inventare. */
   tags: string[];
+  /** «Cabinet of curiosities»: 0..N citazioni con riferimento. */
+  curiosities: LocationCuriosity[];
+  /** Chiave del registro chiuso (`GET /admin/locations/danger-levels`). */
+  dangerLevel: string;
+  /** Nota di attenzione temporanea, gestita a mano. Vuota = nessuna. */
+  notice: string;
   positions: LocationPosition[];
   maxOccupants: number | null;
   settings: LocationSettings;
@@ -65,7 +79,7 @@ export interface LocationDetail extends Location {
 }
 
 export interface LocationTreeNode {
-  id: string;
+  _id: string;
   name: string;
   slug: string;
   district: string;
@@ -135,6 +149,9 @@ export interface CreateLocationData {
   imageUrl?: string;
   descriptionImages?: string[];
   tags?: string[];
+  curiosities?: LocationCuriosity[];
+  dangerLevel?: string;
+  notice?: string;
   positions?: LocationPosition[];
   maxOccupants?: number;
   settings?: Partial<LocationSettings>;
@@ -149,6 +166,9 @@ export interface UpdateLocationData {
   imageUrl?: string;
   descriptionImages?: string[];
   tags?: string[];
+  curiosities?: LocationCuriosity[];
+  dangerLevel?: string;
+  notice?: string;
   positions?: LocationPosition[];
   maxOccupants?: number;
   sortOrder?: number;
@@ -160,4 +180,10 @@ export interface LocationTagOption {
   tag: string;
   label: string;
   hint: string;
+}
+
+/** Un livello di pericolosità del registro (`GET /admin/locations/danger-levels`). */
+export interface LocationDangerOption {
+  level: string;
+  label: string;
 }

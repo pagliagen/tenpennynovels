@@ -13,7 +13,7 @@ import { APPEARANCE_FIELDS, toPublicAppearance } from '../utils/publicAppearance
 import { toBotEnvironment } from '../utils/botEnvironment';
 import { locationTagList, sanitizeLocationTags } from '@core/location/constants/locationTags';
 import { searchPublicLore } from '@features/documenti/api';
-import { findPlaces } from '../services/BotLocationKnowledge';
+import { findPlaces, getHereInfo } from '../services/BotLocationKnowledge';
 import { selectLore } from '../utils/lorePassages';
 import { getWeather } from '@modules/game/services/WeatherService';
 
@@ -184,7 +184,7 @@ export class BotChatController {
       : [];
 
     try {
-      const [places, passages] = await Promise.all([
+      const [places, passages, here] = await Promise.all([
         findPlaces({
           tags: cleanTags.tags,
           name: typeof placeName === 'string' ? placeName.slice(0, 100) : undefined,
@@ -198,8 +198,9 @@ export class BotChatController {
               return [];
             })
           : Promise.resolve([]),
+        getHereInfo(fromLocationId),
       ]);
-      res.json(successResponse({ places, lore: selectLore(passages) }));
+      res.json(successResponse({ places, lore: selectLore(passages), here }));
     } catch (error: unknown) {
       logger.error('[BotChat] getKnowledge failed', { error });
       res.status(500).json(errorResponse('Errore interno', 'INTERNAL_ERROR', undefined, 500, getRequestId(req)));

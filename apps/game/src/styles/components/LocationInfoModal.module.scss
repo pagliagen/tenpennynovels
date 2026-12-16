@@ -157,3 +157,61 @@
   line-height: 1.5;
   margin-top: 2px;
 }
+
+// Pericolosità: solo testo, mai affidata al colore (leggibile anche da chi non distingue i colori).
+.danger {
+  color: #a9aa9b;
+  font-family: 'Thrifted Attire', serif;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin: 0 0 $spacing-md;
+}
+
+// Avviso temporaneo: bordo pieno + parola «Attenzione:» in grassetto, oltre al colore #a13925.
+.notice {
+  color: #e3ddd0;
+  font-family: 'Bahnschrift', serif;
+  font-size: 15px;
+  line-height: 1.5;
+  margin: 0 0 $spacing-lg;
+  padding: $spacing-md $spacing-lg;
+  border: 2px solid #a13925;
+  border-radius: $radius-md;
+}
+
+.curiosityList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-lg;
+}
+
+.curiosity {
+  margin: 0;
+}
+
+.curiosityQuote {
+  margin: 0;
+  padding-left: $spacing-md;
+  border-left: 2px solid rgba(184, 134, 11, 0.4);
+  color: #a9aa9b;
+  font-family: 'Bahnschrift', serif;
+  font-size: 15px;
+  font-style: italic;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
+.curiosityCite {
+  display: block;
+  margin-top: $spacing-xs;
+  padding-left: $spacing-md;
+  color: rgba(232, 212, 160, 0.8);
+  font-family: 'Bahnschrift', serif;
+  font-size: 13px;
+  font-style: normal;
+}

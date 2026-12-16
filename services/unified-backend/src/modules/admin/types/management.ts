@@ -259,7 +259,7 @@ export interface UserBan {
 
 // Location Management Types
 export interface LocationManagement {
-  id: string;
+  _id: string;
   name: string;
   district: string;
   description: string;

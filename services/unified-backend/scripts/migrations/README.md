@@ -174,3 +174,6 @@ redis-cli TTL session:abc123-uuid
 **Problema:** `-game:character:read` salvato in `characterPermissions` di ogni bozza → 403 su `?view=sheet` di altri personaggi.
 
 **Soluzione:** l'hook di `Character.ts` non lo aggiunge più; lo script toglie il residuo dai documenti esistenti (`--dry-run` per contare). **In produzione va eseguito dopo il deploy** (backup prima).
+
+### 003 — livello di pericolosità delle location (2026-12-16)
+`npx tsx scripts/migrations/003-location-danger-level.ts [--dry-run]`: imposta `dangerLevel: 'sicura'` alle location che non ce l'hanno. Idempotente, non sovrascrive.

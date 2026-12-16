@@ -86,6 +86,12 @@ export interface AccessibleLocation {
   // Physical positions within location (for chat position tags + location info popup)
   positions?: Array<{ name: string; description?: string; image?: string }>;
 
+  // Cabinet of curiosities, pericolosità e avviso (popup info location)
+  curiosities?: Array<{ quote: string; district: string; place: string; title: string }>;
+  dangerLevel?: string;
+  dangerLabel?: string;
+  notice?: string;
+
   // Tree structure (computed on frontend)
   children?: AccessibleLocation[];
   depth?: number; // Tree depth for styling/indentation

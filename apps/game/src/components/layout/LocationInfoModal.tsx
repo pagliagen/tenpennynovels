@@ -21,11 +21,23 @@ interface LocationPosition {
   image?: string;
 }
 
+interface LocationCuriosity {
+  quote: string;
+  district: string;
+  place: string;
+  title: string;
+}
+
 interface LocationInfoModalProps {
   locationName: string;
   description?: string;
   descriptionImages?: string[];
   positions?: LocationPosition[];
+  curiosities?: LocationCuriosity[];
+  /** Etichetta italiana del livello di pericolosità («Zona sicura»). */
+  dangerLabel?: string | undefined;
+  /** Avviso temporaneo deciso dal master. */
+  notice?: string | undefined;
   onClose: () => void;
 }
 
@@ -34,6 +46,9 @@ export function LocationInfoModal({
   description,
   descriptionImages = [],
   positions = [],
+  curiosities = [],
+  dangerLabel,
+  notice,
   onClose,
 }: LocationInfoModalProps): JSX.Element {
   useEffect(() => {
@@ -60,6 +75,14 @@ export function LocationInfoModal({
         </div>
 
         <div className={styles.body}>
+          {dangerLabel && <p className={styles.danger}>{dangerLabel}</p>}
+
+          {notice && (
+            <p className={styles.notice} role="alert">
+              <strong>Attenzione:</strong> {notice}
+            </p>
+          )}
+
           {(description || descriptionImages.length > 0) && (
             <div className={styles.descriptionRow}>
               {description && <p className={styles.description}>{description}</p>}
@@ -98,6 +121,22 @@ export function LocationInfoModal({
                         <div className={styles.positionDescription}>{position.description}</div>
                       )}
                     </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {curiosities.length > 0 && (
+            <div className={styles.positionsSection}>
+              <h3 className={styles.positionsTitle}>Curiosità</h3>
+              <ul className={styles.curiosityList}>
+                {curiosities.map((c) => (
+                  <li key={`${c.district}|${c.place}|${c.title}`} className={styles.curiosity}>
+                    <blockquote className={styles.curiosityQuote}>{c.quote}</blockquote>
+                    <cite className={styles.curiosityCite}>
+                      {c.district} | {c.place} | {c.title}
+                    </cite>
                   </li>
                 ))}
               </ul>

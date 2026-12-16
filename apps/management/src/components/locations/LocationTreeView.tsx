@@ -5,7 +5,7 @@
  * Supporta: espansione/collasso, azioni context menu, drag per riordinamento.
  */
 
-import React, { useState, useCallback, type CSSProperties } from 'react';
+import React, { useState, type CSSProperties } from 'react';
 import classNames from 'classnames';
 import styles from '@/styles/components/LocationTreeView.module.scss';
 import type { LocationTreeNode } from '@/types/api/Location';
@@ -60,7 +60,7 @@ function TreeNode({ node, depth, onEdit, onCreateChild, onDelete }: TreeNodeProp
         </button>
 
         {/* Node info */}
-        <div className={styles.nodeInfo} onClick={() => onEdit(node.id)}>
+        <div className={styles.nodeInfo} onClick={() => onEdit(node._id)}>
           {node.imageUrl && (
             <img src={node.imageUrl} alt="" className={styles.nodeThumb} />
           )}
@@ -79,7 +79,7 @@ function TreeNode({ node, depth, onEdit, onCreateChild, onDelete }: TreeNodeProp
         <div className={styles.nodeActions}>
           <button
             className={styles.actionBtn}
-            onClick={() => onEdit(node.id)}
+            onClick={() => onEdit(node._id)}
             title="Modifica"
           >
             Modifica
@@ -87,7 +87,7 @@ function TreeNode({ node, depth, onEdit, onCreateChild, onDelete }: TreeNodeProp
           {canHaveChildren && (
             <button
               className={styles.actionBtn}
-              onClick={() => onCreateChild(node.id, node.locationLevel)}
+              onClick={() => onCreateChild(node._id, node.locationLevel)}
               title="Aggiungi sotto-location"
             >
               + Figlio
@@ -95,7 +95,7 @@ function TreeNode({ node, depth, onEdit, onCreateChild, onDelete }: TreeNodeProp
           )}
           <button
             className={classNames(styles.actionBtn, styles.deleteBtn)}
-            onClick={() => onDelete(node.id, node.name)}
+            onClick={() => onDelete(node._id, node.name)}
             title="Elimina"
           >
             Elimina
@@ -110,7 +110,7 @@ function TreeNode({ node, depth, onEdit, onCreateChild, onDelete }: TreeNodeProp
             .sort((a, b) => a.sortOrder - b.sortOrder)
             .map(child => (
               <TreeNode
-                key={child.id}
+                key={child._id}
                 node={child}
                 depth={depth + 1}
                 onEdit={onEdit}
@@ -145,7 +145,7 @@ export function LocationTreeView({
         .sort((a, b) => a.sortOrder - b.sortOrder)
         .map(node => (
           <TreeNode
-            key={node.id}
+            key={node._id}
             node={node}
             depth={0}
             onEdit={onEditLocation}

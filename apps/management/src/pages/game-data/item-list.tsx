@@ -71,7 +71,7 @@ const EMPTY_FORM: CreateItemData = {
 
 function itemToFormData(item: Item): CreateItemData {
   const locations = (item.availableLocations || []).map((loc: any) =>
-    typeof loc === 'string' ? loc : loc._id || loc.id
+    typeof loc === 'string' ? loc : loc._id
   );
   return {
     name: item.name,
@@ -369,13 +369,13 @@ export default function ItemList() {
                       {(() => {
                         const allLocations = locationsData?.data?.locations ?? [];
                         const selectedIds = formData.availableLocations ?? [];
-                        const availableLocs = allLocations.filter((l: any) => !selectedIds.includes(l.id));
+                        const availableLocs = allLocations.filter((l: any) => !selectedIds.includes(l._id));
                         return (
                           <>
                             {selectedIds.length > 0 && (
                               <div className={styles.selectedLocations}>
                                 {selectedIds.map((locId: string) => {
-                                  const loc = allLocations.find((l: any) => l.id === locId);
+                                  const loc = allLocations.find((l: any) => l._id === locId);
                                   return (
                                     <span key={locId} className={styles.locationTag}>
                                       {loc?.name || locId}
@@ -399,7 +399,7 @@ export default function ItemList() {
                             >
                               <option value="">+ Aggiungi location...</option>
                               {availableLocs.map((loc: any) => (
-                                <option key={loc.id} value={loc.id}>{loc.name}</option>
+                                <option key={loc._id} value={loc._id}>{loc.name}</option>
                               ))}
                             </select>
                           </>
