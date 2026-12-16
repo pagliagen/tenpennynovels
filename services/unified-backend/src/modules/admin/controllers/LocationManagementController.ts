@@ -1261,7 +1261,9 @@ export class LocationManagementController {
       }
 
       // I fratelli si leggono dal DB: il client non decide chi appartiene a quale padre.
-      const siblings = await Location.find({ parentLocation: parentId ?? null }, { _id: 1 }).lean();
+      // ObjectId esplicito: il valore del body non entra mai nella query come oggetto/operatore.
+      const parentObjectId = parentId == null ? null : new mongoose.Types.ObjectId(String(parentId));
+      const siblings = await Location.find({ parentLocation: parentObjectId }, { _id: 1 }).lean();
       const problem = validateReorder(siblings.map((s) => String(s._id)), orderedIds);
       if (problem) {
         fail(problem, 'INVALID_REORDER');
@@ -1270,7 +1272,7 @@ export class LocationManagementController {
 
       const bulkOps = (orderedIds as string[]).map((id, index) => ({
         updateOne: {
-          filter: { _id: id },
+          filter: { _id: new mongoose.Types.ObjectId(id) },
           update: { $set: { sortOrder: index } }
         }
       }));
