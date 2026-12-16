@@ -14,8 +14,7 @@
 import { useMemo, useState } from 'react';
 import { validateStep5 } from '../validation/wizardValidation';
 import { useWizardStore } from '@/store/wizardStore';
-import styles from '@/styles/components/character/wizard/Step5Background.module.scss';
-import { WarningIcon } from '../WarningIcon';
+import styles from '@/styles/components/character/wizard/Step5Background.module.scss'; 
 
 /**
  * Step 5: Background Component
@@ -58,8 +57,7 @@ export function Step5Background(): JSX.Element {
           {/* STORIA IN BREVE */}
           <div className={styles.formGroupFull}>
             <label htmlFor="briefHistory" className={styles.label}>
-              STORIA IN BREVE
-              <WarningIcon message={errors.briefHistory} />
+              STORIA IN BREVE 
             </label>
             <textarea
               id="briefHistory"
@@ -72,7 +70,7 @@ export function Step5Background(): JSX.Element {
             />
             <div className={styles.helpTextContainer}>
               <small className={styles.helpText}>
-                Racconta sinteticamente l&apos;origine, l&apos;educazione, i momenti di svolta, le scelte di vita ed eventuali eventi traumatici o formativi.
+                Scrivi in modo sintetico le origini, la formazione e i punti di svolta del pg.
               </small>
               <small className={styles.counter}>{background.briefHistory?.length || 0}/{briefHistoryMax}</small>
             </div>
@@ -94,7 +92,7 @@ export function Step5Background(): JSX.Element {
             />
             <div className={styles.helpTextContainer}>
               <small className={styles.helpText}>
-                Successi, fallimenti, lutti, incontri, cambi di città, carriere, scandali. Devono essere i momenti chiave che hanno segnato la vita o il modo di pensare del personaggio.
+                Indica successi, eventi traumatici, scandali che hanno segnato la sua vita.
               </small>
               <small className={styles.counter}>{background.significantEvents?.length || 0}/{significantEventsMax}</small>
             </div>
@@ -119,7 +117,7 @@ export function Step5Background(): JSX.Element {
             />
             <div className={styles.helpTextContainer}>
               <small className={styles.helpText}>
-                Famiglia, amori, amici, mentori, rivali, colleghi, nemici. Spiega brevemente la natura del legame e l&apos;impatto che ha avuto sul personaggio.
+                Spiegare brevemente la natura del legame e che impatto hanno nella vita del pg.
               </small>
               <small className={styles.counter}>{background.importantRelationships?.length || 0}/{importantRelationshipsMax}</small>
             </div>
@@ -128,8 +126,7 @@ export function Step5Background(): JSX.Element {
           {/* PERSONALITÀ */}
           <div className={styles.formGroupFull}>
             <label htmlFor="personality" className={styles.label}>
-              PERSONALITÀ
-              <WarningIcon message={errors.personality} />
+              PERSONALITÀ 
             </label>
             <textarea
               id="personality"
@@ -142,7 +139,7 @@ export function Step5Background(): JSX.Element {
             />
             <div className={styles.helpTextContainer}>
               <small className={styles.helpText}>
-                Tratti dominanti, atteggiamento verso gli altri, abitudini, contraddizioni, ossessioni, modi di parlare e reagire.
+                Tratti dominanti, abitudini, contraddizioni, profilo caratteriale in breve.
               </small>
               <small className={styles.counter}>{background.personality?.length || 0}/{personalityMax}</small>
             </div>
@@ -164,7 +161,7 @@ export function Step5Background(): JSX.Element {
             />
             <div className={styles.helpTextContainer}>
               <small className={styles.helpText}>
-                Valori morali, religione, filosofia, visione del mondo o mancanza di essa. Deve includere anche il rapporto con la scienza, la società e la fede.
+                Valori morali e visione sul mondo. Importante indicare rapporto con scienza, società e fede.
               </small>
               <small className={styles.counter}>{background.ideology?.length || 0}/{ideologyMax}</small>
             </div>
