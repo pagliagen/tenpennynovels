@@ -4,11 +4,13 @@
  * Form con campi: nome, descrizione, livello, distretto, parent, settings, immagine
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Modal } from '@/components/shared/Modal';
-import { FormField } from '@/components/shared/FormField';
+import { FormField, type FormFieldChangeEvent } from '@/components/shared/FormField';
 import { ImageUploader } from '@/components/shared/ImageUploader';
 import { PositionsEditor } from '@/components/locations/PositionsEditor';
+import { LocationDescriptiveFields, hasIncompleteCuriosity, withoutBlankCuriosities } from '@/components/locations/LocationDescriptiveFields';
+import { LocationSettingsFields } from '@/components/locations/LocationSettingsFields';
 import { LocationTagsEditor } from '@/components/locations/LocationTagsEditor';
 import { useCreateLocation, useLocations } from '@/hooks/api/useLocations';
 import { useNotificationStore } from '@/store/notificationStore';
@@ -48,6 +50,9 @@ export function CreateLocationModal({
     imageUrl: '',
     positions: [],
     tags: [],
+    curiosities: [],
+    dangerLevel: 'sicura',
+    notice: '',
     maxOccupants: undefined,
     settings: {
       visible: true,
@@ -57,16 +62,8 @@ export function CreateLocationModal({
     }
   });
 
-  useEffect(() => {
-    if (preselectedParentId) {
-      setFormData(prev => ({ ...prev, parentLocation: preselectedParentId }));
-    }
-    if (preselectedLevel) {
-      setFormData(prev => ({ ...prev, locationLevel: preselectedLevel }));
-    }
-  }, [preselectedParentId, preselectedLevel]);
 
-  const handleChange = (field: string, value: any) => {
+  const handleChange = <K extends keyof CreateLocationData>(field: K, value: CreateLocationData[K]) => {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
@@ -80,7 +77,7 @@ export function CreateLocationModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    const data: CreateLocationData = { ...formData };
+    const data: CreateLocationData = { ...formData, curiosities: withoutBlankCuriosities(formData.curiosities) };
 
     try {
       await createLocation.mutateAsync(data);
@@ -97,7 +94,7 @@ export function CreateLocationModal({
   const allLocations = locationsData?.data?.locations || [];
   const parentOptions = allLocations
     .filter(l => l.locationLevel !== 'location')
-    .map(l => ({ value: l.id, label: `${l.name} (${l.locationLevel})` }));
+    .map(l => ({ value: l._id, label: `${l.name} (${l.locationLevel})` }));
 
   return (
     <Modal
@@ -113,7 +110,7 @@ export function CreateLocationModal({
           <button
             className={styles.submitBtn}
             onClick={handleSubmit}
-            disabled={createLocation.isPending || !formData.name.trim() || !formData.description.trim()}
+            disabled={createLocation.isPending || !formData.name.trim() || !formData.description.trim() || hasIncompleteCuriosity(formData.curiosities)}
           >
             {createLocation.isPending ? 'Creazione...' : 'Crea Location'}
           </button>
@@ -127,7 +124,7 @@ export function CreateLocationModal({
             name="name"
             required
             value={formData.name}
-            onChange={(e: any) => handleChange('name', e.target.value)}
+            onChange={(e: FormFieldChangeEvent) => handleChange('name', e.target.value)}
             placeholder="es. Whitechapel Hospital"
           />
           <FormField
@@ -136,7 +133,7 @@ export function CreateLocationModal({
             type="select"
             required
             value={formData.locationLevel}
-            onChange={(e: any) => handleChange('locationLevel', e.target.value)}
+            onChange={(e: FormFieldChangeEvent) => handleChange('locationLevel', e.target.value as LocationLevel)}
             options={LEVEL_OPTIONS}
           />
         </div>
@@ -147,7 +144,7 @@ export function CreateLocationModal({
           type="textarea"
           required
           value={formData.description}
-          onChange={(e: any) => handleChange('description', e.target.value)}
+          onChange={(e: FormFieldChangeEvent) => handleChange('description', e.target.value)}
           placeholder="Descrizione della location..."
         />
 
@@ -156,7 +153,7 @@ export function CreateLocationModal({
             label="Distretto"
             name="district"
             value={formData.district}
-            onChange={(e: any) => handleChange('district', e.target.value)}
+            onChange={(e: FormFieldChangeEvent) => handleChange('district', e.target.value)}
             placeholder="es. Whitechapel"
             helpText="Opzionale per location di livello root"
           />
@@ -165,7 +162,7 @@ export function CreateLocationModal({
             name="parentLocation"
             type="select"
             value={formData.parentLocation || ''}
-            onChange={(e: any) => handleChange('parentLocation', e.target.value || null)}
+            onChange={(e: FormFieldChangeEvent) => handleChange('parentLocation', e.target.value || null)}
             options={[{ value: '', label: '-- Nessun padre (root) --' }, ...parentOptions]}
           />
         </div>
@@ -180,60 +177,27 @@ export function CreateLocationModal({
           />
         </div>
 
-        <div className={styles.section}>
-          <h3>Impostazioni</h3>
-          <div className={styles.settingsGrid}>
-            <FormField
-              label="Visibile nella navigazione"
-              name="visible"
-              type="checkbox"
-              checked={formData.settings?.visible ?? true}
-              onChange={(e: any) => handleSettingChange('visible', e.target.checked)}
-            />
-            <FormField
-              label="Chat abilitata"
-              name="chat"
-              type="checkbox"
-              checked={formData.settings?.chat ?? true}
-              onChange={(e: any) => handleSettingChange('chat', e.target.checked)}
-            />
-            <FormField
-              label="Shop abilitato"
-              name="shop"
-              type="checkbox"
-              checked={formData.settings?.shop ?? false}
-              onChange={(e: any) => handleSettingChange('shop', e.target.checked)}
-            />
-            <FormField
-              label="Accesso privato"
-              name="private"
-              type="checkbox"
-              checked={formData.settings?.private ?? false}
-              onChange={(e: any) => handleSettingChange('private', e.target.checked)}
-            />
-          </div>
-        </div>
-
-        <div className={styles.row}>
-          <FormField
-            label="Max Occupanti"
-            name="maxOccupants"
-            type="number"
-            value={formData.maxOccupants || ''}
-            onChange={(e: any) => handleChange('maxOccupants', e.target.value ? parseInt(e.target.value) : undefined)}
-            placeholder="es. 20"
-            min={1}
-            max={100}
-          />
-        </div>
+        <LocationSettingsFields
+          settings={formData.settings}
+          maxOccupants={formData.maxOccupants}
+          onSettingChange={handleSettingChange}
+          onMaxOccupantsChange={(value) => handleChange('maxOccupants', value)}
+        />
 
         <div className={styles.section}>
-          <h3>Cosa c'è qui (tag)</h3>
+          <h3>Cosa c&apos;è qui (tag)</h3>
           <LocationTagsEditor
             value={formData.tags || []}
             onChange={(tags) => handleChange('tags', tags)}
           />
         </div>
+
+        <LocationDescriptiveFields
+          curiosities={formData.curiosities || []}
+          dangerLevel={formData.dangerLevel || 'sicura'}
+          notice={formData.notice || ''}
+          onChange={(patch) => setFormData(prev => ({ ...prev, ...patch }))}
+        />
 
         <div className={styles.section}>
           <h3>Posizioni</h3>

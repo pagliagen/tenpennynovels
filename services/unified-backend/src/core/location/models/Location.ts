@@ -1,4 +1,6 @@
 import { LOCATION_TAGS, type LocationTag } from '../constants/locationTags';
+import { LOCATION_DANGER_LEVELS, DEFAULT_LOCATION_DANGER, type LocationDangerLevel } from '../constants/locationDanger';
+import { CURIOSITY_LIMITS, MAX_CURIOSITIES, NOTICE_MAX_CHARS } from '../constants/locationCuriosities';
 import mongoose, { Schema, model, Document, QueryFilter } from 'mongoose';
 import { softDeletePlugin, SoftDeleteMethods } from '@database/plugins/softDeletePlugin';
 
@@ -6,6 +8,13 @@ export interface ILocationPosition {
   name: string;
   image?: string;
   description?: string;
+}
+
+export interface ILocationCuriosity {
+  quote: string;
+  district: string;
+  place: string;
+  title: string;
 }
 
 export interface ILocation extends Document, SoftDeleteMethods {
@@ -16,6 +25,12 @@ export interface ILocation extends Document, SoftDeleteMethods {
   district: string;
   /** Categorie del luogo (registro chiuso, constants/locationTags.ts): servono al bot per rispondere senza inventare. */
   tags: LocationTag[];
+  /** «Cabinet of curiosities»: 0..N citazioni con riferimento (constants/locationCuriosities.ts). */
+  curiosities: ILocationCuriosity[];
+  /** Pericolosità (registro chiuso, constants/locationDanger.ts). */
+  dangerLevel: LocationDangerLevel;
+  /** Nota di attenzione temporanea, gestita a mano («Transito delle carrozze sospeso…»). Assente = nessuna. */
+  notice?: string;
   parentLocation?: Schema.Types.ObjectId;
   imageUrl?: string; // URL CDN (upload manuale via pannello gestione)
   image?: string;    // Filename statico in apps/game/public/artifacts/locations/ (es. "london.png"),
@@ -172,6 +187,29 @@ const LocationSchema = new Schema<ILocation>({
   tags: {
     type: [{ type: String, enum: LOCATION_TAGS }],
     default: []
+  },
+  curiosities: {
+    type: [new Schema({
+      quote: { type: String, required: true, trim: true, maxlength: CURIOSITY_LIMITS.quote },
+      district: { type: String, required: true, trim: true, maxlength: CURIOSITY_LIMITS.reference },
+      place: { type: String, required: true, trim: true, maxlength: CURIOSITY_LIMITS.reference },
+      title: { type: String, required: true, trim: true, maxlength: CURIOSITY_LIMITS.reference }
+    })],
+    default: [],
+    validate: {
+      validator: (v: unknown[]) => !v || v.length <= MAX_CURIOSITIES,
+      message: `Al massimo ${MAX_CURIOSITIES} curiosità per location`
+    }
+  },
+  dangerLevel: {
+    type: String,
+    enum: LOCATION_DANGER_LEVELS,
+    default: DEFAULT_LOCATION_DANGER
+  },
+  notice: {
+    type: String,
+    trim: true,
+    maxlength: NOTICE_MAX_CHARS
   },
   parentLocation: {
     type: Schema.Types.ObjectId,

@@ -42,7 +42,7 @@ const fillBrief = async () => {
 beforeEach(() => {
   design.mockReset();
   createBot.mockReset();
-  getLocations.mockResolvedValue({ result: true, data: { locations: [{ id: LOC1, name: 'The Rusty Anchor' }, { id: LOC2, name: 'The Ten Bells' }], pagination: { page: 1, totalPages: 1, totalItems: 2, pageSize: 200, hasNextPage: false, hasPrevPage: false } } });
+  getLocations.mockResolvedValue({ result: true, data: { locations: [{ _id: LOC1, name: 'The Rusty Anchor' }, { _id: LOC2, name: 'The Ten Bells' }], pagination: { page: 1, totalPages: 1, totalItems: 2, pageSize: 200, hasNextPage: false, hasPrevPage: false } } });
 });
 
 describe('GenerateBotModal', () => {

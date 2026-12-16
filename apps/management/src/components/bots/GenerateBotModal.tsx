@@ -59,9 +59,9 @@ export function GenerateBotModal({ existingBots, onClose }: Props): React.ReactE
   // Una location ha un solo bot: si propongono solo quelle libere.
   const freeLocations = useMemo(() => {
     const taken = new Set(existingBots.map((b) => b.locationId));
-    return (locationsData?.data?.locations ?? []).filter((l) => !taken.has(l.id));
+    return (locationsData?.data?.locations ?? []).filter((l) => !taken.has(l._id));
   }, [locationsData, existingBots]);
-  const locationName = freeLocations.find((l) => l.id === locationId)?.name ?? '';
+  const locationName = freeLocations.find((l) => l._id === locationId)?.name ?? '';
 
   useEffect(() => () => abortRef.current?.abort(), []);
 
@@ -154,7 +154,7 @@ export function GenerateBotModal({ existingBots, onClose }: Props): React.ReactE
             type="select"
             value={locationId}
             onChange={(e: React.ChangeEvent<HTMLSelectElement>) => setLocationId(e.target.value)}
-            options={[{ value: '', label: freeLocations.length ? 'Scegli una location…' : 'Nessuna location libera' }, ...freeLocations.map((l) => ({ value: l.id, label: l.name }))]}
+            options={[{ value: '', label: freeLocations.length ? 'Scegli una location…' : 'Nessuna location libera' }, ...freeLocations.map((l) => ({ value: l._id, label: l.name }))]}
           />
           <FormField
             label="Chi è il bot"

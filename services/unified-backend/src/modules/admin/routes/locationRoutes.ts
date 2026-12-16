@@ -30,6 +30,12 @@ router.get(
 );
 
 router.get(
+  '/danger-levels',
+  requireViewPermission('locations.read'),
+  LocationManagementController.getDangerLevels
+);
+
+router.get(
   '/stats',
   requireViewPermission('locations.read'),
   AdminAuthMiddleware.logAdminAction('view_location_stats', 'location_management'),

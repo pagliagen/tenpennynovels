@@ -25,6 +25,7 @@ export const locationKeys = {
   hierarchy: () => [...locationKeys.all, 'hierarchy'] as const,
   stats: () => [...locationKeys.all, 'stats'] as const,
   tags: () => [...locationKeys.all, 'tags'] as const,
+  dangerLevels: () => [...locationKeys.all, 'danger-levels'] as const,
   details: () => [...locationKeys.all, 'detail'] as const,
   detail: (id: string) => [...locationKeys.details(), id] as const,
 };
@@ -43,6 +44,16 @@ export function useLocationTags() {
   return useQuery({
     queryKey: locationKeys.tags(),
     queryFn: () => locationAPI.getLocationTags(),
+    staleTime: 60 * 60 * 1000,
+    retry: 3
+  });
+}
+
+/** Anche il registro dei livelli cambia solo con un deploy. */
+export function useLocationDangerLevels() {
+  return useQuery({
+    queryKey: locationKeys.dangerLevels(),
+    queryFn: () => locationAPI.getLocationDangerLevels(),
     staleTime: 60 * 60 * 1000,
     retry: 3
   });
@@ -118,7 +129,7 @@ function updateNodeMapPosition(
   mapPosition: MapPosition | null
 ): LocationTreeNode[] {
   return nodes.map((node) => {
-    if (node.id === id) {
+    if (node._id === id) {
       return { ...node, mapPosition };
     }
     if (node.children.length > 0) {

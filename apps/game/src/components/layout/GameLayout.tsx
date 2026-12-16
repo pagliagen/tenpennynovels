@@ -276,6 +276,9 @@ export function GameLayout({ children }: GameLayoutProps): JSX.Element {
       description: rootLocation?.description,
       positions: rootLocation?.positions || [],
       descriptionImages: rootLocation?.descriptionImages || [],
+      curiosities: [],
+      dangerLabel: undefined,
+      notice: undefined,
     };
 
     // Guard: No currentLocation set
@@ -304,6 +307,9 @@ export function GameLayout({ children }: GameLayoutProps): JSX.Element {
       description: currentLocation.description,
       positions: currentLocation.positions || [],
       descriptionImages: currentLocation.descriptionImages || [],
+      curiosities: currentLocation.curiosities || [],
+      dangerLabel: currentLocation.dangerLabel,
+      notice: currentLocation.notice,
     };
   }, [currentLocationId, locations, rootLocation]);
 
@@ -489,6 +495,9 @@ export function GameLayout({ children }: GameLayoutProps): JSX.Element {
           description={topBarLocationProps.description}
           descriptionImages={topBarLocationProps.descriptionImages}
           positions={topBarLocationProps.positions}
+          curiosities={topBarLocationProps.curiosities}
+          dangerLabel={topBarLocationProps.dangerLabel}
+          notice={topBarLocationProps.notice}
           onClose={() => setShowLocationInfo(false)}
         />
       )}

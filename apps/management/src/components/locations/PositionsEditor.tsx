@@ -5,7 +5,7 @@
  */
 
 import React from 'react';
-import { FormField } from '@/components/shared/FormField';
+import { FormField, type FormFieldChangeEvent } from '@/components/shared/FormField';
 import { ImageUploader } from '@/components/shared/ImageUploader';
 import { PositionsAiSuggest, type PositionsContext } from '@/components/locations/PositionsAiSuggest';
 import type { LocationPosition } from '@/types/api/Location';
@@ -61,7 +61,7 @@ export function PositionsEditor({
             name={`position-name-${index}`}
             required
             value={position.name}
-            onChange={(e: any) => updatePosition(index, 'name', e.target.value)}
+            onChange={(e: FormFieldChangeEvent) => updatePosition(index, 'name', e.target.value)}
             placeholder="es. Ingresso"
           />
 
@@ -78,7 +78,7 @@ export function PositionsEditor({
             name={`position-description-${index}`}
             type="textarea"
             value={position.description || ''}
-            onChange={(e: any) => updatePosition(index, 'description', e.target.value)}
+            onChange={(e: FormFieldChangeEvent) => updatePosition(index, 'description', e.target.value)}
             placeholder="Descrizione della posizione..."
           />
         </div>

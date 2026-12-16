@@ -10,6 +10,8 @@ import { AdminAuthMiddleware } from '../middleware/adminAuth';
 import { logger } from '../utils/logger';
 import { Location } from '@core/location/models/Location';
 import { locationTagList, sanitizeLocationTags } from '@core/location/constants/locationTags';
+import { locationDangerList, isLocationDangerLevel, DEFAULT_LOCATION_DANGER } from '@core/location/constants/locationDanger';
+import { sanitizeCuriosities, sanitizeNotice } from '@core/location/constants/locationCuriosities';
 import type { SuccessResponse, ErrorResponse, ListResponse } from '@shared/types/responses';
 import { successResponse, errorResponse, listResponse, createResponse, updateResponse, getRequestId , deleteResponse} from '@shared/utils/apiResponse';
 
@@ -106,7 +108,7 @@ export class LocationManagementController {
           : `${avgStayMinutes}m`;
 
         return {
-          id: loc._id.toString(),
+          _id: loc._id.toString(),
           name: loc.name,
           slug: loc.slug,
           district: loc.district,
@@ -118,6 +120,9 @@ export class LocationManagementController {
           imageUrl: loc.imageUrl || null,
           descriptionImages: loc.descriptionImages || [],
           tags: loc.tags || [],
+          curiosities: loc.curiosities || [],
+          dangerLevel: loc.dangerLevel || DEFAULT_LOCATION_DANGER,
+          notice: loc.notice || '',
           positions: loc.positions || [],
           maxOccupants: loc.maxOccupants || null,
           settings: {
@@ -213,7 +218,7 @@ export class LocationManagementController {
         : `${avgStayMinutes}m`;
 
       const locationDetail = {
-        id: location._id.toString(),
+        _id: location._id.toString(),
         name: location.name,
         slug: location.slug,
         district: location.district,
@@ -225,6 +230,9 @@ export class LocationManagementController {
         imageUrl: location.imageUrl || null,
         descriptionImages: location.descriptionImages || [],
         tags: location.tags || [],
+        curiosities: location.curiosities || [],
+        dangerLevel: location.dangerLevel || DEFAULT_LOCATION_DANGER,
+        notice: location.notice || '',
         positions: location.positions || [],
         maxOccupants: location.maxOccupants || null,
         childCount,
@@ -448,6 +456,46 @@ export class LocationManagementController {
   }
 
   /**
+   * Livelli di pericolosità disponibili (elenco chiuso)
+   * GET /admin/locations/danger-levels
+   */
+  static async getDangerLevels(_req: Request, res: Response): Promise<void> {
+    res.json(successResponse(locationDangerList()));
+  }
+
+  /**
+   * Convalida i tre campi descrittivi (curiosità, pericolosità, nota) di create/update.
+   * `undefined` = campo non inviato (in update non si tocca). Risponde 400 e restituisce null se non valido.
+   */
+  private static parseDescriptiveFields(req: Request, res: Response): {
+    curiosities?: ReturnType<typeof sanitizeCuriosities> & { ok: true };
+    dangerLevel?: string;
+    notice?: string;
+  } | null {
+    const { curiosities, dangerLevel, notice } = req.body ?? {};
+    const out: { curiosities?: ReturnType<typeof sanitizeCuriosities> & { ok: true }; dangerLevel?: string; notice?: string } = {};
+    const fail = (message: string, code: string): null => {
+      res.status(400).json(errorResponse(message, code, undefined, 400, getRequestId(req)));
+      return null;
+    };
+    if (curiosities !== undefined) {
+      const c = sanitizeCuriosities(curiosities);
+      if (!c.ok) return fail(c.error, 'INVALID_CURIOSITIES');
+      out.curiosities = c;
+    }
+    if (dangerLevel !== undefined) {
+      if (!isLocationDangerLevel(dangerLevel)) return fail('Livello di pericolosità non valido', 'INVALID_DANGER_LEVEL');
+      out.dangerLevel = dangerLevel;
+    }
+    if (notice !== undefined) {
+      const n = sanitizeNotice(notice);
+      if (!n.ok) return fail(n.error, 'INVALID_NOTICE');
+      out.notice = n.notice;
+    }
+    return out;
+  }
+
+  /**
    * Create a new location
    * POST /admin/locations
    */
@@ -469,6 +517,9 @@ export class LocationManagementController {
         ));
         return;
       }
+
+      const descriptive = LocationManagementController.parseDescriptiveFields(req, res);
+      if (!descriptive) return;
 
       if (!name || name.trim().length === 0) {
         res.status(400).json(errorResponse(
@@ -535,6 +586,9 @@ export class LocationManagementController {
         imageUrl: imageUrl || undefined,
         descriptionImages: descriptionImages || [],
         tags: cleanTags.tags,
+        curiosities: descriptive.curiosities?.curiosities ?? [],
+        dangerLevel: descriptive.dangerLevel ?? DEFAULT_LOCATION_DANGER,
+        ...(descriptive.notice ? { notice: descriptive.notice } : {}),
         positions: positions || [],
         mapPosition: { x: 0, y: 0 },
         maxOccupants: maxOccupants || undefined,
@@ -611,6 +665,9 @@ export class LocationManagementController {
         return;
       }
 
+      const descriptive = LocationManagementController.parseDescriptiveFields(req, res);
+      if (!descriptive) return;
+
       const location = await Location.findById(locationId);
       if (!location) {
         res.status(404).json(errorResponse(
@@ -648,6 +705,9 @@ export class LocationManagementController {
       if (imageUrl !== undefined) updateData.imageUrl = imageUrl || null;
       if (descriptionImages !== undefined) updateData.descriptionImages = descriptionImages;
       if (cleanTags) updateData.tags = cleanTags.tags;
+      if (descriptive.curiosities) updateData.curiosities = descriptive.curiosities.curiosities;
+      if (descriptive.dangerLevel !== undefined) updateData.dangerLevel = descriptive.dangerLevel;
+      if (descriptive.notice !== undefined) updateData.notice = descriptive.notice;
       if (positions !== undefined) updateData.positions = positions;
       if (maxOccupants !== undefined) updateData.maxOccupants = maxOccupants;
       if (sortOrder !== undefined) updateData.sortOrder = sortOrder;
@@ -815,7 +875,7 @@ export class LocationManagementController {
         .lean();
 
       interface TreeNode {
-        id: string;
+        _id: string;
         name: string;
         slug: string;
         district: string;
@@ -835,7 +895,7 @@ export class LocationManagementController {
 
       for (const loc of locations) {
         const node: TreeNode = {
-          id: loc._id.toString(),
+          _id: loc._id.toString(),
           name: loc.name,
           slug: loc.slug,
           district: loc.district,
@@ -849,7 +909,7 @@ export class LocationManagementController {
           mapPosition: loc.mapPosition || null,
           children: []
         };
-        nodeMap.set(node.id, node);
+        nodeMap.set(node._id, node);
       }
 
       for (const loc of locations) {

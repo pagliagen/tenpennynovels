@@ -4,18 +4,20 @@
  * Carica i dati della location e permette di modificare tutti i campi.
  */
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Modal } from '@/components/shared/Modal';
-import { FormField } from '@/components/shared/FormField';
+import { FormField, type FormFieldChangeEvent } from '@/components/shared/FormField';
 import { ImageUploader } from '@/components/shared/ImageUploader';
 import { GenerateImageButton } from '@/components/shared/GenerateImageButton';
 import { PositionsEditor } from '@/components/locations/PositionsEditor';
+import { LocationSettingsFields } from '@/components/locations/LocationSettingsFields';
 import { LocationTagsEditor } from '@/components/locations/LocationTagsEditor';
+import { LocationDescriptiveFields, hasIncompleteCuriosity, withoutBlankCuriosities } from '@/components/locations/LocationDescriptiveFields';
 import { LocationAiSuggest } from '@/components/locations/LocationAiSuggest';
 import { LoadingSpinner } from '@/components/shared/LoadingSpinner';
 import { useLocation, useUpdateLocation, useLocations } from '@/hooks/api/useLocations';
 import { useNotificationStore } from '@/store/notificationStore';
-import type { UpdateLocationData } from '@/types/api/Location';
+import type { LocationLevel, LocationDetail, UpdateLocationData } from '@/types/api/Location';
 import styles from '@/styles/components/CreateLocationModal.module.scss';
 
 interface EditLocationModalProps {
@@ -31,6 +33,24 @@ const LEVEL_OPTIONS = [
   { value: 'location', label: 'Location (Luogo specifico, con chat)' },
 ];
 
+function toFormData(location: LocationDetail): UpdateLocationData {
+  return {
+    name: location.name,
+    description: location.description,
+    district: location.district,
+    locationLevel: location.locationLevel,
+    parentLocation: location.parentLocation,
+    imageUrl: location.imageUrl || '',
+    maxOccupants: location.maxOccupants || undefined,
+    positions: location.positions || [],
+    tags: location.tags || [],
+    curiosities: location.curiosities || [],
+    dangerLevel: location.dangerLevel || 'sicura',
+    notice: location.notice || '',
+    settings: { ...location.settings }
+  };
+}
+
 export function EditLocationModal({
   isOpen,
   onClose,
@@ -41,34 +61,18 @@ export function EditLocationModal({
   const addNotification = useNotificationStore(state => state.addNotification);
   const { data: locationsData } = useLocations({ showHidden: true });
 
-  const [formData, setFormData] = useState<UpdateLocationData>({});
-  const [initialized, setInitialized] = useState(false);
+  // Il form parte dai dati caricati. Si inizializza durante il render (non in un effect:
+  // niente render a cascata) e si azzera da solo alla chiusura, perché la pagina smonta il modale.
+  const [formState, setFormState] = useState<UpdateLocationData | null>(null);
+  if (location && formState === null) {
+    setFormState(toFormData(location));
+  }
+  const formData: UpdateLocationData = formState ?? {};
+  const setFormData = (update: (prev: UpdateLocationData) => UpdateLocationData): void => {
+    setFormState((prev) => update(prev ?? {}));
+  };
 
-  useEffect(() => {
-    if (location && !initialized) {
-      setFormData({
-        name: location.name,
-        description: location.description,
-        district: location.district,
-        locationLevel: location.locationLevel,
-        parentLocation: location.parentLocation,
-        imageUrl: location.imageUrl || '',
-        maxOccupants: location.maxOccupants || undefined,
-        positions: location.positions || [],
-        tags: location.tags || [],
-        settings: { ...location.settings }
-      });
-      setInitialized(true);
-    }
-  }, [location, initialized]);
-
-  useEffect(() => {
-    if (!isOpen) {
-      setInitialized(false);
-    }
-  }, [isOpen]);
-
-  const handleChange = (field: string, value: any) => {
+  const handleChange = <K extends keyof UpdateLocationData>(field: K, value: UpdateLocationData[K]) => {
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
@@ -82,7 +86,7 @@ export function EditLocationModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    const data: UpdateLocationData = { ...formData };
+    const data: UpdateLocationData = { ...formData, curiosities: withoutBlankCuriosities(formData.curiosities) };
 
     try {
       await updateLocation.mutateAsync({ id: locationId, data });
@@ -98,8 +102,8 @@ export function EditLocationModal({
 
   const allLocations = locationsData?.data?.locations || [];
   const parentOptions = allLocations
-    .filter(l => l.locationLevel !== 'location' && l.id !== locationId)
-    .map(l => ({ value: l.id, label: `${l.name} (${l.locationLevel})` }));
+    .filter(l => l.locationLevel !== 'location' && l._id !== locationId)
+    .map(l => ({ value: l._id, label: `${l.name} (${l.locationLevel})` }));
 
   return (
     <Modal
@@ -115,7 +119,7 @@ export function EditLocationModal({
           <button
             className={styles.submitBtn}
             onClick={handleSubmit}
-            disabled={updateLocation.isPending || !formData.name?.trim() || !formData.description?.trim()}
+            disabled={updateLocation.isPending || !formData.name?.trim() || !formData.description?.trim() || hasIncompleteCuriosity(formData.curiosities)}
           >
             {updateLocation.isPending ? 'Salvataggio...' : 'Salva Modifiche'}
           </button>
@@ -138,7 +142,7 @@ export function EditLocationModal({
               name="name"
               required
               value={formData.name || ''}
-              onChange={(e: any) => handleChange('name', e.target.value)}
+              onChange={(e: FormFieldChangeEvent) => handleChange('name', e.target.value)}
             />
             <FormField
               label="Livello"
@@ -146,7 +150,7 @@ export function EditLocationModal({
               type="select"
               required
               value={formData.locationLevel || 'location'}
-              onChange={(e: any) => handleChange('locationLevel', e.target.value)}
+              onChange={(e: FormFieldChangeEvent) => handleChange('locationLevel', e.target.value as LocationLevel)}
               options={LEVEL_OPTIONS}
             />
           </div>
@@ -157,7 +161,7 @@ export function EditLocationModal({
             type="textarea"
             required
             value={formData.description || ''}
-            onChange={(e: any) => handleChange('description', e.target.value)}
+            onChange={(e: FormFieldChangeEvent) => handleChange('description', e.target.value)}
           />
           <LocationAiSuggest kind="description" locationId={locationId} currentText={formData.description || ''} onApplyDescription={(text) => handleChange('description', text)} />
 
@@ -166,14 +170,14 @@ export function EditLocationModal({
               label="Distretto"
               name="district"
               value={formData.district || ''}
-              onChange={(e: any) => handleChange('district', e.target.value)}
+              onChange={(e: FormFieldChangeEvent) => handleChange('district', e.target.value)}
             />
             <FormField
               label="Location Padre"
               name="parentLocation"
               type="select"
               value={formData.parentLocation || ''}
-              onChange={(e: any) => handleChange('parentLocation', e.target.value || null)}
+              onChange={(e: FormFieldChangeEvent) => handleChange('parentLocation', e.target.value || null)}
               options={[{ value: '', label: '-- Nessun padre (root) --' }, ...parentOptions]}
             />
           </div>
@@ -194,60 +198,28 @@ export function EditLocationModal({
             />
           </div>
 
-          <div className={styles.section}>
-            <h3>Impostazioni</h3>
-            <div className={styles.settingsGrid}>
-              <FormField
-                label="Visibile nella navigazione"
-                name="visible"
-                type="checkbox"
-                checked={formData.settings?.visible ?? true}
-                onChange={(e: any) => handleSettingChange('visible', e.target.checked)}
-              />
-              <FormField
-                label="Chat abilitata"
-                name="chat"
-                type="checkbox"
-                checked={formData.settings?.chat ?? true}
-                onChange={(e: any) => handleSettingChange('chat', e.target.checked)}
-              />
-              <FormField
-                label="Shop abilitato"
-                name="shop"
-                type="checkbox"
-                checked={formData.settings?.shop ?? false}
-                onChange={(e: any) => handleSettingChange('shop', e.target.checked)}
-              />
-              <FormField
-                label="Accesso privato"
-                name="private"
-                type="checkbox"
-                checked={formData.settings?.private ?? false}
-                onChange={(e: any) => handleSettingChange('private', e.target.checked)}
-              />
-            </div>
-          </div>
-
-          <div className={styles.row}>
-            <FormField
-              label="Max Occupanti"
-              name="maxOccupants"
-              type="number"
-              value={formData.maxOccupants || ''}
-              onChange={(e: any) => handleChange('maxOccupants', e.target.value ? parseInt(e.target.value) : undefined)}
-              min={1}
-              max={100}
-            />
-          </div>
+          <LocationSettingsFields
+            settings={formData.settings}
+            maxOccupants={formData.maxOccupants}
+            onSettingChange={handleSettingChange}
+            onMaxOccupantsChange={(value) => handleChange('maxOccupants', value)}
+          />
 
           <div className={styles.section}>
-            <h3>Cosa c'è qui (tag)</h3>
+            <h3>Cosa c&apos;è qui (tag)</h3>
             <LocationTagsEditor
               value={formData.tags || []}
               onChange={(tags) => handleChange('tags', tags)}
             />
             <LocationAiSuggest kind="tags" locationId={locationId} currentText={formData.description || ''} onApplyTags={(tags) => handleChange('tags', tags)} />
           </div>
+
+          <LocationDescriptiveFields
+            curiosities={formData.curiosities || []}
+            dangerLevel={formData.dangerLevel || 'sicura'}
+            notice={formData.notice || ''}
+            onChange={(patch) => setFormData(prev => ({ ...prev, ...patch }))}
+          />
 
           <div className={styles.section}>
             <h3>Posizioni</h3>

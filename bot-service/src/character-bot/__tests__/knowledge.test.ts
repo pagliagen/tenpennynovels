@@ -60,3 +60,28 @@ test('il vocabolario autorizzato contiene luoghi, quartieri e distretti mostrati
   assert.deepEqual(knowledgeVocabulary({ places: [place({})], lore: lore(false) }), ['Ratcliff Highway', 'East End', 'Stepney']);
   assert.deepEqual(knowledgeVocabulary(null), []);
 });
+
+const HERE = {
+  notice: 'Transito delle carrozze temporaneamente sospeso',
+  curiosities: [{ quote: 'Una lancetta sopra il Big Ben segnala un segreto.', district: 'Westminster', place: 'Parliament Square', title: 'Gli occhi della regina' }],
+};
+
+test('avviso del luogo: con una richiesta entra nel prompt, senza richiesta no (un 12B lo ripeterebbe sempre)', () => {
+  assert.deepEqual(knowledgeLines(NO_REQUEST, { places: [], lore: lore(false), here: HERE }), []);
+  const text = knowledgeLines({ tags: ['trasporti'], placeName: null, needsLore: false }, { places: [], lore: lore(false), here: HERE }).join('\n');
+  assert.match(text, /Transito delle carrozze temporaneamente sospeso/);
+  assert.doesNotMatch(text, /Big Ben/, 'le curiosità servono alle domande di lore, non a quelle sui luoghi');
+});
+
+test('curiosità: solo per le domande di lore, e il loro testo è autorizzato nel vocabolario', () => {
+  const k = { places: [], lore: lore(false), here: HERE };
+  const text = knowledgeLines({ tags: [], placeName: null, needsLore: true }, k).join('\n');
+  assert.match(text, /Una lancetta sopra il Big Ben.*Gli occhi della regina, Parliament Square, Westminster/);
+  assert.ok(knowledgeVocabulary(k).includes('Westminster'));
+  assert.ok(knowledgeVocabulary(k).includes(HERE.notice));
+});
+
+test('un backend senza `here` non rompe niente', () => {
+  const text = knowledgeLines({ tags: [], placeName: null, needsLore: true }, { places: [], lore: lore(false) }).join('\n');
+  assert.doesNotMatch(text, /Avviso valido|Curiosità di questo posto/);
+});

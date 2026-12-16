@@ -23,6 +23,9 @@ export type FormFieldType =
   | 'date'
   | 'datetime-local';
 
+/** Evento di cambio di un FormField (input, textarea o select): per gli handler dei form. */
+export type FormFieldChangeEvent = React.ChangeEvent<HTMLInputElement & HTMLTextAreaElement & HTMLSelectElement>;
+
 export interface FormFieldOption {
   value: string | number | boolean;
   label: string;
