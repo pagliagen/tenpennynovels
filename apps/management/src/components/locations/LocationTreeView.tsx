@@ -2,12 +2,13 @@
  * LocationTreeView - Visualizzazione gerarchica delle location
  *
  * Mostra l'albero delle location con livelli root → district → location.
- * Supporta: espansione/collasso, azioni context menu, drag per riordinamento.
+ * Supporta: espansione/collasso, azioni (modifica, figlio, elimina) e riordino dei fratelli con ▲▼.
  */
 
 import React, { useState, type CSSProperties } from 'react';
 import classNames from 'classnames';
 import styles from '@/styles/components/LocationTreeView.module.scss';
+import { moveSibling, sortedSiblings, type MoveDirection } from '@/lib/locationOrder';
 import type { LocationTreeNode } from '@/types/api/Location';
 
 interface LocationTreeViewProps {
@@ -15,12 +16,15 @@ interface LocationTreeViewProps {
   onEditLocation: (locationId: string) => void;
   onCreateChild: (parentId: string, parentLevel: string) => void;
   onDeleteLocation: (locationId: string, locationName: string) => void;
+  /** Nuovo ordine completo dei figli di `parentId` (null = radici). */
+  onReorder: (parentId: string | null, orderedIds: string[]) => void;
 }
 
 function LocationLevelBadge({ level }: { level: string }) {
   const config: Record<string, { label: string; className: string }> = {
     root: { label: 'Root', className: styles.badgeRoot },
     district: { label: 'Distretto', className: styles.badgeDistrict },
+    quartiere: { label: 'Quartiere', className: styles.badgeDistrict },
     location: { label: 'Location', className: styles.badgeLocation },
   };
   const { label, className } = config[level] || { label: level, className: '' };
@@ -33,12 +37,24 @@ interface TreeNodeProps {
   onEdit: (id: string) => void;
   onCreateChild: (parentId: string, parentLevel: string) => void;
   onDelete: (id: string, name: string) => void;
+  /** Fratelli (stesso padre), compreso il nodo stesso, e padre: servono ai comandi di ordine. */
+  siblings: LocationTreeNode[];
+  parentId: string | null;
+  onReorder: (parentId: string | null, orderedIds: string[]) => void;
 }
 
-function TreeNode({ node, depth, onEdit, onCreateChild, onDelete }: TreeNodeProps) {
+function TreeNode({ node, depth, onEdit, onCreateChild, onDelete, siblings, parentId, onReorder }: TreeNodeProps) {
   const [expanded, setExpanded] = useState(depth < 2);
   const hasChildren = node.children && node.children.length > 0;
   const canHaveChildren = node.locationLevel !== 'location';
+  const ordered = sortedSiblings(siblings);
+  const position = ordered.findIndex((s) => s._id === node._id);
+  const canReorder = siblings.length > 1;
+
+  const move = (direction: MoveDirection): void => {
+    const next = moveSibling(siblings, node._id, direction);
+    if (next) onReorder(parentId, next);
+  };
 
   return (
     <div className={styles.treeNode}>
@@ -77,6 +93,28 @@ function TreeNode({ node, depth, onEdit, onCreateChild, onDelete }: TreeNodeProp
 
         {/* Actions */}
         <div className={styles.nodeActions}>
+          {canReorder && (
+            <>
+              <button
+                className={styles.actionBtn}
+                onClick={() => move('up')}
+                disabled={position <= 0}
+                title="Sposta su"
+                aria-label={`Sposta ${node.name} su`}
+              >
+                ▲
+              </button>
+              <button
+                className={styles.actionBtn}
+                onClick={() => move('down')}
+                disabled={position === ordered.length - 1}
+                title="Sposta giù"
+                aria-label={`Sposta ${node.name} giù`}
+              >
+                ▼
+              </button>
+            </>
+          )}
           <button
             className={styles.actionBtn}
             onClick={() => onEdit(node._id)}
@@ -106,18 +144,19 @@ function TreeNode({ node, depth, onEdit, onCreateChild, onDelete }: TreeNodeProp
       {/* Children */}
       {expanded && hasChildren && (
         <div className={styles.nodeChildren}>
-          {node.children
-            .sort((a, b) => a.sortOrder - b.sortOrder)
-            .map(child => (
-              <TreeNode
-                key={child._id}
-                node={child}
-                depth={depth + 1}
-                onEdit={onEdit}
-                onCreateChild={onCreateChild}
-                onDelete={onDelete}
-              />
-            ))}
+          {sortedSiblings(node.children).map(child => (
+            <TreeNode
+              key={child._id}
+              node={child}
+              depth={depth + 1}
+              onEdit={onEdit}
+              onCreateChild={onCreateChild}
+              onDelete={onDelete}
+              siblings={node.children}
+              parentId={node._id}
+              onReorder={onReorder}
+            />
+          ))}
         </div>
       )}
     </div>
@@ -128,7 +167,8 @@ export function LocationTreeView({
   tree,
   onEditLocation,
   onCreateChild,
-  onDeleteLocation
+  onDeleteLocation,
+  onReorder
 }: LocationTreeViewProps): React.ReactElement {
   if (!tree || tree.length === 0) {
     return (
@@ -141,18 +181,19 @@ export function LocationTreeView({
 
   return (
     <div className={styles.treeContainer}>
-      {tree
-        .sort((a, b) => a.sortOrder - b.sortOrder)
-        .map(node => (
-          <TreeNode
-            key={node._id}
-            node={node}
-            depth={0}
-            onEdit={onEditLocation}
-            onCreateChild={onCreateChild}
-            onDelete={onDeleteLocation}
-          />
-        ))}
+      {sortedSiblings(tree).map(node => (
+        <TreeNode
+          key={node._id}
+          node={node}
+          depth={0}
+          onEdit={onEditLocation}
+          onCreateChild={onCreateChild}
+          onDelete={onDeleteLocation}
+          siblings={tree}
+          parentId={null}
+          onReorder={onReorder}
+        />
+      ))}
     </div>
   );
 }

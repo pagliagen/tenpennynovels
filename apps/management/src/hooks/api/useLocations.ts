@@ -9,6 +9,7 @@
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import * as locationAPI from '@/lib/api/locations';
+import { applyOrder } from '@/lib/locationOrder';
 import type {
   LocationListParams,
   CreateLocationData,
@@ -174,11 +175,26 @@ export function useUpdateLocationMapPosition() {
 export function useReorderLocations() {
   const queryClient = useQueryClient();
 
+  // Update ottimistico sulla gerarchia, senza invalidate in onSuccess/onSettled (regola 5 di
+  // 00-critical.md): un refetch durante una serie di spostamenti rimetterebbe l'ordine vecchio.
   return useMutation({
     mutationFn: ({ parentId, orderedIds }: { parentId: string | null; orderedIds: string[] }) =>
       locationAPI.reorderLocations(parentId, orderedIds),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: locationKeys.all });
+    onMutate: async ({ parentId, orderedIds }) => {
+      await queryClient.cancelQueries({ queryKey: locationKeys.hierarchy() });
+      const previous = queryClient.getQueryData<LocationHierarchyResponse>(locationKeys.hierarchy());
+      if (previous) {
+        queryClient.setQueryData<LocationHierarchyResponse>(locationKeys.hierarchy(), {
+          ...previous,
+          tree: applyOrder(previous.tree, parentId, orderedIds)
+        });
+      }
+      return { previous };
+    },
+    onError: (_error, _variables, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData(locationKeys.hierarchy(), context.previous);
+      }
     }
   });
 }
