@@ -334,7 +334,7 @@ export function Step1BasicInfo({ fieldVisibility }: Step1BasicInfoProps): JSX.El
               value={basicInfo.hiddenMarks}
               onChange={(e) => handleChange('hiddenMarks', e.target.value)}
               className={styles.textarea}
-              rows={5}
+              rows={4}
             />
           </div>
 
@@ -348,7 +348,7 @@ export function Step1BasicInfo({ fieldVisibility }: Step1BasicInfoProps): JSX.El
               value={basicInfo.visibleMarks}
               onChange={(e) => handleChange('visibleMarks', e.target.value)}
               className={styles.textarea}
-              rows={5}
+              rows={4}
             />
           </div>
         </div>
@@ -366,7 +366,7 @@ export function Step1BasicInfo({ fieldVisibility }: Step1BasicInfoProps): JSX.El
               onChange={(e) => handleChange('pathologies', e.target.value)}
               className={styles.textarea}
               placeholder="Condizioni mediche coerenti con il valore di Costituzione"
-              rows={5}
+              rows={4}
             />
           </div>
 
@@ -380,7 +380,7 @@ export function Step1BasicInfo({ fieldVisibility }: Step1BasicInfoProps): JSX.El
               value={basicInfo.criminalRecord}
               onChange={(e) => handleChange('criminalRecord', e.target.value)}
               className={styles.textarea}
-              rows={5}
+              rows={4}
               placeholder="Elencare anno, luogo e reato commesso"
             />
           </div>
