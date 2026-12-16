@@ -1,0 +1,781 @@
+@use '../../tokens/mobile' as *;
+
+/**
+ * Mappa rapida (components/quickMap/QuickMap.tsx).
+ *
+ * Misure del foglio 880×658 ricavate dal prototipo. Colori (esadecimale, per riferimento):
+ *   --qm-ink    #07352e  testo e bottone «Entra in chat»
+ *   --qm-paper  #e3e6d3  carta (solo mobile: su desktop c'è l'immagine del libro)
+ *   --qm-rust   #a43c29  titoli e quartieri
+ *   --qm-gold   #af853e  bordo
+ *   --qm-rule   #c9cdb9  filetti
+ *   --qm-muted  #677767  breadcrumb e percorsi
+ *   --qm-cabinet #b2b7a5 riquadro curiosità
+ *   --qm-select #d6d7c0  select e riquadri chiari
+ * Font: Les Mystères de Paris (titoli), Thrifted Attire (quartieri), Bahnschrift (testo).
+ * Un solo breakpoint: sotto 1280 si usa il mixin `mobile`, con misure fluide.
+ */
+
+$myst: var(--font-heading-primary);
+$thrift: var(--font-heading-secondary);
+$body: 'Bahnschrift SemiLight', Bahnschrift, Arial, sans-serif;
+
+.overlay {
+  --qm-ink: #07352e;
+  --qm-paper: #e3e6d3;
+  --qm-rust: #a43c29;
+  --qm-gold: #af853e;
+  --qm-rule: #c9cdb9;
+  --qm-muted: #677767;
+  --qm-cabinet: #b2b7a5;
+  --qm-select: #d6d7c0;
+
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
+  color: var(--qm-ink);
+  font: 400 13px/1.35 $body;
+
+  // :where() azzera la specificità: il reset non deve vincere su font e colore delle classi
+  // dei singoli bottoni (.district, .place, .enter...).
+  :where(button, input, select) {
+    font: inherit;
+    color: inherit;
+  }
+
+  :where(button) {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
+  }
+
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  a:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid var(--qm-rust);
+    outline-offset: 3px;
+  }
+}
+
+.frame {
+  position: relative;
+  flex: none;
+
+  @include mobile {
+    width: min(94vw, 480px);
+    height: min(88dvh, 700px);
+  }
+}
+
+.sheet {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 880px;
+  height: 658px;
+  transform-origin: top left;
+  background: url('/images/quick-map/book.webp') 0 0 / 100% 100% no-repeat;
+}
+
+.sheetMobile {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: var(--qm-paper);
+  border: 1px solid var(--qm-gold);
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 8px #dce0ca;
+  overflow: hidden;
+}
+
+.close {
+  position: absolute;
+  right: 4px;
+  top: -24px;
+  width: 29px;
+  height: 29px;
+  z-index: 10;
+  color: var(--qm-paper);
+  font-size: 22px;
+  line-height: 1;
+
+  @include mobile {
+    top: 4px;
+    right: 6px;
+    color: var(--qm-ink);
+  }
+}
+
+/* ---------- pagina sinistra ---------- */
+
+.left {
+  position: absolute;
+  left: 70px;
+  top: 43px;
+  width: 287px;
+  height: 550px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+
+  @include mobile {
+    position: static;
+    width: auto;
+    height: 100%;
+    padding: clamp(14px, 4vw, 22px);
+    align-items: center;
+  }
+}
+
+.decorated {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  align-self: center;
+  width: 270px;
+  height: 33px;
+  margin: 0;
+  white-space: nowrap;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 258px 20px;
+    pointer-events: none;
+  }
+
+  @include mobile {
+    width: min(100%, 270px);
+  }
+}
+
+.mapTitle {
+  font: 400 19.2px/1.5 $myst;
+  text-transform: lowercase;
+
+  &::before {
+    background-image: url('/images/quick-map/title-ornament.webp');
+  }
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.year {
+  height: 32px;
+  margin-top: 5px;
+  font: 400 22px/1.35 $thrift;
+
+  &::before {
+    background-image: url('/images/quick-map/year-ornament.webp');
+  }
+}
+
+.headingText {
+  display: inline-block;
+  max-width: 195px;
+}
+
+.zoneSelect {
+  appearance: none;
+  flex: none;
+  display: block;
+  width: 258px;
+  height: 36px;
+  margin: 8px auto 0;
+  padding: 4px 27px 4px 8px;
+  border: 1px solid #c5c8b3;
+  border-radius: 5px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  background-color: var(--qm-select);
+  background-image:
+    linear-gradient(45deg, transparent 50%, #07352e 50%),
+    linear-gradient(135deg, #07352e 50%, transparent 50%);
+  background-position: calc(100% - 14px) 14px, calc(100% - 9px) 14px;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+  cursor: pointer;
+
+  @include mobile {
+    width: min(100%, 300px);
+  }
+}
+
+.zoneOverview {
+  margin: 10px 0 0;
+  color: var(--qm-rust);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.mobileSearch {
+  width: 100%;
+  margin-top: 8px;
+
+  input {
+    width: 100%;
+    padding: 10px 6px 5px;
+    border: 0;
+    border-bottom: 1px solid var(--qm-rule);
+    background: none;
+    font-size: 14px;
+  }
+}
+
+.index {
+  flex: 1;
+  min-height: 0;
+  margin: 16px 6px 0 9px;
+  padding: 0 3px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #a5aa97 transparent;
+
+  @include mobile {
+    width: 100%;
+    margin: 14px 0 0;
+    padding: 0 8px;
+  }
+}
+
+.group {
+  position: relative;
+  margin: 0 0 4px;
+  padding: 0 0 3px;
+
+  &:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 1px;
+    width: 196px;
+    border-bottom: 1px solid var(--qm-rule);
+  }
+}
+
+.district {
+  display: block;
+  max-width: 100%;
+  margin: 0 0 1px;
+  text-align: left;
+  color: var(--qm-rust);
+  font: 400 18px/1.25 $thrift;
+  overflow-wrap: anywhere;
+
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  @include mobile {
+    font-size: clamp(19px, 5vw, 23px);
+  }
+}
+
+.place {
+  display: block;
+  max-width: 100%;
+  text-align: left;
+  font: 500 12.7px/1.24 $body;
+  overflow-wrap: break-word;
+
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  @include mobile {
+    font-size: clamp(13.5px, 3.6vw, 15px);
+    line-height: 1.45;
+    width: 100%;
+  }
+}
+
+.marker {
+  display: inline-block;
+  width: 20px;
+  height: 11px;
+  margin-left: 4px;
+  vertical-align: -1px;
+  object-fit: contain;
+}
+
+.searchResult {
+  padding: 3px 0;
+  border-bottom: 1px solid var(--qm-rule);
+  width: 100%;
+}
+
+.resultPath {
+  display: block;
+  margin-top: 1px;
+  color: #637362;
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+.resultPages {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 9px;
+  font-size: 11px;
+
+  button {
+    padding: 4px 9px;
+    border: 1px solid #9fa994;
+    border-radius: 3px;
+    font-size: 13px;
+
+    &:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+  }
+}
+
+.emptyHint {
+  margin: 10px 0;
+  color: #586b5b;
+  font-size: 12px;
+}
+
+/* ---------- pagina destra ---------- */
+
+.right {
+  position: absolute;
+  left: 410px;
+  top: 39px;
+  width: 430px;
+  height: 574px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+
+  &:not([data-view='zone']) {
+    height: 552px;
+  }
+
+  @include mobile {
+    display: none;
+    position: static;
+    width: auto;
+    height: 100%;
+    padding: clamp(14px, 4vw, 22px);
+    overflow-y: auto;
+
+    &:not([data-view='zone']) {
+      height: 100%;
+    }
+  }
+}
+
+/* Mobile: una pagina alla volta. */
+.sheetMobile .left { display: flex; }
+.sheetMobile.reading .left { display: none; }
+.sheetMobile.reading .right { display: flex; }
+
+.back {
+  align-self: flex-start;
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 27px;
+  margin-bottom: 9px;
+  flex: none;
+
+  @include mobile {
+    padding-right: 26px;
+  }
+}
+
+.crumb {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 57%;
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--qm-muted);
+  font: 500 11.7px/1.3 $body;
+
+  button {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: inherit;
+
+    &:hover {
+      color: var(--qm-ink);
+      text-decoration: underline;
+    }
+  }
+
+  @include mobile {
+    max-width: 100%;
+    font-size: 14px;
+  }
+}
+
+.searchBox {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+  width: 43%;
+  padding-bottom: 4px;
+  border-bottom: 1px solid #b6bba7;
+}
+
+.searchInput {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  background: none;
+  text-align: right;
+  font-size: 12px;
+  outline: none;
+
+  &::placeholder {
+    color: var(--qm-muted);
+  }
+}
+
+.clear {
+  flex: none;
+  width: 16px;
+  font-size: 17px;
+  line-height: 12px;
+}
+
+.mag {
+  position: relative;
+  display: block;
+  flex: none;
+  width: 11px;
+  height: 11px;
+  margin: 0 3px 2px 0;
+  border: 2px solid var(--qm-ink);
+  border-radius: 50%;
+
+  &::after {
+    content: '';
+    position: absolute;
+    right: -5px;
+    bottom: -3px;
+    width: 6px;
+    height: 2px;
+    background: var(--qm-ink);
+    transform: rotate(47deg);
+  }
+}
+
+.readTitle {
+  flex: none;
+  min-height: 38px;
+  margin: 0 0 9px;
+  padding: 2px 2px 4px;
+  color: var(--qm-rust);
+  font: 400 20px/1.3 $myst;
+  text-transform: lowercase;
+  overflow-wrap: break-word;
+
+  @include mobile {
+    font-size: clamp(20px, 5.5vw, 26px);
+  }
+}
+
+.description {
+  flex: 1;
+  min-height: 0;
+  padding: 3px 12px 0 2px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #a4a996 transparent;
+  font: 400 13.2px/1.34 $body;
+
+  p {
+    margin: 0 0 8px;
+    white-space: pre-line;
+  }
+
+  @include mobile {
+    font-size: clamp(13px, 3.5vw, 14px);
+    line-height: 1.38;
+    padding-right: 6px;
+  }
+}
+
+.tag {
+  margin-top: 15px;
+
+  h3 {
+    margin: 0 0 2px;
+    font: 700 12.4px/1.25 $body;
+    text-transform: uppercase;
+  }
+}
+
+.bottomRule {
+  flex: none;
+  margin-top: 10px;
+  border-top: 1px solid var(--qm-rule);
+}
+
+/* ---------- cabinet of curiosities ---------- */
+
+.cabinet {
+  position: relative;
+  flex: none;
+  height: 161px;
+  margin: 15px 3px 10px 0;
+  padding: 31px 17px 19px;
+  border-radius: 8px;
+  background: var(--qm-cabinet);
+
+  @include mobile {
+    height: auto;
+    min-height: 160px;
+    margin-right: 0;
+  }
+}
+
+.cabinetTitle {
+  position: absolute;
+  top: -10px;
+  left: 16px;
+  right: 76px;
+  margin: 0;
+  text-align: center;
+  font: 400 17px/1.55 $myst;
+  text-transform: lowercase;
+}
+
+.stamp {
+  position: absolute;
+  top: -18px;
+  right: 15px;
+  width: 51px;
+  height: 54px;
+}
+
+.factScroll {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.factText {
+  flex: 1;
+  min-height: 0;
+  margin: 0 0 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #9ca28e transparent;
+  font: 400 12.6px/1.34 $body;
+}
+
+.factMeta {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+  font-size: 11.6px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+/* Il riferimento è un collegamento esterno: sottolineato sempre, non affidato al solo colore. */
+.factSource {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+
+  &:hover {
+    text-decoration-thickness: 2px;
+  }
+}
+
+.refresh {
+  flex: none;
+  width: 24px;
+  font: 22px/1 Arial, sans-serif;
+  color: var(--qm-ink);
+
+  &:active {
+    transform: rotate(40deg);
+  }
+
+  &:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+}
+
+.weird {
+  position: absolute;
+  right: 9px;
+  bottom: -6px;
+  font: 400 18px/1.2 $thrift;
+}
+
+/* ---------- vista location ---------- */
+
+.locationFooter {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 50px;
+  padding: 5px 9px 2px 3px;
+}
+
+.danger {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  img {
+    width: 40px;
+    height: 43px;
+    object-fit: contain;
+  }
+}
+
+.dangerLabel {
+  font: 400 18px/1.15 $thrift;
+}
+
+.dangerLevel {
+  display: block;
+  margin-top: 1px;
+  font: 600 13px/1.1 $body;
+}
+
+.enter {
+  flex: none;
+  padding: 10px 9px;
+  border-radius: 4px;
+  background: var(--qm-ink);
+  color: #e1b863;
+  font: 700 12px/1 $body;
+  letter-spacing: 0.8px;
+  white-space: nowrap;
+
+  &:hover {
+    background: #134a40;
+  }
+}
+
+/* Signal Board: l'avviso del luogo, fuori dal foglio a destra (desktop) o riquadro (mobile). */
+.signal {
+  position: absolute;
+  left: 452px;
+  top: 0;
+  z-index: 0;
+  width: 157px;
+  height: 222px;
+  background: url('/images/quick-map/signal-board.webp') 0 0 / 100% 100% no-repeat;
+
+  @include mobile {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: auto;
+    height: auto;
+    flex: none;
+    margin: 0 0 10px;
+    padding: 8px 10px;
+    border: 1px solid #b6bba7;
+    border-radius: 3px;
+    background: var(--qm-select);
+  }
+}
+
+.signalContent {
+  position: absolute;
+  top: 92px;
+  left: 20px;
+  width: 116px;
+  height: 108px;
+  padding: 2px 3px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  color: var(--qm-ink);
+  font: 400 11.7px/1.3 $body;
+  text-align: center;
+  overflow-wrap: break-word;
+
+  @include mobile {
+    position: static;
+    width: auto;
+    height: auto;
+    align-items: flex-start;
+    text-align: left;
+    padding: 0;
+  }
+}
+
+.boardTitle {
+  flex: none;
+  margin: 0;
+  color: var(--qm-rust);
+  font: 400 12.5px/1.45 $myst;
+  text-transform: lowercase;
+  white-space: nowrap;
+
+  @include mobile {
+    font-size: 15px;
+  }
+}
+
+.signalText {
+  width: 100%;
+  margin: 0;
+  hyphens: auto;
+  font-size: 11.7px;
+  line-height: 1.3;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 24px 28px;
+  border: 1px solid var(--qm-gold);
+  border-radius: 6px;
+  background: var(--qm-paper);
+}

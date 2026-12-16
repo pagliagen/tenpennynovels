@@ -42,6 +42,13 @@ export interface LocationStatistics {
   peakHours: string[];
 }
 
+/** «Cabinet of curiosities»: citazione + riferimento scritto a mano, che porta a `source` (link esterno). */
+export interface LocationCuriosity {
+  quote: string;
+  reference: string;
+  source?: string;
+}
+
 /**
  * Accessible Location (frontend representation)
  *
@@ -87,7 +94,7 @@ export interface AccessibleLocation {
   positions?: Array<{ name: string; description?: string; image?: string }>;
 
   // Cabinet of curiosities, pericolosità e avviso (popup info location)
-  curiosities?: Array<{ quote: string; district: string; place: string; title: string }>;
+  curiosities?: LocationCuriosity[];
   dangerLevel?: string;
   dangerLabel?: string;
   notice?: string;

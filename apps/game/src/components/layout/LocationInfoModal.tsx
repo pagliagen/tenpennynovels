@@ -11,21 +11,17 @@
 
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
+import { CuriosityReference } from '@/components/quickMap/CuriosityReference';
+import { shuffle } from '@/components/quickMap/quickMapModel';
+import type { LocationCuriosity } from '@/types/location';
 import styles from '@/styles/components/LocationInfoModal.module.scss';
 
 interface LocationPosition {
   name: string;
   description?: string;
   image?: string;
-}
-
-interface LocationCuriosity {
-  quote: string;
-  district: string;
-  place: string;
-  title: string;
 }
 
 interface LocationInfoModalProps {
@@ -51,6 +47,9 @@ export function LocationInfoModal({
   notice,
   onClose,
 }: LocationInfoModalProps): JSX.Element {
+  // Ordine casuale, deciso una volta per apertura (il modal si monta a ogni apertura):
+  // non l'ordine del DB, e niente rimescolamento a ogni render.
+  const [shuffledCuriosities] = useState(() => shuffle(curiosities));
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
@@ -131,11 +130,11 @@ export function LocationInfoModal({
             <div className={styles.positionsSection}>
               <h3 className={styles.positionsTitle}>Curiosità</h3>
               <ul className={styles.curiosityList}>
-                {curiosities.map((c) => (
-                  <li key={`${c.district}|${c.place}|${c.title}`} className={styles.curiosity}>
+                {shuffledCuriosities.map((c) => (
+                  <li key={c.reference} className={styles.curiosity}>
                     <blockquote className={styles.curiosityQuote}>{c.quote}</blockquote>
                     <cite className={styles.curiosityCite}>
-                      {c.district} | {c.place} | {c.title}
+                      <CuriosityReference reference={c.reference} source={c.source} className={styles.curiosityLink} />
                     </cite>
                   </li>
                 ))}

@@ -1,20 +1,33 @@
 import { z } from 'zod';
 
 /**
- * «Cabinet of curiosities» di una location: una citazione più un riferimento in tre parti
- * (distretto | luogo | titolo), per esempio «Westminster | Parliament Square | Gli occhi della regina».
- * Una location ne ha da 0 a `MAX_CURIOSITIES`.
+ * «Cabinet of curiosities» di una location: una citazione più un riferimento **scritto a mano**
+ * come un'unica stringa, per esempio «Westminster | Parliament Square | Gli occhi della regina».
+ * Nel gioco il riferimento è il link: porta alla `source` (URL esterno). Da 0 a `MAX_CURIOSITIES` per location.
  */
 export const MAX_CURIOSITIES = 10;
-export const CURIOSITY_LIMITS = { quote: 400, reference: 100 } as const;
+export const CURIOSITY_LIMITS = { quote: 400, reference: 200, source: 500 } as const;
+
+/**
+ * Link esterno della curiosità (la fonte storica): solo http/https. Un `javascript:` o `data:`
+ * in un href sarebbe XSS, quindi si rifiuta qui e si ricontrolla nel gioco prima di renderizzarlo.
+ */
+export function isHttpUrl(value: string): boolean {
+  try {
+    const { protocol } = new URL(value);
+    return protocol === 'http:' || protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
 
 const text = (max: number) => z.string().trim().min(1).max(max);
 
 export const curiositySchema = z.object({
   quote: text(CURIOSITY_LIMITS.quote),
-  district: text(CURIOSITY_LIMITS.reference),
-  place: text(CURIOSITY_LIMITS.reference),
-  title: text(CURIOSITY_LIMITS.reference),
+  reference: text(CURIOSITY_LIMITS.reference),
+  /** Dove porta il riferimento. Assente = il riferimento resta testo semplice, senza link. */
+  source: z.string().trim().max(CURIOSITY_LIMITS.source).refine(isHttpUrl, 'URL non valido').optional(),
 });
 
 export const curiositiesSchema = z.array(curiositySchema).max(MAX_CURIOSITIES);
@@ -29,11 +42,12 @@ export function sanitizeCuriosities(input: unknown):
   // Si ricostruisce solo ciò che serve: un `_id` o un campo estraneo del client non entra.
   const picked = input.map((item) => {
     const o = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
-    return { quote: o.quote, district: o.district, place: o.place, title: o.title };
+    const source = typeof o.source === 'string' ? o.source.trim() : o.source;
+    return { quote: o.quote, reference: o.reference, ...(source ? { source } : {}) };
   });
   const parsed = curiositiesSchema.safeParse(picked);
   if (!parsed.success) {
-    return { ok: false, error: 'Ogni curiosità richiede citazione, distretto, luogo e titolo (testi non vuoti e non troppo lunghi)' };
+    return { ok: false, error: 'Ogni curiosità richiede citazione e riferimento (testi non vuoti e non troppo lunghi); il link, se presente, deve essere un URL http o https' };
   }
   return { ok: true, curiosities: parsed.data };
 }

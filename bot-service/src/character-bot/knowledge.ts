@@ -32,7 +32,7 @@ export interface KnownPlace {
 /** Avviso temporaneo e curiosità del luogo in cui si trova il bot (autorati dal gestionale). */
 export interface HereInfo {
   notice: string | null;
-  curiosities: { quote: string; district: string; place: string; title: string }[];
+  curiosities: { quote: string; reference: string }[];
 }
 
 export interface BotKnowledge {
@@ -111,7 +111,7 @@ export function knowledgeLines(request: InfoRequest, knowledge: BotKnowledge | n
   }
   if (request.needsLore && here && here.curiosities.length > 0) {
     lines.push('Curiosità di questo posto che conosci (usale solo se arricchiscono la risposta, senza citarne la fonte né aggiungere dettagli):');
-    for (const c of here.curiosities) lines.push(`- ${c.quote} (${c.title}, ${c.place}, ${c.district})`);
+    for (const c of here.curiosities) lines.push(`- ${c.quote} (${c.reference})`);
   }
 
   lines.push(RULES);
@@ -122,6 +122,6 @@ export function knowledgeLines(request: InfoRequest, knowledge: BotKnowledge | n
 export function knowledgeVocabulary(knowledge: BotKnowledge | null): string[] {
   if (!knowledge) return [];
   const placeWords = knowledge.places.flatMap((p) => [p.name, p.district ?? '', p.quartiere ?? '']);
-  const hereWords = (knowledge.here?.curiosities ?? []).flatMap((c) => [c.quote, c.district, c.place, c.title]);
+  const hereWords = (knowledge.here?.curiosities ?? []).flatMap((c) => [c.quote, c.reference]);
   return [...placeWords, ...hereWords, knowledge.here?.notice ?? ''].filter(Boolean);
 }

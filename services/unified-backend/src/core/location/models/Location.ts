@@ -12,9 +12,10 @@ export interface ILocationPosition {
 
 export interface ILocationCuriosity {
   quote: string;
-  district: string;
-  place: string;
-  title: string;
+  /** Riferimento scritto a mano, es. «Westminster | Parliament Square | Gli occhi della regina»: nel gioco è il link. */
+  reference: string;
+  /** Link esterno alla fonte storica (http/https). */
+  source?: string;
 }
 
 export interface ILocation extends Document, SoftDeleteMethods {
@@ -191,9 +192,8 @@ const LocationSchema = new Schema<ILocation>({
   curiosities: {
     type: [new Schema({
       quote: { type: String, required: true, trim: true, maxlength: CURIOSITY_LIMITS.quote },
-      district: { type: String, required: true, trim: true, maxlength: CURIOSITY_LIMITS.reference },
-      place: { type: String, required: true, trim: true, maxlength: CURIOSITY_LIMITS.reference },
-      title: { type: String, required: true, trim: true, maxlength: CURIOSITY_LIMITS.reference }
+      reference: { type: String, required: true, trim: true, maxlength: CURIOSITY_LIMITS.reference },
+      source: { type: String, trim: true, maxlength: CURIOSITY_LIMITS.source }
     })],
     default: [],
     validate: {

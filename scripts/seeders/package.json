@@ -13,6 +13,7 @@
     "seed:dev:bots": "dotenv -e .env.local -- tsx seeders/BotCharacterSeeder.ts",
     "seed:dev:locations": "dotenv -e .env.local -- tsx seeders/LocationSeeder.ts",
     "seed:dev:location-tags": "dotenv -e .env.local -- tsx seeders/LocationTagsBackfill.ts",
+    "seed:dev:quick-map-curiosities": "dotenv -e .env.local -- tsx seeders/QuickMapCuriosities.ts",
     "seed:dev:reindex-documents": "dotenv -e .env.local -- tsx seeders/ReindexDocuments.ts",
     "seed:dev:items": "dotenv -e .env.local -- tsx seeders/ItemSeeder.ts",
     "seed:check:items": "tsx seeders/ItemSeeder.ts --check",

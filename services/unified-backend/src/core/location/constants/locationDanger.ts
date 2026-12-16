@@ -5,7 +5,7 @@
  */
 export const LOCATION_DANGER_DEFS = {
   sicura: { label: 'Zona sicura' },
-  cautela: { label: 'Zona da percorrere con cautela' },
+  cautela: { label: 'Zona da sorvegliare' },
   pericolosa: { label: 'Zona pericolosa' },
   evitare: { label: 'Zona da evitare' },
 } as const;
