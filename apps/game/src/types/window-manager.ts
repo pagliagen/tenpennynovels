@@ -16,7 +16,7 @@
  * @enum {string}
  * @since 2.0.0
  */
-export type WindowType = 'characterSheet' | 'messages' | 'utility';
+export type WindowType = 'characterSheet' | 'messages' | 'utility' | 'quickMap';
 
 /**
  * Window Data (Discriminated Union)
@@ -51,6 +51,11 @@ export type WindowData =
       openedAt?: number;
       /** Con un destinatario precompilato: crea (o riapre) subito la chat 1 a 1 e vai al thread */
       autoStart?: boolean;
+    }
+  | {
+      /** Mappa rapida: singleton, si sposta ma non si riduce a icona. */
+      type: 'quickMap';
+      currentLocationId?: string | null;
     }
   | {
       type: 'utility';

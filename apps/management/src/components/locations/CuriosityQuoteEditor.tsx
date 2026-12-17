@@ -21,7 +21,7 @@ import { AlignCenter, AlignLeft, AlignRight, Bold, ImagePlus, Italic, Link2, Und
 
 import { ToolbarButton } from '@/components/documents/editor/ToolbarButton';
 import { uploadImage } from '@/lib/api/cdn';
-import { CURIOSITY_COLORS, CURIOSITY_FONT_SIZES, CURIOSITY_QUOTE_MAX, normalizeColor } from '@/lib/tiptap/curiosityStyles';
+import { CURIOSITY_COLORS, CURIOSITY_FONT_SIZES, CURIOSITY_QUOTE_MAX, NORMAL_FONT_SIZE, normalizeColor } from '@/lib/tiptap/curiosityStyles';
 import { useNotificationStore } from '@/store/notificationStore';
 import toolbarStyles from '@/components/documents/editor/editorUi.module.scss';
 import styles from '@/styles/pages/LocationDescriptive.module.scss';
@@ -278,15 +278,15 @@ export function CuriosityQuoteEditor({ locationId, html, onChange }: CuriosityQu
         <select
           className={toolbarStyles.select}
           aria-label="Dimensione del testo"
-          value={currentSize}
+          value={currentSize === NORMAL_FONT_SIZE ? '' : currentSize}
           onChange={(e) => {
             const value = e.target.value;
             if (value) editor.chain().focus().setFontSize(value).run();
             else editor.chain().focus().unsetFontSize().run();
           }}
         >
-          <option value="">Normale (14px)</option>
-          {CURIOSITY_FONT_SIZES.map((s) => (
+          <option value="">{`Normale (${NORMAL_FONT_SIZE})`}</option>
+          {CURIOSITY_FONT_SIZES.filter((s) => s.value !== NORMAL_FONT_SIZE).map((s) => (
             <option key={s.value} value={s.value}>{`${s.label} ${s.value}`}</option>
           ))}
         </select>

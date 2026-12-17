@@ -11,6 +11,7 @@
 'use client';
 
 import { MessagesWindow } from '@/components/messages/MessagesWindow';
+import { QuickMapWindow } from '@/components/quickMap/QuickMapWindow';
 import { useWindowManagerStore } from '@/store/windowManagerStore';
 
 import { CharacterSheetContent } from './contents/CharacterSheetContent';
@@ -53,6 +54,8 @@ export function WindowRenderer(): JSX.Element | null {
         </SheetWindow>
       ) : window.type === 'messages' ? (
         <MessagesWindow key={window.id} windowState={window} />
+      ) : window.type === 'quickMap' ? (
+        <QuickMapWindow key={window.id} windowState={window} />
       ) : (
         <Window key={window.id} windowState={window}>
           {/* Route content based on window type */}

@@ -15,7 +15,7 @@
 'use client';
 
 import { useRouter } from 'next/router';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import { useIsMobile } from '@/hooks/useIsCompactLayout';
 import styles from '@/styles/components/quickMap/quickMap.module.scss';
@@ -35,11 +35,13 @@ import {
   type QuickMapZone,
 } from './quickMapModel';
 
+import { QUICK_MAP_BOARD_OVERHANG, QUICK_MAP_SHEET } from '@/components/windows/popupGeometry';
+
 const IMG = '/images/quick-map';
-const SHEET_W = 880;
-const SHEET_H = 658;
+const SHEET_W = QUICK_MAP_SHEET.width;
+const SHEET_H = QUICK_MAP_SHEET.height;
 /** Spazio a destra riservato alla Signal Board, che sporge dal foglio. */
-const BOARD_OVERHANG = 140;
+const BOARD_OVERHANG = QUICK_MAP_BOARD_OVERHANG;
 
 type Selection =
   | { view: 'zone'; zoneId: string }
@@ -53,6 +55,25 @@ interface QuickMapProps {
   /** La mappa si apre sulla zona in cui si trova il personaggio. */
   currentLocationId?: string | null | undefined;
   onClose: () => void;
+  /**
+   * Dentro una finestra del window manager (desktop): niente sfondo scuro né click-fuori per chiudere,
+   * scala decisa dalla finestra, chiusura e trascinamento nella sua barra. Assente = modale (mobile).
+   */
+  windowScale?: number;
+}
+
+/** Modale (mobile): sfondo scuro, un click fuori chiude. */
+function ModalShell({ onClose, children }: { onClose: () => void; children: ReactNode }): JSX.Element {
+  return (
+    <div className={styles.overlay} onClick={onClose} role="presentation">
+      {children}
+    </div>
+  );
+}
+
+/** Finestra (desktop): il contenitore, la posizione e la barra di trascinamento li dà `QuickMapWindow`. */
+function WindowShell({ children }: { onClose: () => void; children: ReactNode }): JSX.Element {
+  return <>{children}</>;
 }
 
 /** Scala del foglio per farlo stare nella finestra (solo desktop). */
@@ -75,10 +96,12 @@ function pickInitialFact(zone: QuickMapZone): FactState {
   return { index: first.index, deck: first.deck };
 }
 
-export function QuickMap({ locations, currentLocationId, onClose }: QuickMapProps): JSX.Element {
+export function QuickMap({ locations, currentLocationId, onClose, windowScale }: QuickMapProps): JSX.Element {
   const router = useRouter();
   const isMobile = useIsMobile();
-  const scale = useSheetScale(!isMobile);
+  const modalScale = useSheetScale(!isMobile && windowScale === undefined);
+  const scale = windowScale ?? modalScale;
+  const inWindow = windowScale !== undefined;
   const zones = useMemo(() => buildQuickMap(locations), [locations]);
 
   const [selection, setSelection] = useState<Selection | null>(() => {
@@ -97,12 +120,14 @@ export function QuickMap({ locations, currentLocationId, onClose }: QuickMapProp
 
   useEffect(() => {
     titleRef.current?.focus({ preventScroll: true });
+    // Nella finestra niente Esc: le altre finestre non si chiudono così e qui scriveresti nella ricerca
+    if (inWindow) return;
     const onKey = (e: KeyboardEvent): void => {
       if (e.key === 'Escape') onClose();
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  }, [onClose, inWindow]);
 
   const zone = zones.find((z) => z._id === selection?.zoneId) ?? zones[0];
   const quarter: QuickMapQuarter | undefined =
@@ -157,7 +182,7 @@ export function QuickMap({ locations, currentLocationId, onClose }: QuickMapProp
   if (!zone || !selection) {
     return (
       <div className={styles.overlay} onClick={onClose} role="presentation">
-        <div className={styles.empty} role="dialog" aria-modal="true" aria-label="Mappa rapida" onClick={(e) => e.stopPropagation()}>
+        <div className={styles.empty} role="dialog" aria-modal={!inWindow} aria-label="Mappa rapida" onClick={(e) => e.stopPropagation()}>
           <p>Non c&apos;è nessun luogo da mostrare, per ora.</p>
           <button type="button" className={styles.enter} onClick={onClose}>CHIUDI</button>
         </div>
@@ -191,8 +216,10 @@ export function QuickMap({ locations, currentLocationId, onClose }: QuickMapProp
   const sheetStyle = isMobile ? undefined : { transform: `scale(${scale})` };
   const frameStyle = isMobile ? undefined : { width: SHEET_W * scale, height: SHEET_H * scale };
 
+  const Shell = inWindow ? WindowShell : ModalShell;
+
   return (
-    <div className={styles.overlay} onClick={onClose} role="presentation">
+    <Shell onClose={onClose}>
       <div className={styles.frame} style={frameStyle} onClick={(e) => e.stopPropagation()}>
         <div
           className={`${styles.sheet} ${isMobile ? styles.sheetMobile : ''} ${isMobile && reading ? styles.reading : ''}`}
@@ -201,7 +228,9 @@ export function QuickMap({ locations, currentLocationId, onClose }: QuickMapProp
           aria-modal="true"
           aria-labelledby="quick-map-title"
         >
-          <button type="button" className={styles.close} onClick={onClose} aria-label="Chiudi mappa" title="Chiudi">×</button>
+          {!inWindow && (
+            <button type="button" className={styles.close} onClick={onClose} aria-label="Chiudi mappa" title="Chiudi">×</button>
+          )}
 
           {/* ---- Pagina sinistra: indice ---- */}
           <aside className={styles.left} aria-label="Indice dei luoghi">
@@ -388,6 +417,6 @@ export function QuickMap({ locations, currentLocationId, onClose }: QuickMapProp
           </main>
         </div>
       </div>
-    </div>
+    </Shell>
   );
 }
