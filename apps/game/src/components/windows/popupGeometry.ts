@@ -15,3 +15,14 @@ export function getPopupSize(viewportWidth: number, viewportHeight: number): { w
   const scale = Math.max(MIN_SCALE, Math.min(1, fit));
   return { width: Math.round(POPUP_SIZE.width * scale), height: Math.round(POPUP_SIZE.height * scale) };
 }
+
+/**
+ * Popup Messaggi: disegno proprio (`images/messages/window.webp`, 2048×1450).
+ * Stessa formula del CSS del prototipo: min(1150px, 86vw, 92dvh × 2048/1450).
+ */
+export const MESSAGES_ASPECT = 2048 / 1450;
+
+export function getMessagesWindowSize(viewportWidth: number, viewportHeight: number): { width: number; height: number } {
+  const width = Math.round(Math.min(1150, viewportWidth * 0.86, viewportHeight * 0.92 * MESSAGES_ASPECT));
+  return { width, height: Math.round(width / MESSAGES_ASPECT) };
+}

@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { Character } from '@core/character/models/Character';
 import { db } from '@database/models';
+import { broadcastChatUpdate } from '../utils/chatEvents';
 import { OffGameChat } from '../models/OffGameChat';
 import { OffGameChatMessage } from '../models/OffGameChatMessage';
 import { OffGameChatParticipant } from '../models/OffGameChatParticipant';
@@ -732,11 +733,12 @@ export class OffGameChatController {
       participant.leave();
       await participant.save();
 
-      // Remove from chat participants
+      // Remove from chat participants (e dagli admin)
       await OffGameChat.findByIdAndUpdate(chatId, {
-        $pull: { participants: characterId },
+        $pull: { participants: characterId, admins: characterId },
         lastActivity: new Date()
       });
+      await OffGameChatController.ensureAdmin(chatId);
 
       // Create system message
       const character = await Character.findById(characterId);
@@ -771,6 +773,71 @@ export class OffGameChatController {
         500,
         getRequestId(req)
       ));
+    }
+  }
+
+  /** Un gruppo non resta mai senza admin: se l'ultimo esce o è rimosso, il partecipante più anziano lo diventa */
+  private static async ensureAdmin(chatId: string): Promise<void> {
+    const chat = await OffGameChat.findById(chatId);
+    if (!chat || chat.type !== 'group' || chat.admins.length > 0 || chat.participants.length === 0) return;
+    const oldest = await OffGameChatParticipant.findOne({ chatId, isActive: true }).sort({ joinedAt: 1 });
+    const next = oldest?.characterId ?? chat.participants[0];
+    await OffGameChat.updateOne({ _id: chatId }, { $addToSet: { admins: next } });
+  }
+
+  /**
+   * DELETE /game/offgame-chats/:id/members/:characterId
+   * Un admin del gruppo toglie un partecipante (per uscire da soli c'è /leave)
+   */
+  static async removeMember(req: Request<{ id: string; characterId: string }>, res: Response): Promise<void> {
+    try {
+      const { id: chatId, characterId: targetId } = req.params;
+      const me = req.character!.characterId;
+      if (!mongoose.isValidObjectId(chatId) || !mongoose.isValidObjectId(targetId)) {
+        res.status(400).json(errorResponse('Richiesta non valida', 'INVALID_REQUEST', undefined, 400, getRequestId(req)));
+        return;
+      }
+      if (targetId === me) {
+        res.status(400).json(errorResponse('Per uscire dal gruppo usa «Esci dal gruppo»', 'USE_LEAVE', undefined, 400, getRequestId(req)));
+        return;
+      }
+      const chat = await OffGameChat.findOne({ _id: chatId, participants: me, isActive: true, type: 'group' });
+      if (!chat) {
+        res.status(404).json(errorResponse('Gruppo non trovato', 'CHAT_NOT_FOUND', undefined, 404, getRequestId(req)));
+        return;
+      }
+      if (!chat.admins.some((a: { equals(other: unknown): boolean }) => a.equals(me))) {
+        res.status(403).json(errorResponse('Solo gli admin del gruppo possono rimuovere partecipanti', 'INSUFFICIENT_PERMISSIONS', undefined, 403, getRequestId(req)));
+        return;
+      }
+      const participant = await OffGameChatParticipant.findOne({ chatId, characterId: targetId, isActive: true });
+      if (!participant) {
+        res.status(404).json(errorResponse('Il personaggio non è nel gruppo', 'NOT_PARTICIPANT', undefined, 404, getRequestId(req)));
+        return;
+      }
+      participant.leave();
+      await participant.save();
+      await OffGameChat.updateOne({ _id: chatId }, { $pull: { participants: targetId, admins: targetId }, lastActivity: new Date() });
+      await OffGameChatController.ensureAdmin(chatId);
+
+      const [admin, removed] = await Promise.all([Character.findById(me), Character.findById(targetId)]);
+      await new OffGameChatMessage({
+        chatId,
+        senderId: me,
+        content: `${admin?.name || 'Un admin'} ha rimosso ${removed?.name || 'un partecipante'} dal gruppo`,
+        messageType: 'system',
+        sentAt: new Date()
+      }).save();
+
+      // Anche chi è stato rimosso deve vedere sparire il gruppo
+      getSocketIO()?.to(`character_${targetId}`).emit('offgame_chat_updated', { type: 'members_change', chatId, timestamp: new Date().toISOString(), data: {} });
+      await broadcastChatUpdate(chatId, 'members_change');
+
+      logger.info('Member removed from OffGame group', { chatId, removedBy: me, removed: targetId });
+      res.json(successResponse(undefined, 'Partecipante rimosso', getRequestId(req)));
+    } catch (error: unknown) {
+      logger.error('Remove member error:', error);
+      res.status(500).json(errorResponse('Impossibile rimuovere il partecipante', 'REMOVE_MEMBER_ERROR', undefined, 500, getRequestId(req)));
     }
   }
 }

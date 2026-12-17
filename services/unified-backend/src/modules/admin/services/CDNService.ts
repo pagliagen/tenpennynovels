@@ -4,7 +4,7 @@ import path from 'path';
 import { logger } from '../utils/logger';
 import { appConfig } from '@config/runtime';
 
-export type CDNEntityType = 'locations' | 'items' | 'characters' | 'occupations';
+export type CDNEntityType = 'locations' | 'items' | 'characters' | 'occupations' | 'chats';
 
 // Validate path segment to prevent traversal attacks
 function validatePathSegment(segment: string, fieldName: string): void {

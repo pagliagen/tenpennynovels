@@ -5,11 +5,18 @@ import { useOnGameMail, useOnGameMailStats, useHardDeleteOnGameMail, useSoftDele
 import { useNotificationStore } from '@/store/notificationStore';
 import styles from '@/styles/pages/AutoModeration.module.scss';
 
+const CATEGORY_LABELS: Record<string, string> = {
+  posta: 'Posta',
+  telefonata: 'Telefonata',
+  evento: 'Evento',
+  oggetto: 'Consegna oggetto'
+};
+
 export default function OnGameMessagesPage() {
   const addNotification = useNotificationStore((s) => s.addNotification);
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
-  const [messageType, setMessageType] = useState('all');
+  const [category, setCategory] = useState('all');
   const [status, setStatus] = useState('all');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
@@ -18,7 +25,7 @@ export default function OnGameMessagesPage() {
     page,
     limit: 25,
     ...(search && { search }),
-    ...(messageType !== 'all' && { messageType }),
+    ...(category !== 'all' && { category }),
     ...(status !== 'all' && { status }),
     ...(dateFrom && { dateFrom }),
     ...(dateTo && { dateTo })
@@ -93,13 +100,12 @@ export default function OnGameMessagesPage() {
             value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(1); }}
           />
-          <select value={messageType} onChange={(e) => { setMessageType(e.target.value); setPage(1); }}>
+          <select value={category} onChange={(e) => { setCategory(e.target.value); setPage(1); }}>
             <option value="all">Tutti i tipi</option>
-            <option value="letter">Lettere</option>
-            <option value="telegram">Telegrammi</option>
-            <option value="note">Note</option>
-            <option value="dispatch">Dispacci</option>
-            <option value="flyer">Volantini</option>
+            <option value="posta">Posta</option>
+            <option value="telefonata">Telefonata</option>
+            <option value="evento">Evento</option>
+            <option value="oggetto">Consegna oggetto</option>
           </select>
           <select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
             <option value="all">Tutti</option>
@@ -123,7 +129,7 @@ export default function OnGameMessagesPage() {
                   <tr>
                     <th>Data</th>
                     <th>Mittente</th>
-                    <th>Destinatario</th>
+                    <th>Destinatari</th>
                     <th>Tipo</th>
                     <th>Oggetto</th>
                     <th>Anteprima</th>
@@ -142,7 +148,7 @@ export default function OnGameMessagesPage() {
                       </td>
                       <td>{msg.senderName}</td>
                       <td>{msg.recipientName}</td>
-                      <td>{msg.messageType}</td>
+                      <td>{CATEGORY_LABELS[msg.category] ?? msg.category}</td>
                       <td><div className={styles.contentPreview} title={msg.subject}>{msg.subject}</div></td>
                       <td><div className={styles.contentPreview} title={msg.content}>{msg.content}</div></td>
                       <td>

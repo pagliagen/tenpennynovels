@@ -4,7 +4,6 @@ import characterDiaryRoutes from './characterDiary';
 import characterMasterNotesRoutes from './characterMasterNotes';
 import locationRoutes from './locations';
 import gameRoutes from './game';
-import messageRoutes from './messages';
 import chatRoutes from './chats';
 import onGameMessagesRoutes from './onGameMessages';
 // import forumRoutes from './forum';
@@ -35,7 +34,6 @@ router.use('/', characterDiaryRoutes);
 router.use('/', characterMasterNotesRoutes);
 router.use('/', locationRoutes);
 router.use('/', gameRoutes);
-router.use('/', messageRoutes);
 router.use('/', onGameMessagesRoutes); // On-game postal system
 router.use('/chats', chatRoutes); // Location chats (renamed from location actions)
 router.use('/housing', locationPropertyRoutes);

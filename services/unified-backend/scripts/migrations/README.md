@@ -177,3 +177,6 @@ redis-cli TTL session:abc123-uuid
 
 ### 003 — livello di pericolosità delle location (2026-12-16)
 `npx tsx scripts/migrations/003-location-danger-level.ts [--dry-run]`: imposta `dangerLevel: 'sicura'` alle location che non ce l'hanno. Idempotente, non sovrascrive.
+
+### 004 — Posta ON con tipologie (2026-12-17)
+`npx tsx scripts/migrations/004-ongame-mail-categories.ts [--dry-run]`: **droppa** `ongame_threads` e `ongame_messages` (il modello è cambiato e nessuno usava la Posta ON) e cancella le config `postal_message_type_*`. Distruttiva: se ci fossero messaggi veri, backup prima. Gli indici nuovi li crea Mongoose all'avvio. Da eseguire in produzione dopo il deploy.

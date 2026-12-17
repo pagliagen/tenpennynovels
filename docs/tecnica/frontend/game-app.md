@@ -604,7 +604,7 @@ function MessageList({ messages }) {
 | Hook | Purpose |
 |------|---------|
 | `useLocationChat` | Gestione chat location (messaggi, typing, send) |
-| `useOffGameChat` | Chat private OOC |
+| `useOffGameChat` | Chat private OOC (popup unico «Messaggi»: `components/messages/` (`MessagesWindow` = cornice disegnata `images/messages/window.webp`, come la scheda; `MessagesApp` = sidebar + area di lavoro; interruttore OFF/ON; finestra `messages`, singleton `messages-main`). Il CSS è generato dal prototipo (`styles/components/messages/MessagesWindow.module.scss`, selettori `.root :global(...)`, breakpoint 760/900/1550 del prototipo: eccezione voluta al breakpoint unico 1279; pseudo-elementi sempre FUORI da `:global()`, altrimenti Turbopack scarta la regola). ON = Posta, Telefonata, Evento, Consegna oggetto: `useOnGameMessages`, un thread per PG e tipologia, gli eventi sono conversazioni a sé con titolo e più partecipanti; `data-mode` e `data-mobile-view` stanno sul `.window` e li legge il CSS) |
 | `useOnGameMail` | Sistema postale vittoriano |
 | `useMessageInteractions` | Logica condivisa edit/delete/menu messaggi |
 | `useAuth` | Helper autenticazione |

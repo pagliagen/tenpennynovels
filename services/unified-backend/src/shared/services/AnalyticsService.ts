@@ -509,7 +509,7 @@ export class AnalyticsService {
       // Check if models are already registered, if not, create them with flexible schemas
       const Character = mongoose.models.Character || mongoose.model('Character', new mongoose.Schema({}, { collection: 'characters', strict: false }));
       const Chat = mongoose.models.Chat || mongoose.model('Chat', new mongoose.Schema({}, { collection: 'chats', strict: false }));
-      const OnGameMessage = mongoose.models.OnGameMessage || mongoose.model('OnGameMessage', new mongoose.Schema({}, { collection: 'ongamemessages', strict: false }));
+      const OnGameMessage = mongoose.models.OnGameMessage || mongoose.model('OnGameMessage', new mongoose.Schema({}, { collection: 'ongame_messages', strict: false }));
       const Corporation = mongoose.models.Corporation || mongoose.model('Corporation', new mongoose.Schema({}, { collection: 'corporations', strict: false }));
       const Location = mongoose.models.Location || mongoose.model('Location', new mongoose.Schema({}, { collection: 'locations', strict: false }));
 
@@ -544,9 +544,10 @@ export class AnalyticsService {
         actionType: { $in: ['dice_roll', 'skill_check', 'stat_check'] }
       });
 
-      // Letters delivered (OnGame messages delivered in last 24h)
+      // Lettere (Posta ON, tipologia «posta») scritte nelle ultime 24h
       const lettersDelivered = await OnGameMessage.countDocuments({
-        deliveredAt: { $gte: yesterday }
+        category: 'posta',
+        sentAt: { $gte: yesterday }
       });
 
       // Active corporations (corporations with recent member activity)

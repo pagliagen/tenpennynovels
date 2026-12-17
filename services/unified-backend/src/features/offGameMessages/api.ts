@@ -22,6 +22,7 @@
 export { OffGameChatService } from './services/OffGameChatService';
 export { OffGameThreadService } from './services/OffGameThreadService';
 export { OffGameChat } from './models/OffGameChat';
+export { broadcastChatUpdate } from './utils/chatEvents';
 export { OffGameChatMessage } from './models/OffGameChatMessage';
 export { OffGameChatParticipant } from './models/OffGameChatParticipant';
 export { OffGameMessage } from './models/OffGameMessage';

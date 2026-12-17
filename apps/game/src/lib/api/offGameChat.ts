@@ -16,7 +16,7 @@ import type {
   SendMessagePayload,
 } from '@/types/offGameChat';
 
-import { api } from './client';
+import { api, apiClient } from './client';
 import { toChatMessage, type OffGameMessageDoc } from './offGameChatMapper';
 import { logger } from '@/lib/logger';
 
@@ -158,5 +158,20 @@ export const offGameChatApi = {
    */
   async leaveChat(chatId: string) {
     return api.post(`/game/offgame-chats/${chatId}/leave`);
+  },
+
+  /** Un admin del gruppo toglie un partecipante */
+  async removeMember(chatId: string, characterId: string) {
+    return api.delete(`/game/offgame-chats/${chatId}/members/${characterId}`);
+  },
+
+  /** Foto del gruppo (solo admin): file nel campo `file` */
+  async updateChatAvatar(chatId: string, file: File): Promise<string> {
+    const formData = new FormData();
+    formData.append('file', file);
+    const response = await apiClient.patch<{ data: { url: string } }>(`/game/offgame-chats/${chatId}/avatar`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' }
+    });
+    return response.data.data.url;
   },
 };

@@ -62,8 +62,9 @@ export function CharacterSheet({ data }: { data: CharacterSheetData }): JSX.Elem
   };
 
   const sendOffGameMessage = () =>
-    openWindow('messageOffGame', {
-      conversationId: 'offgame-main',
+    openWindow('messages', {
+      conversationId: 'messages-main',
+      mode: 'off',
       conversationTitle: `Messaggio OFF-GAME a ${character.name}`,
       initialView: 'new',
       prefilledRecipientId: character._id,

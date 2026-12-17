@@ -486,48 +486,36 @@ interface ILocationProperty {
 
 ---
 
-### OnGameMessage
+### OnGameThread / OnGameMessage (Posta ON)
 
-**Purpose**: Messaggi on-game (postal system Victorian)
+**Purpose**: Messaggi in-character con 4 tipologie (`posta`, `telefonata`, `evento`, `oggetto`). Nessun costo, nessuna consegna differita. Sorgente: `core/chat/models/OnGameThread.ts`, `OnGameMessage.ts`, `core/chat/constants/onGameCategories.ts`.
 
 ```typescript
-interface IOnGameMessage {
-  _id: ObjectId;
-  threadId: string;           // Group messages by thread
+interface IOnGameThread {          // collection ongame_threads
+  category: 'posta' | 'telefonata' | 'evento' | 'oggetto';
+  participants: ObjectId[];        // ref: Character; 2 per posta/telefonata/oggetto, 2..8 per evento
+  pairKey?: string;                // "idMinore:idMaggiore", solo tipologie a coppia (unique con category)
+  title?: string;                  // solo eventi
+  createdBy?: ObjectId;            // solo eventi
+  lastMessageAt: Date;
+  lastMessagePreview: string;
+  unreadCount: Map<string, number>; // per characterId
+}
 
-  // Sender/Recipient
-  senderId: ObjectId;         // ref: Character
-  recipientId: ObjectId;      // ref: Character
-
-  // Content
+interface IOnGameMessage {         // collection ongame_messages
+  onGameThreadId: ObjectId;
+  category: OnGameCategory;        // copia di quella del thread
+  senderId: ObjectId;              // i destinatari sono i partecipanti del thread meno il mittente
   subject?: string;
-  body: string;               // required
-
-  // Delivery Status
-  status: 'draft' | 'sent' | 'delivered' | 'read';
-  deliveryDate?: Date;        // When delivered (postal delay)
-  readAt?: Date;
-
-  // Threading
-  inReplyTo?: ObjectId;       // ref: OnGameMessage (parent message)
-
-  // Flags
-  isImportant?: boolean;
-  isDeleted?: boolean;
-
-  createdAt: Date;
-  updatedAt: Date;
+  content: string;
+  sentAt: Date;
+  source?: { kind: 'transfer'; refId: string }; // consegna oggetto scritta dal sistema (unique su refId)
+  deletedAt?: Date;                // nascosto a tutti
+  moderation*: ...                 // risultato della moderazione AI
 }
 ```
 
-**Indexes**:
-- `threadId`
-- `senderId`
-- `recipientId`
-- `status`
-- `deliveryDate`
-
-**Postal Delivery**: Cron job daily (simula tempi di consegna vittoriani)
+**Regole**: una conversazione per coppia e tipologia (race-safe grazie all'indice unico); ogni evento è una conversazione a sé. La «Consegna oggetto» la scrive `transferItem` (`features/oggetti`) tramite `OnGameMailService.recordObjectDelivery`, idempotente.
 
 **Details**: [WebSocket Events](../backend/websocket-events.md)
 

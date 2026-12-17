@@ -1,218 +1,97 @@
 /**
- * OnGame Messages React Query Hooks
- *
- * Server state management for Victorian postal system
- * WebSocket subscriptions for real-time updates
+ * Hook della Posta ON. Il WebSocket (`ongame:message_delivered`, emesso dal backend ai
+ * destinatari) ricarica elenco e conversazione aperta; nessun invalidate dopo le scritture
+ * (regola 5): l'elenco si aggiorna con `refetchQueries` solo quando nasce o cambia un thread.
  */
 
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useWebSocket } from '@/contexts/WebSocketContext';
 import { useEffect } from 'react';
+
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+
+import { useWebSocket } from '@/contexts/WebSocketContext';
 import {
   onGameMessagesApi,
   type SendMessageRequest,
+  type SendMessageResponse
 } from '@/lib/api/onGameMessages';
-
-// ============================================
-// Query Keys
-// ============================================
+import { useAuthStore } from '@/store/authStore';
 
 export const onGameMessagesKeys = {
   all: ['onGameMessages'] as const,
   threads: () => [...onGameMessagesKeys.all, 'threads'] as const,
-  threadsList: (page?: number, limit?: number) =>
-    [...onGameMessagesKeys.threads(), 'list', { page, limit }] as const,
-  thread: (threadId: string) => [...onGameMessagesKeys.threads(), threadId] as const,
-  inbox: (page?: number, limit?: number) =>
-    [...onGameMessagesKeys.all, 'inbox', { page, limit }] as const,
-  sent: (page?: number, limit?: number) =>
-    [...onGameMessagesKeys.all, 'sent', { page, limit }] as const,
+  thread: (threadId: string) => [...onGameMessagesKeys.threads(), threadId] as const
 };
 
-// ============================================
-// Hooks - Queries
-// ============================================
+const LIST_LIMIT = 100;
 
-/**
- * List all threads (paginated)
- */
-export function useOnGameThreads(page = 1, limit = 25, includeDeleted = false) {
+/** Elenco conversazioni (le più recenti) */
+export function useOnGameThreads() {
   const { onMessageEvent } = useWebSocket();
   const queryClient = useQueryClient();
 
   const query = useQuery({
-    queryKey: onGameMessagesKeys.threadsList(page, limit),
-    queryFn: () => onGameMessagesApi.getThreads(page, limit, includeDeleted),
-    staleTime: 30 * 1000, // 30 seconds
+    queryKey: [...onGameMessagesKeys.threads(), 'list'],
+    queryFn: () => onGameMessagesApi.getThreads(1, LIST_LIMIT),
+    staleTime: 30 * 1000
   });
 
-  // WebSocket real-time updates
-  useEffect(() => {
-    const unsubscribe = onMessageEvent((event) => {
-      if (event.type === 'ongame:message_delivered' || event.type === 'ongame:message_sent') {
-        // Invalidate threads list when new message arrives
-        queryClient.invalidateQueries({ queryKey: onGameMessagesKeys.threads() });
-      }
-    });
-
-    return unsubscribe;
-  }, [onMessageEvent, queryClient]);
+  useEffect(
+    () =>
+      onMessageEvent((event) => {
+        if (event.type === 'ongame:message_delivered') {
+          void queryClient.invalidateQueries({ queryKey: onGameMessagesKeys.threads() });
+        }
+      }),
+    [onMessageEvent, queryClient]
+  );
 
   return query;
 }
 
-/**
- * Get single thread with messages
- */
+/** Conversazione con i messaggi (aprirla azzera i non letti: si riallinea anche l'elenco) */
 export function useOnGameThread(threadId: string | null) {
-  const { onMessageEvent } = useWebSocket();
   const queryClient = useQueryClient();
-
   const query = useQuery({
-    queryKey: onGameMessagesKeys.thread(threadId!),
-    queryFn: () => onGameMessagesApi.getThread(threadId!),
+    queryKey: onGameMessagesKeys.thread(threadId ?? ''),
+    queryFn: () => onGameMessagesApi.getThread(threadId as string),
     enabled: !!threadId,
-    staleTime: 10 * 1000, // 10 seconds
+    staleTime: 10 * 1000
   });
-
-  // WebSocket real-time updates
+  const loaded = !!query.data;
   useEffect(() => {
-    if (!threadId) return;
-
-    const unsubscribe = onMessageEvent((event) => {
-      if (
-        (event.type === 'ongame:message_delivered' || event.type === 'ongame:message_read') &&
-        event.data.threadId === threadId
-      ) {
-        // Refetch thread when new message arrives or message is read
-        queryClient.invalidateQueries({ queryKey: onGameMessagesKeys.thread(threadId) });
-      }
-    });
-
-    return unsubscribe;
-  }, [threadId, onMessageEvent, queryClient]);
-
+    if (loaded) void queryClient.invalidateQueries({ queryKey: [...onGameMessagesKeys.threads(), 'list'] });
+  }, [loaded, threadId, queryClient]);
   return query;
 }
 
-/**
- * Get inbox (received messages)
- */
-export function useOnGameInbox(page = 1, limit = 25) {
-  const { onMessageEvent } = useWebSocket();
-  const queryClient = useQueryClient();
-
-  const query = useQuery({
-    queryKey: onGameMessagesKeys.inbox(page, limit),
-    queryFn: () => onGameMessagesApi.getInbox(page, limit),
-    staleTime: 30 * 1000,
-  });
-
-  // WebSocket real-time updates
-  useEffect(() => {
-    const unsubscribe = onMessageEvent((event) => {
-      if (event.type === 'ongame:message_delivered') {
-        // Invalidate inbox when new message is delivered
-        queryClient.invalidateQueries({ queryKey: onGameMessagesKeys.inbox() });
-      }
-    });
-
-    return unsubscribe;
-  }, [onMessageEvent, queryClient]);
-
-  return query;
+function refreshAfterSend(queryClient: ReturnType<typeof useQueryClient>, res: SendMessageResponse) {
+  void queryClient.refetchQueries({ queryKey: [...onGameMessagesKeys.threads(), 'list'] });
+  void queryClient.refetchQueries({ queryKey: onGameMessagesKeys.thread(res.threadId) });
 }
 
-/**
- * Get sent messages
- */
-export function useOnGameSent(page = 1, limit = 25) {
-  const { onMessageEvent } = useWebSocket();
-  const queryClient = useQueryClient();
-
-  const query = useQuery({
-    queryKey: onGameMessagesKeys.sent(page, limit),
-    queryFn: () => onGameMessagesApi.getSent(page, limit),
-    staleTime: 30 * 1000,
-  });
-
-  // WebSocket real-time updates
-  useEffect(() => {
-    const unsubscribe = onMessageEvent((event) => {
-      if (event.type === 'ongame:message_sent') {
-        // Invalidate sent messages when new message is sent
-        queryClient.invalidateQueries({ queryKey: onGameMessagesKeys.sent() });
-      }
-    });
-
-    return unsubscribe;
-  }, [onMessageEvent, queryClient]);
-
-  return query;
-}
-
-// ============================================
-// Hooks - Mutations
-// ============================================
-
-/**
- * Send on-game message
- */
+/** Nuovo messaggio (posta, telefonata, consegna) o nuovo evento */
 export function useSendOnGameMessage() {
   const queryClient = useQueryClient();
-
   return useMutation({
     mutationFn: (data: SendMessageRequest) => onGameMessagesApi.sendMessage(data),
-    onSuccess: () => {
-      // Force immediate refetch (not just invalidate) to ensure fresh data
-      // when OnGameInbox mounts after compose view closes
-      queryClient.refetchQueries({ queryKey: onGameMessagesKeys.threads() });
-      queryClient.invalidateQueries({ queryKey: onGameMessagesKeys.sent() });
-    },
+    onSuccess: (res) => refreshAfterSend(queryClient, res)
   });
 }
 
-/**
- * Delete on-game message
- */
-export function useDeleteOnGameMessage() {
+/** Risposta in una conversazione esistente */
+export function useReplyOnGameThread() {
   const queryClient = useQueryClient();
-
   return useMutation({
-    mutationFn: (messageId: string) => onGameMessagesApi.deleteMessage(messageId),
-    onSuccess: () => {
-      // Invalidate all queries (message could be in inbox, sent, or thread)
-      queryClient.invalidateQueries({ queryKey: onGameMessagesKeys.all });
-    },
+    mutationFn: (v: { threadId: string; content: string; subject?: string }) =>
+      onGameMessagesApi.reply(v.threadId, { content: v.content, ...(v.subject ? { subject: v.subject } : {}) }),
+    onSuccess: (res) => refreshAfterSend(queryClient, res)
   });
 }
 
-// ============================================
-// Utility Hooks
-// ============================================
-
-/**
- * Get total unread count across all threads
- * Used for badge display in TopBar
- */
+/** Non letti totali (badge della TopBar) */
 export function useOnGameUnreadCount() {
-  const { data } = useOnGameThreads(1, 100); // Fetch first 100 threads
-
-  // Import authStore to get current character ID
-  // NOTE: We'll need to import useAuthStore at the top of the file
-  const selectedCharacter =
-    typeof window !== 'undefined'
-      ? // eslint-disable-next-line react-hooks/rules-of-hooks
-        require('@/store/authStore').useAuthStore.getState().selectedCharacter
-      : null;
-
-  const unreadCount =
-    data?.threads.reduce((total, thread) => {
-      if (!selectedCharacter) return total;
-      // Get unread count for current character only
-      const characterUnread = thread.unreadCount[selectedCharacter._id] || 0;
-      return total + characterUnread;
-    }, 0) || 0;
-
-  return { data: unreadCount };
+  const { data } = useOnGameThreads();
+  const me = useAuthStore((s) => s.selectedCharacter?._id);
+  const unread = me ? (data?.threads.reduce((sum, t) => sum + (t.unreadCount?.[me] ?? 0), 0) ?? 0) : 0;
+  return { data: unread };
 }

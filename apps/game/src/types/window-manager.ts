@@ -16,7 +16,7 @@
  * @enum {string}
  * @since 2.0.0
  */
-export type WindowType = 'characterSheet' | 'messageOnGame' | 'messageOffGame' | 'utility';
+export type WindowType = 'characterSheet' | 'messages' | 'utility';
 
 /**
  * Window Data (Discriminated Union)
@@ -34,17 +34,12 @@ export type WindowData =
       avatar?: string;
     }
   | {
-      type: 'messageOnGame';
+      type: 'messages';
+      /** Singleton: 'messages-main' */
       conversationId: string;
       conversationTitle?: string;
-      initialView?: 'inbox' | 'compose' | 'thread';
-      prefilledRecipientId?: string;
-      prefilledRecipientName?: string;
-    }
-  | {
-      type: 'messageOffGame';
-      conversationId: string; // 'offgame-main' for singleton
-      conversationTitle?: string;
+      /** Scheda aperta: corrispondenza fuori dal gioco (OFF) o in gioco (ON) */
+      mode?: 'off' | 'on';
       initialView?: 'list' | 'thread' | 'new';
       prefilledRecipientId?: string;
       prefilledRecipientName?: string;

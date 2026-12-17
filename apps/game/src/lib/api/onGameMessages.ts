@@ -1,15 +1,11 @@
 /**
- * OnGame Messages API Client
- *
- * Victorian postal system - IN-CHARACTER messaging
- * Communicates with NEW backend endpoints (NO backwards compatibility)
+ * Posta ON (in-character): 4 tipologie, nessun costo né ritardo.
+ * Backend: `modules/game/controllers/OnGameMessageController.ts`.
  */
 
 import { apiClient } from './client';
 
-// ============================================
-// Types (aligned with NEW backend schema)
-// ============================================
+export type OnGameCategory = 'posta' | 'telefonata' | 'evento' | 'oggetto';
 
 export interface PopulatedCharacter {
   _id: string;
@@ -20,79 +16,48 @@ export interface PopulatedCharacter {
 
 export interface OnGameThread {
   _id: string;
-  participants: PopulatedCharacter[]; // Array of 2 characters (populated by backend)
-  lastMessageAt: string; // ISO date
-  lastMessageSubject: string;
+  category: OnGameCategory;
+  participants: PopulatedCharacter[];
+  /** Solo eventi */
+  title?: string;
+  createdBy?: string;
+  lastMessageAt: string;
   lastMessagePreview: string;
-  unreadCount: Record<string, number>; // Map<characterId, count>
-  deletedBy: Array<{ characterId: string; deletedAt: string }>;
-  createdAt: string;
-  updatedAt: string;
+  unreadCount: Record<string, number>;
 }
 
 export interface OnGameMessage {
   _id: string;
   onGameThreadId: string;
-  senderId: string;
-  recipientId: string;
-  messageType: 'letter' | 'note' | 'telegram' | 'dispatch' | 'flyer';
-  subject: string;
+  category: OnGameCategory;
+  senderId: PopulatedCharacter | string;
+  subject?: string;
   content: string;
-  deliveryConfig: {
-    deliveryDelay: number; // milliseconds
-    cost: number; // credits
-    canReply: boolean;
-    displayName: string;
-  };
-  sentAt: string; // ISO date
-  scheduledDelivery?: string; // ISO date
-  deliveredAt?: string; // ISO date
-  deletedBy?: {
-    sender?: string; // ISO date
-    recipient?: string; // ISO date
-  };
-  replyTo?: string; // Message ID
-  createdAt: string;
-  updatedAt: string;
+  sentAt: string;
+  /** Presente nelle consegne scritte dal sistema dopo un passaggio oggetto */
+  source?: { kind: 'transfer'; refId: string };
 }
 
 export interface SendMessageRequest {
-  recipientIds: string[]; // Multi-recipient support
-  messageType: 'letter' | 'note' | 'telegram' | 'dispatch' | 'flyer';
-  subject: string;
+  category: OnGameCategory;
+  /** Posta/Telefonata/Consegna: uno solo. Evento: i partecipanti (l'autore è aggiunto dal server) */
+  recipientIds: string[];
+  subject?: string;
+  /** Solo eventi */
+  title?: string;
   content: string;
-  replyTo?: string; // Message ID
 }
 
 export interface SendMessageResponse {
-  sent: number;
-  failed: number;
-  messages: OnGameMessage[];
-  creditsSpent: number;
+  threadId: string;
+  message: OnGameMessage;
 }
 
 export interface ThreadListResponse {
   threads: OnGameThread[];
-  pagination: {
-    currentPage: number;
-    pageSize: number;
-    totalItems: number;
-    totalPages: number;
-    hasNextPage: boolean;
-    hasPreviousPage: boolean;
-  };
-}
-
-export interface MessageListResponse {
-  list: OnGameMessage[];
-  pagination: {
-    currentPage: number;
-    pageSize: number;
-    totalItems: number;
-    totalPages: number;
-    hasNextPage: boolean;
-    hasPreviousPage: boolean;
-  };
+  total: number;
+  page: number;
+  totalPages: number;
 }
 
 export interface ThreadDetailResponse {
@@ -100,80 +65,32 @@ export interface ThreadDetailResponse {
   messages: OnGameMessage[];
 }
 
-// ============================================
-// API Client
-// ============================================
-
 export const onGameMessagesApi = {
-  /**
-   * Send on-game message (multi-recipient support)
-   * POST /game/messages
-   */
+  /** POST /game/messages */
   async sendMessage(data: SendMessageRequest): Promise<SendMessageResponse> {
-    const response = await apiClient.post<{ success: boolean; data: SendMessageResponse }>(
-      '/game/messages',
-      data
-    );
+    const response = await apiClient.post<{ data: SendMessageResponse }>('/game/messages', data);
     return response.data.data;
   },
 
-  /**
-   * Get inbox (received messages)
-   * GET /game/messages/inbox
-   */
-  async getInbox(page = 1, limit = 25): Promise<MessageListResponse> {
-    const response = await apiClient.get<{ success: boolean; list: OnGameMessage[]; pagination: any }>(
-      '/game/messages/inbox',
-      { params: { page, limit } }
-    );
-    return {
-      list: response.data.list,
-      pagination: response.data.pagination,
-    };
-  },
-
-  /**
-   * Get sent messages
-   * GET /game/messages/sent
-   */
-  async getSent(page = 1, limit = 25): Promise<MessageListResponse> {
-    const response = await apiClient.get<{ success: boolean; list: OnGameMessage[]; pagination: any }>(
-      '/game/messages/sent',
-      { params: { page, limit } }
-    );
-    return {
-      list: response.data.list,
-      pagination: response.data.pagination,
-    };
-  },
-
-  /**
-   * List all threads (paginated)
-   * GET /game/ongame-threads
-   */
-  async getThreads(page = 1, limit = 25, includeDeleted = false): Promise<ThreadListResponse> {
-    const response = await apiClient.get<{ success: boolean; data: ThreadListResponse }>(
-      '/game/ongame-threads',
-      { params: { page, limit, includeDeleted } }
-    );
+  /** POST /game/ongame-threads/:id/messages — risposta in una conversazione (obbligatoria per gli eventi) */
+  async reply(threadId: string, data: { content: string; subject?: string }): Promise<SendMessageResponse> {
+    const response = await apiClient.post<{ data: SendMessageResponse }>(`/game/ongame-threads/${threadId}/messages`, data);
     return response.data.data;
   },
 
-  /**
-   * Get single thread with messages
-   * GET /game/ongame-threads/:id
-   */
+  /** GET /game/ongame-threads */
+  async getThreads(page = 1, limit = 25): Promise<ThreadListResponse> {
+    const response = await apiClient.get<{ data: ThreadListResponse }>('/game/ongame-threads', { params: { page, limit } });
+    return response.data.data;
+  },
+
+  /** GET /game/ongame-threads/:id (azzera i non letti) */
   async getThread(threadId: string): Promise<ThreadDetailResponse> {
-    const response = await apiClient.get<{ success: boolean; data: ThreadDetailResponse }>(
-      `/game/ongame-threads/${threadId}`
-    );
+    const response = await apiClient.get<{ data: ThreadDetailResponse }>(`/game/ongame-threads/${threadId}`);
     return response.data.data;
   },
 
-  /**
-   * Delete message (soft delete)
-   * DELETE /game/messages/:id
-   */
+  /** DELETE /game/messages/:id — solo il mittente, entro 5 minuti */
   async deleteMessage(messageId: string): Promise<void> {
     await apiClient.delete(`/game/messages/${messageId}`);
   },

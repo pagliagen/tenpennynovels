@@ -44,11 +44,8 @@ interface TopBarProps {
   /** Quick map button click handler */
   onQuickMapClick?: () => void;
 
-  /** OnGame mail button click handler */
-  onOnGameMailClick?: () => void;
-
-  /** OffGame chat button click handler */
-  onOffGameChatClick?: () => void;
+  /** Messaggi (popup unico OFF/ON) button click handler */
+  onMessagesClick?: () => void;
 
   /** Location info/chat button click handler */
   onLocationInfoClick?: () => void;
@@ -83,14 +80,11 @@ interface TopBarProps {
   /** Change password button click handler */
   onChangePasswordClick?: () => void;
 
-  /** Unread OnGame mail count */
-  unreadOnGameMailCount?: number;
+  /** Unread messaggi (OFF + ON sommati) */
+  unreadMessagesCount?: number;
 
   /** Number of forum bacheche with unread content */
   unreadForumCount?: number;
-
-  /** Unread OffGame chat count */
-  unreadOffGameChatCount?: number;
 
   /** Unread tickets count (messages from staff not read yet) */
   unreadTicketsCount?: number;
@@ -140,7 +134,7 @@ interface TopBarProps {
  *   locationName="Baker Street"
  *   locationImageUrl="/images/locations/baker-street.png"
  *   isInLondon={false}
- *   unreadOnGameMailCount={3}
+ *   unreadMessagesCount={3}
  *   onQuickMapClick={() => router.push('/locations')}
  *   onLogoutClick={handleLogout}
  * />
@@ -148,7 +142,7 @@ interface TopBarProps {
  */
 export function TopBar({
   onQuickMapClick,
-  onOnGameMailClick,
+  onMessagesClick,
   onLocationInfoClick,
   onLeaveLocationClick,
   onForumClick,
@@ -160,7 +154,7 @@ export function TopBar({
   onCharacterDirectoryClick,
   onCharacterFaceClaimClick,
   onChangePasswordClick,
-  unreadOnGameMailCount = 0,
+  unreadMessagesCount = 0,
   unreadForumCount = 0,
   unreadTicketsCount = 0,
   canAccessAdmin = false,
@@ -371,21 +365,21 @@ export function TopBar({
               )}
             </button>
 
-            {/* OnGame Mail (Victorian Post) - Popup */}
+            {/* Messaggi (OFF + ON) - Popup unico */}
             <button
               type="button"
-              onClick={onOnGameMailClick}
+              onClick={onMessagesClick}
               className={styles.iconButton}
-              title="Posta Vittoriana"
+              title="Messaggi"
             >
               <img
                 src="/images/topbar/button-ongame.png"
-                alt="Posta Vittoriana"
+                alt="Messaggi"
                 className={styles.iconImage}
               />
-              {unreadOnGameMailCount > 0 && (
+              {unreadMessagesCount > 0 && (
                 <span className={styles.notificationBadge}>
-                  {unreadOnGameMailCount > 99 ? '99+' : unreadOnGameMailCount}
+                  {unreadMessagesCount > 99 ? '99+' : unreadMessagesCount}
                 </span>
               )}
             </button>

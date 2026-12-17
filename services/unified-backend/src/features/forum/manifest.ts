@@ -16,12 +16,6 @@ import adminPostsRoutes from './routes/admin-posts';
  * usa EmbeddingService da @features/documenti/api (ricerca semantica, con
  * fallback a ricerca regex).
  *
- * modules/admin/controllers/ForumManagementController.ts (mount /admin/forum)
- * NON fa parte di questa feature: gestisce OnGameMessage (sistema postale
- * in-game, riclassificato come core il 2026-08-13), non uno dei 12 model
- * forum — è "forum" solo per un incidente storico di nome/route. Resta fuori
- * dal perimetro, non toccato in questa fase (deciso con l'utente).
- *
  * routes[].path lato game è '/forum' con scope 'public' (NON 'game'): oggi
  * montato con app.use('/forum', ...) direttamente in app.ts, fuori dal
  * prefisso /game — stesso schema di features/documenti/routes/public.ts.

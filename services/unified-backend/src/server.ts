@@ -120,10 +120,6 @@ async function startServer(): Promise<void> {
       logger.info('✅ Scene closing CRON job started');
     }
 
-    // Start Message Delivery CRON Job (every 5 minutes)
-    await import('@modules/game/jobs/messageDelivery');
-    logger.info('✅ Message delivery CRON job started');
-
     // Start Message Backup Cleanup CRON Job (daily at 3:00 AM)
     await import('@modules/game/jobs/messageBackupCleanup');
     logger.info('✅ Message backup cleanup CRON job started');

@@ -13,7 +13,7 @@
  */
 
 import { getSheetWindowSize } from '@/components/character/sheet/sheetGeometry';
-import { getPopupSize } from '@/components/windows/popupGeometry';
+import { getMessagesWindowSize, getPopupSize } from '@/components/windows/popupGeometry';
 import { getNewWindowPosition } from '@/components/windows/windowPlacement';
 import { create } from 'zustand';
 
@@ -76,15 +76,9 @@ function isSameWindow(
         'characterId' in data &&
         window.data.characterId === data.characterId
       );
-    case 'messageOnGame':
+    case 'messages':
       return (
-        window.data.type === 'messageOnGame' &&
-        'conversationId' in data &&
-        window.data.conversationId === data.conversationId
-      );
-    case 'messageOffGame':
-      return (
-        window.data.type === 'messageOffGame' &&
+        window.data.type === 'messages' &&
         'conversationId' in data &&
         window.data.conversationId === data.conversationId
       );
@@ -120,7 +114,7 @@ function isSameWindow(
  * });
  *
  * // Open message window
- * openWindow('messageOnGame', {
+ * openWindow('messages', {
  *   conversationId: '456',
  *   conversationTitle: 'Chat with Jane'
  * });
@@ -150,7 +144,8 @@ export const useWindowManagerStore = create<WindowManagerStore>()((set) => ({
 
         // Update data if new data has prefilledRecipientId (for mail window switching recipients)
         const shouldUpdateData =
-          'prefilledRecipientId' in data && data.prefilledRecipientId !== undefined;
+          type === 'messages' ||
+          ('prefilledRecipientId' in data && data.prefilledRecipientId !== undefined);
         const updatedData = shouldUpdateData ? { ...existingWindow.data, ...data } : existingWindow.data;
 
         return {
@@ -171,9 +166,12 @@ export const useWindowManagerStore = create<WindowManagerStore>()((set) => ({
       const nextZIndex = Math.max(...state.windows.map((w) => w.zIndex), 1000) + 1;
 
       // Una misura per tutti i popup; la scheda personaggio ha la sua
-      const windowSize = type === 'characterSheet'
-        ? getSheetWindowSize(window.innerWidth, window.innerHeight)
-        : getPopupSize(window.innerWidth, window.innerHeight);
+      const windowSize =
+        type === 'characterSheet'
+          ? getSheetWindowSize(window.innerWidth, window.innerHeight)
+          : type === 'messages'
+            ? getMessagesWindowSize(window.innerWidth, window.innerHeight)
+            : getPopupSize(window.innerWidth, window.innerHeight);
 
       const newWindow: WindowState = {
         id: generateId(),

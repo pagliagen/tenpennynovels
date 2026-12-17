@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import { ChatModerationAction } from '@database/models/ChatModerationAction';
 import { MessageReport } from '@database/models/MessageReport';
 import { OnGameMessage } from '@core/chat/models/OnGameMessage';
+import { OnGameThread } from '@core/chat/models/OnGameThread';
 // boundary-allow: ChatModerationController è infrastruttura di moderazione condivisa
 // fra location/onGame/offGame, resta fuori dal perimetro della feature offGameMessages.
 import { OffGameChatMessage } from '@features/offGameMessages/api';
@@ -290,8 +291,7 @@ export class ChatModerationController {
       switch (messageType) {
         case 'ongame':
           originalMessage = await OnGameMessage.findById(messageId)
-            .populate('from', 'name userId')
-            .populate('to', 'name');
+            .populate('senderId', 'name userId');
           messageCollection = 'ongame_messages';
           break;
         
@@ -325,10 +325,17 @@ export class ChatModerationController {
       }
       
       // Get sender information
-      const senderId = messageType === 'ongame' ? originalMessage.from : originalMessage.senderId;
+      const senderId = originalMessage.senderId;
       const senderName = senderId?.name || 'Unknown';
       const senderUserId = senderId?.userId;
       
+      // Posta ON: i destinatari sono gli altri partecipanti della conversazione
+      let onGameRecipients: unknown[] | undefined;
+      if (messageType === 'ongame') {
+        const thread = await OnGameThread.findById(originalMessage.onGameThreadId).lean();
+        onGameRecipients = (thread?.participants ?? []).filter((p) => p.toString() !== senderId?._id?.toString());
+      }
+
       // Create original message snapshot
       const originalMessageSnapshot = {
         content: originalMessage.content,
@@ -338,7 +345,7 @@ export class ChatModerationController {
           userId: senderUserId
         },
         timestamp: originalMessage.sentAt || originalMessage.createdAt,
-        ...(messageType === 'ongame' && { recipients: originalMessage.to?.map((r: any) => r._id) }),
+        ...(messageType === 'ongame' && { recipients: onGameRecipients }),
         ...(messageType === 'offgame' && { chatId: originalMessage.chatId })
       };
       
@@ -565,9 +572,14 @@ export class ChatModerationController {
 
         const ongameMessages = await OnGameMessage.find(filter)
           .populate('senderId', 'name')
-          .populate('recipientId', 'name')
           .sort({ sentAt: -1 })
           .limit(Math.min(Number.parseInt(limit as string), 50));
+
+        // I destinatari sono gli altri partecipanti della conversazione
+        const threads = await OnGameThread.find({ _id: { $in: ongameMessages.map(m => m.onGameThreadId) } })
+          .populate('participants', 'name')
+          .lean();
+        const threadById = new Map(threads.map(t => [t._id.toString(), t]));
 
         results.push(...ongameMessages.map(msg => ({
           messageType: 'ongame',
@@ -575,9 +587,10 @@ export class ChatModerationController {
           content: msg.content,
           subject: msg.subject,
           sender: msg.senderId,
-          recipients: [msg.recipientId], // NEW schema: single recipient, return array for consistency
-          timestamp: msg.sentAt,
-          deliveredAt: msg.deliveredAt
+          category: msg.category,
+          recipients: ((threadById.get(msg.onGameThreadId.toString())?.participants ?? []) as unknown as { _id: { toString(): string }; name: string }[])
+            .filter(p => p._id.toString() !== (msg.senderId as unknown as { _id: { toString(): string } })._id.toString()),
+          timestamp: msg.sentAt
         })));
       }
       

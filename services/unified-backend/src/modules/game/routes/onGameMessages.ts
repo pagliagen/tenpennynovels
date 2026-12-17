@@ -14,9 +14,8 @@ const router = Router();
  * - GET endpoints: Managed by API Gateway (read-only, lower risk)
  *
  * Endpoints:
- * - POST /game/messages - Send message (multi-recipient support)
- * - GET /game/messages/inbox - List received messages (paginated)
- * - GET /game/messages/sent - List sent messages (paginated)
+ * - POST /game/messages - Nuovo messaggio (posta/telefonata/oggetto: 1 destinatario; evento: più destinatari)
+ * - POST /game/ongame-threads/:id/messages - Risposta in una conversazione
  * - GET /game/ongame-threads - List all threads (paginated)
  * - GET /game/ongame-threads/:id - Get thread with messages
  * - DELETE /game/messages/:id - Soft delete message
@@ -69,18 +68,6 @@ router.post('/messages',
   OnGameMessageController.sendMessage
 );
 
-// Get inbox (received messages)
-// ℹ️ Rate limited by API Gateway
-router.get('/messages/inbox',
-  OnGameMessageController.getInbox
-);
-
-// Get sent messages
-// ℹ️ Rate limited by API Gateway
-router.get('/messages/sent',
-  OnGameMessageController.getSent
-);
-
 // List all threads (paginated)
 // ℹ️ Rate limited by API Gateway
 router.get('/ongame-threads',
@@ -93,9 +80,15 @@ router.get('/ongame-threads/:id',
   OnGameMessageController.getThread
 );
 
+// Risposta in una conversazione esistente (gli eventi si scrivono solo da qui)
+router.post('/ongame-threads/:id/messages',
+  sendMessageLimiter,
+  AuthMiddleware.requireGameplayRoles(['player']),
+  OnGameMessageController.reply
+);
+
 // Delete message (soft delete)
-// Sender: 5-minute time limit (unless master)
-// Recipient: always allowed
+// Solo il mittente, entro 5 minuti (master: sempre)
 // ✅ SECURITY: Rate limited (30 req/min)
 router.delete('/messages/:id',
   deleteMessageLimiter,

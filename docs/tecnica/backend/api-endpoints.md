@@ -149,8 +149,13 @@ Core gameplay: characters, locations, housing, sessions, messaging, economy, and
 | GET | `/game/messages/:messageId` | Read message |
 | DELETE | `/game/messages/:messageId` | Delete message |
 | GET | `/game/messages/unread-count` | Unread count |
-| POST | `/game/ongame-messages` | Send on-game (postal) message |
-| GET | `/game/ongame-messages/inbox` | On-game inbox |
+| POST | `/game/messages` | Posta ON: nuovo messaggio (`category`: posta/telefonata/oggetto = 1 destinatario; evento = più destinatari + `title`) |
+| POST | `/game/ongame-threads/:id/messages` | Posta ON: risposta in una conversazione (obbligatoria per gli eventi) |
+| GET | `/game/ongame-threads` | Posta ON: elenco conversazioni |
+| GET | `/game/ongame-threads/:id` | Posta ON: conversazione con messaggi (azzera i non letti) |
+| DELETE | `/game/messages/:id` | Posta ON: elimina un proprio messaggio (entro 5 minuti) |
+| PATCH | `/game/offgame-chats/:id/avatar` | Chat OFF: foto del gruppo (solo admin, multipart `file`) |
+| DELETE | `/game/offgame-chats/:id/members/:characterId` | Chat OFF: rimuove un partecipante (solo admin) |
 
 ### Sessions
 

@@ -36,6 +36,13 @@ router.post('/offgame-chats',
   OffGameChatController.createChat
 );
 
+// Remove a member (group admins only)
+router.delete('/offgame-chats/:id/members/:characterId',
+  AuthMiddleware.requireCharacterAuth,
+  banChecks.chat(),
+  OffGameChatController.removeMember
+);
+
 // Get chat messages
 router.get('/offgame-chats/:id/messages',
   AuthMiddleware.requireCharacterAuth,
