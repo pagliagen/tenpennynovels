@@ -320,7 +320,9 @@ export function GameLayout({ children }: GameLayoutProps): JSX.Element {
    * The graphic map at /locations is only shown on entering the game.
    */
   const handleQuickMapClick = () => {
-    setShowQuickMap(true);
+    // Desktop: finestra del window manager (si sposta, una sola, niente «riduci»); mobile: modale a schermo intero.
+    if (isMobile) setShowQuickMap(true);
+    else openWindow('quickMap', { currentLocationId });
   };
 
   /**

@@ -20,7 +20,8 @@ $myst: var(--font-heading-primary);
 $thrift: var(--font-heading-secondary);
 $body: 'Bahnschrift SemiLight', Bahnschrift, Arial, sans-serif;
 
-.overlay {
+.overlay,
+.windowRoot {
   --qm-ink: #07352e;
   --qm-paper: #e3e6d3;
   --qm-rust: #a43c29;
@@ -622,13 +623,11 @@ $body: 'Bahnschrift SemiLight', Bahnschrift, Arial, sans-serif;
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: #9ca28e transparent;
-  font: 400 12.6px/1.34 $body;
+  // 14px: come «Normale (14px)» nell'editor del gestionale, per le citazioni semplici e per quelle formattate.
+  font: 400 14px/1.34 $body;
 }
 
 .factRich {
-  // Il testo senza stile vale 14px, come «Normale» nell'editor del gestionale (la citazione semplice resta a 12.6px).
-  font-size: 14px;
-
   p {
     margin: 0 0 4px;
   }
@@ -822,4 +821,55 @@ $body: 'Bahnschrift SemiLight', Bahnschrift, Arial, sans-serif;
   border: 1px solid var(--qm-gold);
   border-radius: 6px;
   background: var(--qm-paper);
+}
+
+/* ---------- finestra del window manager (desktop) ---------- */
+
+// Stesse variabili e reset dell'overlay (selettore condiviso in cima), ma senza sfondo né riempimento
+// dello schermo: posizione e misura le dà il window manager con lo stile inline.
+.windowRoot {
+  position: fixed;
+  inset: auto;
+  display: block;
+  background: none;
+  pointer-events: none; // la fascia trasparente a destra del foglio non deve bloccare i click sotto
+
+  .frame,
+  .dragBar {
+    pointer-events: auto;
+  }
+
+  .frame {
+    margin-top: 0;
+  }
+}
+
+// Barra sopra il foglio: trasparente e senza scritta, come lo spazio che c'era sopra il libro. Serve solo a
+// trascinare la finestra (niente «riduci»: la mappa si sposta e si chiude).
+.dragBar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: 28px;
+  cursor: grab;
+  user-select: none;
+
+  &:active {
+    cursor: grabbing;
+  }
+}
+
+.dragClose {
+  width: 24px;
+  height: 24px;
+  color: #e3e6d3; // carta, come il × di prima
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  // senza lo sfondo scuro di prima, un'ombra lo tiene leggibile su qualunque cosa ci sia sotto
+  text-shadow: 0 0 3px #07352e, 0 0 6px #07352e;
+
+  &:hover {
+    color: #fff;
+  }
 }

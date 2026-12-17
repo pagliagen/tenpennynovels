@@ -13,7 +13,7 @@
  */
 
 import { getSheetWindowSize } from '@/components/character/sheet/sheetGeometry';
-import { getMessagesWindowSize, getPopupSize } from '@/components/windows/popupGeometry';
+import { getMessagesWindowSize, getPopupSize, getQuickMapWindowSize } from '@/components/windows/popupGeometry';
 import { getNewWindowPosition } from '@/components/windows/windowPlacement';
 import { create } from 'zustand';
 
@@ -82,6 +82,9 @@ function isSameWindow(
         'conversationId' in data &&
         window.data.conversationId === data.conversationId
       );
+    case 'quickMap':
+      // Una sola mappa: riaprirla porta in primo piano quella già aperta
+      return window.data.type === 'quickMap';
     case 'utility':
       return (
         window.data.type === 'utility' &&
@@ -171,7 +174,9 @@ export const useWindowManagerStore = create<WindowManagerStore>()((set) => ({
           ? getSheetWindowSize(window.innerWidth, window.innerHeight)
           : type === 'messages'
             ? getMessagesWindowSize(window.innerWidth, window.innerHeight)
-            : getPopupSize(window.innerWidth, window.innerHeight);
+            : type === 'quickMap'
+              ? getQuickMapWindowSize(window.innerWidth, window.innerHeight)
+              : getPopupSize(window.innerWidth, window.innerHeight);
 
       const newWindow: WindowState = {
         id: generateId(),
