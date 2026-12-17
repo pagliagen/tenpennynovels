@@ -15,7 +15,8 @@ import type {
   UpdateLocationData,
   MapPosition,
   LocationTagOption,
-  LocationDangerOption
+  LocationDangerOption,
+  LocationDescriptivePatch
 } from '@/types/api/Location';
 import type { ApiResponse } from '@/types/api/common';
 
@@ -116,6 +117,18 @@ export async function updateLocation(id: string, data: UpdateLocationData): Prom
   );
   if (!response.data.success) {
     throw new Error(response.data.error || 'Errore nell\'aggiornamento location');
+  }
+}
+
+/**
+ * Aggiorna solo pericolosità, avviso e/o curiosità (i campi non inviati restano com'erano).
+ */
+export async function updateLocationDescriptive(id: string, patch: LocationDescriptivePatch): Promise<void> {
+  const response = await withRetry(() =>
+    apiClient.patch<ApiResponse<unknown>>(`/admin/locations/${id}/descriptive`, patch)
+  );
+  if (!response.data.success) {
+    throw new Error(response.data.error || 'Errore nell\'aggiornamento della location');
   }
 }
 

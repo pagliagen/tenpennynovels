@@ -12,7 +12,6 @@ import { GenerateImageButton } from '@/components/shared/GenerateImageButton';
 import { PositionsEditor } from '@/components/locations/PositionsEditor';
 import { LocationSettingsFields } from '@/components/locations/LocationSettingsFields';
 import { LocationTagsEditor } from '@/components/locations/LocationTagsEditor';
-import { LocationDescriptiveFields, hasIncompleteCuriosity, withoutBlankCuriosities } from '@/components/locations/LocationDescriptiveFields';
 import { LocationAiSuggest } from '@/components/locations/LocationAiSuggest';
 import { LoadingSpinner } from '@/components/shared/LoadingSpinner';
 import { useLocation, useUpdateLocation, useLocations } from '@/hooks/api/useLocations';
@@ -44,9 +43,6 @@ function toFormData(location: LocationDetail): UpdateLocationData {
     maxOccupants: location.maxOccupants || undefined,
     positions: location.positions || [],
     tags: location.tags || [],
-    curiosities: location.curiosities || [],
-    dangerLevel: location.dangerLevel || 'sicura',
-    notice: location.notice || '',
     settings: { ...location.settings }
   };
 }
@@ -86,7 +82,7 @@ export function EditLocationModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    const data: UpdateLocationData = { ...formData, curiosities: withoutBlankCuriosities(formData.curiosities) };
+    const data: UpdateLocationData = { ...formData };
 
     try {
       await updateLocation.mutateAsync({ id: locationId, data });
@@ -119,7 +115,7 @@ export function EditLocationModal({
           <button
             className={styles.submitBtn}
             onClick={handleSubmit}
-            disabled={updateLocation.isPending || !formData.name?.trim() || !formData.description?.trim() || hasIncompleteCuriosity(formData.curiosities)}
+            disabled={updateLocation.isPending || !formData.name?.trim() || !formData.description?.trim()}
           >
             {updateLocation.isPending ? 'Salvataggio...' : 'Salva Modifiche'}
           </button>
@@ -213,13 +209,6 @@ export function EditLocationModal({
             />
             <LocationAiSuggest kind="tags" locationId={locationId} currentText={formData.description || ''} onApplyTags={(tags) => handleChange('tags', tags)} />
           </div>
-
-          <LocationDescriptiveFields
-            curiosities={formData.curiosities || []}
-            dangerLevel={formData.dangerLevel || 'sicura'}
-            notice={formData.notice || ''}
-            onChange={(patch) => setFormData(prev => ({ ...prev, ...patch }))}
-          />
 
           <div className={styles.section}>
             <h3>Posizioni</h3>

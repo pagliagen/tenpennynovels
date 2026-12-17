@@ -15,6 +15,9 @@ const node = (_id: string, sortOrder: number, children: LocationTreeNode[] = [])
   imageUrl: null,
   currentOccupants: 0,
   mapPosition: null,
+  dangerLevel: 'sicura',
+  notice: '',
+  curiosities: [],
   children,
 });
 
