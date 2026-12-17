@@ -10,6 +10,7 @@ import {
 import { AdminAuthMiddleware } from '../middleware/adminAuth';
 import { logger } from '../utils/logger';
 import { Location } from '@core/location/models/Location';
+import { appConfig } from '@config/runtime';
 import { validateReorder } from '@core/location/utils/reorder';
 import { locationTagList, sanitizeLocationTags } from '@core/location/constants/locationTags';
 import { locationDangerList, isLocationDangerLevel, DEFAULT_LOCATION_DANGER } from '@core/location/constants/locationDanger';
@@ -450,6 +451,76 @@ export class LocationManagementController {
   }
 
   /**
+   * Aggiorna solo curiosità, pericolosità e/o avviso di una location (campi non inviati = non toccati).
+   * PATCH /admin/locations/:locationId/descriptive
+   * Rotta senza `sensitiveOperationLimit`: le tabelle di gestione salvano una cella per volta.
+   */
+  static async updateLocationDescriptive(req: Request<{ locationId: string }>, res: Response): Promise<void> {
+    try {
+      const locationId = req.params.locationId;
+      const descriptive = LocationManagementController.parseDescriptiveFields(req, res);
+      if (!descriptive) return;
+
+      const $set: Record<string, unknown> = {};
+      if (descriptive.curiosities) $set.curiosities = descriptive.curiosities.curiosities;
+      if (descriptive.dangerLevel !== undefined) $set.dangerLevel = descriptive.dangerLevel;
+      if (descriptive.notice !== undefined) $set.notice = descriptive.notice;
+
+      if (Object.keys($set).length === 0) {
+        res.status(400).json(errorResponse(
+          'Nessun campo da aggiornare',
+          'NO_FIELDS_TO_UPDATE',
+          undefined,
+          400,
+          getRequestId(req)
+        ));
+        return;
+      }
+
+      const auditInfo = AdminAuthMiddleware.getAuditInfo(req);
+      if (auditInfo?.adminId) $set.lastModifiedBy = auditInfo.adminId;
+
+      const updated = await Location.findByIdAndUpdate(locationId, { $set }, { new: false }).select('_id').lean();
+      if (!updated) {
+        res.status(404).json(errorResponse(
+          'Location non trovata',
+          'LOCATION_NOT_FOUND',
+          undefined,
+          404,
+          getRequestId(req)
+        ));
+        return;
+      }
+
+      logger.info('Location descriptive fields updated by admin', {
+        ...auditInfo,
+        locationId,
+        updates: Object.keys($set).filter((k) => k !== 'lastModifiedBy'),
+        category: 'location_management'
+      });
+
+      res.json(updateResponse(
+        { locationId, action: 'location_descriptive_updated', updatedFields: Object.keys($set).filter((k) => k !== 'lastModifiedBy') },
+        undefined,
+        getRequestId(req)
+      ));
+    } catch (error: unknown) {
+      logger.error('Error updating location descriptive fields:', {
+        error: error instanceof Error ? error.message : String(error),
+        locationId: req.params.locationId
+      });
+
+      res.status(500).json(errorResponse(
+        'Impossibile aggiornare la location',
+        'UPDATE_LOCATION_DESCRIPTIVE_ERROR',
+        undefined,
+        500,
+        getRequestId(req)
+      ));
+    }
+  }
+
+  /**
    * Registro dei tag disponibili (elenco chiuso)
    * GET /admin/locations/tags
    */
@@ -481,7 +552,7 @@ export class LocationManagementController {
       return null;
     };
     if (curiosities !== undefined) {
-      const c = sanitizeCuriosities(curiosities);
+      const c = sanitizeCuriosities(curiosities, appConfig.cdn.baseUrl);
       if (!c.ok) return fail(c.error, 'INVALID_CURIOSITIES');
       out.curiosities = c;
     }
@@ -873,7 +944,7 @@ export class LocationManagementController {
     try {
       const locations = await Location.find({})
         .sort({ locationLevel: 1, sortOrder: 1, name: 1 })
-        .select('name slug district locationLevel parentLocation sortOrder settings.visible settings.private imageUrl occupants mapPosition')
+        .select('name slug district locationLevel parentLocation sortOrder settings.visible settings.private imageUrl occupants mapPosition dangerLevel notice curiosities')
         .lean();
 
       interface TreeNode {
@@ -889,6 +960,9 @@ export class LocationManagementController {
         imageUrl: string | null;
         currentOccupants: number;
         mapPosition: { x: number; y: number } | null;
+        dangerLevel: string;
+        notice: string;
+        curiosities: { quote: string; quoteHtml?: string; reference: string; source?: string }[];
         children: TreeNode[];
       }
 
@@ -909,6 +983,14 @@ export class LocationManagementController {
           imageUrl: loc.imageUrl || null,
           currentOccupants: loc.occupants?.filter((o: any) => o.isActive)?.length || 0,
           mapPosition: loc.mapPosition || null,
+          dangerLevel: loc.dangerLevel || DEFAULT_LOCATION_DANGER,
+          notice: loc.notice || '',
+          curiosities: (loc.curiosities || []).map((c: { quote: string; quoteHtml?: string | null; reference: string; source?: string | null }) => ({
+            quote: c.quote,
+            ...(c.quoteHtml ? { quoteHtml: c.quoteHtml } : {}),
+            reference: c.reference,
+            ...(c.source ? { source: c.source } : {})
+          })),
           children: []
         };
         nodeMap.set(node._id, node);

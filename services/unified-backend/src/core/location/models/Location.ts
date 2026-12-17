@@ -11,7 +11,10 @@ export interface ILocationPosition {
 }
 
 export interface ILocationCuriosity {
+  /** Testo semplice (lo legge il bot). Con `quoteHtml` è ricavato da lì. */
   quote: string;
+  /** Stessa citazione con stili e immagini, sanificata (`utils/curiosityHtml.ts`). Assente = testo semplice. */
+  quoteHtml?: string;
   /** Riferimento scritto a mano, es. «Westminster | Parliament Square | Gli occhi della regina»: nel gioco è il link. */
   reference: string;
   /** Link esterno alla fonte storica (http/https). */
@@ -192,6 +195,7 @@ const LocationSchema = new Schema<ILocation>({
   curiosities: {
     type: [new Schema({
       quote: { type: String, required: true, trim: true, maxlength: CURIOSITY_LIMITS.quote },
+      quoteHtml: { type: String, trim: true, maxlength: CURIOSITY_LIMITS.quoteHtml },
       reference: { type: String, required: true, trim: true, maxlength: CURIOSITY_LIMITS.reference },
       source: { type: String, trim: true, maxlength: CURIOSITY_LIMITS.source }
     })],

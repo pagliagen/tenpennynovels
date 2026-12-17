@@ -14,7 +14,7 @@ export interface AccessibleLocation {
   imageUrl?: string;
   image?: string; // Filename statico, fallback quando imageUrl non è definito
   descriptionImages?: string[]; // URL immagini mostrate accanto alla descrizione nel popup info location
-  curiosities?: Array<{ quote: string; reference: string; source?: string }>;
+  curiosities?: Array<{ quote: string; quoteHtml?: string; reference: string; source?: string }>;
   dangerLevel?: LocationDangerLevel;
   dangerLabel?: string;
   notice?: string;
@@ -122,6 +122,7 @@ export class LocationService {
             descriptionImages: location.descriptionImages || [],
             curiosities: (location.curiosities || []).map((c: ILocationCuriosity) => ({
               quote: c.quote,
+              ...(c.quoteHtml ? { quoteHtml: c.quoteHtml } : {}),
               reference: c.reference,
               ...(c.source ? { source: c.source } : {})
             })),
