@@ -21,6 +21,6 @@ export function isOnGameCategory(value: unknown): value is OnGameCategory {
 
 /** Chiave stabile di una coppia, indipendente dall'ordine (A↔B = B↔A) */
 export function pairKeyOf(a: { toString(): string }, b: { toString(): string }): string {
-  const [x, y] = [a.toString(), b.toString()].sort();
+  const [x, y] = [a.toString(), b.toString()].sort((p, q) => p.localeCompare(q));
   return `${x}:${y}`;
 }
