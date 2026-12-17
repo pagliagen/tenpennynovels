@@ -623,8 +623,8 @@ $body: 'Bahnschrift SemiLight', Bahnschrift, Arial, sans-serif;
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: #9ca28e transparent;
-  // 14px: come «Normale (14px)» nell'editor del gestionale, per le citazioni semplici e per quelle formattate.
-  font: 400 14px/1.34 $body;
+  // 12px: come «Normale (12px)» nell'editor del gestionale, per le citazioni semplici e per quelle formattate.
+  font: 400 12px/1.34 $body;
 }
 
 .factRich {

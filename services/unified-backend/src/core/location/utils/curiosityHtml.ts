@@ -14,7 +14,7 @@ import sanitizeHtml from 'sanitize-html';
  */
 
 export const CURIOSITY_COLORS = ['#1a1a1a', '#8b0000', '#1976d2', '#2e7d32', '#d4af37', '#616161'] as const;
-export const CURIOSITY_FONT_SIZES = ['12px', '14px', '16px', '18px', '24px'] as const;
+export const CURIOSITY_FONT_SIZES = ['10px', '12px', '14px', '16px', '22px'] as const;
 export const CURIOSITY_ALIGNMENTS = ['left', 'center', 'right'] as const;
 
 const exact = (values: readonly string[]): RegExp =>

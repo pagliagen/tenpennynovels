@@ -200,7 +200,7 @@
   border-left: 2px solid rgba(184, 134, 11, 0.4);
   color: #a9aa9b;
   font-family: 'Bahnschrift', serif;
-  font-size: 14px; // come «Normale (14px)» nell'editor del gestionale
+  font-size: 15px;
   font-style: italic;
   line-height: 1.5;
   white-space: pre-line;
@@ -210,7 +210,6 @@
 // su questo fondo scuro (es. #1a1a1a) non si leggerebbero, quindi qui si ignorano.
 .curiosityRich {
   white-space: normal;
-  font-size: 14px; // come «Normale» nell'editor del gestionale
 
   p {
     margin: 0 0 $spacing-xs;

@@ -8,16 +8,16 @@ const ref = 'Westminster | Parliament Square | Gli occhi della regina';
 
 test('stili ammessi restano, tutto il resto sparisce', () => {
   const out = sanitizeCuriosityHtml(
-    '<p style="text-align:center;position:fixed"><span style="color:#8b0000;font-size:24px;background:red">Ciao</span><script>alert(1)</script><b onclick="x()">B</b></p>',
+    '<p style="text-align:center;position:fixed"><span style="color:#8b0000;font-size:22px;background:red">Ciao</span><script>alert(1)</script><b onclick="x()">B</b></p>',
     CDN
   );
-  assert.equal(out, '<p style="text-align:center"><span style="color:#8b0000;font-size:24px">Ciao</span><b>B</b></p>');
+  assert.equal(out, '<p style="text-align:center"><span style="color:#8b0000;font-size:22px">Ciao</span><b>B</b></p>');
 });
 
 test('colore riscritto dal browser come rgb(): si riporta a esadecimale e resta', () => {
   assert.equal(
-    sanitizeCuriosityHtml('<span style="color: rgb(139, 0, 0); font-size: 18px">x</span>', CDN),
-    '<span style="color:#8b0000;font-size:18px">x</span>'
+    sanitizeCuriosityHtml('<span style="color: rgb(139, 0, 0); font-size: 16px">x</span>', CDN),
+    '<span style="color:#8b0000;font-size:16px">x</span>'
   );
   // Un rgb fuori palette resta fuori: la normalizzazione non allarga la lista.
   assert.equal(sanitizeCuriosityHtml('<span style="color: rgb(1, 2, 3)">x</span>', CDN), '<span>x</span>');

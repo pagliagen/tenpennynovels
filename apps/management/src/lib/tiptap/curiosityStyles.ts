@@ -21,12 +21,15 @@ export const CURIOSITY_COLORS: readonly StyleOption[] = [
   { label: 'Grigio', value: '#616161' }
 ];
 
+/** La dimensione del testo senza stile: nel gioco e nell'editor. */
+export const NORMAL_FONT_SIZE = '12px';
+
 export const CURIOSITY_FONT_SIZES: readonly StyleOption[] = [
-  { label: 'Piccolo', value: '12px' },
-  { label: 'Normale', value: '14px' },
-  { label: 'Medio', value: '16px' },
-  { label: 'Grande', value: '18px' },
-  { label: 'Molto grande', value: '24px' }
+  { label: 'Piccolo', value: '10px' },
+  { label: 'Normale', value: NORMAL_FONT_SIZE },
+  { label: 'Medio', value: '14px' },
+  { label: 'Grande', value: '16px' },
+  { label: 'Molto grande', value: '22px' }
 ];
 
 /** Stessi limiti del backend (`CURIOSITY_LIMITS`). */
