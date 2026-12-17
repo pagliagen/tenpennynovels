@@ -132,7 +132,12 @@ export function LocationInfoModal({
               <ul className={styles.curiosityList}>
                 {shuffledCuriosities.map((c) => (
                   <li key={c.reference} className={styles.curiosity}>
-                    <blockquote className={styles.curiosityQuote}>{c.quote}</blockquote>
+                    {c.quoteHtml ? (
+                      // HTML sanificato dal backend (lista di permessi, immagini solo dalla nostra CDN), come la bacheca.
+                      <blockquote className={`${styles.curiosityQuote} ${styles.curiosityRich}`} dangerouslySetInnerHTML={{ __html: c.quoteHtml }} />
+                    ) : (
+                      <blockquote className={styles.curiosityQuote}>{c.quote}</blockquote>
+                    )}
                     <cite className={styles.curiosityCite}>
                       <CuriosityReference reference={c.reference} source={c.source} className={styles.curiosityLink} />
                     </cite>

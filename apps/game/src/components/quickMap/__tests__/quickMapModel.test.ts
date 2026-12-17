@@ -24,7 +24,7 @@ const cur = (reference: string, source?: string) => ({ quote: `Citazione ${refer
 
 const DATA: AccessibleLocation[] = [
   loc({ _id: 'z2', name: 'West End', locationLevel: 'district' }),
-  loc({ _id: 'z1', name: 'Central London', locationLevel: 'district', sortOrder: -5 }),
+  loc({ _id: 'z1', name: 'Central London', locationLevel: 'district', sortOrder: -5, curiosities: [cur('Central | Londra | Il fiume', 'https://www.parliament.uk/'), cur('Central | Londra | La nebbia')] }),
   loc({ _id: 'q1', name: 'Westminster', locationLevel: 'quartiere', parentLocation: 'z1' }),
   loc({ _id: 'q2', name: 'The City', locationLevel: 'quartiere', parentLocation: 'z1' }),
   loc({ _id: 'p1', name: 'Parliament Square', locationLevel: 'location', parentLocation: 'q1', curiosities: [cur('Westminster | Parliament Square | Gli occhi della regina', 'https://www.parliament.uk/')], notice: '  Carrozze sospese ', dangerLabel: 'Zona sicura' }),
@@ -53,13 +53,15 @@ test('zona senza quartieri: un gruppo sintetico con le sue location; la nota è 
   assert.equal(zones[0]?.quarters[0]?.places[1]?.notice, undefined);
 });
 
-test('le curiosità di una zona sono quelle delle location discendenti, con la fonte', () => {
+test('le curiosità di una zona sono solo le sue, senza sommare quelle dei discendenti', () => {
   const [central] = buildQuickMap(DATA);
   assert.deepEqual(central?.curiosities.map((c) => c.reference), [
-    'Westminster | Parliament Square | Gli occhi della regina',
-    'The City | St. Paul | Cupola',
+    'Central | Londra | Il fiume',
+    'Central | Londra | La nebbia',
   ]);
   assert.equal(central?.curiosities[0]?.source, 'https://www.parliament.uk/');
+  // Parliament Square e St. Paul hanno curiosità proprie, ma non entrano nella zona.
+  assert.equal(buildQuickMap(DATA).find((z) => z.name === 'West End')?.curiosities.length, 0);
 });
 
 test('findPlace trova zona e quartiere di una location', () => {
