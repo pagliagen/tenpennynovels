@@ -93,6 +93,14 @@ router.patch(
   LocationManagementController.updateLocationMapPosition
 );
 
+// No sensitiveOperationLimit: le tabelle di pericolosità/avvisi salvano una cella per volta.
+router.patch(
+  '/:locationId/descriptive',
+  requireViewPermission('locations.update'),
+  AdminAuthMiddleware.logAdminAction('update_location_descriptive', 'location_management'),
+  LocationManagementController.updateLocationDescriptive
+);
+
 router.delete(
   '/:locationId',
   requireViewPermission('locations.delete'),

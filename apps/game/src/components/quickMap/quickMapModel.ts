@@ -33,7 +33,7 @@ export interface QuickMapZone {
   name: string;
   description: string;
   quarters: QuickMapQuarter[];
-  /** Curiosità di tutte le location discendenti (zona e quartieri compresi). */
+  /** Solo le curiosità della zona stessa, non quelle dei discendenti. */
   curiosities: LocationCuriosity[];
 }
 
@@ -80,11 +80,8 @@ export function buildQuickMap(locations: AccessibleLocation[]): QuickMapZone[] {
       if (direct.length > 0) {
         quarters.push({ _id: zone._id, name: zone.name, description: '', synthetic: quarterNodes.length === 0, places: direct.map(toPlace) });
       }
-      const curiosities = [
-        ...(zone.curiosities ?? []),
-        ...quarterNodes.flatMap((q) => [...(q.curiosities ?? []), ...kids(q._id, 'location').flatMap((l) => l.curiosities ?? [])]),
-        ...direct.flatMap((l) => l.curiosities ?? []),
-      ];
+      // Le curiosità appartengono alla zona (district): quelle di quartieri e location non si sommano.
+      const curiosities = zone.curiosities ?? [];
       return { _id: zone._id, name: zone.name, description: zone.description ?? '', quarters, curiosities };
     });
 }

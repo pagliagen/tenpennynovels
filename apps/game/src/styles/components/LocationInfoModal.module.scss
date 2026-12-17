@@ -206,6 +206,31 @@
   white-space: pre-line;
 }
 
+// Citazione formattata. I colori della palette sono pensati per la carta chiara della mappa rapida:
+// su questo fondo scuro (es. #1a1a1a) non si leggerebbero, quindi qui si ignorano.
+.curiosityRich {
+  white-space: normal;
+  font-size: 14px; // come «Normale» nell'editor del gestionale
+
+  p {
+    margin: 0 0 $spacing-xs;
+  }
+
+  img {
+    max-width: 100%;
+    height: auto;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: underline;
+  }
+
+  span[style*='color'] {
+    color: inherit !important;
+  }
+}
+
 .curiosityCite {
   display: block;
   margin-top: $spacing-xs;

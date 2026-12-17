@@ -56,6 +56,8 @@ const NAV_ITEMS: NavItem[] = [
     icon: '🗺️',
     children: [
       { key: 'locations-list', label: 'Gestione Location', href: '/locations/location-list', permission: 'locations.list' },
+      { key: 'locations-danger-notices', label: 'Pericolosità e avvisi', href: '/locations/danger-notices', permission: 'locations.list' },
+      { key: 'locations-curiosities', label: 'Curiosità', href: '/locations/curiosities', permission: 'locations.list' },
       { key: 'locations-position-map', label: 'Posiziona Mappa', href: '/locations/position-map', permission: 'locations.update' }
     ]
   },

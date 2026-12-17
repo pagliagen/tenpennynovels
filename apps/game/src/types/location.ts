@@ -45,6 +45,8 @@ export interface LocationStatistics {
 /** «Cabinet of curiosities»: citazione + riferimento scritto a mano, che porta a `source` (link esterno). */
 export interface LocationCuriosity {
   quote: string;
+  /** Citazione con stili e immagini, già sanificata dal backend; assente = testo semplice in `quote`. */
+  quoteHtml?: string;
   reference: string;
   source?: string;
 }

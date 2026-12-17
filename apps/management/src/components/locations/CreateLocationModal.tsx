@@ -9,7 +9,6 @@ import { Modal } from '@/components/shared/Modal';
 import { FormField, type FormFieldChangeEvent } from '@/components/shared/FormField';
 import { ImageUploader } from '@/components/shared/ImageUploader';
 import { PositionsEditor } from '@/components/locations/PositionsEditor';
-import { LocationDescriptiveFields, hasIncompleteCuriosity, withoutBlankCuriosities } from '@/components/locations/LocationDescriptiveFields';
 import { LocationSettingsFields } from '@/components/locations/LocationSettingsFields';
 import { LocationTagsEditor } from '@/components/locations/LocationTagsEditor';
 import { useCreateLocation, useLocations } from '@/hooks/api/useLocations';
@@ -50,9 +49,6 @@ export function CreateLocationModal({
     imageUrl: '',
     positions: [],
     tags: [],
-    curiosities: [],
-    dangerLevel: 'sicura',
-    notice: '',
     maxOccupants: undefined,
     settings: {
       visible: true,
@@ -77,7 +73,7 @@ export function CreateLocationModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    const data: CreateLocationData = { ...formData, curiosities: withoutBlankCuriosities(formData.curiosities) };
+    const data: CreateLocationData = { ...formData };
 
     try {
       await createLocation.mutateAsync(data);
@@ -110,7 +106,7 @@ export function CreateLocationModal({
           <button
             className={styles.submitBtn}
             onClick={handleSubmit}
-            disabled={createLocation.isPending || !formData.name.trim() || !formData.description.trim() || hasIncompleteCuriosity(formData.curiosities)}
+            disabled={createLocation.isPending || !formData.name.trim() || !formData.description.trim()}
           >
             {createLocation.isPending ? 'Creazione...' : 'Crea Location'}
           </button>
@@ -191,13 +187,6 @@ export function CreateLocationModal({
             onChange={(tags) => handleChange('tags', tags)}
           />
         </div>
-
-        <LocationDescriptiveFields
-          curiosities={formData.curiosities || []}
-          dangerLevel={formData.dangerLevel || 'sicura'}
-          notice={formData.notice || ''}
-          onChange={(patch) => setFormData(prev => ({ ...prev, ...patch }))}
-        />
 
         <div className={styles.section}>
           <h3>Posizioni</h3>

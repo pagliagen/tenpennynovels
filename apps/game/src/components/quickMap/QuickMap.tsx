@@ -343,9 +343,14 @@ export function QuickMap({ locations, currentLocationId, onClose }: QuickMapProp
                   <h3 className={styles.cabinetTitle}>cabinet of curiosities</h3>
                   <img className={styles.stamp} src={`${IMG}/stamp.webp`} alt="" />
                   <div className={styles.factScroll} tabIndex={0}>
-                    <p className={styles.factText} aria-live="polite">
-                      {curiosity.quote}
-                    </p>
+                    {curiosity.quoteHtml ? (
+                      // HTML sanificato dal backend (lista di permessi, immagini solo dalla nostra CDN), come la bacheca.
+                      <div className={`${styles.factText} ${styles.factRich}`} aria-live="polite" dangerouslySetInnerHTML={{ __html: curiosity.quoteHtml }} />
+                    ) : (
+                      <p className={styles.factText} aria-live="polite">
+                        {curiosity.quote}
+                      </p>
+                    )}
                     <div className={styles.factMeta}>
                       <CuriosityReference reference={curiosity.reference} source={curiosity.source} className={styles.factSource} />
                       <button

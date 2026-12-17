@@ -41,7 +41,10 @@ export interface LocationManagement {
 
 /** Citazione + riferimento scritto a mano («Westminster | Parliament Square | Gli occhi della regina»). */
 export interface LocationCuriosity {
+  /** Testo semplice (limite 400): lo legge il bot. Con `quoteHtml` è il testo visibile di quello. */
   quote: string;
+  /** Citazione con stili e immagini, sanificata dal backend. Assente = testo semplice. */
+  quoteHtml?: string;
   /** Un'unica stringa libera: nel gioco è il link. */
   reference: string;
   /** Dove porta il riferimento (http/https), opzionale. */
@@ -92,6 +95,9 @@ export interface LocationTreeNode {
   imageUrl: string | null;
   currentOccupants: number;
   mapPosition: MapPosition | null;
+  dangerLevel: string;
+  notice: string;
+  curiosities: LocationCuriosity[];
   children: LocationTreeNode[];
 }
 
@@ -187,4 +193,11 @@ export interface LocationTagOption {
 export interface LocationDangerOption {
   level: string;
   label: string;
+}
+
+/** Campi descrittivi modificabili da soli (`PATCH /admin/locations/:id/descriptive`). */
+export interface LocationDescriptivePatch {
+  curiosities?: LocationCuriosity[];
+  dangerLevel?: string;
+  notice?: string;
 }

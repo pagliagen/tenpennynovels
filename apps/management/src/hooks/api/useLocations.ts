@@ -10,13 +10,15 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import * as locationAPI from '@/lib/api/locations';
 import { applyOrder } from '@/lib/locationOrder';
+import { patchNode } from '@/lib/locationDescriptive';
 import type {
   LocationListParams,
   CreateLocationData,
   UpdateLocationData,
   LocationHierarchyResponse,
   LocationTreeNode,
-  MapPosition
+  MapPosition,
+  LocationDescriptivePatch
 } from '@/types/api/Location';
 
 export const locationKeys = {
@@ -187,6 +189,35 @@ export function useReorderLocations() {
         queryClient.setQueryData<LocationHierarchyResponse>(locationKeys.hierarchy(), {
           ...previous,
           tree: applyOrder(previous.tree, parentId, orderedIds)
+        });
+      }
+      return { previous };
+    },
+    onError: (_error, _variables, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData(locationKeys.hierarchy(), context.previous);
+      }
+    }
+  });
+}
+
+/**
+ * Salva pericolosità, avviso o curiosità di una location con update ottimistico sulla gerarchia.
+ * Niente invalidate in onSuccess/onSettled (regola 5 di 00-critical.md): rollback solo su errore.
+ */
+export function useUpdateLocationDescriptive() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({ id, patch }: { id: string; patch: LocationDescriptivePatch }) =>
+      locationAPI.updateLocationDescriptive(id, patch),
+    onMutate: async ({ id, patch }) => {
+      await queryClient.cancelQueries({ queryKey: locationKeys.hierarchy() });
+      const previous = queryClient.getQueryData<LocationHierarchyResponse>(locationKeys.hierarchy());
+      if (previous) {
+        queryClient.setQueryData<LocationHierarchyResponse>(locationKeys.hierarchy(), {
+          ...previous,
+          tree: patchNode(previous.tree, id, patch)
         });
       }
       return { previous };
