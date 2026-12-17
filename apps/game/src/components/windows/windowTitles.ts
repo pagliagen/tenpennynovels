@@ -2,8 +2,7 @@ import type { WindowData } from '@/types/window-manager';
 
 /** Titoli brevi: nella linguetta ci stanno una dozzina di caratteri */
 const TITLES: Record<string, string> = {
-  messageOnGame: 'Posta Vittoriana',
-  messageOffGame: 'Messaggi OFF',
+  messages: 'Messaggi',
   'character-directory': 'Anagrafe',
   'character-faceclaim': 'Prestavolto',
   presenti: 'Presenti',

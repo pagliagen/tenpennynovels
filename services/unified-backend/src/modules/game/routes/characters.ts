@@ -10,6 +10,7 @@ import { CharacterSocialController } from '../controllers/CharacterSocialControl
 import { SkillController } from '../controllers/SkillController';
 import { CharacterProgressionController } from '../controllers/CharacterProgressionController';
 import { CharacterAvatarController, singleImage } from '../controllers/CharacterAvatarController';
+import { OffGameChatAvatarController } from '../controllers/OffGameChatAvatarController';
 import { CharacterSheetMasterController } from '../controllers/CharacterSheetMasterController';
 import { CharacterWardrobeController } from '../controllers/CharacterWardrobeController';
 
@@ -129,6 +130,17 @@ router.post('/characters/:characterId/avatar',
   AuthMiddleware.requireCharacterAuth,
   singleImage,
   CharacterAvatarController.uploadAvatar
+);
+
+/**
+ * @route PATCH /offgame-chats/:id/avatar
+ * @desc Foto del gruppo OFF-GAME (solo admin del gruppo), file nel campo `file`
+ */
+router.patch('/offgame-chats/:id/avatar',
+  charactersWriteLimiter,
+  AuthMiddleware.requireCharacterAuth,
+  singleImage,
+  OffGameChatAvatarController.upload
 );
 
 /**

@@ -92,8 +92,9 @@ export function CharacterDirectoryContent(): JSX.Element {
 
   // openedAt cambia a ogni clic: la finestra è un singleton (stesso schema dei Presenti)
   const writeTo = (c: CharacterDirectoryEntry) =>
-    openWindow('messageOffGame', {
-      conversationId: 'offgame-main',
+    openWindow('messages', {
+      conversationId: 'messages-main',
+      mode: 'off',
       conversationTitle: `Messaggio OFF-GAME a ${fullName(c)}`,
       initialView: 'new',
       prefilledRecipientId: c._id,

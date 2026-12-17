@@ -126,8 +126,9 @@ export function PresenceContent(): JSX.Element {
   // openedAt cambia a ogni clic: la finestra è un singleton e senza di esso un secondo
   // clic sullo stesso destinatario non produrrebbe nessun cambio.
   const handleMailClick = (characterId: string, fullName: string) => {
-    openWindow('messageOffGame', {
-      conversationId: 'offgame-main',
+    openWindow('messages', {
+      conversationId: 'messages-main',
+      mode: 'off',
       conversationTitle: `Messaggio OFF-GAME a ${fullName}`,
       initialView: 'new',
       prefilledRecipientId: characterId,

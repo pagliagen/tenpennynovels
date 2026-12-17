@@ -324,23 +324,16 @@ export function GameLayout({ children }: GameLayoutProps): JSX.Element {
   };
 
   /**
-   * Open OnGame mail window
+   * Apre il popup unico Messaggi. Il modo (OFF/ON) si impone solo se c'è qualcosa
+   * da leggere: a finestra già aperta un clic non deve cambiare scheda.
    */
-  const handleOnGameMailClick = () => {
-    openWindow('messageOnGame', {
-      conversationId: 'inbox',
-      conversationTitle: 'Posta Vittoriana',
-      initialView: 'inbox',
-    });
-  };
-
-  /**
-   * Open OffGame chat window
-   */
-  const handleOffGameChatClick = () => {
-    openWindow('messageOffGame', {
-      conversationId: 'offgame-main',
+  const handleMessagesClick = (forcedMode?: 'off' | 'on') => {
+    const mode = forcedMode ?? (unreadMailCount > 0 ? 'on' : unreadOffGameChatCount > 0 ? 'off' : undefined);
+    openWindow('messages', {
+      conversationId: 'messages-main',
+      conversationTitle: 'Messaggi',
       initialView: 'list',
+      ...(mode ? { mode } : {}),
     });
   };
 
@@ -650,8 +643,8 @@ export function GameLayout({ children }: GameLayoutProps): JSX.Element {
           onLocationClick={() => setShowLocationInfo(true)}
           actions={{
             onQuickMap: handleQuickMapClick,
-            onMail: handleOnGameMailClick,
-            onOffGameChat: handleOffGameChatClick,
+            onMail: () => handleMessagesClick('on'),
+            onOffGameChat: () => handleMessagesClick('off'),
             onTicket: handleTicketClick,
             onMarket: handleMarketClick,
             onCharacterDirectory: handleCharacterDirectoryClick,
@@ -737,21 +730,6 @@ export function GameLayout({ children }: GameLayoutProps): JSX.Element {
 
           {/* Clock Base - Footer */}
           <div className={styles.clockBase}>
-            {/* Chat OffGame Button */}
-            <button
-              type="button"
-              className={styles.offGameChatButton}
-              onClick={handleOffGameChatClick}
-              title="Chat OffGame - Comunicazioni fuori dal gioco"
-            >
-              Chat OffGame →
-              {unreadOffGameChatCount > 0 && (
-                <span className={styles.offGameUnreadCount}>
-                  ({unreadOffGameChatCount})
-                </span>
-              )}
-            </button>
-
             <div className={styles.footerText}>THE VOICES OF LONDON</div>
           </div>
         </aside>
@@ -765,7 +743,7 @@ export function GameLayout({ children }: GameLayoutProps): JSX.Element {
           {/* Top Bar - Quick actions and notifications */}
           <TopBar
             onQuickMapClick={handleQuickMapClick}
-            onOnGameMailClick={handleOnGameMailClick}
+            onMessagesClick={() => handleMessagesClick()}
             onForumClick={handleForumClick}
             onTicketClick={handleTicketClick}
             onAudioOptionsClick={handleAudioOptionsClick}
@@ -775,10 +753,8 @@ export function GameLayout({ children }: GameLayoutProps): JSX.Element {
             onCharacterFaceClaimClick={handleCharacterFaceClaimClick}
             onChangePasswordClick={handleChangePasswordClick}
             onLogoutClick={handleLogout}
-            unreadOnGameMailCount={unreadMailCount}
+            unreadMessagesCount={unreadMailCount + unreadOffGameChatCount}
             unreadForumCount={forumUnreadSummary?.count ?? 0}
-            onOffGameChatClick={handleOffGameChatClick}
-            unreadOffGameChatCount={unreadOffGameChatCount}
             unreadTicketsCount={unreadTicketsCount}
             canAccessAdmin={
               adminPanelAccessFromSession || user?.canAccessAdminPanel === true

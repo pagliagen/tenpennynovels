@@ -19,6 +19,9 @@ export interface ChatPreview {
   _id: string;
   type: ChatType;
   name?: string; // Group name (only for groups)
+  avatar?: string; // Group photo (only for groups)
+  createdBy?: string;
+  admins?: string[]; // Character IDs of group admins
   participants: ChatParticipant[];
   lastMessage?: {
     _id: string;

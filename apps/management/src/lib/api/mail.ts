@@ -6,7 +6,7 @@ export const onGameMailApi = {
     page: number;
     limit: number;
     search?: string;
-    messageType?: string;
+    category?: string;
     status?: string;
     dateFrom?: string;
     dateTo?: string;

@@ -19,7 +19,7 @@ import { popupTitle } from './windowTitles';
 /** Scheda e messaggi hanno un titolo proprio, gli altri quello della linguetta */
 function getWindowTitle({ data }: WindowState): string {
   if (data.type === 'characterSheet') return data.characterName || 'Scheda';
-  if (data.type === 'messageOnGame' || data.type === 'messageOffGame') {
+  if (data.type === 'messages') {
     return data.conversationTitle || popupTitle(data);
   }
   return popupTitle(data);

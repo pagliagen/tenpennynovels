@@ -13,7 +13,7 @@ import { useEffect, useState } from 'react';
 
 import styles from '@/styles/components/DateDisplay.module.scss';
 
-const GAME_YEAR = 1839;
+export const GAME_YEAR = 1839;
 
 export function formatDisplayDate(date: Date): string {
   const pad = (n: number) => n.toString().padStart(2, '0');

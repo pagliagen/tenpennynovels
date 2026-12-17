@@ -22,6 +22,7 @@ import mongoose, { Schema, Document } from 'mongoose';
 export interface IOffGameChat extends Document {
   type: 'direct' | 'group';
   name?: string; // Solo per gruppi
+  avatar?: string; // Solo per gruppi: foto caricata sulla CDN (`PATCH /offgame-chats/:id/avatar`)
   participants: mongoose.Types.ObjectId[]; // Array di character IDs
   admins: mongoose.Types.ObjectId[]; // Solo per gruppi - character IDs con ruolo admin
   createdBy: mongoose.Types.ObjectId; // Character ID del creatore
@@ -45,6 +46,11 @@ const OffGameChatSchema = new Schema<IOffGameChat>({
     },
     maxlength: 100,
     trim: true
+  },
+  avatar: {
+    type: String,
+    trim: true,
+    maxlength: 500
   },
   participants: [{
     type: Schema.Types.ObjectId,

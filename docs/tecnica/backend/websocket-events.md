@@ -818,20 +818,18 @@ socket.on('offgame_chat_updated', (data) => {
 
 ### Server → Client: `ongame:message_delivered`
 
-**Trigger**: New postal message delivered to character
+**Trigger**: nuovo messaggio nella Posta ON (`OnGameMailService.append`); l'evento parte subito, non c'è più consegna differita
 
-**Room**: `character_{toCharacterId}` (receiver only)
+**Room**: `character_{id}` di ogni partecipante tranne il mittente
 
 **Payload**:
 ```typescript
 {
+  threadId: string;
   messageId: string;
-  fromCharacterId: string;
-  fromCharacterName: string;
-  subject?: string;
-  timestamp: string; // ISO 8601
 }
 ```
+(`ongame:message_sent` e `ongame:message_read` non sono emessi.)
 
 **Example**:
 ```typescript
