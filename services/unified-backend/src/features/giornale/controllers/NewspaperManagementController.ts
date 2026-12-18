@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import { Types } from 'mongoose';
 import { isValidObjectId } from '@shared/utils/validation';
 import {
   createResponse, deleteResponse, errorResponse, getRequestId, listResponse, updateResponse,
@@ -87,7 +88,7 @@ export class NewspaperManagementController {
     const body = updateNewspaperBody.safeParse(req.body);
     if (!body.success) return invalid(req, res, body.error.issues);
     try {
-      const current = await NewspaperItem.findById(id).lean();
+      const current = await NewspaperItem.findById(new Types.ObjectId(id)).lean();
       if (!current) {
         res.status(404).json(errorResponse('Notizia non trovata', 'NEWSPAPER_NOT_FOUND', undefined, 404, getRequestId(req)));
         return;
@@ -99,9 +100,14 @@ export class NewspaperManagementController {
         return invalid(req, res, [{ path: ['endsAt'], message: 'La fine deve essere dopo l\'inizio' }]);
       }
       const { username, userId } = actor(req);
+      // Solo i campi noti e già tipizzati da zod, uno per uno: mai lo spread dell'input dentro l'operatore.
+      const set: { text?: string; startsAt?: Date; endsAt?: Date | null; lastModifiedBy: string } = { lastModifiedBy: username };
+      if (body.data.text !== undefined) set.text = body.data.text;
+      if (body.data.startsAt !== undefined) set.startsAt = body.data.startsAt;
+      if (body.data.endsAt !== undefined) set.endsAt = body.data.endsAt;
       const updated = await NewspaperItem.findByIdAndUpdate(
-        id,
-        { $set: { ...body.data, lastModifiedBy: username } },
+        new Types.ObjectId(id),
+        { $set: set },
         { new: true, runValidators: true },
       ).lean();
       void auditLogger.logSuccess({
@@ -122,7 +128,7 @@ export class NewspaperManagementController {
       return;
     }
     try {
-      const removed = await NewspaperItem.findByIdAndDelete(id).lean();
+      const removed = await NewspaperItem.findByIdAndDelete(new Types.ObjectId(id)).lean();
       if (!removed) {
         res.status(404).json(errorResponse('Notizia non trovata', 'NEWSPAPER_NOT_FOUND', undefined, 404, getRequestId(req)));
         return;
