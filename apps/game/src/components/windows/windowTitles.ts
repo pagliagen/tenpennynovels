@@ -7,6 +7,7 @@ const TITLES: Record<string, string> = {
   'character-faceclaim': 'Prestavolto',
   presenti: 'Presenti',
   market: 'Mercato',
+  bank: 'Banca',
   tickets: 'Ticket',
   'change-password': 'Cambio Password'
 };

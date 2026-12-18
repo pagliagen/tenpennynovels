@@ -4,6 +4,7 @@ import { AuthMiddleware } from '@modules/game/middleware/auth';
 import { requireGamePermission } from '@modules/game/middleware/gamePermissions';
 import { FinancialController } from '../controllers/FinancialController';
 import { ServicesController } from '../controllers/ServicesController';
+import { BankController } from '../controllers/BankController';
 
 const router = Router();
 
@@ -32,6 +33,43 @@ const servicesWriteLimiter = rateLimit({
     timestamp: new Date().toISOString()
   }
 });
+
+// Il bonifico sposta denaro: limite più stretto delle letture
+const bankTransferLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 10,
+  message: {
+    result: false,
+    error: 'Troppi bonifici in poco tempo, riprova fra un minuto.',
+    code: 'ECONOMY_RATE_LIMIT_EXCEEDED',
+    timestamp: new Date().toISOString()
+  }
+});
+
+// ========================================================================
+// BANCA: saldo, bonifici, registro delle transazioni
+// ========================================================================
+
+router.get('/economy/bank',
+  servicesReadLimiter,
+  AuthMiddleware.requireCharacterAuth,
+  requireGamePermission('game:economy:wallet:read'),
+  BankController.getWallet
+);
+
+router.get('/economy/bank/transactions',
+  servicesReadLimiter,
+  AuthMiddleware.requireCharacterAuth,
+  requireGamePermission('game:economy:transactions:read'),
+  BankController.listTransactions
+);
+
+router.post('/economy/bank/transfer',
+  bankTransferLimiter,
+  AuthMiddleware.requireCharacterAuth,
+  requireGamePermission('game:economy:transfer'),
+  BankController.transfer
+);
 
 // ========================================================================
 // CONTINUATIVE SERVICES (servitù, comunicazioni, trasporti, sicurezza)

@@ -70,6 +70,8 @@ interface TopBarProps {
 
   /** Market (Mercato) button click handler */
   onMarketClick?: () => void;
+  /** Banca button click handler */
+  onBankClick?: () => void;
 
   /** Character directory button click handler */
   onCharacterDirectoryClick?: () => void;
@@ -151,6 +153,7 @@ export function TopBar({
   onAudioOptionsClick,
   onChatOptionsClick,
   onMarketClick,
+  onBankClick,
   onCharacterDirectoryClick,
   onCharacterFaceClaimClick,
   onChangePasswordClick,
@@ -184,6 +187,7 @@ export function TopBar({
   // Personaggi draft/pending non hanno accesso ai negozi (StatusRestrictions lato backend) —
   // mostriamo il bottone Mercato disabilitato con un messaggio invece di farlo fallire silenziosamente.
   const canAccessMarket = useGamePermission('game:shops:list');
+  const canAccessBank = useGamePermission('game:economy:wallet:read');
 
   // Build URLs with sessionId for cross-origin navigation
   const [documentsUrl, setDocumentsUrl] = useState(process.env.NEXT_PUBLIC_DOCUMENTS_URL || '');
@@ -508,14 +512,21 @@ export function TopBar({
                         </button>
                       )}
 
-                      {/* Coming soon: not implemented yet, shown disabled rather than hidden. */}
-                      <button type="button" className={styles.featureHubItem} disabled>
-                        <BankIcon />
-                        <span>
-                          Banca
-                          <small>Presto disponibile</small>
-                        </span>
-                      </button>
+                      {onBankClick && (
+                        <button
+                          type="button"
+                          onClick={() => handleFeatureHubItemClick(onBankClick)}
+                          className={styles.featureHubItem}
+                          disabled={!canAccessBank}
+                          title={canAccessBank ? undefined : 'Devi prima approvare il personaggio'}
+                        >
+                          <BankIcon />
+                          <span>
+                            Banca
+                            {!canAccessBank && <small>Richiede personaggio approvato</small>}
+                          </span>
+                        </button>
+                      )}
                     </div>
 
                     {/* Utility OffGame: player-level features, not tied to a single character. */}

@@ -280,6 +280,13 @@ export const queryKeys = {
     detail: (id: string) => ['market', 'detail', id] as const,
   },
 
+  /** Banca: saldo e registro delle transazioni */
+  bank: {
+    all: ['bank'] as const,
+    wallet: ['bank', 'wallet'] as const,
+    transactions: ['bank', 'transactions'] as const,
+  },
+
   /**
    * Giornale (notizie attive nella sidebar)
    */

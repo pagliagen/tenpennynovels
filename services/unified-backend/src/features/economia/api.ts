@@ -11,6 +11,7 @@ export * from './services/serviceCancellationCleanup';
 export { CreditLineResetService } from './services/CreditLineResetService';
 
 import { CharacterFinances } from './models/CharacterFinances';
+import { BankService } from './services/BankService';
 import type { SocialClass } from '@shared/types/socialClass';
 
 export interface CharacterFinancesSnapshot {
@@ -39,7 +40,7 @@ export async function getCharacterFinancesSnapshot(characterId: string): Promise
 // Sottrae da cash, poi da bankDeposit se cash non basta. Stessa logica esatta
 // oggi inline in EconomyController.purchaseItem. 'NOT_FOUND'/'INSUFFICIENT_FUNDS'
 // mappano 1:1 sui codici errore già restituiti da purchaseItem.
-export async function deductCash(characterId: string, amount: number): Promise<
+export async function deductCash(characterId: string, amount: number, description?: string): Promise<
   { ok: true } | { ok: false; reason: 'NOT_FOUND' } | { ok: false; reason: 'INSUFFICIENT_FUNDS'; available: number }
 > {
   const finances = await CharacterFinances.findOne({ characterId });
@@ -59,13 +60,14 @@ export async function deductCash(characterId: string, amount: number): Promise<
   }
   finances.lastCalculated = new Date();
   await finances.save();
+  if (description) await BankService.recordPurchase(characterId, amount, 'cash', description);
 
   return { ok: true };
 }
 
 // Sottrae da creditLine.currentAvailable. Stessa logica oggi inline in
 // EconomyController.purchaseItem.
-export async function deductCredit(characterId: string, amount: number): Promise<
+export async function deductCredit(characterId: string, amount: number, description?: string): Promise<
   { ok: true } | { ok: false; reason: 'NOT_FOUND' } | { ok: false; reason: 'INSUFFICIENT_CREDIT'; available: number }
 > {
   const finances = await CharacterFinances.findOne({ characterId });
@@ -78,6 +80,7 @@ export async function deductCredit(characterId: string, amount: number): Promise
   finances.creditLine.currentAvailable -= amount;
   finances.lastCalculated = new Date();
   await finances.save();
+  if (description) await BankService.recordPurchase(characterId, amount, 'credit', description);
 
   return { ok: true };
 }
