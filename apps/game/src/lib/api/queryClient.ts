@@ -281,6 +281,13 @@ export const queryKeys = {
   },
 
   /**
+   * Giornale (notizie attive nella sidebar)
+   */
+  newspaper: {
+    active: ['newspaper', 'active'] as const,
+  },
+
+  /**
    * OnGame Mail-related query keys
    */
   onGameMail: {

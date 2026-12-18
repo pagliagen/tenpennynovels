@@ -53,6 +53,7 @@ import { WindowRenderer } from '../windows/WindowRenderer';
 
 import { LocationInfoModal } from './LocationInfoModal';
 import { MobileShell } from './mobile/MobileShell';
+import { NewspaperTicker } from '../sidebar/NewspaperTicker';
 import { TopBar } from './TopBar';
 import { logger } from '@/lib/logger';
 
@@ -733,6 +734,7 @@ export function GameLayout({ children }: GameLayoutProps): JSX.Element {
           {/* Clock Base - Footer */}
           <div className={styles.clockBase}>
             <div className={styles.footerText}>THE VOICES OF LONDON</div>
+            <NewspaperTicker />
           </div>
         </aside>
         </>

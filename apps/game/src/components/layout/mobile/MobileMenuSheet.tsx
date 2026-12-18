@@ -11,9 +11,11 @@ import { useEffect, useState, type ReactNode } from 'react';
 
 import { useEnvironment } from '@/contexts/EnvironmentContext';
 import { useGamePermission } from '@/hooks/useGamePermission';
+import { useNewspaper } from '@/hooks/useNewspaper';
 import styles from '@/styles/components/layout/MobileShell.module.scss';
 
 import { formatDisplayDate } from '../../sidebar/DateDisplay';
+import { NewspaperIcon } from '../../sidebar/NewspaperTicker';
 import { BankIcon, DocumentIcon, KeyIcon, MaskIcon, RegistryIcon, ShopIcon } from '../utilityIcons';
 
 import {
@@ -76,6 +78,7 @@ export function MobileMenuSheet({
   const { environment } = useEnvironment();
   const canAccessMarket = useGamePermission('game:shops:list');
   const { documentsUrl, managementUrl } = useCrossAppUrls();
+  const { data: news = [] } = useNewspaper();
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -174,6 +177,20 @@ export function MobileMenuSheet({
             <img src={`/images/sidebar/moon-${moon}.png`} alt="" onError={(e) => { (e.target as HTMLImageElement).src = '/images/sidebar/moon-new.png'; }} />
           </span>
         </div>
+
+        {news.length > 0 && (
+          <section className={styles.group} aria-label="Giornale">
+            <h2 className={styles.groupTitle}>Giornale</h2>
+            <ul className={styles.newsList}>
+              {news.map((item) => (
+                <li key={item._id} className={styles.newsItem}>
+                  <span className={styles.itemIcon}><NewspaperIcon /></span>
+                  <span>{item.text}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {groups.map((group) => (
           <section key={group.title} className={styles.group}>
