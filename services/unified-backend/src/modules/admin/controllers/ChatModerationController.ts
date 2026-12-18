@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import { Types } from 'mongoose';
 import { ChatModerationAction } from '@database/models/ChatModerationAction';
 import { MessageReport } from '@database/models/MessageReport';
 import { OnGameMessage } from '@core/chat/models/OnGameMessage';
@@ -13,7 +14,7 @@ import { redis } from '@config/runtime/redis';
 import type { SuccessResponse, ErrorResponse, ListResponse } from '@shared/types/responses';
 import { successResponse, errorResponse, listResponse, createResponse, updateResponse, getRequestId } from '@shared/utils/apiResponse';
 
-import { escapeRegex } from '@shared/utils/validation';
+import { escapeRegex, isValidObjectId } from '@shared/utils/validation';
 import { PaginationInfo } from '../types/management';
 
 export class ChatModerationController {
@@ -284,19 +285,32 @@ export class ChatModerationController {
         return;
       }
       
+      // messageId arriva dal body: solo una stringa ObjectId, mai un oggetto (un `{ $ne: ... }` finirebbe nel filtro come operatore).
+      if (typeof messageId !== 'string' || !isValidObjectId(messageId)) {
+        res.status(400).json(errorResponse(
+          'ID messaggio non valido',
+          'INVALID_MESSAGE_ID',
+          undefined,
+          400,
+          getRequestId(req)
+        ));
+        return;
+      }
+      const messageObjectId = new Types.ObjectId(messageId);
+
       // Fetch original message
       let originalMessage: any = null;
       let messageCollection = '';
       
       switch (messageType) {
         case 'ongame':
-          originalMessage = await OnGameMessage.findById(messageId)
+          originalMessage = await OnGameMessage.findById(messageObjectId)
             .populate('senderId', 'name userId');
           messageCollection = 'ongame_messages';
           break;
         
         case 'offgame':
-          originalMessage = await OffGameChatMessage.findById(messageId)
+          originalMessage = await OffGameChatMessage.findById(messageObjectId)
             .populate('senderId', 'name userId')
             .populate('chatId');
           messageCollection = 'offgame_chat_messages';
@@ -556,6 +570,26 @@ export class ChatModerationController {
       
       const results: any[] = [];
       const escapedQuery = escapeRegex(query);
+
+      // senderId e le date arrivano dalla query string: un valore non scalare (`?senderId[$ne]=x`) finirebbe nel filtro come operatore.
+      if (senderId !== undefined && (typeof senderId !== 'string' || !isValidObjectId(senderId))) {
+        res.status(400).json(errorResponse('ID mittente non valido', 'INVALID_SENDER_ID', undefined, 400, getRequestId(req)));
+        return;
+      }
+      const parseDate = (value: unknown): Date | null | undefined => {
+        if (value === undefined) return undefined;
+        if (typeof value !== 'string') return null;
+        const d = new Date(value);
+        return Number.isNaN(d.getTime()) ? null : d;
+      };
+      const fromDate = parseDate(startDate);
+      const toDate = parseDate(endDate);
+      if (fromDate === null || toDate === null) {
+        res.status(400).json(errorResponse('Data non valida', 'INVALID_DATE', undefined, 400, getRequestId(req)));
+        return;
+      }
+      const senderObjectId = typeof senderId === 'string' ? new Types.ObjectId(senderId) : undefined;
+      const maxResults = Math.min(Number.parseInt(String(limit), 10) || 100, 50);
       
       // Search OnGame messages
       if (!messageType || messageType === 'ongame') {
@@ -566,14 +600,14 @@ export class ChatModerationController {
           ]
         };
 
-        if (senderId) filter.senderId = senderId;
-        if (startDate) filter.sentAt = { $gte: new Date(startDate as string) };
-        if (endDate) filter.sentAt = { ...filter.sentAt, $lte: new Date(endDate as string) };
+        if (senderObjectId) filter.senderId = senderObjectId;
+        if (fromDate) filter.sentAt = { $gte: fromDate };
+        if (toDate) filter.sentAt = { ...filter.sentAt, $lte: toDate };
 
         const ongameMessages = await OnGameMessage.find(filter)
           .populate('senderId', 'name')
           .sort({ sentAt: -1 })
-          .limit(Math.min(Number.parseInt(limit as string), 50));
+          .limit(maxResults);
 
         // I destinatari sono gli altri partecipanti della conversazione
         const threads = await OnGameThread.find({ _id: { $in: ongameMessages.map(m => m.onGameThreadId) } })
@@ -601,15 +635,15 @@ export class ChatModerationController {
           deletedAt: { $exists: false }
         };
         
-        if (senderId) filter.senderId = senderId;
-        if (startDate) filter.sentAt = { $gte: new Date(startDate as string) };
-        if (endDate) filter.sentAt = { ...filter.sentAt, $lte: new Date(endDate as string) };
+        if (senderObjectId) filter.senderId = senderObjectId;
+        if (fromDate) filter.sentAt = { $gte: fromDate };
+        if (toDate) filter.sentAt = { ...filter.sentAt, $lte: toDate };
         
         const offgameMessages = await OffGameChatMessage.find(filter)
           .populate('senderId', 'name')
           .populate('chatId', 'name')
           .sort({ sentAt: -1 })
-          .limit(Math.min(Number.parseInt(limit as string), 50));
+          .limit(maxResults);
         
         results.push(...offgameMessages.map(msg => ({
           messageType: 'offgame',
