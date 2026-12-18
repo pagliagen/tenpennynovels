@@ -13,13 +13,16 @@ import { useEffect, useState } from 'react';
 
 import styles from '@/styles/components/DateDisplay.module.scss';
 
-export const GAME_YEAR = 1839;
+/** Il gioco è 132 anni indietro (apre a febbraio 2027, che data 1895): l'anno di gioco segue quello reale, non è una costante */
+export const GAME_YEAR_OFFSET = 132;
+
+export const gameYearOf = (date: Date): number => date.getFullYear() - GAME_YEAR_OFFSET;
 
 export function formatDisplayDate(date: Date): string {
   const pad = (n: number) => n.toString().padStart(2, '0');
   const day = pad(date.getDate());
   const month = pad(date.getMonth() + 1);
-  return `${day}/${month}/${GAME_YEAR}`;
+  return `${day}/${month}/${gameYearOf(date)}`;
 }
 
 function getNextMidnight(): number {

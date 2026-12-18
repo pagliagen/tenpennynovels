@@ -149,7 +149,11 @@ Core gameplay: characters, locations, housing, sessions, messaging, economy, and
 | GET | `/game/messages/:messageId` | Read message |
 | DELETE | `/game/messages/:messageId` | Delete message |
 | GET | `/game/messages/unread-count` | Unread count |
-| POST | `/game/messages` | Posta ON: nuovo messaggio (`category`: posta/telefonata/oggetto = 1 destinatario; evento = più destinatari + `title`) |
+| POST | `/game/messages` | Posta ON: nuovo messaggio (`category`: posta/telefonata = 1 destinatario; evento = più destinatari + `title`) |
+| GET | `/game/ongame-threads/search` | Posta ON: ids delle conversazioni con un messaggio che contiene `q` |
+| POST | `/game/ongame-threads/:id/read` | Posta ON: segna letta (conversazione aperta) |
+| POST | `/game/ongame-threads/:id/leave` | Posta ON: esce da un evento |
+| GET | `/game/offgame-chats/search` | Chat OFF: ids delle chat con un messaggio che contiene `q` |
 | POST | `/game/ongame-threads/:id/messages` | Posta ON: risposta in una conversazione (obbligatoria per gli eventi) |
 | GET | `/game/ongame-threads` | Posta ON: elenco conversazioni |
 | GET | `/game/ongame-threads/:id` | Posta ON: conversazione con messaggi (azzera i non letti) |

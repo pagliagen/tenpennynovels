@@ -5,7 +5,7 @@
 
 import { apiClient } from './client';
 
-export type OnGameCategory = 'posta' | 'telefonata' | 'evento' | 'oggetto';
+export type OnGameCategory = 'posta' | 'telefonata' | 'evento';
 
 export interface PopulatedCharacter {
   _id: string;
@@ -34,8 +34,8 @@ export interface OnGameMessage {
   subject?: string;
   content: string;
   sentAt: string;
-  /** Presente nelle consegne scritte dal sistema dopo un passaggio oggetto */
-  source?: { kind: 'transfer'; refId: string };
+  /** Solo lato client: messaggio appena scritto, in attesa della risposta del server */
+  pending?: boolean;
 }
 
 export interface SendMessageRequest {
@@ -66,6 +66,22 @@ export interface ThreadDetailResponse {
 }
 
 export const onGameMessagesApi = {
+  /** GET /game/ongame-threads/search?q= — ids delle conversazioni con un messaggio che contiene il testo */
+  async searchThreadIds(q: string): Promise<string[]> {
+    const response = await apiClient.get<{ data: { threadIds: string[] } }>('/game/ongame-threads/search', { params: { q } });
+    return response.data.data.threadIds;
+  },
+
+  /** POST /game/ongame-threads/:id/leave — solo eventi */
+  async leaveEvent(threadId: string): Promise<void> {
+    await apiClient.post(`/game/ongame-threads/${threadId}/leave`);
+  },
+
+  /** POST /game/ongame-threads/:id/read — chi ha la conversazione aperta e riceve un messaggio dal vivo */
+  async markRead(threadId: string): Promise<void> {
+    await apiClient.post(`/game/ongame-threads/${threadId}/read`);
+  },
+
   /** POST /game/messages */
   async sendMessage(data: SendMessageRequest): Promise<SendMessageResponse> {
     const response = await apiClient.post<{ data: SendMessageResponse }>('/game/messages', data);

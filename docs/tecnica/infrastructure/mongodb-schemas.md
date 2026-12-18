@@ -488,12 +488,12 @@ interface ILocationProperty {
 
 ### OnGameThread / OnGameMessage (Posta ON)
 
-**Purpose**: Messaggi in-character con 4 tipologie (`posta`, `telefonata`, `evento`, `oggetto`). Nessun costo, nessuna consegna differita. Sorgente: `core/chat/models/OnGameThread.ts`, `OnGameMessage.ts`, `core/chat/constants/onGameCategories.ts`.
+**Purpose**: Messaggi in-character con 3 tipologie (`posta`, `telefonata`, `evento`). Nessun costo, nessuna consegna differita. Sorgente: `core/chat/models/OnGameThread.ts`, `OnGameMessage.ts`, `core/chat/constants/onGameCategories.ts`.
 
 ```typescript
 interface IOnGameThread {          // collection ongame_threads
-  category: 'posta' | 'telefonata' | 'evento' | 'oggetto';
-  participants: ObjectId[];        // ref: Character; 2 per posta/telefonata/oggetto, 2..8 per evento
+  category: 'posta' | 'telefonata' | 'evento';
+  participants: ObjectId[];        // ref: Character; 2 per posta/telefonata, 2..8 per evento
   pairKey?: string;                // "idMinore:idMaggiore", solo tipologie a coppia (unique con category)
   title?: string;                  // solo eventi
   createdBy?: ObjectId;            // solo eventi
@@ -509,13 +509,12 @@ interface IOnGameMessage {         // collection ongame_messages
   subject?: string;
   content: string;
   sentAt: Date;
-  source?: { kind: 'transfer'; refId: string }; // consegna oggetto scritta dal sistema (unique su refId)
   deletedAt?: Date;                // nascosto a tutti
   moderation*: ...                 // risultato della moderazione AI
 }
 ```
 
-**Regole**: una conversazione per coppia e tipologia (race-safe grazie all'indice unico); ogni evento è una conversazione a sé. La «Consegna oggetto» la scrive `transferItem` (`features/oggetti`) tramite `OnGameMailService.recordObjectDelivery`, idempotente.
+**Regole**: una conversazione per coppia e tipologia (race-safe grazie all'indice unico); ogni evento è una conversazione a sé. Non esiste più una tipologia «Consegna oggetto» (tolta il 2026-12-18): un passaggio di oggetto avvisa il destinatario con un messaggio di sistema nella chat **OFF-GAME** diretta (`OffGameChatService.notifyDirect`). In produzione resta un indice `source.refId_1` ormai inutilizzato (innocuo).
 
 **Details**: [WebSocket Events](../backend/websocket-events.md)
 

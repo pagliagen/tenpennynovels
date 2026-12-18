@@ -331,7 +331,10 @@ export function GameLayout({ children }: GameLayoutProps): JSX.Element {
    * da leggere: a finestra già aperta un clic non deve cambiare scheda.
    */
   const handleMessagesClick = (forcedMode?: 'off' | 'on') => {
-    const mode = forcedMode ?? (unreadMailCount > 0 ? 'on' : unreadOffGameChatCount > 0 ? 'off' : undefined);
+    // Si apre dove ci sono più non letti (a parità, ON); senza non letti resta la scheda di prima
+    const unreadMode =
+      unreadMailCount === 0 && unreadOffGameChatCount === 0 ? undefined : unreadOffGameChatCount > unreadMailCount ? 'off' : 'on';
+    const mode = forcedMode ?? unreadMode;
     openWindow('messages', {
       conversationId: 'messages-main',
       conversationTitle: 'Messaggi',

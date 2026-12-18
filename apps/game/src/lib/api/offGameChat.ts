@@ -160,6 +160,12 @@ export const offGameChatApi = {
     return api.post(`/game/offgame-chats/${chatId}/leave`);
   },
 
+  /** Ids delle chat con un messaggio che contiene il testo */
+  async searchChatIds(q: string): Promise<string[]> {
+    const response = await apiClient.get<{ data: { chatIds: string[] } }>('/game/offgame-chats/search', { params: { q } });
+    return response.data.data.chatIds;
+  },
+
   /** Un admin del gruppo toglie un partecipante */
   async removeMember(chatId: string, characterId: string) {
     return api.delete(`/game/offgame-chats/${chatId}/members/${characterId}`);

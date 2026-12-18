@@ -14,7 +14,7 @@ const router = Router();
  * - GET endpoints: Managed by API Gateway (read-only, lower risk)
  *
  * Endpoints:
- * - POST /game/messages - Nuovo messaggio (posta/telefonata/oggetto: 1 destinatario; evento: più destinatari)
+ * - POST /game/messages - Nuovo messaggio (posta/telefonata: 1 destinatario; evento: più destinatari)
  * - POST /game/ongame-threads/:id/messages - Risposta in una conversazione
  * - GET /game/ongame-threads - List all threads (paginated)
  * - GET /game/ongame-threads/:id - Get thread with messages
@@ -74,10 +74,25 @@ router.get('/ongame-threads',
   OnGameMessageController.getThreads
 );
 
+// Ricerca nel testo dei messaggi (ids delle conversazioni): PRIMA di `/:id`
+router.get('/ongame-threads/search',
+  OnGameMessageController.search
+);
+
 // Get thread with messages
 // ℹ️ Rate limited by API Gateway
 router.get('/ongame-threads/:id',
   OnGameMessageController.getThread
+);
+
+// Segna letta la conversazione (la tiene aperta chi riceve un messaggio dal vivo)
+router.post('/ongame-threads/:id/read',
+  OnGameMessageController.markRead
+);
+
+// Esce da un evento (solo `evento`: le altre tipologie sono a coppia)
+router.post('/ongame-threads/:id/leave',
+  OnGameMessageController.leaveEvent
 );
 
 // Risposta in una conversazione esistente (gli eventi si scrivono solo da qui)

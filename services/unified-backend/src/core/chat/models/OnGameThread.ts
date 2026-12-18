@@ -4,7 +4,7 @@ import { ON_GAME_CATEGORIES, type OnGameCategory } from '../constants/onGameCate
 /**
  * OnGameThread — conversazione della Posta ON (in-character).
  *
- * Una per coppia e tipologia (posta, telefonata, oggetto, `pairKey`) oppure, per
+ * Una per coppia e tipologia (posta, telefonata, `pairKey`) oppure, per
  * `evento`, una per evento con titolo e fino a 8 partecipanti. Nessun costo, nessun ritardo.
  */
 export interface IOnGameThread extends Document {

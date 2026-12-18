@@ -1,4 +1,4 @@
-import { GAME_YEAR } from '@/components/sidebar/DateDisplay';
+import { gameYearOf } from '@/components/sidebar/DateDisplay';
 
 const pad = (n: number): string => String(n).padStart(2, '0');
 
@@ -12,7 +12,7 @@ export const dayKey = (ms: number): string => (Number.isFinite(ms) ? dayFmt.form
 export function fullDate(ms: number, inGame: boolean): string {
   if (!Number.isFinite(ms)) return '';
   const d = new Date(ms);
-  return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${inGame ? GAME_YEAR : d.getFullYear()}`;
+  return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${inGame ? gameYearOf(d) : d.getFullYear()}`;
 }
 
 export const stampOf = (ms: number, inGame: boolean): string => `${fullDate(ms, inGame)} ${hhmm(ms)}`;

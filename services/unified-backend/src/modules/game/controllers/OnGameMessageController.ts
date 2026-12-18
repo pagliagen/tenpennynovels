@@ -8,7 +8,7 @@ import { successResponse, errorResponse } from '@shared/utils/apiResponse';
 /**
  * Posta ON (in-character): HTTP sottile sopra `OnGameMailService`.
  *
- * - POST   /game/messages                      nuovo messaggio (posta/telefonata/oggetto → 1 destinatario; evento → più destinatari + titolo)
+ * - POST   /game/messages                      nuovo messaggio (posta/telefonata → 1 destinatario; evento → più destinatari + titolo)
  * - POST   /game/ongame-threads/:id/messages   risposta in una conversazione (obbligatoria per gli eventi)
  * - GET    /game/ongame-threads                elenco conversazioni
  * - GET    /game/ongame-threads/:id            conversazione con messaggi (azzera i non letti)
@@ -129,6 +129,50 @@ export class OnGameMessageController {
       res.status(200).json(successResponse(await OnGameMailService.getThread(threadId, me)));
     } catch (error) {
       fail(res, error, 'getThread');
+    }
+  }
+
+  static async search(req: Request, res: Response): Promise<void> {
+    try {
+      const me = asId(req.character?.characterId);
+      if (!me) {
+        res.status(400).json(errorResponse('Selezione del personaggio richiesta', 'CHARACTER_REQUIRED'));
+        return;
+      }
+      const q = typeof req.query.q === 'string' ? req.query.q : '';
+      res.status(200).json(successResponse({ threadIds: await OnGameMailService.searchThreadIds(me, q) }));
+    } catch (error) {
+      fail(res, error, 'search');
+    }
+  }
+
+  static async markRead(req: Request, res: Response): Promise<void> {
+    try {
+      const me = asId(req.character?.characterId);
+      const threadId = asId(req.params.id);
+      if (!me || !threadId) {
+        res.status(400).json(errorResponse('Richiesta non valida', 'INVALID_REQUEST'));
+        return;
+      }
+      await OnGameMailService.markRead(threadId, me);
+      res.status(200).json(successResponse(undefined, 'Conversazione letta'));
+    } catch (error) {
+      fail(res, error, 'markRead');
+    }
+  }
+
+  static async leaveEvent(req: Request, res: Response): Promise<void> {
+    try {
+      const me = asId(req.character?.characterId);
+      const threadId = asId(req.params.id);
+      if (!me || !threadId) {
+        res.status(400).json(errorResponse('Richiesta non valida', 'INVALID_REQUEST'));
+        return;
+      }
+      await OnGameMailService.leaveEvent(threadId, me);
+      res.status(200).json(successResponse(undefined, 'Sei uscito dall\'evento'));
+    } catch (error) {
+      fail(res, error, 'leaveEvent');
     }
   }
 

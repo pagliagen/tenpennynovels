@@ -14,7 +14,8 @@ import {
   useOffGameChatWebSocket,
   useOffGameUnreadCount
 } from '@/hooks/useOffGameChat';
-import { useOnGameThreads, useOnGameUnreadCount } from '@/hooks/useOnGameMessages';
+import { onGameMessagesKeys, useOnGameThreads, useOnGameUnreadCount } from '@/hooks/useOnGameMessages';
+import { onGameMessagesApi, type ThreadListResponse } from '@/lib/api/onGameMessages';
 import { parseError } from '@/lib/api/errors';
 import { offGameChatApi } from '@/lib/api/offGameChat';
 import { queryKeys } from '@/lib/api/queryClient';
@@ -24,7 +25,7 @@ import { useAuthStore } from '@/store/authStore';
 import { useUIStore } from '@/store/uiStore';
 import type { ChatPreview } from '@/types/offGameChat';
 
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { FilterBar, OffConversation, OnConversation, PersonPane, fullNameOf, type OnPartner } from './Conversations';
 import { EventDraft, GroupForm, MembersPanel, useDirectorySearch } from './Forms';
@@ -187,7 +188,7 @@ export function MessagesApp({
             group: true,
             groupIcon: 'event',
             cat: 'evento' as Cat,
-            canDelete: false
+            canDelete: true
           };
         }
         const p = t.participants.find((x) => x._id !== me?._id) ?? t.participants[0];
@@ -210,13 +211,35 @@ export function MessagesApp({
   );
 
   const query = queries[mode].trim();
+  // Oltre a nome e anteprima si cerca nel testo di tutti i messaggi (lato server, solo le proprie conversazioni)
+  const [debouncedQuery, setDebouncedQuery] = useState('');
+  useEffect(() => {
+    const id = setTimeout(() => setDebouncedQuery(query), 300);
+    return () => clearTimeout(id);
+  }, [query]);
+  const { data: textMatches } = useQuery({
+    queryKey: ['messages', 'search', mode, debouncedQuery],
+    queryFn: () => (mode === 'off' ? offGameChatApi.searchChatIds(debouncedQuery) : onGameMessagesApi.searchThreadIds(debouncedQuery)),
+    enabled: debouncedQuery.length >= 2,
+    staleTime: 30 * 1000
+  });
+  const textMatchIds = useMemo(() => new Set(debouncedQuery === query ? (textMatches ?? []) : []), [textMatches, debouncedQuery, query]);
+  // Ordine congelato: «non letti prima, poi più recenti» vale UNA volta, quando arrivano i dati.
+  // Da lì ogni conversazione tiene la sua posizione (aprirne una azzera il contatore e la farebbe
+  // scendere mentre la leggi); quelle nate dopo stanno in cima. Si rifà solo riaprendo la finestra.
+  const frozenRank = useRef<Record<Mode, Map<string, number> | null>>({ off: null, on: null });
   const list = useMemo(() => {
     const src = mode === 'off' ? offEntries : onEntries;
+    if (!frozenRank.current[mode] && src.length > 0) {
+      const ranked = [...src].sort((a, b) => Number(b.unread > 0) - Number(a.unread > 0) || b.at - a.at);
+      frozenRank.current[mode] = new Map(ranked.map((e, i) => [e.id, i]));
+    }
+    const rank = frozenRank.current[mode];
     return src
       .filter((e) => mode === 'off' || filter === 'all' || e.cat === filter)
-      .filter((e) => !query || includesQuery(e.title, query) || includesQuery(e.preview, query))
-      .sort((a, b) => Number(b.unread > 0) - Number(a.unread > 0) || b.at - a.at);
-  }, [mode, offEntries, onEntries, filter, query]);
+      .filter((e) => !query || includesQuery(e.title, query) || includesQuery(e.preview, query) || textMatchIds.has(e.id))
+      .sort((a, b) => (rank?.get(a.id) ?? -1) - (rank?.get(b.id) ?? -1) || b.at - a.at);
+  }, [mode, offEntries, onEntries, filter, query, textMatchIds]);
 
   const overview = mode === 'on' && sel === null;
   const mobileView: MobileView = sel === null ? 'list' : 'detail';
@@ -277,7 +300,17 @@ export function MessagesApp({
   };
 
   const leaveGroup = async (id: string) => {
+    const isEvent = onEntries.some((e) => e.id === id);
     try {
+      if (isEvent) {
+        await onGameMessagesApi.leaveEvent(id);
+        queryClient.setQueryData<ThreadListResponse>([...onGameMessagesKeys.threads(), 'list'], (cur) =>
+          cur ? { ...cur, total: Math.max(0, cur.total - 1), threads: cur.threads.filter((t) => t._id !== id) } : cur
+        );
+        setSel(null);
+        toast("Sei uscito dall'evento.");
+        return;
+      }
       await offGameChatApi.leaveChat(id);
       await queryClient.invalidateQueries({ queryKey: queryKeys.offGameChat.chats });
       await queryClient.invalidateQueries({ queryKey: queryKeys.offGameChat.unreadCount });
@@ -345,8 +378,8 @@ export function MessagesApp({
               <button
                 type="button"
                 className="iconbtn delete"
-                aria-label={`Esci dal gruppo ${e.title}`}
-                title="Esci dal gruppo"
+                aria-label={`${e.kind === 'on' ? "Esci dall'evento" : 'Esci dal gruppo'} ${e.title}`}
+                title={e.kind === 'on' ? "Esci dall'evento" : 'Esci dal gruppo'}
                 onClick={() => setConfirmLeave(e.id)}
               >
                 <Icon name="trash" />
@@ -504,7 +537,7 @@ export function MessagesApp({
                 <input
                   id="archivequery"
                   type="search"
-                  placeholder="Cerca nella corrispondenza"
+                  placeholder="Cerca per nome o nel testo"
                   aria-label="Cerca personaggi o parole nei messaggi"
                   autoComplete="off"
                   value={queries[mode]}
@@ -612,7 +645,7 @@ export function MessagesApp({
 
       <dialog className="confirm" ref={confirmRef} onClose={() => setConfirmLeave(null)}>
         <h2>Conferma</h2>
-        <p>Vuoi uscire da questo gruppo?</p>
+        <p>{confirmLeave && onEntries.some((e) => e.id === confirmLeave) ? "Vuoi uscire da questo evento? Gli altri partecipanti continueranno a vederlo." : 'Vuoi uscire da questo gruppo?'}</p>
         <div className="form-actions">
           <button type="button" className="btn" onClick={() => setConfirmLeave(null)}>
             Annulla
@@ -655,16 +688,6 @@ export function MessagesApp({
                 Riassunto o seguito di giocate concluse in chat, oppure passaggi da background. Ogni evento ha una conversazione autonoma. È
                 l’unica tipologia ON che ammette più destinatari. Forma riassuntiva, preferibilmente indiretta; ammessi brevi passaggi di
                 parlato, non azioni di gioco.
-              </p>
-            </div>
-          </li>
-          <li>
-            <span aria-hidden="true"><Icon name="object" /></span>
-            <div>
-              <h3>Consegna oggetto</h3>
-              <p>
-                I passaggi di oggetti dal Mercato vengono registrati automaticamente. Per oggetti fuori Mercato, descrivi lo scambio: «Nella
-                scatola c’è la collana».
               </p>
             </div>
           </li>
