@@ -64,7 +64,7 @@ export const oggetti: FeatureManifest = {
   key: 'oggetti',
   title: 'Oggetti',
   description: 'Catalogo oggetti, inventario personaggio, negozi (shop generale e di location)',
-  dependsOn: ['economia', 'corporazioni'],
+  dependsOn: ['economia', 'corporazioni', 'offGameMessages'],
   routes: [
     { scope: 'game', path: '/items', router: gameItemsRoutes },
     { scope: 'game', path: '/', router: gameInventoryRoutes },

@@ -4,6 +4,7 @@ import { OffGameChat } from '../models/OffGameChat';
 import { OffGameChatMessage } from '../models/OffGameChatMessage';
 import { OffGameChatParticipant } from '../models/OffGameChatParticipant';
 import { logger } from '@modules/game/logger';
+import { getSocketIO } from '@modules/game/websocket/socketInstance';
 
 const mongoose = db.getMongoose();
 
@@ -188,6 +189,34 @@ export class OffGameChatService {
     });
 
     return populatedMessage;
+  }
+
+  /**
+   * Avviso di sistema nella chat diretta fra due personaggi (creata se manca), con consegna dal vivo
+   * al destinatario. Non solleva mai: un errore qui non deve far fallire l'operazione che lo genera
+   * (passaggio di un oggetto, di denaro).
+   */
+  static async notifyDirect(params: { fromCharacterId: string; toCharacterId: string; content: string }): Promise<void> {
+    try {
+      const { fromCharacterId, toCharacterId, content } = params;
+      const chat = await this.createOrGetDirectChat({ fromCharacterId, toCharacterId });
+      const message = await this.sendMessage({ chatId: chat._id.toString(), fromCharacterId, content, messageType: 'system' });
+      const io = getSocketIO();
+      if (!io || !message) return;
+      const sender = message.senderId as unknown as { name?: string } | null;
+      io.to(`character_${toCharacterId}`).emit('offgame_message_received', {
+        chatId: chat._id.toString(),
+        messageId: message._id.toString(),
+        senderId: fromCharacterId,
+        senderName: sender?.name ?? '',
+        content: message.content,
+        messageType: 'system' as const,
+        timestamp: message.sentAt,
+        isRead: false
+      });
+    } catch (error: unknown) {
+      logger.error('Avviso OFF-GAME non consegnato', { error, from: params.fromCharacterId, to: params.toCharacterId });
+    }
   }
 
   /**

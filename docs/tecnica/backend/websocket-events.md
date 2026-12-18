@@ -827,6 +827,8 @@ socket.on('offgame_chat_updated', (data) => {
 {
   threadId: string;
   messageId: string;
+  thread: OnGameThread;   // aggiornata (anteprima, non letti), partecipanti popolati
+  message: OnGameMessage; // completo, mittente popolato: si appende senza refetch
 }
 ```
 (`ongame:message_sent` e `ongame:message_read` non sono emessi.)

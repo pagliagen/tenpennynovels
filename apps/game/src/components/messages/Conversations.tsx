@@ -94,14 +94,62 @@ function downloadText(fileName: string, text: string): void {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-/** Scorre in fondo quando arrivano messaggi, tranne durante una ricerca */
-function useStickToBottom(dep: unknown, searching: boolean) {
+/**
+ * Scorre in fondo solo se eri già in fondo (o se l'ultimo messaggio è tuo, o all'apertura): chi rilegge
+ * la storia non viene riportato giù da un messaggio in arrivo, che invece conta in `unseen`.
+ */
+function useStickToBottom(count: number, searching: boolean, lastIsMine: boolean, resetKey: string) {
   const ref = useRef<HTMLDivElement | null>(null);
+  const nearBottom = useRef(true);
+  const prevCount = useRef(0);
+  const [unseen, setUnseen] = useState(0);
+
+  useEffect(() => {
+    prevCount.current = 0;
+    nearBottom.current = true;
+    setUnseen(0);
+  }, [resetKey]);
+
   useEffect(() => {
     const el = ref.current;
-    if (el && !searching) el.scrollTop = el.scrollHeight;
-  }, [dep, searching]);
-  return ref;
+    if (!el) return;
+    const onScroll = () => {
+      nearBottom.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+      if (nearBottom.current) setUnseen(0);
+    };
+    el.addEventListener('scroll', onScroll, { passive: true });
+    return () => el.removeEventListener('scroll', onScroll);
+  }, [resetKey]);
+
+  useEffect(() => {
+    const el = ref.current;
+    const added = count - prevCount.current;
+    const first = prevCount.current === 0;
+    prevCount.current = count;
+    if (!el || searching) return;
+    if (first || nearBottom.current || lastIsMine) {
+      el.scrollTop = el.scrollHeight;
+      setUnseen(0);
+    } else if (added > 0) {
+      setUnseen((u) => u + added);
+    }
+  }, [count, searching, lastIsMine]);
+
+  const jump = () => {
+    const el = ref.current;
+    if (el) el.scrollTop = el.scrollHeight;
+    setUnseen(0);
+  };
+  return { ref, unseen, jump };
+}
+
+function NewMessagesBar({ count, onJump }: { count: number; onJump: () => void }): JSX.Element | null {
+  if (count <= 0) return null;
+  return (
+    <button type="button" className="jump-new" onClick={onJump} aria-live="polite">
+      {count === 1 ? '1 nuovo messaggio' : `${count} nuovi messaggi`} ↓
+    </button>
+  );
 }
 
 // ────────────────────────────────────────────────────────────────────────────
@@ -139,7 +187,8 @@ export function OffConversation({
 
   const messages = useMemo(() => data?.messages ?? [], [data?.messages]);
   const shown = useMemo(() => messages.filter((m) => includesQuery(m.content, query)), [messages, query]);
-  const scrollRef = useStickToBottom(messages.length, !!query);
+  const lastOff = messages[messages.length - 1];
+  const { ref: scrollRef, unseen, jump } = useStickToBottom(messages.length, !!query, lastOff?.senderId === me?._id, chatId);
 
   const isGroup = data?.chat.type === 'group';
   const title = isGroup ? data?.chat.name || 'Gruppo' : firstName(data?.chat.participants[0]?.name ?? 'Chat');
@@ -148,9 +197,16 @@ export function OffConversation({
   const doSend = () => {
     const text = draft.trim();
     if (!text || send.isPending) return;
+    // Il messaggio compare subito («invio…»); se fallisce torna nel compositore
+    onDraft('');
     send.mutate(
       { chatId, payload: { content: text } },
-      { onSuccess: () => onDraft(''), onError: () => onError('Messaggio non inviato. Riprova.') }
+      {
+        onError: () => {
+          onDraft(text);
+          onError('Messaggio non inviato. Riprova.');
+        }
+      }
     );
   };
 
@@ -216,12 +272,12 @@ export function OffConversation({
               {(i === 0 || (prev && dayKey(at) !== dayKey(new Date(prev.timestamp).getTime()))) && (
                 <div className="date-line">{fullDate(at, false)}</div>
               )}
-              <article className={`message ${own ? 'own' : ''}`}>
+              <article className={`message ${own ? 'own' : ''} ${m.pending ? 'pending' : ''}`.trim()}>
                 <Avatar small name={name} url={own ? me?.avatar : m.senderAvatar} />
                 <div className="bubble">
                   <div className="bubble-head">
                     <span>{name}</span>
-                    <span className="bubble-tools">{hhmm(at)}</span>
+                    <span className="bubble-tools">{m.pending ? 'invio…' : hhmm(at)}</span>
                   </div>
                   <div className="bubble-body">
                     <MessageText text={m.content} query={query} />
@@ -232,7 +288,8 @@ export function OffConversation({
           );
         })}
       </div>
-      <Composer value={draft} onChange={onDraft} onSend={doSend} onDownload={download} disabled={send.isPending} onError={onError} maxLength={2000} />
+      <NewMessagesBar count={unseen} onJump={jump} />
+      <Composer value={draft} onChange={onDraft} onSend={doSend} onDownload={download} onError={onError} maxLength={2000} />
     </>
   );
 }
@@ -253,7 +310,7 @@ export const fullNameOf = (c: { name: string; surname?: string | undefined }): s
   [c.name, c.surname].filter(Boolean).join(' ');
 
 /** Tipologie scrivibili da una conversazione a coppia (l'evento apre il suo modulo) */
-const WRITABLE: Cat[] = ['posta', 'telefonata', 'oggetto', 'evento'];
+const WRITABLE: Cat[] = ['posta', 'telefonata', 'evento'];
 
 export function OnConversation({
   threadId,
@@ -308,8 +365,16 @@ export function OnConversation({
     () => messages.filter((m) => includesQuery(m.content, query) || includesQuery(m.subject ?? '', query)),
     [messages, query]
   );
-  const scrollRef = useStickToBottom(messages.length, !!query);
+  const lastOn = messages[messages.length - 1];
+  const { ref: scrollRef, unseen, jump } = useStickToBottom(
+    messages.length,
+    !!query,
+    !!lastOn && idOf(lastOn.senderId) === me?._id,
+    threadId ?? `draft-${partner?.id ?? ''}`
+  );
   const pending = send.isPending || replyTo.isPending;
+  // Solo i personaggi approvati scrivono in ON (il server risponde 403 alle bozze): meglio dirlo prima
+  const canWrite = me?.playerStatus === 'approved';
 
   const nameOf = (id: string): string => {
     if (id === me?._id) return [me?.name, (me as { surname?: string } | null)?.surname].filter(Boolean).join(' ');
@@ -321,24 +386,39 @@ export function OnConversation({
 
   const doSend = () => {
     const text = draft.trim();
-    if (!text || pending) return;
-    const done = () => {
+    if (!text || pending || !canWrite) return;
+    const sub = subject.trim();
+    const clear = () => {
       onDraft('');
       onSubject('');
     };
-    const failed = () => onError('Messaggio non inviato. Riprova.');
+    const restore = () => {
+      onDraft(text);
+      onSubject(sub);
+    };
+    const failed = (err?: unknown) => {
+      restore();
+      const code = (err as { response?: { data?: { code?: string } } } | undefined)?.response?.data?.code;
+      onError(
+        code === 'INSUFFICIENT_GAMEPLAY_PERMISSIONS'
+          ? 'In ON possono scrivere solo i personaggi approvati.'
+          : 'Messaggio non inviato. Riprova.'
+      );
+    };
     const sameThread = thread && thread.category === cat;
     if (sameThread && threadId) {
-      replyTo.mutate({ threadId, content: text, ...(subject.trim() ? { subject: subject.trim() } : {}) }, { onSuccess: done, onError: failed });
+      // Il messaggio compare subito («invio…»); se fallisce torna nel compositore
+      clear();
+      replyTo.mutate({ threadId, content: text, ...(sub ? { subject: sub } : {}) }, { onError: failed });
       return;
     }
     if (!partner) return failed();
     // Tipologia diversa dalla conversazione aperta: scrive nella conversazione di quella tipologia
     send.mutate(
-      { category: cat, recipientIds: [partner.id], content: text, ...(subject.trim() ? { subject: subject.trim() } : {}) },
+      { category: cat, recipientIds: [partner.id], content: text, ...(sub ? { subject: sub } : {}) },
       {
         onSuccess: (res) => {
-          done();
+          clear();
           if (res.threadId !== threadId) onOpenThread(res.threadId);
         },
         onError: failed
@@ -440,7 +520,7 @@ export function OnConversation({
               {(i === 0 || (prev && dayKey(at) !== dayKey(new Date(prev.sentAt).getTime()))) && (
                 <div className="date-line">{fullDate(at, true)}</div>
               )}
-              <article className={`letter ${isEvent ? 'event-message' : ''} ${own ? 'own' : ''} ${m.source ? 'market-record' : ''}`.replace(/\s+/g, ' ').trim()} aria-label={author}>
+              <article className={`letter ${isEvent ? 'event-message' : ''} ${own ? 'own' : ''} ${m.pending ? 'pending' : ''}`.replace(/\s+/g, ' ').trim()} aria-label={author}>
                 <div className="letter-main">
                   <div className="letter-head">
                     <Avatar small name={author} url={avatarOf(senderId)} />
@@ -448,8 +528,7 @@ export function OnConversation({
                     <div className="letter-meta">
                       <span className="kind">
                         <Icon name={CAT_ICON[m.category]} />
-                        {CATS[m.category]} · {hhmm(at)}
-                        {m.source && <span className="market-origin"> · Passaggio oggetto (automatico)</span>}
+                        {CATS[m.category]} · {m.pending ? 'invio…' : hhmm(at)}
                       </span>
                     </div>
                   </div>
@@ -463,7 +542,17 @@ export function OnConversation({
           );
         })}
       </div>
-      <Composer fields={fields} value={draft} onChange={onDraft} onSend={doSend} onDownload={download} disabled={pending} onError={onError} />
+      <NewMessagesBar count={unseen} onJump={jump} />
+      <Composer
+        fields={fields}
+        value={draft}
+        onChange={onDraft}
+        onSend={doSend}
+        onDownload={download}
+        disabled={pending || !canWrite}
+        placeholder={canWrite ? 'Scrivi un messaggio…' : 'Potrai scrivere in ON quando il tuo personaggio sarà approvato.'}
+        onError={onError}
+      />
     </>
   );
 }

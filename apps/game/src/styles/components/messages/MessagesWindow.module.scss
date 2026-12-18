@@ -1516,9 +1516,6 @@
 .root :global(.window[data-mode=on][data-mobile-view=list] .thread[data-cat=evento]) {
   background:#d9c8a9
 }
-.root :global(.window[data-mode=on][data-mobile-view=list] .thread[data-cat=oggetto]) {
-  background:#ccc2a5
-}
 .root :global(.window[data-mode=on][data-mobile-view=list] .thread[data-cat=evento] .category) {
   color:#7a3d32
 }
@@ -4854,4 +4851,28 @@
 }
 .root :global(.window[data-mode=on][data-mobile-view=list].archive-searching .archive-page .thread-stamp-row .date) {
   grid-row:5
+}
+
+/* Messaggio appena scritto, in attesa della risposta del server */
+.root :global(.message.pending),
+.root :global(.letter.pending) {
+  opacity: 0.6;
+}
+
+/* Barra «N nuovi messaggi» sopra il compositore (si mostra solo se non si è in fondo) */
+.root :global(.jump-new) {
+  display: block;
+  width: 100%;
+  padding: 6px 10px;
+  border: 0;
+  border-top: 1px solid #494438;
+  background: #0b3d33;
+  color: var(--gold-text);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.root :global(.jump-new):hover,
+.root :global(.jump-new):focus-visible {
+  background: #115244;
 }

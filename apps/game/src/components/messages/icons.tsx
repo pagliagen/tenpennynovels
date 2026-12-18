@@ -34,24 +34,22 @@ export function Icon({ name }: { name: IconName }): JSX.Element {
   return <svg aria-hidden="true" viewBox="0 0 24 24" dangerouslySetInnerHTML={{ __html: PATHS[name] }} />;
 }
 
-export type Cat = 'posta' | 'telefonata' | 'evento' | 'oggetto';
+export type Cat = 'posta' | 'telefonata' | 'evento';
 
 export const CATS: Record<Cat, string> = {
   posta: 'Posta',
   telefonata: 'Telefonata',
-  evento: 'Evento',
-  oggetto: 'Consegna oggetto'
+  evento: 'Evento'
 };
 
 export const CAT_ICON: Record<Cat, IconName> = {
   posta: 'mail',
   telefonata: 'phone',
-  evento: 'event',
-  oggetto: 'object'
+  evento: 'event'
 };
 
 /** Ordine dei filtri come nel prototipo */
-export const FILTER_ORDER = ['all', 'posta', 'evento', 'telefonata', 'oggetto'] as const;
+export const FILTER_ORDER = ['all', 'posta', 'evento', 'telefonata'] as const;
 export type FilterCat = (typeof FILTER_ORDER)[number];
 
 /** Profilo senza foto */

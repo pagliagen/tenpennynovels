@@ -3,7 +3,7 @@ import mongoose from 'mongoose';
 import { itemImageUrl } from '../utils/itemImage';
 import { Character } from '@core/character/models/Character';
 import { isSheetMaster } from '@core/character/sheet/access';
-import { OnGameMailService } from '@core/chat/services/OnGameMailService';
+import { OffGameChatService } from '@features/offGameMessages/api';
 import { itemEditSchema, toFieldUpdate } from '@core/character/sheet/masterEdit';
 import { CharacterInventory, Item } from '../models/Item';
 import { logger } from '@modules/game/logger';
@@ -349,13 +349,13 @@ export class CharacterInventoryActionsController {
 
       logger.info('Item transferred between characters', { fromCharacterId: characterId, toCharacterId, itemId: sourceItem.itemId.toString(), quantity });
 
-      // Consegna oggetto nella Posta ON: scritta dal sistema, non blocca mai il passaggio
+      // Avviso OFF-GAME al destinatario (non blocca mai il passaggio)
       const itemLabel = sourceItem.customName || item.name;
-      void OnGameMailService.recordObjectDelivery({
-        transferId: new mongoose.Types.ObjectId().toString(),
-        fromId: character._id,
-        toId: recipient._id,
-        text: `${[character.name, character.surname].filter(Boolean).join(' ')} consegna a ${[recipient.name, recipient.surname].filter(Boolean).join(' ')}: ${quantity > 1 ? `${quantity} × ` : ''}${itemLabel}.`
+      const fullName = (c: { name?: string; surname?: string }) => [c.name, c.surname].filter(Boolean).join(' ');
+      void OffGameChatService.notifyDirect({
+        fromCharacterId: character._id.toString(),
+        toCharacterId: recipient._id.toString(),
+        content: `${fullName(character)} ha inviato a ${fullName(recipient)}: ${quantity > 1 ? `${quantity} × ` : ''}${itemLabel}.`
       });
 
       notifyInventoryChanged(req, toCharacterId);

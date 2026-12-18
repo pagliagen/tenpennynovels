@@ -85,8 +85,7 @@ export class OnGameMailService {
     thread: IOnGameThread,
     senderId: Oid,
     content: string,
-    subject: string | undefined,
-    source?: { kind: 'transfer'; refId: string }
+    subject: string | undefined
   ) {
     const message = await OnGameMessage.create({
       onGameThreadId: thread._id,
@@ -94,8 +93,7 @@ export class OnGameMailService {
       senderId,
       ...(subject?.trim() ? { subject: subject.trim() } : {}),
       content,
-      sentAt: new Date(),
-      ...(source ? { source } : {})
+      sentAt: new Date()
     });
 
     const inc: Record<string, number> = {};
@@ -107,14 +105,27 @@ export class OnGameMailService {
       { $set: { lastMessageAt: message.sentAt, lastMessagePreview: preview(content) }, $inc: inc }
     );
 
-    // Avvisa dal vivo gli altri partecipanti (room personale `character_<id>`; il frontend ricarica l'elenco)
+    // Il messaggio completo viaggia nell'evento: chi lo riceve lo appende alla conversazione e all'elenco
+    // senza ricaricare niente (room personale `character_<id>`). Il mittente non riceve l'evento: usa la risposta HTTP.
     const io = getSocketIO();
-    for (const p of thread.participants) {
-      if (!p.equals(senderId)) {
-        io?.to(`character_${p.toString()}`).emit('ongame:message_delivered', {
-          threadId: thread._id.toString(),
-          messageId: message._id.toString()
-        });
+    if (io) {
+      try {
+        const [fresh, populated] = await Promise.all([
+          OnGameThread.findById(thread._id).populate('participants', 'name surname avatar').lean(),
+          OnGameMessage.findById(message._id).populate('senderId', 'name surname avatar').lean()
+        ]);
+        for (const p of thread.participants) {
+          if (!p.equals(senderId)) {
+            io.to(`character_${p.toString()}`).emit('ongame:message_delivered', {
+              threadId: thread._id.toString(),
+              messageId: message._id.toString(),
+              thread: fresh,
+              message: populated
+            });
+          }
+        }
+      } catch (error) {
+        logger.error('Failed to emit OnGame message event', { error, messageId: message._id });
       }
     }
 
@@ -182,26 +193,6 @@ export class OnGameMailService {
     return this.append(thread, params.senderId, params.content, params.subject);
   }
 
-  /**
-   * Consegna oggetto scritta dal sistema dopo un passaggio fra personaggi.
-   * Idempotente per `transferId`. Non solleva mai: un errore qui non deve far fallire il passaggio.
-   */
-  static async recordObjectDelivery(params: {
-    transferId: string;
-    fromId: Oid;
-    toId: Oid;
-    text: string;
-  }): Promise<void> {
-    try {
-      if (await OnGameMessage.exists({ 'source.refId': params.transferId })) return;
-      const thread = await this.findOrCreatePairThread('oggetto', params.fromId, params.toId);
-      await this.append(thread, params.fromId, params.text, undefined, { kind: 'transfer', refId: params.transferId });
-    } catch (error) {
-      if ((error as { code?: number }).code === 11000) return; // doppia chiamata: già registrata
-      logger.error('Consegna oggetto non registrata nella Posta ON', { error, transferId: params.transferId });
-    }
-  }
-
   static async listThreads(characterId: Oid, page = 1, limit = 25) {
     const query = { participants: characterId };
     const [total, threads] = await Promise.all([
@@ -231,6 +222,39 @@ export class OnGameMailService {
       .lean();
     await OnGameThread.updateOne({ _id: threadId }, { $set: { [`unreadCount.${characterId.toString()}`]: 0 } });
     return { thread, messages };
+  }
+
+  /** Conversazioni (di chi cerca) con un messaggio che contiene il testo: solo ids, la lista la ricostruisce il client */
+  static async searchThreadIds(characterId: Oid, q: string): Promise<string[]> {
+    const term = q.trim().slice(0, 100);
+    if (term.length < 2) return [];
+    const re = new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+    const mine = await OnGameThread.find({ participants: characterId }).select('_id').lean();
+    if (mine.length === 0) return [];
+    const ids = await OnGameMessage.find({
+      onGameThreadId: { $in: mine.map((t) => t._id) },
+      deletedAt: { $exists: false },
+      $or: [{ content: re }, { subject: re }]
+    }).distinct('onGameThreadId');
+    return ids.map((id) => id.toString());
+  }
+
+  /** Azzera i non letti di chi ha già la conversazione aperta (l'evento in arrivo non deve contare) */
+  static async markRead(threadId: Oid, characterId: Oid): Promise<void> {
+    const res = await OnGameThread.updateOne(
+      { _id: threadId, participants: characterId },
+      { $set: { [`unreadCount.${characterId.toString()}`]: 0 } }
+    );
+    if (res.matchedCount === 0) throw new OnGameMailError('Conversazione non trovata', 'THREAD_NOT_FOUND', 404);
+  }
+
+  /** Esce da un evento: sparisce dall'elenco di chi esce, gli altri partecipanti restano (le coppie non si lasciano) */
+  static async leaveEvent(threadId: Oid, characterId: Oid): Promise<void> {
+    const res = await OnGameThread.updateOne(
+      { _id: threadId, category: 'evento', participants: characterId },
+      { $pull: { participants: characterId }, $unset: { [`unreadCount.${characterId.toString()}`]: '' } }
+    );
+    if (res.matchedCount === 0) throw new OnGameMailError('Evento non trovato', 'THREAD_NOT_FOUND', 404);
   }
 
   /** Il mittente elimina un proprio messaggio entro 5 minuti (master: sempre). Nascosto a tutti, copia in backup. */

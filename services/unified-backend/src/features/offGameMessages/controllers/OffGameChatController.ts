@@ -830,7 +830,7 @@ export class OffGameChatController {
       }).save();
 
       // Anche chi è stato rimosso deve vedere sparire il gruppo
-      getSocketIO()?.to(`character_${targetId}`).emit('offgame_chat_updated', { type: 'members_change', chatId, timestamp: new Date().toISOString(), data: {} });
+      getSocketIO()?.to(`character_${targetId}`).emit('offgame_chat_updated', { type: 'members_change', chatId, timestamp: new Date().toISOString(), data: { removed: true, name: chat.name } });
       await broadcastChatUpdate(chatId, 'members_change');
 
       logger.info('Member removed from OffGame group', { chatId, removedBy: me, removed: targetId });
@@ -838,6 +838,30 @@ export class OffGameChatController {
     } catch (error: unknown) {
       logger.error('Remove member error:', error);
       res.status(500).json(errorResponse('Impossibile rimuovere il partecipante', 'REMOVE_MEMBER_ERROR', undefined, 500, getRequestId(req)));
+    }
+  }
+
+  /**
+   * GET /game/offgame-chats/search?q=
+   * Ids delle chat (di cui il personaggio fa parte) con un messaggio che contiene il testo
+   */
+  static async searchChats(req: Request, res: Response): Promise<void> {
+    try {
+      const me = req.character!.characterId;
+      const term = (typeof req.query.q === 'string' ? req.query.q : '').trim().slice(0, 100);
+      if (term.length < 2) {
+        res.json(successResponse({ chatIds: [] }, undefined, getRequestId(req)));
+        return;
+      }
+      const re = new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+      const mine = await OffGameChat.find({ participants: new mongoose.Types.ObjectId(me), isActive: true }).select('_id').lean();
+      const ids = mine.length
+        ? await OffGameChatMessage.find({ chatId: { $in: mine.map((c: { _id: unknown }) => c._id) }, content: re, deletedAt: { $exists: false } }).distinct('chatId')
+        : [];
+      res.json(successResponse({ chatIds: ids.map((id: { toString(): string }) => id.toString()) }, undefined, getRequestId(req)));
+    } catch (error: unknown) {
+      logger.error('Search chats error:', error);
+      res.status(500).json(errorResponse('Ricerca non riuscita', 'SEARCH_CHATS_ERROR', undefined, 500, getRequestId(req)));
     }
   }
 }

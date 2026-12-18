@@ -28,6 +28,13 @@ router.get('/offgame-chats',
   OffGameChatController.getChats
 );
 
+// Ricerca nel testo dei messaggi (ids delle chat)
+router.get('/offgame-chats/search',
+  AuthMiddleware.requireCharacterAuth,
+  requireGamePermission('game:offgame-chat:list'),
+  OffGameChatController.searchChats
+);
+
 // Create new chat (direct or group)
 router.post('/offgame-chats',
   AuthMiddleware.requireCharacterAuth,

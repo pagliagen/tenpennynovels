@@ -47,6 +47,8 @@ export interface ChatMessage {
   actionType: 'user' | 'system';  // DB field (was messageType)
   replyTo?: string;
   readBy: string[]; // Array of character IDs who read the message
+  /** Solo lato client: messaggio appena scritto, in attesa della risposta del server */
+  pending?: boolean;
 }
 
 export interface ChatDetail {

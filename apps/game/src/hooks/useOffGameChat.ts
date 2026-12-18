@@ -11,12 +11,15 @@
 import { useQuery, useMutation, useQueryClient, UseQueryResult } from '@tanstack/react-query';
 import { useCallback, useEffect, useState, useRef } from 'react';
 
+import { useAuthStore } from '@/store/authStore';
+import { useUIStore } from '@/store/uiStore';
 import { useWebSocket } from '@/contexts/WebSocketContext';
 import { extractCreatedOffGameChatId, offGameChatApi } from '@/lib/api/offGameChat';
 import { queryKeys } from '@/lib/api/queryClient';
 import type {
   ChatPreview,
   ChatDetail,
+  ChatMessage,
   CreateChatPayload,
   SendMessagePayload,
   TypingIndicator,
@@ -90,16 +93,44 @@ export function useOffGameUnreadCount(): UseQueryResult<number, Error> {
  */
 export function useSendOffGameMessage() {
   const queryClient = useQueryClient();
+  const me = useAuthStore((s) => s.selectedCharacter);
 
   return useMutation({
     mutationFn: ({ chatId, payload }: { chatId: string; payload: SendMessagePayload }) =>
       offGameChatApi.sendMessage(chatId, payload),
-    onSuccess: (saved, { chatId }) => {
+    // Update ottimistico: il messaggio compare subito come «invio…» (rollback solo su errore)
+    onMutate: async ({ chatId, payload }) => {
+      const key = queryKeys.offGameChat.chat(chatId);
+      await queryClient.cancelQueries({ queryKey: key });
+      const previous = queryClient.getQueryData<ChatDetail>(key);
+      const tmpId = `tmp-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      if (previous && me) {
+        const temp: ChatMessage = {
+          _id: tmpId,
+          chatId,
+          senderId: me._id,
+          senderName: me.name,
+          ...(me.avatar ? { senderAvatar: me.avatar } : {}),
+          content: payload.content,
+          timestamp: new Date().toISOString(),
+          actionType: 'user',
+          readBy: [],
+          pending: true
+        };
+        queryClient.setQueryData<ChatDetail>(key, { ...previous, messages: [...previous.messages, temp] });
+      }
+      return { previous, tmpId };
+    },
+    onError: (_e, { chatId }, ctx) => {
+      if (ctx?.previous) queryClient.setQueryData(queryKeys.offGameChat.chat(chatId), ctx.previous);
+    },
+    onSuccess: (saved, { chatId }, ctx) => {
       queryClient.setQueryData<ChatDetail>(queryKeys.offGameChat.chat(chatId), (current) => {
         if (!current) return current;
+        const withoutTemp = current.messages.filter((m) => m._id !== ctx?.tmpId);
         // Evita il doppione se lo stesso messaggio è già arrivato (refetch o evento)
-        if (current.messages.some((m) => m._id === saved._id)) return current;
-        return { ...current, messages: [...current.messages, saved] };
+        if (withoutTemp.some((m) => m._id === saved._id)) return { ...current, messages: withoutTemp };
+        return { ...current, messages: [...withoutTemp, saved] };
       });
       queryClient.invalidateQueries({ queryKey: queryKeys.offGameChat.chats });
       queryClient.invalidateQueries({ queryKey: queryKeys.offGameChat.unreadCount });
@@ -250,6 +281,11 @@ export function useOffGameChatWebSocket(selectedChatId: string | null): {
 
       // Chat updated (e.g., name change): invalidate chat list and selected chat
       if (event.type === 'offgame_chat_updated') {
+        // Chi è stato rimosso da un gruppo lo deve sapere: il gruppo sparisce dall'elenco
+        const data = event.data as { removed?: boolean; name?: string };
+        if (data?.removed) {
+          useUIStore.getState().addToast({ type: 'info', message: `Sei stato rimosso dal gruppo${data.name ? ` «${data.name}»` : ''}.` });
+        }
         queryClient.invalidateQueries({ queryKey: queryKeys.offGameChat.chats });
         if (selectedChatId && event.data.chatId === selectedChatId) {
           queryClient.invalidateQueries({
