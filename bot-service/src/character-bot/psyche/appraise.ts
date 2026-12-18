@@ -82,7 +82,7 @@ export async function appraiseIncoming(llm: Llm, ctx: TurnContext, playerText: s
           '  - "tags": se cerca un TIPO di luogo (dove dormire, mangiare, passeggiare…), da 1 a 3 tra:',
           ...locationTags.map((t) => `    - ${t.tag}: ${t.hint}`),
           '  - "placeName": il nome di un luogo preciso di cui chiede, ESATTAMENTE come lo ha scritto, altrimenti null.',
-          '  - "needsLore": true solo se chiede di storia, leggende, usi o com\'è fatta la città o il mondo (non di un luogo da raggiungere).',
+          '  - "needsLore": true solo se chiede di storia, leggende, usi, com\'è fatta la città o il mondo, oppure cosa si dice o cosa succede in città (notizie, novità, voci) — non di un luogo da raggiungere.',
         ]
       : []),
   ].join('\n');

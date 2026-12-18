@@ -64,6 +64,7 @@ export const GamePermissions = {
 
   // Environment
   ENVIRONMENT_READ: 'game:environment:read',
+  NEWSPAPER_READ: 'game:newspaper:read',
   PRESENCE_READ: 'game:presence:read',
   PRESENCE_STATUS_UPDATE: 'game:presence:status:update',
 
@@ -249,6 +250,7 @@ export const GameRolePermissions: Record<string, GamePermission[]> = {
     GamePermissions.CHARACTER_CREATION_OCCUPATIONS,
     GamePermissions.CHARACTER_CREATION_SKILLS,
     GamePermissions.ENVIRONMENT_READ,
+    GamePermissions.NEWSPAPER_READ,
     GamePermissions.PRESENCE_READ,
     GamePermissions.PRESENCE_STATUS_UPDATE,
     GamePermissions.LOCATIONS_LIST,

@@ -14,6 +14,7 @@ import { toBotEnvironment } from '../utils/botEnvironment';
 import { locationTagList, sanitizeLocationTags } from '@core/location/constants/locationTags';
 import { searchPublicLore } from '@features/documenti/api';
 import { findPlaces, getHereInfo } from '../services/BotLocationKnowledge';
+import { listActiveNews } from '../../giornale/api';
 import { selectLore } from '../utils/lorePassages';
 import { getWeather } from '@modules/game/services/WeatherService';
 
@@ -184,7 +185,7 @@ export class BotChatController {
       : [];
 
     try {
-      const [places, passages, here] = await Promise.all([
+      const [places, passages, here, news] = await Promise.all([
         findPlaces({
           tags: cleanTags.tags,
           name: typeof placeName === 'string' ? placeName.slice(0, 100) : undefined,
@@ -199,8 +200,13 @@ export class BotChatController {
             })
           : Promise.resolve([]),
         getHereInfo(fromLocationId),
+        // Il giornale è di tutta la città: non dipende dal luogo. Un errore qui non deve togliere il resto.
+        listActiveNews().then((items) => items.map((n) => n.text)).catch((error: unknown) => {
+          logger.warn('[BotChat] news lookup failed', { error: String(error) });
+          return [] as string[];
+        }),
       ]);
-      res.json(successResponse({ places, lore: selectLore(passages), here }));
+      res.json(successResponse({ places, lore: selectLore(passages), here, news }));
     } catch (error: unknown) {
       logger.error('[BotChat] getKnowledge failed', { error });
       res.status(500).json(errorResponse('Errore interno', 'INTERNAL_ERROR', undefined, 500, getRequestId(req)));

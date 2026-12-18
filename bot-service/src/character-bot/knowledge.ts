@@ -39,6 +39,8 @@ export interface BotKnowledge {
   places: KnownPlace[];
   /** Assente con un backend più vecchio: si tratta come «niente». */
   here?: HereInfo;
+  /** Notizie del giornale valide adesso (solo testo, già filtrate dal backend). Assente con un backend più vecchio. */
+  news?: string[];
   lore: { covered: boolean; passages: { title: string; heading: string; text: string; score: number }[] };
 }
 
@@ -114,6 +116,12 @@ export function knowledgeLines(request: InfoRequest, knowledge: BotKnowledge | n
     for (const c of here.curiosities) lines.push(`- ${c.quote} (${c.reference})`);
   }
 
+  const news = knowledge.news ?? [];
+  if (request.needsLore && news.length > 0) {
+    lines.push('Notizie che girano adesso in città (le hai lette o sentite dire; riportane solo quelle pertinenti alla domanda, a modo tuo, senza aggiungere dettagli e senza citare il giornale come documento):');
+    for (const n of news) lines.push(`- ${n}`);
+  }
+
   lines.push(RULES);
   return lines;
 }
@@ -123,5 +131,5 @@ export function knowledgeVocabulary(knowledge: BotKnowledge | null): string[] {
   if (!knowledge) return [];
   const placeWords = knowledge.places.flatMap((p) => [p.name, p.district ?? '', p.quartiere ?? '']);
   const hereWords = (knowledge.here?.curiosities ?? []).flatMap((c) => [c.quote, c.reference]);
-  return [...placeWords, ...hereWords, knowledge.here?.notice ?? ''].filter(Boolean);
+  return [...placeWords, ...hereWords, knowledge.here?.notice ?? '', ...(knowledge.news ?? [])].filter(Boolean);
 }

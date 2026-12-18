@@ -85,3 +85,19 @@ test('un backend senza `here` non rompe niente', () => {
   const text = knowledgeLines({ tags: [], placeName: null, needsLore: true }, { places: [], lore: lore(false) }).join('\n');
   assert.doesNotMatch(text, /Avviso valido|Curiosità di questo posto/);
 });
+
+test('notizie del giornale: solo per le domande di lore, e il loro testo è autorizzato nel vocabolario', () => {
+  const k = { places: [], lore: lore(false), news: ['Nebbia fitta sul Tamigi: sospesi i traghetti'] };
+  const withLore = knowledgeLines({ tags: [], placeName: null, needsLore: true }, k).join('\n');
+  assert.match(withLore, /Notizie che girano adesso in città/);
+  assert.match(withLore, /sospesi i traghetti/);
+  const places = knowledgeLines({ tags: ['trasporti'], placeName: null, needsLore: false }, k).join('\n');
+  assert.doesNotMatch(places, /sospesi i traghetti/, 'le notizie non entrano nelle domande sui luoghi');
+  assert.ok(knowledgeVocabulary(k).includes('Nebbia fitta sul Tamigi: sospesi i traghetti'));
+});
+
+test('un backend senza `news`, o con l\'elenco vuoto, non rompe niente', () => {
+  const none = knowledgeLines({ tags: [], placeName: null, needsLore: true }, { places: [], lore: lore(false) }).join('\n');
+  const empty = knowledgeLines({ tags: [], placeName: null, needsLore: true }, { places: [], lore: lore(false), news: [] }).join('\n');
+  assert.doesNotMatch(none + empty, /Notizie che girano/);
+});
