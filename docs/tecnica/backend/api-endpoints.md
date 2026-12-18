@@ -273,6 +273,7 @@ Core gameplay: characters, locations, housing, sessions, messaging, economy, and
 |--------|------|-------------|
 | GET | `/game/health` | Health check |
 | GET | `/game/occupations` | List occupations |
+| GET | `/game/newspaper` | Notizie del giornale valide adesso (max 6, le più recenti per prima). Permesso `game:newspaper:read` |
 | GET | `/game/api-docs` | API documentation |
 
 ---
@@ -436,6 +437,8 @@ Administrative operations: user management, character approval, locations, docum
 | GET | `/admin/sessions/overview` | Session management |
 | GET | `/admin/character-sessions` | Character sessions |
 | GET | `/admin/location-actions` | Location actions |
+| GET, POST | `/admin/newspaper` | Giornale: elenco (`?status=scheduled|active|expired`, paginato) e creazione. Permesso `newspaper.manage` |
+| PATCH, DELETE | `/admin/newspaper/:id` | Modifica (campi non inviati = non toccati, `endsAt: null` toglie la scadenza) ed eliminazione fisica |
 
 ---
 
