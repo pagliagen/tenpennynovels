@@ -21,5 +21,6 @@ import { confronti } from './confronti/manifest';
 import { botChat } from './botChat/manifest';
 import { editorial, editorialAi } from './editorial/manifest';
 import { botAdmin } from './botAdmin/manifest';
+import { giornale } from './giornale/manifest';
 
-export const FEATURES: readonly FeatureManifest[] = [bibliotecario, corporazioni, tickets, occupazioni, economia, oggetti, documenti, forum, fineSessione, offGameMessages, skillCheck, statCheck, itemUse, confronti, botChat, editorial, editorialAi, botAdmin];
+export const FEATURES: readonly FeatureManifest[] = [bibliotecario, corporazioni, tickets, occupazioni, economia, oggetti, documenti, forum, fineSessione, offGameMessages, skillCheck, statCheck, itemUse, confronti, botChat, editorial, editorialAi, botAdmin, giornale];

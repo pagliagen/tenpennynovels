@@ -19,12 +19,13 @@ import botApiRoutes from './routes/botApi';
  * segmentazione in scene come ogni altro messaggio standard.
  * dependsOn: ['documenti'] — l'ambientazione pubblica che il bot può citare
  * (`searchPublicLore`, solo tipo `ambientazione`, solo pubblicata).
+ * dependsOn: ['giornale'] — le notizie attive («cosa si dice in città»), solo testo (`listActiveNews`).
  */
 export const botChat: FeatureManifest = {
   key: 'botChat',
   title: 'Bot chat',
   description: 'Chat dei bot con servizio AI esterno: inoltro degli eventi e API di risposta (/bot-api)',
-  dependsOn: ['fineSessione', 'documenti'],
+  dependsOn: ['fineSessione', 'documenti', 'giornale'],
   routes: [
     { scope: 'public', path: '/bot-api', router: botApiRoutes, gated: false },
   ],

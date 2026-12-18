@@ -394,6 +394,24 @@ $z-tabbar: 1920;
   flex-direction: column;
 }
 
+.newsList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+
+.newsItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 10px;
+  line-height: 1.35;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
 .itemLabel {
   line-height: 1.2;
 }

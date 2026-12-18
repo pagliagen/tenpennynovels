@@ -1,0 +1,74 @@
+/**
+ * Newspaper Ticker Styles
+ *
+ * Posizione in percentuale, come `.footerText`: `.clockBase` è un'immagine a rapporto fisso
+ * (316/385), quindi la fila sta nello spazio sotto il testo, dentro lo zoccolo.
+ * Colori: oro #d4af37 (--color-primary) su zoccolo scuro; tooltip #2a1f1a con testo #f5f5dc
+ * (--color-bg-secondary / --color-text-primary), bordo oro.
+ */
+
+.ticker {
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  bottom: 20.5%;
+  height: 8%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4%;
+  z-index: 2;
+}
+
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--color-primary);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 0.15s ease, transform 0.15s ease;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--color-primary-hover);
+    transform: translateY(-1px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+.icon {
+  display: block;
+}
+
+.tooltip {
+  position: fixed;
+  z-index: 3000;
+  box-sizing: border-box;
+  width: max-content;
+  padding: 8px 10px;
+  border: 1px solid var(--color-primary);
+  border-radius: 4px;
+  background: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+  font-family: 'Playfair Display', serif;
+  font-size: 13px;
+  line-height: 1.4;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}

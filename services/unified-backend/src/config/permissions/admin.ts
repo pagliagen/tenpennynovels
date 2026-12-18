@@ -75,6 +75,9 @@ export const AdminPermissions = {
   // Bibliotecario (1)
   LIBRARIAN_QUESTIONS_MANAGE: 'librarian.questions.manage',
 
+  // Giornale (1)
+  NEWSPAPER_MANAGE: 'newspaper.manage',
+
   // Items (5)
   ITEMS_ACCESS: 'items.access',
   ITEMS_DETAIL_VIEW: 'items.detail.view',
@@ -161,6 +164,7 @@ export const AdminRolePermissions: Record<string, AdminPermission[]> = {
     AdminPermissions.DOCUMENTS_UPDATE,
     AdminPermissions.DOCUMENTS_PUBLISH,
     AdminPermissions.LIBRARIAN_QUESTIONS_MANAGE,
+    AdminPermissions.NEWSPAPER_MANAGE,
     AdminPermissions.LOCATIONS_READ,
     AdminPermissions.LOCATIONS_UPDATE,
     AdminPermissions.CHAT_SEARCH_MESSAGES,
@@ -200,6 +204,7 @@ export const AdminRolePermissions: Record<string, AdminPermission[]> = {
     AdminPermissions.DOCUMENTS_DELETE,
     AdminPermissions.DOCUMENTS_PUBLISH,
     AdminPermissions.LIBRARIAN_QUESTIONS_MANAGE,
+    AdminPermissions.NEWSPAPER_MANAGE,
     AdminPermissions.LOCATIONS_CREATE,
     AdminPermissions.LOCATIONS_READ,
     AdminPermissions.LOCATIONS_UPDATE,
