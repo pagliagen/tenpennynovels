@@ -28,6 +28,13 @@ router.get('/offgame-chats',
   OffGameChatController.getChats
 );
 
+// Segna lette tutte le chat
+router.post('/offgame-chats/read-all',
+  AuthMiddleware.requireCharacterAuth,
+  requireGamePermission('game:offgame-chat:list'),
+  OffGameChatController.markAllRead
+);
+
 // Ricerca nel testo dei messaggi (ids delle chat)
 router.get('/offgame-chats/search',
   AuthMiddleware.requireCharacterAuth,

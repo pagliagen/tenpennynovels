@@ -15,6 +15,7 @@
 import { createLogger } from '../utils/logger';
 import { ConfigurationService } from './ConfigurationService';
 import { evaluateFormula, FormulaError } from './formulaEvaluator';
+import { gameYearOf } from '../utils/gameYear';
 
 const logger = createLogger({ serviceName: 'CharacterCreationConfigService' });
 
@@ -189,7 +190,7 @@ export class CharacterCreationConfigService {
         description: configs['character_creation_occupation_description'] || '',
       },
       limits: {
-        referenceYear: configs['character_creation_limits_reference_year'] || 1895,
+        referenceYear: gameYearOf(),
         age: configs['character_creation_limits_age'] || { min: 18, max: 80 },
         weight: configs['character_creation_limits_weight'] || { min: 30, max: 200, unit: 'kg' },
         height: configs['character_creation_limits_height'] || { min: 100, max: 250, unit: 'cm' },
@@ -639,7 +640,7 @@ export class CharacterCreationConfigService {
         description: 'Default occupation system'
       },
       limits: {
-        referenceYear: 1895,
+        referenceYear: gameYearOf(),
         age: { min: 18, max: 80 },
         weight: { min: 30, max: 200, unit: 'kg' },
         height: { min: 100, max: 250, unit: 'cm' },

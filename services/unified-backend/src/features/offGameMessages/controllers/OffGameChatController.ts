@@ -845,6 +845,31 @@ export class OffGameChatController {
    * GET /game/offgame-chats/search?q=
    * Ids delle chat (di cui il personaggio fa parte) con un messaggio che contiene il testo
    */
+  /**
+   * POST /game/offgame-chats/read-all
+   * Segna come lette tutte le chat del personaggio (il non letto è «dopo l'ultimo messaggio visto»)
+   */
+  static async markAllRead(req: Request, res: Response): Promise<void> {
+    try {
+      const characterId = new mongoose.Types.ObjectId(req.character!.characterId);
+      const chats = await OffGameChat.find({ participants: characterId, isActive: true, lastMessage: { $exists: true } }).select('lastMessage');
+      if (chats.length > 0) {
+        await OffGameChatParticipant.bulkWrite(
+          chats.map((chat) => ({
+            updateOne: {
+              filter: { chatId: chat._id, characterId, isActive: true },
+              update: { $set: { lastSeenAt: new Date(), lastSeenMessageId: chat.lastMessage } }
+            }
+          }))
+        );
+      }
+      res.json(successResponse({ chats: chats.length }, undefined, getRequestId(req)));
+    } catch (error: unknown) {
+      logger.error('Mark all read error:', error);
+      res.status(500).json(errorResponse('Impossibile segnare i messaggi come letti', 'MARK_ALL_READ_ERROR', undefined, 500, getRequestId(req)));
+    }
+  }
+
   static async searchChats(req: Request, res: Response): Promise<void> {
     try {
       const me = req.character!.characterId;

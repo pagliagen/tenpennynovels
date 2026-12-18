@@ -146,6 +146,20 @@ export class OnGameMessageController {
     }
   }
 
+  static async markAllRead(req: Request, res: Response): Promise<void> {
+    try {
+      const me = asId(req.character?.characterId);
+      if (!me) {
+        res.status(400).json(errorResponse('Richiesta non valida', 'INVALID_REQUEST'));
+        return;
+      }
+      await OnGameMailService.markAllRead(me);
+      res.status(200).json(successResponse(undefined, 'Messaggi letti'));
+    } catch (error) {
+      fail(res, error, 'markAllRead');
+    }
+  }
+
   static async markRead(req: Request, res: Response): Promise<void> {
     try {
       const me = asId(req.character?.characterId);

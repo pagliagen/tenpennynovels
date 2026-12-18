@@ -82,6 +82,11 @@ export const onGameMessagesApi = {
     await apiClient.post(`/game/ongame-threads/${threadId}/read`);
   },
 
+  /** POST /game/ongame-threads/read-all — «Segna tutto come letto» */
+  async markAllRead(): Promise<void> {
+    await apiClient.post('/game/ongame-threads/read-all');
+  },
+
   /** POST /game/messages */
   async sendMessage(data: SendMessageRequest): Promise<SendMessageResponse> {
     const response = await apiClient.post<{ data: SendMessageResponse }>('/game/messages', data);

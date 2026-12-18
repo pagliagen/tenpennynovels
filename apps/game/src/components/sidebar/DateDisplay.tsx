@@ -11,12 +11,9 @@
 
 import { useEffect, useState } from 'react';
 
+import { gameYearOf } from '@/lib/utils/gameYear';
 import styles from '@/styles/components/DateDisplay.module.scss';
 
-/** Il gioco è 132 anni indietro (apre a febbraio 2027, che data 1895): l'anno di gioco segue quello reale, non è una costante */
-export const GAME_YEAR_OFFSET = 132;
-
-export const gameYearOf = (date: Date): number => date.getFullYear() - GAME_YEAR_OFFSET;
 
 export function formatDisplayDate(date: Date): string {
   const pad = (n: number) => n.toString().padStart(2, '0');

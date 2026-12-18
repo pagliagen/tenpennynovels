@@ -21,16 +21,27 @@ export async function systemBotUserExists(): Promise<boolean> {
 
 const escapeRegex = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-/** Un personaggio (di chiunque) con questo nome completo, senza badare alle maiuscole. */
+/** Un personaggio (di chiunque) con questo nome completo (`name` + `surname`), senza badare alle maiuscole. */
 export async function characterNameInUse(name: string): Promise<boolean> {
-  return (await Character.exists({ name: { $regex: `^${escapeRegex(name.trim())}$`, $options: 'i' } })) !== null;
+  const full = name.trim().toLowerCase();
+  const found = await Character.exists({
+    $or: [
+      { name: { $regex: `^${escapeRegex(name.trim())}$`, $options: 'i' } },
+      { $expr: { $eq: [{ $toLower: { $trim: { input: { $concat: ['$name', ' ', { $ifNull: ['$surname', ''] }] } } } }, full] } }
+    ]
+  });
+  return found !== null;
 }
 
 export async function createBotCharacter(fields: CharacterFields): Promise<string> {
   const now = new Date();
   const botUserId = systemUserId();
+  // `Character.name` è il solo nome (la scheda mostra `name` + `surname`): con il nome intero usciva «Barnaby Finch Finch».
+  // `firstName` non è più un campo del personaggio.
+  const { firstName, ...rest } = fields;
   const result = await Character.collection.insertOne({
-    ...fields,
+    ...rest,
+    name: firstName,
     characterType: 'pg_principale',
     userId: botUserId,
     playerStatus: 'approved',

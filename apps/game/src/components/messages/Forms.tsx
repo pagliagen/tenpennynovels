@@ -120,7 +120,7 @@ export function GroupForm({
               ))}
             </div>
           </div>
-          <div className="form-error" role="status">
+          <div className="form-error" role="alert">
             {error}
           </div>
           <div className="form-actions">
@@ -258,7 +258,7 @@ export function MembersPanel({
           </div>
         )}
         <div className="form-grid" style={{ marginTop: 16 }}>
-          <div className="form-error" role="status">
+          <div className="form-error" role="alert">
             {error}
           </div>
           <div className="form-actions">
@@ -369,7 +369,7 @@ export function EventDraft({
               ))}
             </div>
           </div>
-          <div className="form-error" role="status">
+          <div className="form-error" role="alert">
             {error}
           </div>
         </div>

@@ -160,6 +160,11 @@ export const offGameChatApi = {
     return api.post(`/game/offgame-chats/${chatId}/leave`);
   },
 
+  /** «Segna tutto come letto» */
+  async markAllRead() {
+    return api.post('/game/offgame-chats/read-all');
+  },
+
   /** Ids delle chat con un messaggio che contiene il testo */
   async searchChatIds(q: string): Promise<string[]> {
     const response = await apiClient.get<{ data: { chatIds: string[] } }>('/game/offgame-chats/search', { params: { q } });

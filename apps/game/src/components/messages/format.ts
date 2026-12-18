@@ -1,4 +1,4 @@
-import { gameYearOf } from '@/components/sidebar/DateDisplay';
+import { gameYearOf } from '@/lib/utils/gameYear';
 
 const pad = (n: number): string => String(n).padStart(2, '0');
 

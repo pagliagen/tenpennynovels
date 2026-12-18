@@ -67,12 +67,13 @@ export function useOffGameChat(chatId: string): UseQueryResult<ChatDetail, Error
 export function useOffGameUnreadCount(): UseQueryResult<number, Error> {
   const { data: chats } = useOffGameChats();
 
+  // Il totale è nella chiave: la funzione legge `chats` dalla chiusura, quindi senza questo un refetch
+  // dopo l'aggiornamento della lista restituiva ancora il vecchio totale.
+  const total = chats?.reduce((sum, chat) => sum + chat.unreadCount, 0) || 0;
+
   return useQuery({
-    queryKey: queryKeys.offGameChat.unreadCount,
-    queryFn: () => {
-      const total = chats?.reduce((sum, chat) => sum + chat.unreadCount, 0) || 0;
-      return Promise.resolve(total);
-    },
+    queryKey: [...queryKeys.offGameChat.unreadCount, total],
+    queryFn: () => Promise.resolve(total),
     enabled: !!chats,
     staleTime: 1 * 60 * 1000, // 1 minute
     refetchOnWindowFocus: true,
