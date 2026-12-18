@@ -85,6 +85,11 @@ router.get('/ongame-threads/:id',
   OnGameMessageController.getThread
 );
 
+// Segna letta ogni conversazione («Segna tutto come letto»)
+router.post('/ongame-threads/read-all',
+  OnGameMessageController.markAllRead
+);
+
 // Segna letta la conversazione (la tiene aperta chi riceve un messaggio dal vivo)
 router.post('/ongame-threads/:id/read',
   OnGameMessageController.markRead

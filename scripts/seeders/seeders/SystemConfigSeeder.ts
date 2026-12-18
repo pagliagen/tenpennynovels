@@ -256,16 +256,6 @@ const ALL_CONFIGS: ConfigRecord[] = [
 
   // Limits Section (5 records)
   {
-    configKey: 'character_creation_limits_reference_year',
-    configSection: 'character_creation',
-    configType: 'number',
-    value: 1895,
-    defaultValue: 1895,
-    description: 'Anno di ambientazione (Vittoriana): la data di nascita del personaggio deve essere precedente',
-    isActive: true,
-    metadata: { version: 1 },
-  },
-  {
     configKey: 'character_creation_limits_age',
     configSection: 'character_creation',
     configType: 'json',

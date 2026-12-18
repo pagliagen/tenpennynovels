@@ -1346,17 +1346,11 @@
 .root :global(.window[data-mode=on][data-mobile-view=list] .side-head) {
   padding:16px 21px 14px;
   display:grid;
-  grid-template-columns:auto minmax(0,1fr) minmax(140px,190px);
-  gap:10px 12px;
-  align-items:center
+  grid-template-columns:auto minmax(0,1fr) minmax(140px,190px)
 }
 .root :global(.window[data-mode=on][data-mobile-view=list] .commands) {
   grid-column:1;
   grid-row:1
-}
-.root :global(.window[data-mode=on][data-mobile-view=list] .commands .btn) {
-  flex:none;
-  padding:10px 15px
 }
 .root :global(.window[data-mode=on][data-mobile-view=list] .archive-search) {
   grid-column:2;
@@ -1624,8 +1618,7 @@
   .root :global(.window[data-mode=on][data-mobile-view=list] .side-head) {
     padding:11px;
     display:grid;
-    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
-    gap:8px
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr)
   }
   .root :global(.window[data-mode=on][data-mobile-view=list] .commands) {
     grid-column:1/-1;
@@ -4875,4 +4868,20 @@
 .root :global(.jump-new):hover,
 .root :global(.jump-new):focus-visible {
   background: #115244;
+}
+
+/* Zone di tocco da almeno 44 px sul mobile (WCAG 2.5.5) */
+@media(max-width:900px) {
+  .root :global(.iconbtn),
+  .root :global(.message-guide-trigger),
+  .root :global(.mode button) {
+    min-width:44px;
+    min-height:44px
+  }
+  .root :global(.mark-all-read .btn) {
+    min-height:44px
+  }
+}
+.root :global(.mark-all-read) {
+  margin:6px 0 0
 }

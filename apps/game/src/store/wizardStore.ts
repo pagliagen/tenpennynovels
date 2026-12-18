@@ -31,6 +31,7 @@ import { gameConfigApi } from '@/lib/api/gameConfig';
 import { assignSlots, isChoiceSlot } from '@/lib/utils/occupationSlots';
 import { skillCreationCap } from '@/lib/utils/skillPools';
 import { logger } from '@/lib/logger';
+import { gameYearOf } from '@/lib/utils/gameYear';
 import type {
   WizardData,
   WizardBasicInfo,
@@ -558,7 +559,7 @@ export const useWizardStore = create<WizardStore>()(
               skills: { totalPoints: 250, creationCap: 85, creationCapWithOccupation: 85 },
               occupation: {},
               limits: {
-                referenceYear: 1895,
+                referenceYear: gameYearOf(),
                 age: { min: 18, max: 80 },
                 weight: { min: 30, max: 200, unit: 'kg' },
                 height: { min: 100, max: 250, unit: 'cm' },

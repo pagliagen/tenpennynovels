@@ -248,6 +248,11 @@ export class OnGameMailService {
     if (res.matchedCount === 0) throw new OnGameMailError('Conversazione non trovata', 'THREAD_NOT_FOUND', 404);
   }
 
+  /** Azzera i non letti di tutte le conversazioni del personaggio */
+  static async markAllRead(characterId: Oid): Promise<void> {
+    await OnGameThread.updateMany({ participants: characterId }, { $set: { [`unreadCount.${characterId.toString()}`]: 0 } });
+  }
+
   /** Esce da un evento: sparisce dall'elenco di chi esce, gli altri partecipanti restano (le coppie non si lasciano) */
   static async leaveEvent(threadId: Oid, characterId: Oid): Promise<void> {
     const res = await OnGameThread.updateOne(

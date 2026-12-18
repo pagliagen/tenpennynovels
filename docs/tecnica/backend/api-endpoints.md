@@ -150,6 +150,8 @@ Core gameplay: characters, locations, housing, sessions, messaging, economy, and
 | DELETE | `/game/messages/:messageId` | Delete message |
 | GET | `/game/messages/unread-count` | Unread count |
 | POST | `/game/messages` | Posta ON: nuovo messaggio (`category`: posta/telefonata = 1 destinatario; evento = più destinatari + `title`) |
+| POST | `/game/ongame-threads/read-all` | Posta ON: «Segna tutto come letto» |
+| POST | `/game/offgame-chats/read-all` | Chat OFF: «Segna tutto come letto» (`lastSeenMessageId` = ultimo messaggio di ogni chat) |
 | GET | `/game/ongame-threads/search` | Posta ON: ids delle conversazioni con un messaggio che contiene `q` |
 | POST | `/game/ongame-threads/:id/read` | Posta ON: segna letta (conversazione aperta) |
 | POST | `/game/ongame-threads/:id/leave` | Posta ON: esce da un evento |

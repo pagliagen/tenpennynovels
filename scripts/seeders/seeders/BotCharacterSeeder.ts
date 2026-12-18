@@ -86,7 +86,7 @@ async function seedBotCharacters() {
     const snippets: Record<string, unknown>[] = [];
 
     for (const bot of BOT_CHARACTERS) {
-      const existing = await charsCol.findOne({ userId: botUserId, name: bot.name });
+      const existing = await charsCol.findOne({ userId: botUserId, name: bot.firstName, surname: bot.surname });
 
       if (existing && !force) {
         console.log(`   ⏭️  ${bot.name} already exists (${existing._id}), skipping`);
@@ -99,9 +99,10 @@ async function seedBotCharacters() {
       }
 
       const now = new Date();
-      const { persona: _persona, psyche: _psyche, ...fields } = bot;
+      const { persona: _persona, psyche: _psyche, firstName, ...fields } = bot;
       const result = await charsCol.insertOne({
         ...fields,
+        name: firstName, // solo il nome: la scheda mostra name + surname
         characterType: 'pg_principale',
         userId: botUserId,
         playerStatus: 'approved',

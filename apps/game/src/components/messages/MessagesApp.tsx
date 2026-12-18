@@ -80,6 +80,35 @@ function Highlight({ text, q }: { text: string; q: string }): JSX.Element {
   );
 }
 
+/**
+ * Mappa chiave→testo (bozze, oggetti) salvata in `sessionStorage` per personaggio: sopravvive alla chiusura della
+ * finestra ma non alla scheda. Mai `localStorage`: è condiviso fra personaggi e utenti dello stesso browser.
+ */
+function usePersistedMap(name: string, ownerId: string | undefined) {
+  const storageKey = ownerId ? `messages:${name}:${ownerId}` : null;
+  const [value, setValue] = useState<Record<string, string>>(() => {
+    if (!storageKey || typeof window === 'undefined') return {};
+    try {
+      const parsed: unknown = JSON.parse(window.sessionStorage.getItem(storageKey) ?? '{}');
+      if (!parsed || typeof parsed !== 'object') return {};
+      return Object.fromEntries(Object.entries(parsed).filter((entry): entry is [string, string] => typeof entry[1] === 'string'));
+    } catch {
+      return {};
+    }
+  });
+  useEffect(() => {
+    if (!storageKey) return;
+    const filled = Object.fromEntries(Object.entries(value).filter(([, text]) => text));
+    try {
+      if (Object.keys(filled).length > 0) window.sessionStorage.setItem(storageKey, JSON.stringify(filled));
+      else window.sessionStorage.removeItem(storageKey);
+    } catch {
+      // storage pieno o disattivato: la bozza resta solo in memoria
+    }
+  }, [value, storageKey]);
+  return [value, setValue] as const;
+}
+
 export function MessagesApp({
   mode: initialMode,
   openedAt,
@@ -95,8 +124,8 @@ export function MessagesApp({
   const [sel, setSel] = useState<Sel>(null);
   const [queries, setQueries] = useState<Record<Mode, string>>({ off: '', on: '' });
   const [filter, setFilter] = useState<FilterCat>('all');
-  const [drafts, setDrafts] = useState<Record<string, string>>({});
-  const [subjects, setSubjects] = useState<Record<string, string>>({});
+  const [drafts, setDrafts] = usePersistedMap('drafts', me?._id);
+  const [subjects, setSubjects] = usePersistedMap('subjects', me?._id);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [pickerTerm, setPickerTerm] = useState('');
   const [picked, setPicked] = useState<OnPartner | null>(null);
@@ -297,6 +326,26 @@ export function MessagesApp({
       if (existing) return setSel({ k: 'thread', id: existing.id });
     }
     setSel({ k: 'person', partner, cat });
+  };
+
+  const markAllRead = async () => {
+    try {
+      if (mode === 'on') {
+        await onGameMessagesApi.markAllRead();
+        const meId = me?._id;
+        queryClient.setQueryData<ThreadListResponse>([...onGameMessagesKeys.threads(), 'list'], (cur) =>
+          cur && meId ? { ...cur, threads: cur.threads.map((t) => ({ ...t, unreadCount: { ...t.unreadCount, [meId]: 0 } })) } : cur
+        );
+      } else {
+        await offGameChatApi.markAllRead();
+        await queryClient.invalidateQueries({ queryKey: queryKeys.offGameChat.chats });
+        await queryClient.invalidateQueries({ queryKey: queryKeys.offGameChat.unreadCount });
+      }
+      toast('Tutto segnato come letto.');
+    } catch (error) {
+      logger.error('Segna tutto come letto fallito:', { error });
+      toast(parseError(error).getUserMessage(), 'error');
+    }
   };
 
   const leaveGroup = async (id: string) => {
@@ -553,6 +602,13 @@ export function MessagesApp({
                 {list.length} {list.length === 1 ? 'conversazione' : 'conversazioni'}
               </span>
             </div>
+            {(mode === 'off' ? offUnread : onUnread) > 0 && (
+              <div className="commands mark-all-read">
+                <button type="button" className="btn" onClick={() => void markAllRead()}>
+                  Segna tutto come letto
+                </button>
+              </div>
+            )}
             {pickerOpen && (
               <section className="inline-recipient" id="recipient-picker" aria-labelledby="recipient-label">
                 <div className="inline-recipient-head">

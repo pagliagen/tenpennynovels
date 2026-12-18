@@ -12,6 +12,7 @@
 'use client';
 
 import { MINIMUM_AGE } from '@/lib/utils/creationRules';
+import { gameYearOf } from '@/lib/utils/gameYear';
 import { useWizardStore } from '@/store/wizardStore';
 import styles from '@/styles/components/character/wizard/Step1BasicInfo.module.scss';
 import { EyeIcon } from '../EyeIcon';
@@ -19,7 +20,7 @@ import { WarningIcon } from '../WarningIcon';
 
 /**
  * Calculate age from birthdate relative to the setting's reference year
- * (1° gennaio dell'anno di ambientazione, es. 1895 per il Victorian setting)
+ * (1° gennaio dell'anno di gioco, `gameYearOf`: anno reale − 132)
  */
 const calculateAge = (birthDateStr: string, referenceYear: number): number | null => {
   if (!birthDateStr || !/^\d{2}\/\d{2}\/\d{4}$/.test(birthDateStr)) return null;
@@ -52,7 +53,7 @@ export function Step1BasicInfo({ fieldVisibility }: Step1BasicInfoProps): JSX.El
 
   const ageMin = Math.max(creationConfig?.limits.age.min ?? MINIMUM_AGE, MINIMUM_AGE);
   const ageMax = creationConfig?.limits.age.max ?? 80;
-  const referenceYear = creationConfig?.limits.referenceYear ?? 1895;
+  const referenceYear = gameYearOf();
 
   /**
    * Restituisce true (eye icon visibile) se il campo è privato.
