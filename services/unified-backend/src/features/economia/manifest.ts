@@ -35,7 +35,8 @@ import adminRoutes from './routes/admin';
 export const economia: FeatureManifest = {
   key: 'economia',
   title: 'Economia',
-  description: 'Finanze del personaggio, classe sociale, servizi continuativi (VC-budget)',
+  description: 'Finanze del personaggio, classe sociale, servizi continuativi (VC-budget), banca (bonifici e registro)',
+  dependsOn: ['offGameMessages'],
   routes: [
     { scope: 'game', path: '/', router: gameRoutes },
     { scope: 'admin', path: '/social-classes', router: adminRoutes },

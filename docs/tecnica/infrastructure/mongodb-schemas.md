@@ -317,6 +317,10 @@ interface ICharacterProgression {
 
 ---
 
+### FinancialTransaction
+
+**Purpose**: registro delle transazioni (collection `financial_transactions`, sorgente `features/economia/models/FinancialTransaction.ts`). Righe in sola aggiunta: `characterId`, `kind` (`transfer_in` | `transfer_out` | `purchase`), `amount` (penny, sempre positivo), `counterpartyId`/`counterpartyName` (snapshot), `description` (acquisti), `paymentMethod` (`cash` | `credit`, acquisti), `note`, `transferId`, `createdAt`. Un bonifico scrive due righe (una per parte) con lo stesso `transferId`. Indice `{characterId, createdAt: -1}`. Non registrati: affitti/acquisti di proprietà (`LocationPropertyController`) e correzioni del master.
+
 ### CharacterFinances
 
 **Purpose**: Credit rating, transactions, saldo

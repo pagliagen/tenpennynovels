@@ -530,6 +530,12 @@ export function WebSocketProvider({ children }: WebSocketProviderProps): JSX.Ele
       );
     });
 
+    socket.on('character_finances_updated', (data) => {
+      globalCallbacksRef.current.forEach((callback) =>
+        callback({ type: 'character_finances_updated', data })
+      );
+    });
+
     /**
      * Message Events (OffGame, Postal)
      */

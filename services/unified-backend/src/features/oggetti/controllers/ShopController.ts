@@ -196,7 +196,7 @@ export class ShopController {
       const price = item.basePrice;
 
       if (paymentMethod === 'cash') {
-        const result = await deductCash(characterId, price);
+        const result = await deductCash(characterId, price, item.name);
         if (!result.ok) {
           if (result.reason === 'NOT_FOUND') {
             res.status(404).json(errorResponse('Finanze del personaggio non trovate', 'FINANCES_NOT_FOUND', undefined, 404, getRequestId(req)));
@@ -221,7 +221,7 @@ export class ShopController {
           return;
         }
 
-        const result = await deductCredit(characterId, price);
+        const result = await deductCredit(characterId, price, item.name);
         if (!result.ok) {
           if (result.reason === 'NOT_FOUND') {
             res.status(404).json(errorResponse('Finanze del personaggio non trovate', 'FINANCES_NOT_FOUND', undefined, 404, getRequestId(req)));

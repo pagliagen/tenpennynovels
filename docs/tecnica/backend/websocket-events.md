@@ -648,6 +648,10 @@ socket.on('character_inactive', (data) => {
 
 ---
 
+### Server → Client: `character_finances_updated`
+
+Room personale `character_<id>`, solo al **destinatario** di un bonifico (`BankService.transfer`): `{ characterId }`. Il frontend rilegge saldo e registro della Banca e i penny del Mercato (`GameLayout`, via `onGlobalEvent`). Chi invia aggiorna la cache dalla risposta HTTP.
+
 ## Message Events (Off-Game Chat)
 
 ### Server → Client: `offgame_message_received`

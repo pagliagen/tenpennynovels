@@ -19,6 +19,7 @@ import { WindowData } from '@/types/window-manager';
 import { ChangePasswordContent } from './ChangePasswordContent';
 import { CharacterDirectoryContent } from './CharacterDirectoryContent';
 import { CharacterFaceClaimContent } from './CharacterFaceClaimContent';
+import { BankContent } from './BankContent';
 import { MarketContent } from './MarketContent';
 import { PresenceContent } from './PresenceContent';
 
@@ -66,6 +67,9 @@ export function UtilityContent({ utilityName, data }: UtilityContentProps): JSX.
 
     case 'market':
       return <MarketContent />;
+
+    case 'bank':
+      return <BankContent />;
 
     case 'presenti':
       return <PresenceContent />;

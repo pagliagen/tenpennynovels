@@ -210,9 +210,14 @@ export function GameLayout({ children }: GameLayoutProps): JSX.Element {
   useEffect(() => {
     const unsub = onGlobalEvent((ev) => {
       if (ev.type === 'character_inventory_updated') invalidateInventory();
+      // Bonifico ricevuto: saldo e registro (e i penny del Mercato) si rileggono
+      if (ev.type === 'character_finances_updated') {
+        void queryClient.invalidateQueries({ queryKey: queryKeys.bank.all });
+        void queryClient.invalidateQueries({ queryKey: queryKeys.market.all });
+      }
     });
     return unsub;
-  }, [onGlobalEvent, invalidateInventory]);
+  }, [onGlobalEvent, invalidateInventory, queryClient]);
 
   /**
    * Ban full (blocco land): reindirizza alla pagina informativa (ticket restano usabili da TopBar).
@@ -349,6 +354,15 @@ export function GameLayout({ children }: GameLayoutProps): JSX.Element {
   const handleMarketClick = () => {
     openWindow('utility', {
       utilityName: 'market',
+    });
+  };
+
+  /**
+   * Open Bank window (Banca)
+   */
+  const handleBankClick = () => {
+    openWindow('utility', {
+      utilityName: 'bank',
     });
   };
 
@@ -756,6 +770,7 @@ export function GameLayout({ children }: GameLayoutProps): JSX.Element {
             onAudioOptionsClick={handleAudioOptionsClick}
             onChatOptionsClick={handleChatOptionsClick}
             onMarketClick={handleMarketClick}
+            onBankClick={handleBankClick}
             onCharacterDirectoryClick={handleCharacterDirectoryClick}
             onCharacterFaceClaimClick={handleCharacterFaceClaimClick}
             onChangePasswordClick={handleChangePasswordClick}
