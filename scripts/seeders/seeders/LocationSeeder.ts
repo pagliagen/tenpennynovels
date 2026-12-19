@@ -149,7 +149,8 @@ async function seedLocations() {
           description: row.description,
           // Un nome file senza immagine darebbe un riquadro rotto: meglio nessuna immagine.
           image: row.filename && existsSync(join(IMAGES_DIR, row.filename)) ? row.filename : null,
-          district: resolvedLevel === 'root' ? row.name : (parentDoc?.district || parentDoc?.name || ''),
+          // Root e distretti: il proprio nome. Gli altri ereditano dal padre (che a sua volta è già il distretto).
+          district: resolvedLevel === 'root' || resolvedLevel === 'district' ? row.name : (parentDoc?.district || parentDoc?.name || ''),
           parentLocation: parentDoc?._id || undefined,
           locationLevel: resolvedLevel,
           tags: parseTags(row.tags),
