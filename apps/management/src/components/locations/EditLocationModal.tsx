@@ -12,7 +12,6 @@ import { GenerateImageButton } from '@/components/shared/GenerateImageButton';
 import { PositionsEditor } from '@/components/locations/PositionsEditor';
 import { LocationSettingsFields } from '@/components/locations/LocationSettingsFields';
 import { LocationTagsEditor } from '@/components/locations/LocationTagsEditor';
-import { LocationAiSuggest } from '@/components/locations/LocationAiSuggest';
 import { LoadingSpinner } from '@/components/shared/LoadingSpinner';
 import { useLocation, useUpdateLocation, useLocations } from '@/hooks/api/useLocations';
 import { canBeParent, descendantIds } from '@/lib/locationHierarchy';
@@ -208,7 +207,6 @@ export function EditLocationModal({
               value={formData.tags || []}
               onChange={(tags) => handleChange('tags', tags)}
             />
-            <LocationAiSuggest kind="tags" locationId={locationId} currentText={formData.description || ''} onApplyTags={(tags) => handleChange('tags', tags)} />
           </div>
 
           <div className={styles.section}>
@@ -217,7 +215,6 @@ export function EditLocationModal({
               positions={formData.positions || []}
               onChange={(positions) => handleChange('positions', positions)}
               locationId={locationId}
-              aiContext={{ name: formData.name || '', description: formData.description || '', tags: formData.tags || [] }}
             />
           </div>
 
