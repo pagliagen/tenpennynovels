@@ -19,8 +19,17 @@ import {
   useReorderLocations
 } from '@/hooks/api/useLocations';
 import { useNotificationStore } from '@/store/notificationStore';
-import type { LocationLevel } from '@/types/api/Location';
+import type { LocationLevel, LocationTreeNode } from '@/types/api/Location';
 import styles from '@/styles/pages/LocationList.module.scss';
+
+function findNode(nodes: LocationTreeNode[], id: string): LocationTreeNode | null {
+  for (const n of nodes) {
+    if (n._id === id) return n;
+    const inner = findNode(n.children, id);
+    if (inner) return inner;
+  }
+  return null;
+}
 
 export default function LocationList() {
   const [createModalOpen, setCreateModalOpen] = useState(false);
@@ -33,7 +42,7 @@ export default function LocationList() {
   const { data: stats } = useLocationStats();
   const deleteLocation = useDeleteLocation();
   const reorderLocations = useReorderLocations();
-  const { confirm, ConfirmDialogComponent } = useConfirm();
+  const { confirmWithInput, ConfirmDialogComponent } = useConfirm();
   const addNotification = useNotificationStore(state => state.addNotification);
 
   const handleCreateChild = (parentId: string, parentLevel: string) => {
@@ -63,18 +72,30 @@ export default function LocationList() {
   };
 
   const handleDeleteLocation = async (locationId: string, locationName: string) => {
-    const reason = window.prompt(`Motivo dell'eliminazione di "${locationName}":`);
-    if (!reason) return;
+    const node = findNode(hierarchy?.tree ?? [], locationId);
+    const children = node?.children.length ?? 0;
+    const present = node?.currentOccupants ?? 0;
+    const consequences = [
+      children > 0
+        ? `Le ${children} sotto-location salgono di un livello e restano nel gioco.`
+        : null,
+      present > 0
+        ? `${present} personagg${present === 1 ? 'io presente viene' : 'i presenti vengono'} tolt${present === 1 ? 'o' : 'i'} dalla location.`
+        : null,
+      'La location viene archiviata in «Record Cancellati».'
+    ].filter(Boolean).join(' ');
 
-    const confirmed = await confirm({
-      title: 'Conferma Eliminazione',
-      message: `Sei sicuro di voler eliminare la location "${locationName}"? Le sotto-location verranno spostate al livello superiore.`
+    const { confirmed, inputValue } = await confirmWithInput({
+      title: `Elimina «${locationName}»`,
+      message: consequences,
+      type: 'danger',
+      confirmLabel: 'Elimina',
+      input: { placeholder: 'Motivo dell\'eliminazione (obbligatorio)', required: true, multiline: true }
     });
-
-    if (!confirmed) return;
+    if (!confirmed || !inputValue) return;
 
     try {
-      await deleteLocation.mutateAsync({ id: locationId, reason, forceDelete: true });
+      await deleteLocation.mutateAsync({ id: locationId, reason: inputValue, forceDelete: true });
       addNotification({ type: 'success', message: `Location "${locationName}" eliminata` });
     } catch (error) {
       addNotification({

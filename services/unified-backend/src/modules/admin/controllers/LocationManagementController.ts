@@ -12,6 +12,7 @@ import { logger } from '../utils/logger';
 import { Location } from '@core/location/models/Location';
 import { appConfig } from '@config/runtime';
 import { validateReorder } from '@core/location/utils/reorder';
+import { isLocationLevel, validateChildrenLevels, validateParentLevel, wouldCreateCycle, type LocationLevel } from '@core/location/utils/hierarchyRules';
 import { locationTagList, sanitizeLocationTags } from '@core/location/constants/locationTags';
 import { locationDangerList, isLocationDangerLevel, DEFAULT_LOCATION_DANGER } from '@core/location/constants/locationDanger';
 import { sanitizeCuriosities, sanitizeNotice } from '@core/location/constants/locationCuriosities';
@@ -627,6 +628,11 @@ export class LocationManagementController {
         return;
       }
 
+      // Il modello richiede `district`: se il form lo lascia vuoto lo si deduce (root e distretti = il proprio nome,
+      // gli altri = il distretto del padre), invece di cadere in un 500 generico.
+      let inferredDistrict = typeof district === 'string' ? district.trim() : '';
+      if (!inferredDistrict && (locationLevel === 'root' || locationLevel === 'district')) inferredDistrict = name.trim();
+
       if (parentLocation) {
         const parent = await Location.findById(parentLocation);
         if (!parent) {
@@ -639,6 +645,17 @@ export class LocationManagementController {
           ));
           return;
         }
+        if (!inferredDistrict) inferredDistrict = parent.district || (parent.locationLevel === 'district' ? parent.name : '');
+        const levelError = validateParentLevel(locationLevel as LocationLevel, parent.locationLevel as LocationLevel);
+        if (levelError) {
+          res.status(400).json(errorResponse(levelError, 'INVALID_PARENT_LEVEL', undefined, 400, getRequestId(req)));
+          return;
+        }
+      }
+
+      if (!inferredDistrict) {
+        res.status(400).json(errorResponse('Indica il distretto o scegli una location padre', 'DISTRICT_REQUIRED', undefined, 400, getRequestId(req)));
+        return;
       }
 
       const slug = await generateUniqueSlug(name);
@@ -653,7 +670,7 @@ export class LocationManagementController {
         name: name.trim(),
         slug,
         description: description.trim(),
-        district: district?.trim() || (locationLevel === 'root' ? name.trim() : ''),
+        district: inferredDistrict,
         locationLevel,
         parentLocation: parentLocation || undefined,
         imageUrl: imageUrl || undefined,
@@ -762,6 +779,33 @@ export class LocationManagementController {
           getRequestId(req)
         ));
         return;
+      }
+
+      // Gerarchia: livello e padre devono restare coerenti e senza cicli.
+      if (locationLevel !== undefined && !isLocationLevel(locationLevel)) {
+        res.status(400).json(errorResponse('Livello non valido (root, district, quartiere, location)', 'INVALID_LOCATION_LEVEL', undefined, 400, getRequestId(req)));
+        return;
+      }
+      const newLevel = (locationLevel ?? location.locationLevel) as LocationLevel;
+      const newParentId: string | null = parentLocation !== undefined
+        ? (parentLocation ? String(parentLocation) : null)
+        : (location.parentLocation ? String(location.parentLocation) : null);
+      const structureChanged = newLevel !== location.locationLevel
+        || newParentId !== (location.parentLocation ? String(location.parentLocation) : null);
+      if (structureChanged) {
+        const nodes = await Location.find({}).select('_id parentLocation locationLevel').lean();
+        const parentOf = new Map<string, string | null>(nodes.map(n => [String(n._id), n.parentLocation ? String(n.parentLocation) : null]));
+        const levelOf = new Map<string, LocationLevel>(nodes.map(n => [String(n._id), n.locationLevel as LocationLevel]));
+        const structureError =
+          (newParentId && wouldCreateCycle(locationId, newParentId, parentOf)
+            ? 'Non puoi spostare una location dentro se stessa o dentro una sua sotto-location'
+            : null)
+          ?? validateParentLevel(newLevel, newParentId ? levelOf.get(newParentId) ?? null : null)
+          ?? validateChildrenLevels(newLevel, nodes.filter(n => n.parentLocation && String(n.parentLocation) === locationId).map(n => n.locationLevel as LocationLevel));
+        if (structureError) {
+          res.status(400).json(errorResponse(structureError, 'INVALID_LOCATION_HIERARCHY', undefined, 400, getRequestId(req)));
+          return;
+        }
       }
 
       const updateData: any = {};
@@ -898,6 +942,10 @@ export class LocationManagementController {
         );
       }
 
+      // I personaggi che stavano qui non devono restare puntati a una location sparita.
+      const { Character } = await import('@core/character/models/Character');
+      const released = await Character.updateMany({ currentLocation: location._id }, { $unset: { currentLocation: 1 } });
+
       const auditInfo = AdminAuthMiddleware.getAuditInfo(req);
 
       await location.softDelete(
@@ -913,6 +961,7 @@ export class LocationManagementController {
         reason,
         forceDelete: !!forceDelete,
         childrenMoved: childCount > 0 && forceDelete,
+        charactersReleased: released.modifiedCount,
         category: 'location_management'
       });
 

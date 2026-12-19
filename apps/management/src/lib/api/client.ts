@@ -109,6 +109,10 @@ export async function withRetry<T>(
       // Non si ritenta sui 4xx, salvo 408 (timeout). Nemmeno sul 429: i limiti del backend sono orari
       // («operazioni sensibili», 10/ora) e ritentare dopo 1-3 secondi li consuma e basta.
       if (axios.isAxiosError(error)) {
+        // Le scritture non si ritentano mai: un timeout o un 5xx non dice se il backend ha eseguito,
+        // e il retry di una POST/DELETE la rifarebbe (regola in 10-frontend.md). Vale per tutti i chiamanti.
+        const method = (error.config?.method ?? 'get').toLowerCase();
+        if (method !== 'get' && method !== 'head') break;
         const status = error.response?.status;
         if (status && status >= 400 && status < 500 && status !== 408) {
           throw error;
