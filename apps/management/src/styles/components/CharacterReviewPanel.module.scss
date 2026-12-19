@@ -1,0 +1,141 @@
+@use '../variables' as *;
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-md;
+  padding: $spacing-lg;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: $spacing-md $spacing-lg;
+  margin: 0;
+  padding: $spacing-md;
+  background-color: $color-bg-secondary;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: $radius-md;
+
+  dt {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: $color-text-secondary;
+  }
+
+  dd {
+    margin: 2px 0 0;
+    font-size: 15px;
+    color: $color-text-primary;
+    overflow-wrap: anywhere;
+  }
+}
+
+.alert {
+  margin: 0;
+  padding: $spacing-sm $spacing-md;
+  font-size: 14px;
+  line-height: 1.5;
+  color: $color-text-primary;
+  background-color: rgba(255, 255, 255, 0.05);
+  border-left: 4px solid $color-warning;
+  border-radius: $radius-sm;
+
+  &::before {
+    content: '⚠ ';
+  }
+}
+
+.section {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: $radius-md;
+  background-color: rgba(255, 255, 255, 0.02);
+}
+
+.sectionTitle {
+  cursor: pointer;
+  padding: $spacing-sm $spacing-md;
+  font-size: 16px;
+  font-weight: 600;
+  color: $color-primary;
+}
+
+.sectionBody {
+  padding: 0 $spacing-md $spacing-md;
+}
+
+.label {
+  margin: $spacing-md 0 $spacing-xs;
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: $color-text-secondary;
+}
+
+.text {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: $color-text-primary;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.empty {
+  margin: $spacing-xs 0 0;
+  font-size: 14px;
+  font-style: italic;
+  color: $color-text-secondary;
+}
+
+// Etichetta testuale (non solo colore) per i campi che il giocatore non mostra agli altri.
+.restricted {
+  margin-left: $spacing-sm;
+  padding: 1px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  color: $color-text-primary;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 999px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: $spacing-xs $spacing-lg;
+  margin: $spacing-sm 0 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    justify-content: space-between;
+    gap: $spacing-sm;
+    padding: 4px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    font-size: 14px;
+    color: $color-text-secondary;
+  }
+
+  strong {
+    color: $color-text-primary;
+  }
+}
+
+.list {
+  margin: 0;
+  padding-left: $spacing-lg;
+  font-size: 14px;
+  line-height: 1.7;
+  color: $color-text-primary;
+}
+
+.note {
+  display: block;
+  color: $color-text-secondary;
+  font-style: italic;
+}

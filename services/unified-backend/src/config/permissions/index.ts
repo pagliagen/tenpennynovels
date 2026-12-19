@@ -36,6 +36,7 @@ export {
   StatusRestrictions,
   hasGamePermission,
   getCharacterGamePermissions,
+  getGameRoleGrants,
   canReadOthersPrivate,
   type GamePermission,
 } from './game';

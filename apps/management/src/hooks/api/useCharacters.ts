@@ -8,7 +8,7 @@
  * - Invalidation automatica post-mutation
  */
 
-import { useQuery, useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient, keepPreviousData, type QueryClient } from '@tanstack/react-query';
 import * as characterAPI from '@/lib/api/characters';
 import type {
   Character,
@@ -37,7 +37,35 @@ export function useCharacters(params: CharacterListParams) {
     queryKey: characterKeys.list(params),
     queryFn: () => characterAPI.getCharacters(params),
     staleTime: 5 * 60 * 1000, // 5 minuti
-    retry: 3
+    retry: 3,
+    // Cercando o ordinando la chiave cambia: senza questo `isLoading` torna true, la tabella
+    // (campo di ricerca compreso) si smonta e si perde il focus a ogni lettera.
+    placeholderData: keepPreviousData
+  });
+}
+
+/**
+ * Dettaglio per la revisione. Sempre fresco: chi approva decide su ciò che il giocatore ha scritto adesso.
+ */
+export function useCharacterReviewDetail(id: string | null) {
+  return useQuery({
+    queryKey: [...characterKeys.detail(id ?? ''), 'review'] as const,
+    queryFn: () => characterAPI.getCharacterReviewDetail(id as string),
+    staleTime: 0,
+    retry: 1,
+    enabled: !!id
+  });
+}
+
+/**
+ * Catalogo permessi (statico per la sessione).
+ */
+export function usePermissionsCatalog() {
+  return useQuery({
+    queryKey: ['admin', 'permissions-catalog'] as const,
+    queryFn: characterAPI.getPermissionsCatalog,
+    staleTime: 30 * 60 * 1000,
+    retry: 1
   });
 }
 
@@ -99,15 +127,15 @@ export function useUpdateCharacter() {
       const previousDetail = queryClient.getQueryData(characterKeys.detail(id));
 
       // Optimistic update (exclude fields that cause type conflicts)
-      const { occupation, location, socialClass, ...safeData } = data;
+      // occupation e location sono oggetti popolati nella cache, non gli id che si inviano: restano quelli letti.
+      const { occupation: _occupation, location: _location, ...safeData } = data;
       updateCharacterInCache(queryClient, id, (char) => ({
         ...char,
         ...safeData,
         biography: data.biography ? { ...char.biography, ...data.biography } : char.biography,
         // Keep original complex objects, will be updated on invalidation
         occupation: char.occupation,
-        location: char.location,
-        socialClass: char.socialClass
+        location: char.location
       }));
 
       return { previousLists, previousDetail };

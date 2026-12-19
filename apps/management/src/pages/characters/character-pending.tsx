@@ -10,12 +10,16 @@ import Head from 'next/head';
 import { ManagementLayout } from '@/components/layout/ManagementLayout';
 import { ConfigurableDataTable, FilterState } from '@/components/shared/ConfigurableDataTable';
 import { SidePanel } from '@/components/shared/SidePanel';
+import { CharacterReviewPanel } from '@/components/characters/CharacterReviewPanel';
+import { LoadingSpinner } from '@/components/shared/LoadingSpinner';
 import { useConfirm } from '@/hooks/useConfirm';
+import { useTableFilters } from '@/hooks/useTableFilters';
 import { useTableConfig } from '@/hooks/useTableConfig';
 import { useURLFilter } from '@/hooks/useURLFilter';
 import { clearFilterHash } from '@/lib/utils/urlFilters';
 import {
   useCharacters,
+  useCharacterReviewDetail,
   useApproveCharacter,
   useRejectCharacter,
   useBulkApproveCharacters,
@@ -27,16 +31,15 @@ import styles from '@/styles/pages/CharacterList.module.scss';
 
 export default function CharacterPending() {
   // State
-  const [params, setParams] = useState<CharacterListParams>({
+  // La coda si legge dal più vecchio invio: chi aspetta da più tempo va in cima.
+  const { filters, params, setParams, handleFilterChange: applyFilters, handleSearchChange } = useTableFilters<CharacterListParams>({
     page: 1,
     pageSize: 25,
-    sortBy: 'metadata.createdAt',
-    sortOrder: 'desc',
+    sortBy: 'metadata.submittedAt',
+    sortOrder: 'asc',
     status: 'pending' // CRITICAL: Fixed filter for pending characters
   });
-  const [filters, setFilters] = useState<FilterState>({});
   const [selectedCharacters, setSelectedCharacters] = useState<Character[]>([]);
-  const [activeSidePanel, setActiveSidePanel] = useState<boolean>(false);
   const [currentCharacter, setCurrentCharacter] = useState<Character | null>(null);
 
   // URL filter (from notification click or external link)
@@ -51,7 +54,8 @@ export default function CharacterPending() {
   }, [urlFilter]);
 
   // Hooks
-  const { data, isLoading, error } = useCharacters(params);
+  const { data, isLoading, error, refetch } = useCharacters(params);
+  const reviewDetail = useCharacterReviewDetail(currentCharacter?._id ?? null);
   const tableConfig = useTableConfig('character-pending');
   const approveCharacter = useApproveCharacter();
   const rejectCharacter = useRejectCharacter();
@@ -76,27 +80,29 @@ export default function CharacterPending() {
       switch (action) {
         case 'view-details':
           setCurrentCharacter(character);
-          setActiveSidePanel(true);
           break;
 
         case 'approve': {
           const confirmed = await confirm({
-            title: 'Conferma Approvazione',
-            message: `Sei sicuro di voler approvare ${character.fullName}?`
+            title: 'Approvare il personaggio?',
+            message: `${character.fullName} entra in gioco: vengono creati conto, rendita e dotazione iniziale e il giocatore può usarlo subito. Hai letto la scheda e il background?`,
+            confirmLabel: 'Approva',
+            type: 'info'
           });
 
           if (confirmed) {
             await approveCharacter.mutateAsync({ id: character._id });
             addNotification({ type: 'success', message: `${character.fullName} approvato con successo` });
+            setCurrentCharacter(null);
           }
           break;
         }
 
         case 'reject': {
           const { confirmed, inputValue: reason } = await confirmWithInput({
-            title: 'Conferma Rifiuto',
-            message: `Sei sicuro di voler rifiutare ${character.fullName}?`,
-            confirmLabel: 'Rifiuta',
+            title: 'Rifiutare il personaggio?',
+            message: `${character.fullName} torna in bozza: il giocatore potrà correggerlo e inviarlo di nuovo. Il motivo che scrivi qui gli arriva così com'è, quindi spiega cosa cambiare.`,
+            confirmLabel: 'Rifiuta e rimanda in bozza',
             type: 'danger',
             input: {
               placeholder: 'Motivo del rifiuto...',
@@ -107,7 +113,8 @@ export default function CharacterPending() {
 
           if (confirmed && reason) {
             await rejectCharacter.mutateAsync({ id: character._id, data: { note: reason.trim() } });
-            addNotification({ type: 'success', message: `${character.fullName} rifiutato` });
+            addNotification({ type: 'success', message: `${character.fullName} rifiutato e rimandato in bozza` });
+            setCurrentCharacter(null);
           }
           break;
         }
@@ -145,8 +152,8 @@ export default function CharacterPending() {
    * Handler filtering
    */
   const handleFilterChange = (newFilters: FilterState) => {
-    setFilters(newFilters);
-    setParams(prev => ({ ...prev, ...newFilters, page: 1, status: 'pending' })); // Keep status=pending
+    applyFilters(newFilters);
+    setParams(prev => ({ ...prev, status: 'pending' })); // Keep status=pending
   };
 
   /**
@@ -165,8 +172,8 @@ export default function CharacterPending() {
 
         const confirmed = await confirm({
           title: 'Conferma Approvazione Multipla',
-          message: `Vuoi approvare ${items.length} personaggi selezionati? Verranno creati finanziamenti e inventari iniziali.`,
-          confirmLabel: 'Approva',
+          message: `Vuoi approvare ${items.length} ${items.length === 1 ? 'personaggio selezionato' : 'personaggi selezionati'}? Senza averne letto la scheda qui: per ognuno vengono creati conto, rendita e dotazione iniziale.`,
+          confirmLabel: `Approva ${items.length}`,
           type: 'info'
         });
 
@@ -178,12 +185,12 @@ export default function CharacterPending() {
         if (result.failed > 0) {
           addNotification({
             type: 'warning',
-            message: `${result.success} personaggi approvati, ${result.failed} falliti`
+            message: `${result.success} approvati, ${result.failed} non riusciti: riprova da quelli rimasti in lista`
           });
         } else {
           addNotification({
             type: 'success',
-            message: `${result.success} personaggi approvati con successo`
+            message: result.success === 1 ? '1 personaggio approvato' : `${result.success} personaggi approvati`
           });
         }
 
@@ -199,8 +206,8 @@ export default function CharacterPending() {
 
         const { confirmed, inputValue: reason } = await confirmWithInput({
           title: 'Conferma Rifiuto Multiplo',
-          message: `Vuoi rifiutare ${items.length} personaggi selezionati? Torneranno in stato DRAFT.`,
-          confirmLabel: 'Rifiuta',
+          message: `Vuoi rifiutare ${items.length} ${items.length === 1 ? 'personaggio selezionato' : 'personaggi selezionati'}? Tornano in bozza e ogni giocatore riceve lo stesso motivo.`,
+          confirmLabel: `Rifiuta ${items.length}`,
           type: 'danger',
           input: {
             placeholder: 'Motivo del rifiuto...',
@@ -217,12 +224,12 @@ export default function CharacterPending() {
         if (result.failed > 0) {
           addNotification({
             type: 'warning',
-            message: `${result.success} personaggi rifiutati, ${result.failed} falliti`
+            message: `${result.success} rifiutati, ${result.failed} non riusciti: riprova da quelli rimasti in lista`
           });
         } else {
           addNotification({
             type: 'success',
-            message: `${result.success} personaggi rifiutati con successo`
+            message: result.success === 1 ? '1 personaggio rifiutato' : `${result.success} personaggi rifiutati`
           });
         }
 
@@ -245,7 +252,7 @@ export default function CharacterPending() {
         <div className={styles.errorContainer}>
           <h2>Errore nel caricamento personaggi</h2>
           <p>{error instanceof Error ? error.message : 'Errore sconosciuto'}</p>
-          <button onClick={() => window.location.reload()}>Riprova</button>
+          <button onClick={() => refetch()}>Riprova</button>
         </div>
       </ManagementLayout>
     );
@@ -254,13 +261,16 @@ export default function CharacterPending() {
   return (
     <ManagementLayout>
       <Head>
-        <title>Ten Penny Novels</title>
-      </Head> 
+        <title>Personaggi in attesa · Ten Penny Novels</title>
+      </Head>
 
       <div className={styles.characterList}>
         <header className={styles.header}>
           <h1>⏳ Personaggi In Attesa di Approvazione</h1>
-          <p>Totale: {data?.pagination.totalItems ?? 0} personaggi</p>
+          <p>
+            {(data?.pagination.totalItems ?? 0) === 1 ? '1 personaggio' : `${data?.pagination.totalItems ?? 0} personaggi`}
+            {' '}da esaminare, dal più vecchio invio
+          </p>
         </header>
 
         <ConfigurableDataTable<Character>
@@ -269,6 +279,7 @@ export default function CharacterPending() {
           loading={isLoading || tableConfig.loading}
           onAction={handleAction}
           defaultSearch={defaultSearch}
+          onSearchChange={handleSearchChange}
           pagination={{
             page: params.page,
             pageSize: params.pageSize,
@@ -292,43 +303,39 @@ export default function CharacterPending() {
           } : undefined}
         />
 
-        {/* Side Panel: View Details */}
-        {activeSidePanel && currentCharacter && (
+        {/* Side Panel: scheda completa + decisione */}
+        {currentCharacter && (
           <SidePanel
             isOpen={true}
             config={{
-              title: `Dettagli: ${currentCharacter.fullName}`,
+              title: currentCharacter.fullName,
+              subtitle: 'Leggi la scheda, poi approva o rimanda in bozza',
               width: 'large',
-              fields: [
-                { key: 'fullName', label: 'Nome Completo', type: 'text', required: false, disabled: true },
-                { key: 'age', label: 'Età', type: 'text', required: false, disabled: true },
-                { key: 'occupation', label: 'Occupazione', type: 'text', required: false, disabled: true },
-                { key: 'socialClass', label: 'Classe Sociale', type: 'text', required: false, disabled: true },
-                { key: 'personality', label: 'Personalità', type: 'textarea', required: false, disabled: true },
-                { key: 'backstory', label: 'Background', type: 'textarea', required: false, disabled: true }
-              ],
+              fields: [],
               actions: [
+                { key: 'approve', label: 'Approva', type: 'primary', loading: approveCharacter.isPending },
+                { key: 'reject', label: 'Rifiuta…', type: 'danger', loading: rejectCharacter.isPending },
                 { key: 'close', label: 'Chiudi', type: 'secondary', loading: false }
               ]
             }}
-            data={{
-              fullName: currentCharacter.fullName,
-              age: currentCharacter.age?.toString() || 'N/A',
-              occupation: currentCharacter.occupation?.name || 'N/A',
-              socialClass: currentCharacter.socialClass?.name || 'N/A',
-              personality: currentCharacter.biography?.personality || 'N/A',
-              backstory: currentCharacter.biography?.background || 'N/A'
-            }}
+            data={{}}
+            customContent={
+              reviewDetail.isLoading ? (
+                <div style={{ padding: 32, display: 'flex', justifyContent: 'center' }}><LoadingSpinner size="large" /></div>
+              ) : reviewDetail.error || !reviewDetail.data ? (
+                <div style={{ padding: 24 }}>
+                  <p>Non riesco a caricare la scheda di {currentCharacter.fullName}.</p>
+                  <button onClick={() => reviewDetail.refetch()}>Riprova</button>
+                </div>
+              ) : (
+                <CharacterReviewPanel detail={reviewDetail.data} />
+              )
+            }
             onAction={(action) => {
-              if (action === 'close') {
-                setActiveSidePanel(false);
-                setCurrentCharacter(null);
-              }
+              if (action === 'close') setCurrentCharacter(null);
+              else void handleAction(action, currentCharacter);
             }}
-            onClose={() => {
-              setActiveSidePanel(false);
-              setCurrentCharacter(null);
-            }}
+            onClose={() => setCurrentCharacter(null)}
           />
         )}
 

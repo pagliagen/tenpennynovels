@@ -111,6 +111,9 @@ Dettaglio delle responsabilità: `docs/tecnica/frontend/game-app.md`.
 
 **Cell renderer**: registry centralizzato in `apps/management/src/lib/cellRenderers/` (è una **directory**, non un singolo file) per formattazione uniforme di date, booleani, stati e azioni nelle tabelle.
 
+**Nomi dei permessi: quelli del backend, mai inventati.** `NAV_ITEMS`, Dashboard e notifiche usavano stringhe che l'enum non ha (`users.list`, `characters.approve`…): un admin non gestore vedeva quasi nessuna voce di menu (corretti il 2026-12-19). Prima di scrivere un permesso, cercalo in `services/unified-backend/src/config/permissions/`. La pagina «Permessi» legge il catalogo vero da `GET /admin/characters/permissions-catalog` (ruoli = `gameplayRoles` `player|master|moderatore`; override di gioco in `characterPermissions`, del pannello in `adminPermissions`, `-perm` nega). Il backend rifiuta con 400 `INVALID_PERMISSIONS` i nomi sconosciuti e con 403 chi non ha `manager.manage_user_permissions` (il flag `isGestore` lo cambia solo un gestore).
+**Tabelle server-side**: `ConfigurableDataTable` con `onSearchChange` non filtra più la pagina caricata (ricerca, ordinamento e filtri di `GET /admin/characters` stanno in `modules/admin/utils/characterListQuery.ts`); `useCharacters` usa `keepPreviousData`, altrimenti la tabella si smonta a ogni lettera.
+
 ### Aggiungere una pagina — checklist obbligatoria
 
 L'errore più frequente è saltare il punto 1: la pagina è raggiungibile via URL ma invisibile nel menu.

@@ -85,17 +85,22 @@ function CharacterEditContent({
 
 export default function CharacterList() {
   // State
-  const [selectedTab, setActiveTab] = useState<'all' | 'pg_principale' | 'png' | 'pg_master' | 'bot'>('all');
+  const [selectedTab, setSelectedTab] = useState<'all' | 'pg_principale' | 'png' | 'pg_master' | 'bot'>('all');
   const botAdminEnabled = useFeatureFlagsStore((s) => s.botAdminEnabled);
   // Il flag può spegnersi mentre il tab è aperto (servizio giù): si torna a «Tutti» invece di mostrare un pannello morto.
   const activeTab = selectedTab === 'bot' && !botAdminEnabled ? 'all' : selectedTab;
-  const { filters, params, setParams, handleFilterChange } = useTableFilters<CharacterListParams>({
+  const { filters, params, setParams, handleFilterChange, handleSearchChange } = useTableFilters<CharacterListParams>({
     page: 1,
     pageSize: 25,
     sortBy: 'metadata.createdAt',
     sortOrder: 'desc'
   });
   const [selectedCharacters, setSelectedCharacters] = useState<Character[]>([]);
+  // Cambiando tipo si riparte dalla prima pagina (altrimenti si può restare su una pagina che non esiste più).
+  const setActiveTab = (tab: typeof selectedTab) => {
+    setSelectedTab(tab);
+    setParams(prev => ({ ...prev, page: 1 }));
+  };
   const [activeSidePanel, setActiveSidePanel] = useState<'edit' | 'view' | 'reject' | 'bulk-reject' | 'finances' | null>(null);
   const [currentCharacter, setCurrentCharacter] = useState<Character | null>(null);
   const [characterToReject, setCharacterToReject] = useState<Character | null>(null);
@@ -111,13 +116,17 @@ export default function CharacterList() {
 
   // Apply URL filter to params
   const filteredParams = useMemo(() => {
+    // Il tipo si filtra sul server: filtrare la pagina già scaricata falsava totale e paginazione.
+    const withType: CharacterListParams = activeTab === 'all' || activeTab === 'bot'
+      ? params
+      : { ...params, characterType: activeTab };
     if (urlFilter?.userId) {
-      return { ...params, userId: urlFilter.userId };
+      return { ...withType, userId: urlFilter.userId };
     }
-    return params;
-  }, [params, urlFilter]);
+    return withType;
+  }, [params, urlFilter, activeTab]);
 
-  const { data, isLoading, error } = useCharacters(filteredParams);
+  const { data, isLoading, error, refetch } = useCharacters(filteredParams);
   const tableConfig = useTableConfig('character-list');
   const updateCharacter = useUpdateCharacter();
   const deleteCharacter = useDeleteCharacter();
@@ -134,12 +143,7 @@ export default function CharacterList() {
   const financesQuery = useCharacterFinances(financesCharacterId);
   const updateFinances = useUpdateCharacterFinances();
 
-  // Filter characters by active tab
-  const filteredData = useMemo(() => {
-    if (!data?.list) return [];
-    if (activeTab === 'all') return data.list;
-    return data.list.filter(char => char.characterType === activeTab);
-  }, [data?.list, activeTab]);
+  const filteredData = data?.list ?? [];
 
   // Prepare visible columns for ConfigurableDataTable
   const visibleColumns = useMemo(() => {
@@ -515,7 +519,7 @@ export default function CharacterList() {
         <div className={styles.errorContainer}>
           <h2>Errore nel caricamento personaggi</h2>
           <p>{error instanceof Error ? error.message : 'Errore sconosciuto'}</p>
-          <button onClick={() => window.location.reload()}>Riprova</button>
+          <button onClick={() => refetch()}>Riprova</button>
         </div>
       </ManagementLayout>
     );
@@ -524,13 +528,15 @@ export default function CharacterList() {
   return (
     <ManagementLayout>
       <Head>
-        <title>Ten Penny Novels</title>
+        <title>Personaggi · Ten Penny Novels</title>
       </Head>
 
       <div className={styles.characterList}>
         <header className={styles.header}>
           <h1>Gestione Personaggi</h1>
-          {activeTab !== 'bot' && <p>Totale: {filteredData.length} personaggi{activeTab !== 'all' ? ` (${activeTab})` : ''}</p>}
+          {activeTab !== 'bot' && (
+            <p>{(data?.pagination.totalItems ?? 0) === 1 ? '1 personaggio' : `${data?.pagination.totalItems ?? 0} personaggi`}</p>
+          )}
         </header>
 
         {/* Character Type Tabs */}
@@ -599,6 +605,7 @@ export default function CharacterList() {
           loading={isLoading || tableConfig.loading}
           onAction={handleAction}
           renderActions={renderCharacterActions}
+          onSearchChange={handleSearchChange}
           pagination={{
             page: params.page,
             pageSize: params.pageSize,

@@ -12,7 +12,12 @@
     "selectable": false,
     "pagination": {
       "defaultPageSize": 25,
-      "pageSizeOptions": [10, 25, 50, 100]
+      "pageSizeOptions": [
+        10,
+        25,
+        50,
+        100
+      ]
     }
   },
   "columns": [
@@ -35,7 +40,7 @@
       "type": "text",
       "visible": true,
       "defaultVisible": true,
-      "sortable": true,
+      "sortable": false,
       "width": "150px",
       "render": {
         "type": "text"
@@ -47,14 +52,14 @@
       "type": "boolean",
       "visible": true,
       "defaultVisible": true,
-      "sortable": true,
+      "sortable": false,
       "width": "100px",
       "render": {
         "type": "boolean"
       }
     },
     {
-      "key": "characterRoles",
+      "key": "gameplayRoles",
       "label": "Ruoli",
       "type": "text",
       "visible": true,
@@ -66,7 +71,7 @@
       }
     },
     {
-      "key": "status",
+      "key": "playerStatus",
       "label": "Stato Personaggio",
       "type": "text",
       "visible": true,
@@ -74,7 +79,24 @@
       "sortable": true,
       "width": "150px",
       "render": {
-        "type": "badge"
+        "type": "badge",
+        "options": [
+          {
+            "value": "draft",
+            "label": "Bozza",
+            "color": "#78909c"
+          },
+          {
+            "value": "pending",
+            "label": "In attesa",
+            "color": "#ff9800"
+          },
+          {
+            "value": "approved",
+            "label": "Approvato",
+            "color": "#4caf50"
+          }
+        ]
       }
     }
   ],
@@ -94,10 +116,22 @@
       "type": "select",
       "field": "status",
       "options": [
-        { "value": "", "label": "Tutti" },
-        { "value": "approved", "label": "Approvati" },
-        { "value": "pending", "label": "In Attesa" },
-        { "value": "active", "label": "Attivi" }
+        {
+          "value": "",
+          "label": "Tutti"
+        },
+        {
+          "value": "draft",
+          "label": "Bozza"
+        },
+        {
+          "value": "pending",
+          "label": "In attesa"
+        },
+        {
+          "value": "approved",
+          "label": "Approvati"
+        }
       ],
       "placeholder": "Filtra per stato"
     },
@@ -107,9 +141,18 @@
       "type": "select",
       "field": "isGestore",
       "options": [
-        { "value": "", "label": "Tutti" },
-        { "value": "true", "label": "Gestori" },
-        { "value": "false", "label": "Non Gestori" }
+        {
+          "value": "",
+          "label": "Tutti"
+        },
+        {
+          "value": "true",
+          "label": "Gestori"
+        },
+        {
+          "value": "false",
+          "label": "Non Gestori"
+        }
       ],
       "placeholder": "Filtra gestori"
     }
