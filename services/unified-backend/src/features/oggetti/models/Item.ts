@@ -60,6 +60,7 @@ export interface IItem extends Document, SoftDeleteMethods {
   // Basic info
   name: string;
   description: string;
+  descriptionHtml?: string;
   category: ItemCategory;
   subcategory?: string;
   marketSection?: MarketSection;          // Reparto dello scaffale del Mercato
@@ -279,6 +280,12 @@ const ItemSchema = new Schema<IItem>({
     required: true,
     trim: true,
     maxlength: 2000
+  },
+  // Stesso testo con stili, già sanificato (`core/location/utils/locationRichText.ts`); assente = vale `description`.
+  descriptionHtml: {
+    type: String,
+    trim: true,
+    maxlength: 10000
   },
   category: {
     type: String,

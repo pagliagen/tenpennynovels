@@ -1,4 +1,6 @@
 import { Request, Response } from 'express';
+import { appConfig } from '@config/runtime';
+import { CATALOG_DESCRIPTION_LIMITS, sanitizeRichText } from '@core/location/utils/locationRichText';
 import mongoose from 'mongoose';
 import { AdminAuthMiddleware } from '@modules/admin/middleware/adminAuth';
 import { logger } from '@modules/admin/utils/logger';
@@ -71,6 +73,7 @@ export class OccupationManagementController {
           _id: occ._id,
           name: occ.name,
           description: occ.description,
+          descriptionHtml: occ.descriptionHtml || '',
           category: occ.category,
           contacts: occ.contacts,
           earnings: occ.earnings,
@@ -215,8 +218,15 @@ export class OccupationManagementController {
     try {
       const auditInfo = AdminAuthMiddleware.getAuditInfo(req);
 
+      const rich = sanitizeRichText({ text: req.body?.description, html: req.body?.descriptionHtml }, CATALOG_DESCRIPTION_LIMITS, 'La descrizione', appConfig.cdn.baseUrl);
+      if (!rich.ok) {
+        res.status(400).json(errorResponse(rich.error, 'INVALID_DESCRIPTION', undefined, 400, getRequestId(req)));
+        return;
+      }
       const occupation = new Occupation({
         ...req.body,
+        description: rich.text,
+        descriptionHtml: rich.html,
         createdBy: auditInfo!.adminId
       });
 
@@ -283,16 +293,27 @@ export class OccupationManagementController {
   static async updateOccupation(req: Request<{ occupationId: string }>, res: Response): Promise<void> {
     try {
       const occupationId = req.params.occupationId;
-      const { reason, name, description, category, contacts, earnings, requiredSkillSlots, bonusSkills, image, isActive } = req.body;
+      const { reason, name, description, descriptionHtml, category, contacts, earnings, requiredSkillSlots, bonusSkills, image, isActive } = req.body;
 
       // CWE-943: allowlist esplicita invece di spalmare req.body — un
       // oggetto con chiave "$set"/"$where" a livello root verrebbe
       // interpretato come vero operatore Mongo. Oggetto costruito come
       // literal unico (non per assegnazioni successive) — ogni campo entra
       // solo se del tipo atteso.
+      let richDescription: { text: string; html: string } | null = null;
+      if (typeof description === 'string' || typeof descriptionHtml === 'string') {
+        const rich = sanitizeRichText({ text: description, html: descriptionHtml }, CATALOG_DESCRIPTION_LIMITS, 'La descrizione', appConfig.cdn.baseUrl);
+        if (!rich.ok || rich.text.length === 0) {
+          res.status(400).json(errorResponse(rich.ok ? 'La descrizione è richiesta' : rich.error, rich.ok ? 'DESCRIPTION_REQUIRED' : 'INVALID_DESCRIPTION', undefined, 400, getRequestId(req)));
+          return;
+        }
+        richDescription = { text: rich.text, html: rich.html };
+      }
+
       const updateData: Record<string, unknown> = {
         ...(typeof name === 'string' && { name }),
-        ...(typeof description === 'string' && { description }),
+        // Un testo semplice inviato da solo azzera l'HTML precedente: non devono divergere.
+        ...(richDescription && { description: richDescription.text, descriptionHtml: richDescription.html }),
         ...(typeof category === 'string' && { category }),
         ...(typeof contacts === 'string' && { contacts }),
         ...(typeof earnings === 'string' && { earnings }),

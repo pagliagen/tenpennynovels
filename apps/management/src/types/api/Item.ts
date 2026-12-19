@@ -79,6 +79,7 @@ export interface Item {
   id: string;
   name: string;
   description: string;
+  descriptionHtml?: string;
   category: ItemCategory;
   categoryLabel?: string;
   subcategory?: string;
@@ -127,6 +128,7 @@ export interface ItemListResponse {
 export interface CreateItemData {
   name: string;
   description: string;
+  descriptionHtml?: string;
   category: ItemCategory;
   subcategory?: string;
   marketSection?: MarketSection | '';

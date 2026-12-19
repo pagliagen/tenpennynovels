@@ -10,6 +10,7 @@ import { GenerateImageButton } from '@/components/shared/GenerateImageButton';
 import { useConfirm } from '@/hooks/useConfirm';
 import { useTableConfig } from '@/hooks/useTableConfig';
 import { useTableFilters } from '@/hooks/useTableFilters';
+import { RichDescriptionField } from '@/components/locations/RichDescriptionField';
 import { itemImageSrc, staticItemImageUrl } from '@/lib/utils/itemImage';
 import { useItems, useCreateItem, useUpdateItem, useDeleteItem } from '@/hooks/api/useItems';
 import { useLocations } from '@/hooks/api/useLocations';
@@ -47,6 +48,7 @@ const TABS: { key: TabKey; label: string }[] = [
 const EMPTY_FORM: CreateItemData = {
   name: '',
   description: '',
+  descriptionHtml: '',
   category: 'clothing' as ItemCategory,
   subcategory: '',
   marketSection: '',
@@ -77,6 +79,7 @@ function itemToFormData(item: Item): CreateItemData {
   return {
     name: item.name,
     description: item.description,
+    descriptionHtml: item.descriptionHtml || '',
     category: item.category,
     subcategory: item.subcategory || '',
     marketSection: item.marketSection || '',
@@ -323,10 +326,10 @@ export default function ItemList() {
                       value={formData.marketSection || ''}
                       onChange={(e: any) => handleChange('marketSection', e.target.value)}
                       options={MARKET_SECTION_OPTIONS} />
-                    <FormField label="Descrizione" name="description" type="textarea" required
-                      value={formData.description}
-                      onChange={(e: any) => handleChange('description', e.target.value)}
-                      placeholder="Descrizione dell'item..." />
+                    <RichDescriptionField label="Descrizione" required maxChars={2000}
+                      description={formData.description}
+                      descriptionHtml={formData.descriptionHtml}
+                      onChange={({ description, descriptionHtml }) => setFormData(prev => ({ ...prev, description, descriptionHtml }))} />
 
                     {editingItem ? (
                       <>

@@ -1,3 +1,4 @@
+import { RichDescriptionField } from '@/components/locations/RichDescriptionField';
 import { isUploadedOccupationImage, occupationImageSrc } from '@/lib/utils/occupationImage';
 import React, { useState, useMemo, useCallback } from 'react';
 import Head from 'next/head';
@@ -58,6 +59,7 @@ interface FormBonusSkill {
 interface FormData {
   name: string;
   description: string;
+  descriptionHtml?: string;
   category: OccupationCategory;
   contacts: string;
   earnings: string;
@@ -68,7 +70,7 @@ interface FormData {
 }
 
 const EMPTY_FORM: FormData = {
-  name: '', description: '', category: 'professioni_varie',
+  name: '', description: '', descriptionHtml: '', category: 'professioni_varie',
   contacts: '', earnings: '',
   requiredSkillSlots: [], bonusSkills: [], isActive: true,
 };
@@ -122,6 +124,7 @@ export default function OccupationList() {
     setFormData({
       name: occ.name,
       description: occ.description,
+      descriptionHtml: occ.descriptionHtml || '',
       category: occ.category,
       contacts: occ.contacts,
       earnings: occ.earnings,
@@ -224,6 +227,7 @@ export default function OccupationList() {
     const payload: CreateOccupationData = {
       name: formData.name,
       description: formData.description,
+      descriptionHtml: formData.descriptionHtml,
       category: formData.category,
       contacts: formData.contacts,
       earnings: formData.earnings,
@@ -370,10 +374,10 @@ export default function OccupationList() {
                 options={CATEGORY_OPTIONS} />
             </div>
 
-            <FormField label="Descrizione" name="description" type="textarea" required
-              value={formData.description}
-              onChange={(e: any) => handleChange('description', e.target.value)}
-              placeholder="Descrizione dell'occupazione..." />
+            <RichDescriptionField label="Descrizione" required maxChars={2000}
+              description={formData.description}
+              descriptionHtml={formData.descriptionHtml}
+              onChange={({ description, descriptionHtml }) => setFormData(prev => ({ ...prev, description, descriptionHtml }))} />
 
             <div className={styles.formRow}>
               <FormField label="Contatti" name="contacts" required value={formData.contacts}

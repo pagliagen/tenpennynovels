@@ -30,6 +30,7 @@ export interface Occupation {
   _id: string;
   name: string;
   description: string;
+  descriptionHtml?: string;
   category: OccupationCategory;
   contacts: string;
   earnings: string;
@@ -69,6 +70,7 @@ export interface OccupationListResponse {
 export interface CreateOccupationData {
   name: string;
   description: string;
+  descriptionHtml?: string;
   category: OccupationCategory;
   contacts: string;
   earnings: string;

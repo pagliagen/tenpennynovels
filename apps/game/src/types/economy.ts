@@ -20,6 +20,7 @@ export interface MarketItem {
   id: string;
   name: string;
   description: string;
+  descriptionHtml?: string | undefined;
   category: string;
   subcategory?: string;
   /** Reparto dello scaffale del Mercato (assente per gli item fuori mercato). */

@@ -11,6 +11,8 @@ import { sanitizeCuriosityHtml } from './curiosityHtml';
  */
 
 export const DESCRIPTION_LIMITS = { text: 4000, html: 20000 } as const;
+/** Descrizione di un oggetto del mercato o di un'occupazione (il modello ha max 2000 caratteri di testo). */
+export const CATALOG_DESCRIPTION_LIMITS = { text: 2000, html: 10000 } as const;
 export const POSITION_DESCRIPTION_LIMITS = { text: 500, html: 3000 } as const;
 
 const ENTITIES: Record<string, string> = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'", '&nbsp;': ' ' };

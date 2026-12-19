@@ -11,6 +11,7 @@ import { Modal } from '@/components/shared/Modal';
 import type { MarketItem, PaymentMethod } from '@/types/economy';
 
 import styles from '@/styles/components/windows/market/Market.module.scss';
+import { RichDescription } from '@/components/shared/RichDescription';
 
 interface PurchaseModalProps {
   item: MarketItem;
@@ -48,7 +49,7 @@ export function PurchaseModal({ item, isPending, onConfirm, onClose }: PurchaseM
         </>
       }
     >
-      <p className={styles.modalDescription}>{item.description}</p>
+      <RichDescription className={styles.modalDescription} text={item.description} html={item.descriptionHtml} />
       <p className={styles.modalPrice}>Prezzo: {item.priceFormatted}</p>
 
       {availableMethods.length === 0 ? (

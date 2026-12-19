@@ -30,6 +30,7 @@ export interface InventoryItemView {
   itemId: string;
   name: string;
   description: string;
+  descriptionHtml?: string | undefined;
   category?: string;
   imageUrl?: string;
   quantity: number;
