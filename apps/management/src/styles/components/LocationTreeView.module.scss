@@ -211,3 +211,8 @@
     font-size: 15px;
   }
 }
+
+// Antenati mostrati solo per contesto con un filtro attivo: non corrispondono, quindi più sbiaditi.
+.context {
+  opacity: 0.55;
+}

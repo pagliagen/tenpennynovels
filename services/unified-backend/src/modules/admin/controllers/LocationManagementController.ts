@@ -1013,7 +1013,7 @@ export class LocationManagementController {
     try {
       const locations = await Location.find({})
         .sort({ locationLevel: 1, sortOrder: 1, name: 1 })
-        .select('name slug district locationLevel parentLocation sortOrder settings.visible settings.private imageUrl occupants mapPosition dangerLevel notice curiosities image')
+        .select('name slug district locationLevel parentLocation sortOrder settings.visible settings.private settings.chat settings.shop imageUrl occupants mapPosition dangerLevel notice curiosities image')
         .lean();
 
       interface TreeNode {
@@ -1026,6 +1026,8 @@ export class LocationManagementController {
         sortOrder: number;
         visible: boolean;
         private: boolean;
+        chat: boolean;
+        shop: boolean;
         imageUrl: string | null;
         image: string | null;
         currentOccupants: number;
@@ -1050,6 +1052,8 @@ export class LocationManagementController {
           sortOrder: loc.sortOrder || 0,
           visible: loc.settings?.visible ?? true,
           private: loc.settings?.private ?? false,
+          chat: loc.settings?.chat ?? false,
+          shop: loc.settings?.shop ?? false,
           imageUrl: loc.imageUrl || null,
           image: loc.image || null,
           currentOccupants: loc.occupants?.filter((o: any) => o.isActive)?.length || 0,

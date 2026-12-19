@@ -19,6 +19,8 @@ interface LocationTreeViewProps {
   onDeleteLocation: (locationId: string, locationName: string) => void;
   /** Nuovo ordine completo dei figli di `parentId` (null = radici). */
   onReorder: (parentId: string | null, orderedIds: string[]) => void;
+  /** Con un filtro attivo: id da mostrare (corrispondenze e antenati) e id che corrispondono. */
+  filter?: { shown: Set<string>; matching: Set<string> } | null;
 }
 
 function LocationLevelBadge({ level }: { level: string }) {
@@ -42,11 +44,16 @@ interface TreeNodeProps {
   siblings: LocationTreeNode[];
   parentId: string | null;
   onReorder: (parentId: string | null, orderedIds: string[]) => void;
+  filter: { shown: Set<string>; matching: Set<string> } | null;
 }
 
-function TreeNode({ node, depth, onEdit, onCreateChild, onDelete, siblings, parentId, onReorder }: TreeNodeProps) {
-  const [expanded, setExpanded] = useState(depth < 2);
-  const hasChildren = node.children && node.children.length > 0;
+function TreeNode({ node, depth, onEdit, onCreateChild, onDelete, siblings, parentId, onReorder, filter }: TreeNodeProps) {
+  const [expandedState, setExpanded] = useState(depth < 2);
+  // Con un filtro si apre tutto: la corrispondenza può stare a qualunque profondità.
+  const expanded = filter ? true : expandedState;
+  const shownChildren = (node.children ?? []).filter((c) => !filter || filter.shown.has(c._id));
+  const hasChildren = shownChildren.length > 0;
+  const isContext = !!filter && !filter.matching.has(node._id);
   const canHaveChildren = node.locationLevel !== 'location';
   const ordered = sortedSiblings(siblings);
   const position = ordered.findIndex((s) => s._id === node._id);
@@ -62,15 +69,16 @@ function TreeNode({ node, depth, onEdit, onCreateChild, onDelete, siblings, pare
       <div
         className={classNames(styles.nodeRow, {
           [styles.hidden]: !node.visible,
-          [styles.private]: node.private
+          [styles.private]: node.private,
+          [styles.context]: isContext
         })}
         style={{ '--depth': depth } as CSSProperties}
       >
         {/* Expand/collapse toggle */}
         <button
           className={styles.expandToggle}
-          onClick={() => setExpanded(!expanded)}
-          disabled={!hasChildren}
+          onClick={() => setExpanded(!expandedState)}
+          disabled={!hasChildren || !!filter}
           aria-label={expanded ? 'Comprimi' : 'Espandi'}
         >
           {hasChildren ? (expanded ? '▼' : '▶') : '·'}
@@ -145,7 +153,7 @@ function TreeNode({ node, depth, onEdit, onCreateChild, onDelete, siblings, pare
       {/* Children */}
       {expanded && hasChildren && (
         <div className={styles.nodeChildren}>
-          {sortedSiblings(node.children).map(child => (
+          {sortedSiblings(node.children).filter((child) => !filter || filter.shown.has(child._id)).map(child => (
             <TreeNode
               key={child._id}
               node={child}
@@ -156,6 +164,7 @@ function TreeNode({ node, depth, onEdit, onCreateChild, onDelete, siblings, pare
               siblings={node.children}
               parentId={node._id}
               onReorder={onReorder}
+              filter={filter}
             />
           ))}
         </div>
@@ -169,7 +178,8 @@ export function LocationTreeView({
   onEditLocation,
   onCreateChild,
   onDeleteLocation,
-  onReorder
+  onReorder,
+  filter = null
 }: LocationTreeViewProps): React.ReactElement {
   if (!tree || tree.length === 0) {
     return (
@@ -182,7 +192,7 @@ export function LocationTreeView({
 
   return (
     <div className={styles.treeContainer}>
-      {sortedSiblings(tree).map(node => (
+      {sortedSiblings(tree).filter((node) => !filter || filter.shown.has(node._id)).map(node => (
         <TreeNode
           key={node._id}
           node={node}
@@ -193,6 +203,7 @@ export function LocationTreeView({
           siblings={tree}
           parentId={null}
           onReorder={onReorder}
+          filter={filter}
         />
       ))}
     </div>

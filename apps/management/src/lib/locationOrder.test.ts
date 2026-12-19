@@ -12,6 +12,8 @@ const node = (_id: string, sortOrder: number, children: LocationTreeNode[] = [])
   sortOrder,
   visible: true,
   private: false,
+  chat: false,
+  shop: false,
   imageUrl: null,
   currentOccupants: 0,
   mapPosition: null,

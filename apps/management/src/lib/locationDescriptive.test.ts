@@ -17,6 +17,8 @@ const node = (
   sortOrder,
   visible: true,
   private: false,
+  chat: false,
+  shop: false,
   imageUrl: null,
   currentOccupants: 0,
   mapPosition: null,
