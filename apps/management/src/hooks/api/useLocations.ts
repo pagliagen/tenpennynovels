@@ -42,16 +42,6 @@ export function useLocations(params: Partial<LocationListParams> = {}) {
   });
 }
 
-/** Il registro dei tag cambia solo con un deploy: cache lunga. */
-export function useLocationTags() {
-  return useQuery({
-    queryKey: locationKeys.tags(),
-    queryFn: () => locationAPI.getLocationTags(),
-    staleTime: 60 * 60 * 1000,
-    retry: 3
-  });
-}
-
 /** Anche il registro dei livelli cambia solo con un deploy. */
 export function useLocationDangerLevels() {
   return useQuery({

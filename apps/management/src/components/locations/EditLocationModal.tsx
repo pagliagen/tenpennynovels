@@ -12,7 +12,6 @@ import { staticLocationImageUrl } from '@/lib/utils/locationImage';
 import { GenerateImageButton } from '@/components/shared/GenerateImageButton';
 import { PositionsEditor } from '@/components/locations/PositionsEditor';
 import { LocationSettingsFields } from '@/components/locations/LocationSettingsFields';
-import { LocationTagsEditor } from '@/components/locations/LocationTagsEditor';
 import { LoadingSpinner } from '@/components/shared/LoadingSpinner';
 import { useLocation, useUpdateLocation, useLocations } from '@/hooks/api/useLocations';
 import { descendantIds } from '@/lib/locationHierarchy';
@@ -43,7 +42,6 @@ function toFormData(location: LocationDetail): UpdateLocationData {
     imageUrl: location.imageUrl || '',
     maxOccupants: location.maxOccupants || undefined,
     positions: location.positions || [],
-    tags: location.tags || [],
     settings: { ...location.settings }
   };
 }
@@ -191,14 +189,6 @@ export function EditLocationModal({
             onSettingChange={handleSettingChange}
             onMaxOccupantsChange={(value) => handleChange('maxOccupants', value)}
           />
-
-          <div className={styles.section}>
-            <h3>Cosa c&apos;è qui (tag)</h3>
-            <LocationTagsEditor
-              value={formData.tags || []}
-              onChange={(tags) => handleChange('tags', tags)}
-            />
-          </div>
 
           <div className={styles.section}>
             <h3>Posizioni</h3>
