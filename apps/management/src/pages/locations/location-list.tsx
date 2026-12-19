@@ -5,7 +5,9 @@
  * Azioni: crea, modifica, elimina location.
  */
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import classNames from 'classnames';
+import { filterTree, FILTER_LABELS, type LocationFilter } from '@/lib/locationFilter';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { ManagementLayout } from '@/components/layout/ManagementLayout';
@@ -20,8 +22,16 @@ import {
   useReorderLocations
 } from '@/hooks/api/useLocations';
 import { useNotificationStore } from '@/store/notificationStore';
-import type { LocationLevel, LocationTreeNode } from '@/types/api/Location';
+import type { LocationLevel, LocationStatsResponse, LocationTreeNode } from '@/types/api/Location';
 import styles from '@/styles/pages/LocationList.module.scss';
+
+const STAT_CARDS: { filter: LocationFilter; label: string; value: (s: LocationStatsResponse) => number }[] = [
+  { filter: 'all', label: 'Totali', value: (s) => s.total },
+  { filter: 'visible', label: 'Visibili', value: (s) => s.visible },
+  { filter: 'occupied', label: 'Occupanti', value: (s) => s.activeOccupants },
+  { filter: 'chat', label: 'Con Chat', value: (s) => s.withChat },
+  { filter: 'shop', label: 'Con Shop', value: (s) => s.withShop }
+];
 
 function findNode(nodes: LocationTreeNode[], id: string): LocationTreeNode | null {
   for (const n of nodes) {
@@ -42,6 +52,8 @@ export default function LocationList() {
 
   const { data: hierarchy, isLoading: hierarchyLoading, error: hierarchyError } = useLocationHierarchy();
   const { data: stats } = useLocationStats();
+  const [filter, setFilter] = useState<LocationFilter>('all');
+  const filtered = useMemo(() => filterTree(hierarchy?.tree ?? [], filter), [hierarchy, filter]);
   const deleteLocation = useDeleteLocation();
   const reorderLocations = useReorderLocations();
   const { confirmWithInput, ConfirmDialogComponent } = useConfirm();
@@ -154,35 +166,45 @@ export default function LocationList() {
           </div>
         </header>
 
-        {/* Stats */}
+        {/* Stats: ogni card è anche un filtro dell'albero */}
         {stats && (
           <div className={styles.statsBar}>
-            <div className={styles.statCard}>
-              <div className={styles.statValue}>{stats.total}</div>
-              <div className={styles.statLabel}>Totali</div>
-            </div>
-            <div className={styles.statCard}>
-              <div className={styles.statValue}>{stats.visible}</div>
-              <div className={styles.statLabel}>Visibili</div>
-            </div>
-            <div className={styles.statCard}>
-              <div className={styles.statValue}>{stats.activeOccupants}</div>
-              <div className={styles.statLabel}>Occupanti</div>
-            </div>
-            <div className={styles.statCard}>
-              <div className={styles.statValue}>{stats.withChat}</div>
-              <div className={styles.statLabel}>Con Chat</div>
-            </div>
-            <div className={styles.statCard}>
-              <div className={styles.statValue}>{stats.withShop}</div>
-              <div className={styles.statLabel}>Con Shop</div>
-            </div>
+            {STAT_CARDS.map(({ filter: key, label, value }) => {
+              const active = filter === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  className={classNames(styles.statCard, styles.statButton, active && styles.statActive)}
+                  aria-pressed={active}
+                  onClick={() => setFilter(active ? 'all' : key)}
+                >
+                  <div className={styles.statValue}>{value(stats)}</div>
+                  <div className={styles.statLabel}>{active ? `✓ ${label}` : label}</div>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {filter !== 'all' && filtered.shown && (
+          <div className={styles.filterBar} role="status">
+            <span>
+              Filtro «{FILTER_LABELS[filter]}»: {filtered.matching.size} location
+              {filtered.matching.size === 0 ? ' (nessuna)' : ''}.
+              {filtered.shown.size > filtered.matching.size && ' I livelli sbiaditi sono mostrati solo per contesto.'}
+            </span>
+            <button type="button" className={styles.clearFilter} onClick={() => setFilter('all')}>
+              Rimuovi filtro
+            </button>
           </div>
         )}
 
         {/* Tree View */}
         {hierarchyLoading ? (
           <div className={styles.loading}>Caricamento...</div>
+        ) : filter !== 'all' && filtered.matching.size === 0 ? (
+          <div className={styles.loading}>Nessuna location corrisponde al filtro «{FILTER_LABELS[filter]}».</div>
         ) : (
           <LocationTreeView
             tree={hierarchy?.tree ?? []}
@@ -190,6 +212,7 @@ export default function LocationList() {
             onCreateChild={handleCreateChild}
             onDeleteLocation={handleDeleteLocation}
             onReorder={handleReorder}
+            filter={filtered.shown ? { shown: filtered.shown, matching: filtered.matching } : null}
           />
         )}
 

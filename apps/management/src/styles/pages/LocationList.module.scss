@@ -142,3 +142,41 @@
     }
   }
 }
+
+// Le card sono filtri: bottoni, con il segno ✓ e il bordo spesso quando attive (mai solo il colore).
+.statButton {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+
+  &:hover {
+    border-color: $color-primary;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $color-primary;
+    outline-offset: 2px;
+  }
+}
+
+.statActive {
+  border: 2px solid $color-primary;
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+.filterBar {
+  display: flex;
+  align-items: center;
+  gap: $spacing-md;
+  font-size: 14px;
+  color: $color-text-secondary;
+}
+
+.clearFilter {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: $radius-md;
+  color: $color-text-primary;
+  padding: 2px $spacing-sm;
+  cursor: pointer;
+}

@@ -99,6 +99,8 @@ export interface LocationTreeNode {
   sortOrder: number;
   visible: boolean;
   private: boolean;
+  chat: boolean;
+  shop: boolean;
   imageUrl: string | null;
   image?: string | null;
   currentOccupants: number;
