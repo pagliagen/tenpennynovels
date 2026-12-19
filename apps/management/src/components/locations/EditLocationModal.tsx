@@ -15,6 +15,7 @@ import { LocationSettingsFields } from '@/components/locations/LocationSettingsF
 import { LoadingSpinner } from '@/components/shared/LoadingSpinner';
 import { useLocation, useUpdateLocation, useLocations } from '@/hooks/api/useLocations';
 import { descendantIds } from '@/lib/locationHierarchy';
+import { RichDescriptionField } from '@/components/locations/RichDescriptionField';
 import { LocationParentFields } from '@/components/locations/LocationParentFields';
 import { useNotificationStore } from '@/store/notificationStore';
 import type { LocationLevel, LocationDetail, UpdateLocationData } from '@/types/api/Location';
@@ -37,6 +38,7 @@ function toFormData(location: LocationDetail): UpdateLocationData {
   return {
     name: location.name,
     description: location.description,
+    descriptionHtml: location.descriptionHtml || '',
     locationLevel: location.locationLevel,
     parentLocation: location.parentLocation,
     imageUrl: location.imageUrl || '',
@@ -148,13 +150,14 @@ export function EditLocationModal({
             />
           </div>
 
-          <FormField
+          <RichDescriptionField
             label="Descrizione"
-            name="description"
-            type="textarea"
             required
-            value={formData.description || ''}
-            onChange={(e: FormFieldChangeEvent) => handleChange('description', e.target.value)}
+            locationId={locationId}
+            description={formData.description || ''}
+            descriptionHtml={formData.descriptionHtml}
+            maxChars={4000}
+            onChange={({ description, descriptionHtml }) => setFormData((prev) => ({ ...prev, description, descriptionHtml }))}
           />
 
           <LocationParentFields

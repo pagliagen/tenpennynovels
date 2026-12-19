@@ -7,7 +7,10 @@ import { softDeletePlugin, SoftDeleteMethods } from '@database/plugins/softDelet
 export interface ILocationPosition {
   name: string;
   image?: string;
+  /** Testo semplice (lo legge il bot). Con `descriptionHtml` è ricavato da lì. */
   description?: string;
+  /** Stesso testo con stili e immagini, già sanificato (`locationRichText.ts`). */
+  descriptionHtml?: string;
 }
 
 export interface ILocationCuriosity {
@@ -26,6 +29,8 @@ export interface ILocation extends Document, SoftDeleteMethods {
   name: string;
   slug: string;
   description: string;
+  /** Descrizione con stili e immagini, già sanificata; assente = vale `description`. */
+  descriptionHtml?: string;
   district: string;
   /** Categorie del luogo (registro chiuso, constants/locationTags.ts): servono al bot per rispondere senza inventare. */
   tags: LocationTag[];
@@ -182,6 +187,11 @@ const LocationSchema = new Schema<ILocation>({
     required: true,
     trim: true,
     maxlength: 4000
+  },
+  descriptionHtml: {
+    type: String,
+    trim: true,
+    maxlength: 20000
   },
   // Derivato dalla gerarchia (vedi computeDistrictNames): vuoto per root e distretti.
   district: {
@@ -478,7 +488,8 @@ const LocationSchema = new Schema<ILocation>({
     type: [{
       name: { type: String, required: true, trim: true, maxlength: 50 },
       image: { type: String, trim: true, maxlength: 500 },
-      description: { type: String, trim: true, maxlength: 500 }
+      description: { type: String, trim: true, maxlength: 500 },
+      descriptionHtml: { type: String, trim: true, maxlength: 3000 }
     }],
     default: []
   },

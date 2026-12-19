@@ -54,7 +54,7 @@
   display: flex;
   gap: $spacing-md;
   border: 1px solid rgba(255, 255, 255, 0.1);
-  transition: all $transition-fast;
+  
 
   &:hover {
     border-color: rgba($color-primary, 0.5);
@@ -121,7 +121,7 @@
   gap: $spacing-md;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-left: 4px solid;
-  transition: all $transition-fast;
+  
 
   &:hover {
     transform: translateY(-2px);
@@ -257,7 +257,7 @@
   cursor: pointer;
   font-size: 14px;
   font-weight: 500;
-  transition: all $transition-fast;
+  
 
   &:hover {
     background: color.adjust($color-primary, $lightness: 10%);
@@ -294,7 +294,7 @@
   tbody {
     tr {
       border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-      transition: background-color $transition-fast;
+      
 
       &:hover {
         background-color: rgba(255, 255, 255, 0.03);

@@ -55,7 +55,7 @@
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: $radius-md;
   overflow: visible;
-  transition: all $transition-fast;
+  
 
   &.modified {
     border-color: $color-primary;
@@ -101,7 +101,7 @@
   font-size: 12px;
   cursor: grab;
   user-select: none;
-  transition: all $transition-fast;
+  
 
   &:hover {
     color: $color-primary;
@@ -155,7 +155,7 @@
   border: none;
   color: $color-text-primary;
   cursor: pointer;
-  transition: all $transition-fast;
+  
   text-align: left;
 
   &:hover {
@@ -165,7 +165,7 @@
   .icon {
     font-size: 13px;
     color: $color-text-secondary;
-    transition: transform $transition-fast;
+    
   }
 
   .title {
@@ -235,7 +235,7 @@
   border-radius: $radius-md;
   font-weight: 600;
   cursor: pointer;
-  transition: all $transition-fast;
+  
 }
 
 .cancelButton {

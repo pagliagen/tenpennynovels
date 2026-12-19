@@ -45,7 +45,7 @@
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
-  transition: all $transition-fast;
+  
   white-space: nowrap;
 
   &:hover {
@@ -74,7 +74,7 @@
     border: 1px solid rgba(255, 255, 255, 0.15);
     border-radius: $radius-sm;
     font-size: 15px;
-    transition: border-color $transition-fast;
+    
 
     &:focus {
       outline: none;
@@ -132,7 +132,7 @@
   }
 
   tbody tr {
-    transition: background-color $transition-fast;
+    
 
     &:hover {
       background-color: rgba(255, 255, 255, 0.03);
@@ -183,7 +183,7 @@
   border-radius: $radius-sm;
   font-size: 14px;
   cursor: pointer;
-  transition: all $transition-fast;
+  
 
   &:hover {
     background-color: rgba(255, 255, 255, 0.1);
@@ -260,7 +260,7 @@
     border: 1px solid rgba(255, 255, 255, 0.15);
     border-radius: $radius-sm;
     font-size: 15px;
-    transition: border-color $transition-fast;
+    
 
     &:focus {
       outline: none;
@@ -322,7 +322,7 @@
   border-radius: $radius-sm;
   font-size: 14px;
   cursor: pointer;
-  transition: all $transition-fast;
+  
 
   &:hover {
     background-color: rgba(255, 255, 255, 0.05);
@@ -338,7 +338,7 @@
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: all $transition-fast;
+  
 
   &:hover {
     background-color: color.adjust($color-primary, $lightness: 10%);

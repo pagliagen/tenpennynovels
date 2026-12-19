@@ -48,7 +48,7 @@
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: all $transition-fast;
+  
 
   &:hover:not(:disabled) {
     background-color: color.adjust($color-primary, $lightness: 10%);
@@ -84,7 +84,7 @@
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
-  transition: all $transition-fast;
+  
 
   &:hover {
     color: $color-text-primary;
@@ -150,7 +150,7 @@
 .configRow {
   padding: $spacing-md $spacing-lg;
   border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  transition: background-color $transition-fast;
+  
 
   &:last-child {
     border-bottom: none;
@@ -311,7 +311,7 @@
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
-  transition: all $transition-fast;
+  
 
   &:hover:not(:disabled) {
     color: $color-text-primary;
@@ -354,7 +354,7 @@
     border-radius: $radius-sm;
     color: $color-text-primary;
     font-size: 14px;
-    transition: all $transition-fast;
+    
 
     &:focus {
       outline: none;
@@ -400,7 +400,7 @@
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
-  transition: all $transition-fast;
+  
 
   &:hover:not(:disabled) {
     background-color: color.adjust($color-success, $lightness: 10%);
@@ -456,7 +456,7 @@
     font-size: 16px;
     font-weight: 600;
     cursor: pointer;
-    transition: all $transition-fast;
+    
 
     &:hover {
       background-color: color.adjust($color-primary, $lightness: 10%);
@@ -612,7 +612,7 @@
     font-size: 15px;
     font-weight: 600;
     cursor: pointer;
-    transition: all $transition-fast;
+    
 
     &:hover:not(:disabled) {
       background-color: color.adjust($color-primary, $lightness: 10%);

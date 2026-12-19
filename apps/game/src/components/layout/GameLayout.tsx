@@ -282,6 +282,7 @@ export function GameLayout({ children }: GameLayoutProps): JSX.Element {
         (rootLocation?.image ? `/artifacts/locations/${rootLocation.image}` : '/images/topbar/location-image.png'),
       isInLondon: true,
       description: rootLocation?.description,
+      descriptionHtml: rootLocation?.descriptionHtml,
       positions: rootLocation?.positions || [],
       descriptionImages: rootLocation?.descriptionImages || [],
       curiosities: [],
@@ -313,6 +314,7 @@ export function GameLayout({ children }: GameLayoutProps): JSX.Element {
         (currentLocation.image ? `/artifacts/locations/${currentLocation.image}` : '/images/topbar/location-image.png'),
       isInLondon: currentLocation.slug === 'londra', // Slug-based check is correct (SEO-friendly)
       description: currentLocation.description,
+      descriptionHtml: currentLocation.descriptionHtml,
       positions: currentLocation.positions || [],
       descriptionImages: currentLocation.descriptionImages || [],
       curiosities: currentLocation.curiosities || [],
@@ -509,6 +511,7 @@ export function GameLayout({ children }: GameLayoutProps): JSX.Element {
         <LocationInfoModal
           locationName={topBarLocationProps.locationName}
           description={topBarLocationProps.description}
+          descriptionHtml={topBarLocationProps.descriptionHtml}
           descriptionImages={topBarLocationProps.descriptionImages}
           positions={topBarLocationProps.positions}
           curiosities={topBarLocationProps.curiosities}
