@@ -12,6 +12,7 @@ import { DateTimeRenderer } from './renderers/DateTimeRenderer';
 import { BooleanRenderer } from './renderers/BooleanRenderer';
 import { ConflictBadgeRenderer } from './renderers/ConflictBadgeRenderer';
 import { ImageRenderer } from './renderers/ImageRenderer';
+import { KeyValueRenderer } from './renderers/KeyValueRenderer';
 import { logger } from '@/lib/logger';
 
 /**
@@ -27,6 +28,7 @@ export function bootstrapRenderers(): void {
   cellRenderers.register('boolean', BooleanRenderer);
   cellRenderers.register('conflict-badge', ConflictBadgeRenderer); // For deleted records
   cellRenderers.register('image', ImageRenderer);
+  cellRenderers.register('keyvalue', KeyValueRenderer);
 
   if (process.env.NODE_ENV === 'development') {
     logger.info('[CellRenderers] Registered types:', { value: cellRenderers.getRegisteredTypes() });

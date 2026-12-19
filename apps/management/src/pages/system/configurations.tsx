@@ -194,7 +194,7 @@ export default function SystemConfigurations() {
   return (
     <ManagementLayout>
       <Head>
-        <title>Ten Penny Novels</title>
+        <title>Configurazioni · Ten Penny Novels</title>
       </Head>
 
       <div className={styles.container}>

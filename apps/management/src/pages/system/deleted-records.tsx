@@ -4,13 +4,15 @@
  * View and manage soft deleted records (gestore-only)
  */
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
+import Head from 'next/head';
 import { ManagementLayout } from '@/components/layout/ManagementLayout';
 import { ConfigurableDataTable } from '@/components/shared/ConfigurableDataTable';
 import { ContextMenu } from '@/components/shared/ContextMenu';
 import ConflictResolutionModal from '@/components/shared/ConflictResolutionModal';
 import { useConfirm } from '@/hooks/useConfirm';
 import { useTableFilters } from '@/hooks/useTableFilters';
+import { useTableConfig } from '@/hooks/useTableConfig';
 import { useNotificationStore } from '@/store/notificationStore';
 import {
   useDeletedRecords,
@@ -61,6 +63,11 @@ export default function DeletedRecordsPage() {
 
   // Query and mutations
   const { data, isLoading, error } = useDeletedRecords(queryParams);
+  const tableConfig = useTableConfig('deleted-records');
+  const visibleColumns = useMemo(() => {
+    if (!tableConfig.config) return [];
+    return tableConfig.config.columns.filter((c) => tableConfig.columnVisibility[c.key] !== false);
+  }, [tableConfig.config, tableConfig.columnVisibility]);
   const restoreMutation = useRestoreRecord();
   const permanentDeleteMutation = usePermanentlyDeleteRecord();
 
@@ -216,6 +223,9 @@ export default function DeletedRecordsPage() {
 
   return (
     <ManagementLayout>
+      <Head>
+        <title>Record Cancellati · Ten Penny Novels</title>
+      </Head>
       <div className={styles.deletedRecords}>
         {/* Header */}
         <header className={styles.header}>
@@ -244,19 +254,19 @@ export default function DeletedRecordsPage() {
             className={activeTab === 'users' ? styles.active : ''}
             onClick={() => handleTabChange('users')}
           >
-            👥 Users ({data?.counts.users || 0})
+            👥 Utenti ({data?.counts.users || 0})
           </button>
           <button
             className={activeTab === 'characters' ? styles.active : ''}
             onClick={() => handleTabChange('characters')}
           >
-            🎭 Characters ({data?.counts.characters || 0})
+            🎭 Personaggi ({data?.counts.characters || 0})
           </button>
           <button
             className={activeTab === 'documents' ? styles.active : ''}
             onClick={() => handleTabChange('documents')}
           >
-            📄 Documents ({data?.counts.documents || 0})
+            📄 Documenti ({data?.counts.documents || 0})
           </button>
           <button
             className={activeTab === 'locations' ? styles.active : ''}
@@ -268,13 +278,13 @@ export default function DeletedRecordsPage() {
             className={activeTab === 'items' ? styles.active : ''}
             onClick={() => handleTabChange('items')}
           >
-            🎒 Items ({data?.counts.items || 0})
+            🎒 Oggetti ({data?.counts.items || 0})
           </button>
           <button
             className={activeTab === 'skills' ? styles.active : ''}
             onClick={() => handleTabChange('skills')}
           >
-            🎯 Skills ({data?.counts.skills || 0})
+            🎯 Skill ({data?.counts.skills || 0})
           </button>
           <button
             className={activeTab === 'occupations' ? styles.active : ''}
@@ -306,7 +316,12 @@ export default function DeletedRecordsPage() {
               onPageChange: handlePageChange,
               onPageSizeChange: handlePageSizeChange
             }}
-            loading={isLoading}
+            loading={isLoading || tableConfig.loading}
+            externalConfig={tableConfig.config ? {
+              config: tableConfig.config, visibleColumns,
+              getNestedValue: tableConfig.getNestedValue,
+              resolveConditionalValue: tableConfig.resolveConditionalValue,
+            } : undefined}
             selectedItems={selectedRecords}
             onSelectionChange={setSelectedRecords}
             renderActions={(record) => (

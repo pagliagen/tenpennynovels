@@ -131,6 +131,7 @@ const NAV_ITEMS: NavItem[] = [
       { key: 'system-configs', label: 'Configurazioni', href: '/system/configurations', permission: 'system.broadcast_messages' },
       { key: 'system-audit', label: 'Audit Logs', href: '/system/audit-logs', permission: 'system.view_logs' },
       { key: 'system-broadcast', label: 'Broadcast', href: '/system/broadcast', permission: 'system.broadcast_messages' },
+      { key: 'system-maintenance', label: 'Manutenzione', href: '/system/maintenance', permission: 'system.maintenance_mode' },
       { key: 'system-deleted', label: 'Record Cancellati', href: '/system/deleted-records', permission: 'system.deleted_records' }
     ]
   },

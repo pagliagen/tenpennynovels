@@ -55,6 +55,28 @@ export class SystemConfigController {
   }
 
   /**
+   * GET /admin/system/maintenance
+   * Stato della modalità manutenzione (la pagina del gestionale lo chiamava ma la rotta non esisteva: restava su «Caricamento»).
+   */
+  static async getMaintenanceStatus(req: Request, res: Response): Promise<void> {
+    try {
+      const { ConfigurationService } = await import('@shared/services/ConfigurationService');
+      const configService = new ConfigurationService(redis.getClient(), logger);
+      const current = (await configService.getConfig('system_maintenance_mode').catch(() => null)) as
+        | { enabled?: boolean; message?: string; estimatedCompletion?: string }
+        | null;
+      res.json(successResponse({
+        enabled: current?.enabled === true,
+        message: current?.message || undefined,
+        estimatedCompletion: current?.estimatedCompletion || undefined,
+      }, undefined, getRequestId(req)));
+    } catch (error: unknown) {
+      logger.error('Error reading maintenance status:', error);
+      res.status(500).json(errorResponse('Errore nel recupero dello stato di manutenzione', 'MAINTENANCE_STATUS_ERROR', undefined, 500, getRequestId(req)));
+    }
+  }
+
+  /**
    * Enable/disable maintenance mode
    * POST /admin/system/maintenance
    */
@@ -285,6 +307,12 @@ export class SystemConfigController {
         return;
       }
 
+      // Tetto: un client non può riempire l'audit (2026-12-19)
+      if (logs.length > 50) {
+        res.status(400).json(errorResponse('Troppe voci in una sola richiesta (massimo 50)', 'INVALID_LOGS_DATA', undefined, 400, getRequestId(req)));
+        return;
+      }
+
       // Extract client IP address
       const clientIp = req.ip || 
                       req.connection.remoteAddress || 
@@ -293,8 +321,12 @@ export class SystemConfigController {
                       'unknown';
 
       // Process each log entry
+      // L'autore NON si legge dal corpo: lo decide il token (altrimenti si scrive l'audit a nome di chiunque)
       const processedLogs = logs.map((log: any) => ({
         ...log,
+        userId: req.user?.userId ?? 'unknown',
+        username: req.user?.username ?? 'unknown',
+        userRoles: [],
         ipAddress: clientIp,
         timestamp: log.timestamp || new Date().toISOString(),
         source: 'frontend'
