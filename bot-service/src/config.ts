@@ -23,13 +23,18 @@ export function assertLocalMongoUri(uri: string, name: string): void {
   }
 }
 
-const schema = z.object({
+/** Impostazioni che si possono mostrare (log, sito). Separate dai segreti: così nessun valore da loggare passa da un oggetto che contiene le connessioni al database. */
+const publicSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(8790),
   HOST: z.string().default('127.0.0.1'),
-  MONGODB_URI: z.string().min(1, 'MONGODB_URI mancante'),
   OLLAMA_URL: z.string().url().default('http://localhost:11434'),
   OLLAMA_MODEL: z.string().default('gemma4:12b'),
   EMBED_MODEL: z.string().default('bge-m3'),
+});
+
+/** Le URI dei database possono contenere utente e password: mai nei log. */
+const secretSchema = z.object({
+  MONGODB_URI: z.string().min(1, 'MONGODB_URI mancante'),
   SOURCE_MONGODB_URI: z.string().optional(),
 });
 
@@ -45,10 +50,11 @@ export interface Config {
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
-  const e = schema.parse(env);
-  if (!isLocalHost(e.HOST)) throw new Error('HOST: il sito ascolta solo su loopback (127.0.0.1, localhost, ::1)');
-  assertLocalMongoUri(e.MONGODB_URI, 'MONGODB_URI');
-  const sourceUri = e.SOURCE_MONGODB_URI?.trim() || null;
+  const pub = publicSchema.parse({ PORT: env['PORT'], HOST: env['HOST'], OLLAMA_URL: env['OLLAMA_URL'], OLLAMA_MODEL: env['OLLAMA_MODEL'], EMBED_MODEL: env['EMBED_MODEL'] });
+  const secret = secretSchema.parse({ MONGODB_URI: env['MONGODB_URI'], SOURCE_MONGODB_URI: env['SOURCE_MONGODB_URI'] });
+  if (!isLocalHost(pub.HOST)) throw new Error('HOST: il sito ascolta solo su loopback (127.0.0.1, localhost, ::1)');
+  assertLocalMongoUri(secret.MONGODB_URI, 'MONGODB_URI');
+  const sourceUri = secret.SOURCE_MONGODB_URI?.trim() || null;
   if (sourceUri) assertLocalMongoUri(sourceUri, 'SOURCE_MONGODB_URI');
-  return { port: e.PORT, host: e.HOST, mongoUri: e.MONGODB_URI, ollamaUrl: e.OLLAMA_URL, model: e.OLLAMA_MODEL, embedModel: e.EMBED_MODEL, sourceUri };
+  return { port: pub.PORT, host: pub.HOST, mongoUri: secret.MONGODB_URI, ollamaUrl: pub.OLLAMA_URL, model: pub.OLLAMA_MODEL, embedModel: pub.EMBED_MODEL, sourceUri };
 }
