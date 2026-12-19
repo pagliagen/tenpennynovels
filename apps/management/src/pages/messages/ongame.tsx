@@ -3,17 +3,22 @@ import Head from 'next/head';
 import { ManagementLayout } from '@/components/layout/ManagementLayout';
 import { useOnGameMail, useOnGameMailStats, useHardDeleteOnGameMail, useSoftDeleteOnGameMail } from '@/hooks/api/useMail';
 import { useNotificationStore } from '@/store/notificationStore';
+import { useConfirm } from '@/hooks/useConfirm';
 import styles from '@/styles/pages/AutoModeration.module.scss';
 
 const CATEGORY_LABELS: Record<string, string> = {
   posta: 'Posta',
   telefonata: 'Telefonata',
-  evento: 'Evento',
-  oggetto: 'Consegna oggetto'
+  evento: 'Evento'
 };
 
 export default function OnGameMessagesPage() {
   const addNotification = useNotificationStore((s) => s.addNotification);
+  const { confirm, confirmWithInput, ConfirmDialogComponent } = useConfirm();
+  const errorText = (err: unknown, fallback: string): string => {
+    const e = err as { response?: { data?: { error?: string } }; message?: string };
+    return e?.response?.data?.error || e?.message || fallback;
+  };
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('all');
@@ -37,23 +42,34 @@ export default function OnGameMessagesPage() {
   const softDeleteMutation = useSoftDeleteOnGameMail();
 
   const handleHardDelete = async (id: string) => {
-    const reason = prompt('Motivazione eliminazione permanente:');
-    if (!reason) return;
+    const { confirmed, inputValue } = await confirmWithInput({
+      title: 'Elimina definitivamente il messaggio',
+      message: 'Sparisce per tutti i partecipanti e non si può recuperare. Per archiviarlo senza perderlo usa «Archivia».',
+      type: 'danger',
+      confirmLabel: 'Elimina definitivamente',
+      input: { placeholder: 'Motivo (obbligatorio, resta nell\'audit)', required: true, multiline: true },
+    });
+    if (!confirmed || !inputValue) return;
     try {
-      await hardDeleteMutation.mutateAsync({ id, reason });
-      addNotification({ type: 'success', message: 'Messaggio eliminato permanentemente' });
-    } catch {
-      addNotification({ type: 'error', message: 'Errore durante l\'eliminazione' });
+      await hardDeleteMutation.mutateAsync({ id, reason: inputValue });
+      addNotification({ type: 'success', message: 'Messaggio eliminato definitivamente' });
+    } catch (err) {
+      addNotification({ type: 'error', message: errorText(err, 'Eliminazione non riuscita') });
     }
   };
 
   const handleSoftDelete = async (id: string) => {
-    if (!confirm('Archiviare questo messaggio?')) return;
+    const ok = await confirm({
+      title: 'Archivia il messaggio',
+      message: 'Scompare dalla vista dei giocatori ma resta nel database (puoi ritrovarlo con il filtro «Eliminati»).',
+      confirmLabel: 'Archivia',
+    });
+    if (!ok) return;
     try {
       await softDeleteMutation.mutateAsync(id);
       addNotification({ type: 'success', message: 'Messaggio archiviato' });
-    } catch {
-      addNotification({ type: 'error', message: 'Errore durante l\'archiviazione' });
+    } catch (err) {
+      addNotification({ type: 'error', message: errorText(err, 'Archiviazione non riuscita') });
     }
   };
 
@@ -63,7 +79,7 @@ export default function OnGameMessagesPage() {
   return (
     <ManagementLayout>
       <Head>
-        <title>Ten Penny Novels</title>
+        <title>Posta OnGame · Ten Penny Novels</title>
       </Head>
 
       <div className={styles.container}>
@@ -105,7 +121,6 @@ export default function OnGameMessagesPage() {
             <option value="posta">Posta</option>
             <option value="telefonata">Telefonata</option>
             <option value="evento">Evento</option>
-            <option value="oggetto">Consegna oggetto</option>
           </select>
           <select value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}>
             <option value="all">Tutti</option>
@@ -131,7 +146,7 @@ export default function OnGameMessagesPage() {
                     <th>Mittente</th>
                     <th>Destinatari</th>
                     <th>Tipo</th>
-                    <th>Oggetto</th>
+                    <th>Titolo (eventi)</th>
                     <th>Anteprima</th>
                     <th>Stato</th>
                     <th>Azioni</th>
@@ -149,7 +164,7 @@ export default function OnGameMessagesPage() {
                       <td>{msg.senderName}</td>
                       <td>{msg.recipientName}</td>
                       <td>{CATEGORY_LABELS[msg.category] ?? msg.category}</td>
-                      <td><div className={styles.contentPreview} title={msg.subject}>{msg.subject}</div></td>
+                      <td><div className={styles.contentPreview} title={msg.subject}>{msg.subject || '—'}</div></td>
                       <td><div className={styles.contentPreview} title={msg.content}>{msg.content}</div></td>
                       <td>
                         <span className={`${styles.statusBadge} ${msg.isDeleted ? styles.statusDeleted : styles.statusActive}`}>
@@ -190,6 +205,7 @@ export default function OnGameMessagesPage() {
           )}
         </div>
       </div>
+      {ConfirmDialogComponent}
     </ManagementLayout>
   );
 }

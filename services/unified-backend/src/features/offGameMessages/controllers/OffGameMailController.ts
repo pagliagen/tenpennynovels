@@ -1,74 +1,82 @@
 import { Request, Response } from 'express';
-import { OffGameMessage } from '../models/OffGameMessage';
+import mongoose from 'mongoose';
+import { OffGameChat } from '../models/OffGameChat';
+import { OffGameChatMessage } from '../models/OffGameChatMessage';
 import { successResponse, errorResponse } from '@shared/utils/apiResponse';
 import { logger } from '@shared/utils/logger';
 
+interface NamedCharacter {
+  _id: mongoose.Types.ObjectId;
+  name: string;
+  surname?: string;
+}
+const fullName = (c: NamedCharacter | null | undefined): string =>
+  c ? `${c.name} ${c.surname || ''}`.trim() : 'Sconosciuto';
+const escapeRegex = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * Moderazione della chat OFF-GAME (gestionale).
+ * Legge i messaggi VERI delle chat dirette e di gruppo (`OffGameChat` + `OffGameChatMessage`).
+ * Fino al 2026-12-19 leggeva la vecchia collection `offgame_messages` (posta OFF-GAME, mai più scritta):
+ * la pagina mostrava sempre 0 messaggi mentre i giocatori ne avevano scritti.
+ */
 export class OffGameMailController {
-  /**
-   * GET /admin/mail/offgame
-   * List OffGame mail messages with filters
-   */
+  /** Aggiunge mittente e titolo della conversazione («Gruppo» o i due nomi) */
+  private static async enrich(messages: Array<Record<string, any>>) {
+    const chats = await OffGameChat.find({ _id: { $in: messages.map((m) => m.chatId) } })
+      .populate('participants', 'name surname')
+      .lean();
+    const chatById = new Map(chats.map((c) => [c._id.toString(), c]));
+    return messages.map((msg) => {
+      const chat = chatById.get(msg.chatId?.toString());
+      const names = ((chat?.participants ?? []) as unknown as NamedCharacter[]).map(fullName);
+      const chatTitle = chat ? (chat.type === 'group' ? `Gruppo «${chat.name || 'senza nome'}»` : names.join(' · ')) : 'Chat non trovata';
+      return {
+        _id: msg._id.toString(),
+        chatId: msg.chatId?.toString(),
+        chatTitle,
+        chatType: chat?.type,
+        participantNames: names,
+        senderName: fullName(msg.senderId as NamedCharacter | null),
+        content: msg.content,
+        messageType: msg.messageType,
+        createdAt: msg.sentAt,
+        deletedAt: msg.deletedAt,
+        isDeleted: !!msg.deletedAt
+      };
+    });
+  }
+
+  /** GET /admin/mail/offgame */
   static async getMessages(req: Request, res: Response): Promise<void> {
     try {
-      const {
-        page = 1,
-        limit = 25,
-        search = '',
-        status = 'all',
-        dateFrom,
-        dateTo
-      } = req.query;
+      const { page = 1, limit = 25, search = '', status = 'all', dateFrom, dateTo } = req.query;
+      const pageNum = Math.max(1, Number.parseInt(page as string, 10) || 1);
+      const limitNum = Math.min(100, Math.max(1, Number.parseInt(limit as string, 10) || 25));
 
-      const pageNum = Number.parseInt(page as string, 10);
-      const limitNum = Number.parseInt(limit as string, 10);
-
-      // Build filter query
-      const filter: any = {};
-
-      // Soft delete filter
-      if (status === 'active') {
-        filter.deletedAt = null;
-      } else if (status === 'deleted') {
-        filter.deletedAt = { $ne: null };
-      }
-
-      // Search in content
-      if (search) {
-        filter.content = { $regex: search, $options: 'i' };
-      }
-
-      // Date range
+      const filter: Record<string, any> = {};
+      if (status === 'active') filter.deletedAt = null;
+      else if (status === 'deleted') filter.deletedAt = { $ne: null };
+      if (search) filter.content = { $regex: escapeRegex(String(search)), $options: 'i' };
       if (dateFrom || dateTo) {
-        filter.createdAt = {};
-        if (dateFrom) filter.createdAt.$gte = new Date(dateFrom as string);
-        if (dateTo) filter.createdAt.$lte = new Date(dateTo as string);
+        filter.sentAt = {};
+        if (dateFrom) filter.sentAt.$gte = new Date(dateFrom as string);
+        if (dateTo) filter.sentAt.$lte = new Date(`${dateTo as string}T23:59:59.999Z`);
       }
 
-      // Execute queries in parallel
       const [messages, total] = await Promise.all([
-        OffGameMessage.find(filter)
+        OffGameChatMessage.find(filter)
           .populate('senderId', 'name surname')
-          .populate('offGameThreadId')
-          .sort({ createdAt: -1 })
+          .sort({ sentAt: -1 })
           .skip((pageNum - 1) * limitNum)
           .limit(limitNum)
           .lean(),
-        OffGameMessage.countDocuments(filter)
+        OffGameChatMessage.countDocuments(filter)
       ]);
-
-      // Enrich with sender name
-      const enrichedMessages = messages.map((msg: any) => ({
-        ...msg,
-        _id: msg._id.toString(),
-        senderName: msg.senderId
-          ? `${msg.senderId.name} ${msg.senderId.surname || ''}`.trim()
-          : 'Unknown',
-        isDeleted: !!msg.deletedAt
-      }));
 
       res.json(
         successResponse({
-          messages: enrichedMessages,
+          messages: await OffGameMailController.enrich(messages),
           pagination: {
             page: pageNum,
             limit: limitNum,
@@ -85,122 +93,65 @@ export class OffGameMailController {
     }
   }
 
-  /**
-   * GET /admin/mail/offgame/stats
-   * Get dashboard statistics for OffGame mail
-   */
-  static async getStats(req: Request, res: Response): Promise<void> {
+  /** GET /admin/mail/offgame/stats */
+  static async getStats(_req: Request, res: Response): Promise<void> {
     try {
-      const [
-        totalMessages,
-        totalActive,
-        totalDeleted,
-        messagesByDay
-      ] = await Promise.all([
-        OffGameMessage.countDocuments(),
-        OffGameMessage.countDocuments({ deletedAt: null }),
-        OffGameMessage.countDocuments({ deletedAt: { $ne: null } }),
-        OffGameMessage.aggregate([
-          {
-            $group: {
-              _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt' } },
-              count: { $sum: 1 }
-            }
-          },
-          { $sort: { _id: -1 } },
-          { $limit: 30 }
-        ])
+      const [totalMessages, totalActive, totalDeleted] = await Promise.all([
+        OffGameChatMessage.countDocuments(),
+        OffGameChatMessage.countDocuments({ deletedAt: null }),
+        OffGameChatMessage.countDocuments({ deletedAt: { $ne: null } })
       ]);
-
-      res.json(
-        successResponse({
-          totalMessages,
-          totalActive,
-          totalDeleted,
-          messagesByDay
-        })
-      );
+      res.json(successResponse({ totalMessages, totalActive, totalDeleted }));
     } catch (error) {
       logger.error('Error fetching OffGame stats', { error });
       res.status(500).json(errorResponse('Errore nel recupero delle statistiche', 'STATS_ERROR'));
     }
   }
 
-  /**
-   * GET /admin/mail/offgame/:id
-   * Get single OffGame message details
-   */
+  /** GET /admin/mail/offgame/:id */
   static async getMessage(req: Request, res: Response): Promise<void> {
     try {
-      const { id } = req.params;
-
-      const message = await OffGameMessage.findById(id)
-        .populate('senderId', 'name surname')
-        .populate('offGameThreadId')
-        .lean();
-
+      const message = await OffGameChatMessage.findById(req.params.id).populate('senderId', 'name surname').lean();
       if (!message) {
         res.status(404).json(errorResponse('Messaggio non trovato', 'NOT_FOUND'));
         return;
       }
-
-      const enrichedMessage = {
-        ...message,
-        _id: message._id.toString(),
-        senderName: (message as any).senderId
-          ? `${(message as any).senderId.name} ${(message as any).senderId.surname || ''}`.trim()
-          : 'Unknown',
-        isDeleted: !!(message as any).deletedAt
-      };
-
-      res.json(successResponse(enrichedMessage));
+      const [enriched] = await OffGameMailController.enrich([message]);
+      res.json(successResponse(enriched));
     } catch (error) {
       logger.error('Error fetching OffGame message', { error, messageId: req.params.id });
       res.status(500).json(errorResponse('Errore nel recupero del messaggio', 'FETCH_ERROR'));
     }
   }
 
-  /**
-   * DELETE /admin/mail/offgame/:id/hard
-   * Permanently delete OffGame message (requires reason)
-   */
+  /** Dopo una rimozione, `lastMessage` della chat deve puntare all'ultimo messaggio ancora visibile */
+  private static async refreshLastMessage(chatIds: unknown[]): Promise<void> {
+    for (const chatId of new Set(chatIds.map(String))) {
+      const last = await OffGameChatMessage.findOne({ chatId, deletedAt: null }).sort({ sentAt: -1 }).select('_id').lean();
+      await OffGameChat.updateOne({ _id: chatId }, last ? { lastMessage: last._id } : { $unset: { lastMessage: '' } });
+    }
+  }
+
+  /** DELETE /admin/mail/offgame/:id/hard (motivo obbligatorio) */
   static async hardDelete(req: Request, res: Response): Promise<void> {
     try {
-      const { id } = req.params;
-      const { reason } = req.body;
-
+      const reason = String(req.body?.reason ?? '').trim();
       if (!reason) {
         res.status(400).json(errorResponse('Motivazione richiesta per eliminazione permanente', 'REASON_REQUIRED'));
         return;
       }
-
-      const message = await OffGameMessage.findByIdAndDelete(id);
-
+      const message = await OffGameChatMessage.findByIdAndDelete(req.params.id);
       if (!message) {
         res.status(404).json(errorResponse('Messaggio non trovato', 'NOT_FOUND'));
         return;
       }
-
-      // Update thread if this was last message
-      const OffGameThread = (await import('../models/OffGameThread')).OffGameThread;
-      const remainingMessages = await OffGameMessage.countDocuments({
-        offGameThreadId: message.offGameThreadId
-      });
-
-      if (remainingMessages === 0) {
-        await OffGameThread.findByIdAndUpdate(message.offGameThreadId, {
-          lastMessagePreview: '(Nessun messaggio)',
-          lastMessageAt: null
-        });
-      }
-
+      await OffGameMailController.refreshLastMessage([message.chatId]);
       logger.warn('OffGame message hard deleted', {
-        messageId: id,
+        messageId: req.params.id,
         reason,
         adminUserId: req.user?.userId,
         content: message.content.substring(0, 100)
       });
-
       res.json(successResponse(undefined, 'Messaggio eliminato permanentemente'));
     } catch (error) {
       logger.error('Error hard deleting OffGame message', { error, messageId: req.params.id });
@@ -208,31 +159,20 @@ export class OffGameMailController {
     }
   }
 
-  /**
-   * POST /admin/mail/offgame/:id/soft-delete
-   * Soft delete OffGame message
-   */
+  /** POST /admin/mail/offgame/:id/soft-delete */
   static async softDelete(req: Request, res: Response): Promise<void> {
     try {
-      const { id } = req.params;
-
-      const message = await OffGameMessage.findByIdAndUpdate(
-        id,
-        { deletedAt: new Date() },
-        { new: true }
-      );
-
+      const message = await OffGameChatMessage.findByIdAndUpdate(req.params.id, { deletedAt: new Date() }, { new: true });
       if (!message) {
         res.status(404).json(errorResponse('Messaggio non trovato', 'NOT_FOUND'));
         return;
       }
-
+      await OffGameMailController.refreshLastMessage([message.chatId]);
       logger.info('OffGame message soft deleted', {
-        messageId: id,
+        messageId: req.params.id,
         adminUserId: req.user?.userId,
         content: message.content.substring(0, 100)
       });
-
       res.json(successResponse(message, 'Messaggio archiviato'));
     } catch (error) {
       logger.error('Error soft deleting OffGame message', { error, messageId: req.params.id });
@@ -240,38 +180,26 @@ export class OffGameMailController {
     }
   }
 
-  /**
-   * POST /admin/mail/offgame/bulk-delete
-   * Bulk delete OffGame messages
-   */
+  /** POST /admin/mail/offgame/bulk-delete */
   static async bulkDelete(req: Request, res: Response): Promise<void> {
     try {
       const { messageIds, deleteType, reason } = req.body;
-
-      if (!messageIds || !Array.isArray(messageIds) || messageIds.length === 0) {
+      if (!Array.isArray(messageIds) || messageIds.length === 0) {
         res.status(400).json(errorResponse('IDs messaggi non validi', 'INVALID_IDS'));
         return;
       }
-
-      if (deleteType === 'hard' && !reason) {
-        res.status(400).json(
-          errorResponse('Motivazione richiesta per eliminazione permanente multipla', 'REASON_REQUIRED')
-        );
+      if (deleteType === 'hard' && !String(reason ?? '').trim()) {
+        res.status(400).json(errorResponse('Motivazione richiesta per eliminazione permanente multipla', 'REASON_REQUIRED'));
         return;
       }
-
+      const chatIds = await OffGameChatMessage.find({ _id: { $in: messageIds } }).distinct('chatId');
       let count: number;
       if (deleteType === 'hard') {
-        const deleteResult = await OffGameMessage.deleteMany({ _id: { $in: messageIds } });
-        count = deleteResult.deletedCount;
+        count = (await OffGameChatMessage.deleteMany({ _id: { $in: messageIds } })).deletedCount;
       } else {
-        const updateResult = await OffGameMessage.updateMany(
-          { _id: { $in: messageIds } },
-          { deletedAt: new Date() }
-        );
-        count = updateResult.modifiedCount;
+        count = (await OffGameChatMessage.updateMany({ _id: { $in: messageIds } }, { deletedAt: new Date() })).modifiedCount;
       }
-
+      await OffGameMailController.refreshLastMessage(chatIds);
       logger.warn('OffGame messages bulk deleted', {
         count,
         deleteType,
@@ -279,13 +207,7 @@ export class OffGameMailController {
         adminUserId: req.user?.userId,
         severity: count > 50 ? 'critical' : 'high'
       });
-
-      res.json(
-        successResponse(
-          { deletedCount: count },
-          `${count} messaggi ${deleteType === 'hard' ? 'eliminati' : 'archiviati'}`
-        )
-      );
+      res.json(successResponse({ deletedCount: count }, `${count} messaggi ${deleteType === 'hard' ? 'eliminati' : 'archiviati'}`));
     } catch (error) {
       logger.error('Error bulk deleting OffGame messages', { error });
       res.status(500).json(errorResponse('Errore durante l\'eliminazione multipla', 'BULK_DELETE_ERROR'));
