@@ -1,4 +1,6 @@
 import { Request, Response } from 'express';
+import { appConfig } from '@config/runtime';
+import { resolveCatalogDescription } from '@core/location/utils/locationRichText';
 import mongoose from 'mongoose';
 import { AdminAuthMiddleware } from '@modules/admin/middleware/adminAuth';
 import { logger } from '@modules/admin/utils/logger';
@@ -71,6 +73,7 @@ export class OccupationManagementController {
           _id: occ._id,
           name: occ.name,
           description: occ.description,
+          descriptionHtml: occ.descriptionHtml || '',
           category: occ.category,
           contacts: occ.contacts,
           earnings: occ.earnings,
@@ -215,8 +218,14 @@ export class OccupationManagementController {
     try {
       const auditInfo = AdminAuthMiddleware.getAuditInfo(req);
 
+      const desc = resolveCatalogDescription(req.body?.description, req.body?.descriptionHtml, appConfig.cdn.baseUrl, true);
+      if (!desc.ok) {
+        res.status(400).json(errorResponse(desc.error, desc.code, undefined, 400, getRequestId(req)));
+        return;
+      }
       const occupation = new Occupation({
         ...req.body,
+        ...desc.value,
         createdBy: auditInfo!.adminId
       });
 
@@ -283,16 +292,23 @@ export class OccupationManagementController {
   static async updateOccupation(req: Request<{ occupationId: string }>, res: Response): Promise<void> {
     try {
       const occupationId = req.params.occupationId;
-      const { reason, name, description, category, contacts, earnings, requiredSkillSlots, bonusSkills, image, isActive } = req.body;
+      const { reason, name, description, descriptionHtml, category, contacts, earnings, requiredSkillSlots, bonusSkills, image, isActive } = req.body;
 
       // CWE-943: allowlist esplicita invece di spalmare req.body — un
       // oggetto con chiave "$set"/"$where" a livello root verrebbe
       // interpretato come vero operatore Mongo. Oggetto costruito come
       // literal unico (non per assegnazioni successive) — ogni campo entra
       // solo se del tipo atteso.
+      const desc = resolveCatalogDescription(description, descriptionHtml, appConfig.cdn.baseUrl, false);
+      if (!desc.ok) {
+        res.status(400).json(errorResponse(desc.error, desc.code, undefined, 400, getRequestId(req)));
+        return;
+      }
+
       const updateData: Record<string, unknown> = {
         ...(typeof name === 'string' && { name }),
-        ...(typeof description === 'string' && { description }),
+        // Un testo semplice inviato da solo azzera l'HTML precedente: non devono divergere.
+        ...desc.value,
         ...(typeof category === 'string' && { category }),
         ...(typeof contacts === 'string' && { contacts }),
         ...(typeof earnings === 'string' && { earnings }),

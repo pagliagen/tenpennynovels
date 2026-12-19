@@ -56,6 +56,7 @@ export class OccupationController {
             id: occupation._id,
             name: occupation.name,
             description: occupation.description,
+            descriptionHtml: occupation.descriptionHtml || '',
             category: occupation.category,
             contacts: occupation.contacts,
             earnings: occupation.earnings,
@@ -74,6 +75,7 @@ export class OccupationController {
             id: currentOcc._id,
             name: currentOcc.name,
             description: currentOcc.description,
+            descriptionHtml: currentOcc.descriptionHtml || '',
             category: currentOcc.category,
             dailySalary: currentOcc.dailySalary,
             socialRespectability: currentOcc.socialRespectability
@@ -150,6 +152,7 @@ export class OccupationController {
         id: occupation._id,
         name: occupation.name,
         description: occupation.description,
+        descriptionHtml: occupation.descriptionHtml || '',
         category: occupation.category,
         contacts: occupation.contacts,
         earnings: occupation.earnings,

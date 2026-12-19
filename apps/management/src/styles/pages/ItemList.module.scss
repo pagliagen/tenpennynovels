@@ -96,63 +96,6 @@
   }
 }
 
-.tabs {
-  display: flex;
-  gap: 2px;
-  border-bottom: 2px solid rgba(255, 255, 255, 0.1);
-  margin-bottom: $spacing-md;
-}
-
-.tab {
-  padding: $spacing-sm $spacing-md;
-  background: transparent;
-  color: $color-text-secondary;
-  border: none;
-  border-bottom: 2px solid transparent;
-  margin-bottom: -2px;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  
-  white-space: nowrap;
-
-  &:hover {
-    color: $color-text-primary;
-    background-color: rgba(255, 255, 255, 0.03);
-  }
-
-  &.tabActive {
-    color: $color-primary;
-    border-bottom-color: $color-primary;
-  }
-}
-
-.slideViewport {
-  overflow: hidden;
-  position: relative;
-}
-
-.slideTrack {
-  display: flex;
-  
-  will-change: transform;
-  transform: translateX(calc(var(--slide-index, 0) * -100%));
-}
-
-.slidePanel {
-  min-width: 100%;
-  flex-shrink: 0;
-  width: 100%;
-  overflow: hidden;
-}
-
-.tabContent {
-  display: flex;
-  flex-direction: column;
-  gap: $spacing-md;
-  padding: 2px;
-}
-
 .modalForm {
   display: flex;
   flex-direction: column;

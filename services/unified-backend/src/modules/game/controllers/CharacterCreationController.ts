@@ -30,7 +30,7 @@ export class CharacterCreationController {
 
       // Fetch occupations from database with populated skill refs
       const occupations = await Occupation.find({ isActive: true })
-        .select('name description category contacts earnings image requiredSkillSlots bonusSkills')
+        .select('name description descriptionHtml category contacts earnings image requiredSkillSlots bonusSkills')
         .populate('requiredSkillSlots.options', 'name category isPlaceholder placeholderType baseValue')
         .populate('bonusSkills.skillId', 'name category')
         .sort({ name: 1 })
@@ -49,6 +49,7 @@ export class CharacterCreationController {
           id: occ._id.toString(),
           name: occ.name,
           description: occ.description,
+        descriptionHtml: occ.descriptionHtml || '',
           category: occ.category,
           contacts: occ.contacts || '',
           earnings: occ.earnings || '',
@@ -129,7 +130,7 @@ export class CharacterCreationController {
     try {
       // Fetch all active occupations from database with populated skill refs
       const occupations = await Occupation.find({ isActive: true })
-        .select('name description category contacts earnings image requiredSkillSlots bonusSkills')
+        .select('name description descriptionHtml category contacts earnings image requiredSkillSlots bonusSkills')
         .populate('requiredSkillSlots.options', 'name category isPlaceholder placeholderType baseValue')
         .populate('bonusSkills.skillId', 'name category')
         .sort({ name: 1 })
@@ -141,6 +142,7 @@ export class CharacterCreationController {
         id: occ._id.toString(),
         name: occ.name,
         description: occ.description,
+        descriptionHtml: occ.descriptionHtml || '',
         category: occ.category,
         contacts: occ.contacts || '',
         earnings: occ.earnings || '',

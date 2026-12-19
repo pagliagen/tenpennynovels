@@ -10,8 +10,7 @@ import { FormField, type FormFieldChangeEvent } from '@/components/shared/FormFi
 import { ImageUploader } from '@/components/shared/ImageUploader';
 import { staticLocationImageUrl } from '@/lib/utils/locationImage';
 import { GenerateImageButton } from '@/components/shared/GenerateImageButton';
-import { PositionsEditor } from '@/components/locations/PositionsEditor';
-import { LocationSettingsFields } from '@/components/locations/LocationSettingsFields';
+import { LocationFormTabs } from '@/components/locations/LocationFormTabs';
 import { LoadingSpinner } from '@/components/shared/LoadingSpinner';
 import { useLocation, useUpdateLocation, useLocations } from '@/hooks/api/useLocations';
 import { descendantIds } from '@/lib/locationHierarchy';
@@ -131,6 +130,9 @@ export function EditLocationModal({
         </div>
       ) : (
         <form onSubmit={handleSubmit} className={styles.form}>
+          <LocationFormTabs
+            base={
+              <>
           <div className={styles.row}>
             <FormField
               label="Nome"
@@ -167,9 +169,21 @@ export function EditLocationModal({
             parentLocation={formData.parentLocation}
             onChange={(parent) => handleChange('parentLocation', parent)}
           />
-
+          {location && (
+            <div className={styles.meta}>
+              <p>Slug: <strong>{location.slug}</strong></p>
+              <p>Creato da: <strong>{location.management.createdBy}</strong></p>
+              <p>Ultima modifica: <strong>{new Date(location.management.lastModified).toLocaleString('it-IT')}</strong> da <strong>{location.management.modifiedBy}</strong></p>
+              {location.childCount > 0 && (
+                <p>Sotto-location: <strong>{location.childCount}</strong></p>
+              )}
+            </div>
+          )}
+              </>
+            }
+            image={
+              <>
           <div className={styles.section}>
-            <h3>Immagine</h3>
             <ImageUploader
               value={formData.imageUrl || ''}
               onChange={(url) => handleChange('imageUrl', url)}
@@ -185,33 +199,16 @@ export function EditLocationModal({
               onSuccess={(url) => handleChange('imageUrl', url)}
             />
           </div>
-
-          <LocationSettingsFields
+              </>
+            }
             settings={formData.settings}
             maxOccupants={formData.maxOccupants}
+            positions={formData.positions}
+          locationId={locationId}
             onSettingChange={handleSettingChange}
             onMaxOccupantsChange={(value) => handleChange('maxOccupants', value)}
+            onPositionsChange={(positions) => handleChange('positions', positions)}
           />
-
-          <div className={styles.section}>
-            <h3>Posizioni</h3>
-            <PositionsEditor
-              positions={formData.positions || []}
-              onChange={(positions) => handleChange('positions', positions)}
-              locationId={locationId}
-            />
-          </div>
-
-          {location && (
-            <div className={styles.meta}>
-              <p>Slug: <strong>{location.slug}</strong></p>
-              <p>Creato da: <strong>{location.management.createdBy}</strong></p>
-              <p>Ultima modifica: <strong>{new Date(location.management.lastModified).toLocaleString('it-IT')}</strong> da <strong>{location.management.modifiedBy}</strong></p>
-              {location.childCount > 0 && (
-                <p>Sotto-location: <strong>{location.childCount}</strong></p>
-              )}
-            </div>
-          )}
         </form>
       )}
     </Modal>

@@ -6,6 +6,8 @@ import { Item, ItemCategory, ITEM_CATEGORY_LABELS, CharacterInventory, ShopItem,
 import { successResponse, errorResponse, listResponse, createResponse, updateResponse, getRequestId, deleteResponse } from '@shared/utils/apiResponse';
 
 import { escapeRegex } from '@shared/utils/validation';
+import { appConfig } from '@config/runtime';
+import { resolveCatalogDescription } from '@core/location/utils/locationRichText';
 
 export class ItemManagementController {
 
@@ -65,11 +67,13 @@ export class ItemManagementController {
             _id: item._id,
             name: item.name,
             description: item.description,
+            descriptionHtml: item.descriptionHtml || '',
             category: item.category,
             categoryLabel: ITEM_CATEGORY_LABELS[item.category as ItemCategory] || item.category,
             subcategory: item.subcategory,
             marketSection: item.marketSection,
             imageUrl: item.imageUrl || null,
+            image: item.image || null,
             basePrice: item.basePrice,
             isPublic: item.isPublic,
             isAdminOnly: item.isAdminOnly,
@@ -342,8 +346,15 @@ export class ItemManagementController {
 
       // Reparto vuoto dal form = nessun reparto (la stringa vuota non è nell'enum)
       const { marketSection, ...rest } = req.body;
+      // La descrizione è testo ricco: si sanifica SEMPRE qui e il testo semplice si ricava dall'HTML.
+      const desc = resolveCatalogDescription(rest.description, rest.descriptionHtml, appConfig.cdn.baseUrl, true);
+      if (!desc.ok) {
+        res.status(400).json(errorResponse(desc.error, desc.code, undefined, 400, getRequestId(req)));
+        return;
+      }
       const item = new Item({
         ...rest,
+        ...desc.value,
         ...(marketSection ? { marketSection } : {}),
         createdBy: auditInfo!.adminId
       });
@@ -398,7 +409,7 @@ export class ItemManagementController {
     try {
       const itemId = req.params.itemId;
       const {
-        reason, name, description, category, subcategory, marketSection, imageUrl,
+        reason, name, description, descriptionHtml, category, subcategory, marketSection, imageUrl,
         isPublic, isAdminOnly, availableLocations, basePrice,
         properties, financialSettings, shopSettings
       } = req.body;
@@ -408,9 +419,16 @@ export class ItemManagementController {
       // chiave "$set"/"$where" a livello root verrebbe interpretato come
       // vero operatore Mongo. Oggetto costruito come literal unico (non per
       // assegnazioni successive) — ogni campo entra solo se del tipo atteso.
+      const desc = resolveCatalogDescription(description, descriptionHtml, appConfig.cdn.baseUrl, false);
+      if (!desc.ok) {
+        res.status(400).json(errorResponse(desc.error, desc.code, undefined, 400, getRequestId(req)));
+        return;
+      }
+
       const updateData: Record<string, unknown> = {
         ...(typeof name === 'string' && { name }),
-        ...(typeof description === 'string' && { description }),
+        // Un testo semplice inviato da solo azzera l'HTML precedente: non devono divergere.
+        ...desc.value,
         ...(typeof category === 'string' && { category }),
         ...(typeof subcategory === 'string' && { subcategory }),
         ...(typeof marketSection === 'string' && (MARKET_SECTIONS as readonly string[]).includes(marketSection) && { marketSection }),

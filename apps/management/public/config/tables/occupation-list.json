@@ -22,7 +22,7 @@
   },
   "columns": [
     {
-      "key": "image",
+      "key": "imageDisplay",
       "label": "Immagine",
       "type": "text",
       "visible": true,

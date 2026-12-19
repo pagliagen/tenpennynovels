@@ -20,6 +20,7 @@ import { ItemForm } from '../MasterForms';
 import { GiveItem } from './GiveItem';
 import { ItemIcon } from './ItemIcon';
 import { Button, displayName, Empty, ErrorNote, SubTabs } from './ui';
+import { RichDescription } from '@/components/shared/RichDescription';
 
 type Tab = 'equipped' | 'stored';
 type Action = 'move' | 'give' | 'discard';
@@ -80,7 +81,7 @@ function OwnInventory({ characterId, canManage, canEdit }: { characterId: string
           <div>
             <span className={styles.count}>× {item.quantity}</span>
             <h3>{item.name}</h3>
-            {item.description && <p>{item.description}</p>}
+            {item.description && <RichDescription text={item.description} html={item.descriptionHtml} />}
             {canManage && (
               <div className={styles.itemActions}>
                 <Button quiet onClick={() => setOpen({ action: 'move', item })}>{item.isEquipped ? 'Riponi' : 'Equipaggia'}</Button>

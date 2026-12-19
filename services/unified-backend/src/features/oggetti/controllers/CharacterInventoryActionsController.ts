@@ -61,7 +61,7 @@ export class CharacterInventoryActionsController {
       const rawItems = (inventory?.items || []).filter((entry: any) => isOwner || isMaster || entry.isVisible !== false);
 
       const itemIds = rawItems.map((entry: any) => entry.itemId);
-      const itemDefs = await Item.find({ _id: { $in: itemIds } }).select('name description category imageUrl image').lean();
+      const itemDefs = await Item.find({ _id: { $in: itemIds } }).select('name description descriptionHtml category imageUrl image').lean();
       const itemDefMap = new Map(itemDefs.map((i: any) => [i._id.toString(), i]));
 
       interface InventoryItemView {
@@ -85,6 +85,8 @@ export class CharacterInventoryActionsController {
           itemId: entry.itemId.toString(),
           name: entry.customName || def?.name || 'Oggetto sconosciuto',
           description: entry.customDescription || def?.description || '',
+          // Il testo ricco vale solo se non c'è una descrizione scritta dal personaggio.
+          descriptionHtml: entry.customDescription ? '' : def?.descriptionHtml || '',
           category: def?.category,
           imageUrl: itemImageUrl(def),
           quantity: entry.quantity,

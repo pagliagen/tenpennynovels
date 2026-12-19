@@ -45,7 +45,7 @@ export class ShopController {
 
       // Get all public items
       const items = await Item.find({ isPublic: true })
-        .select('name description category subcategory marketSection tradeOccupations basePrice properties prerequisites financialSettings image imageUrl')
+        .select('name description descriptionHtml category subcategory marketSection tradeOccupations basePrice properties prerequisites financialSettings image imageUrl')
         .lean();
 
       // Format with financial info if authenticated
@@ -67,6 +67,7 @@ export class ShopController {
           id: item._id,
           name: item.name,
           description: item.description,
+          descriptionHtml: item.descriptionHtml || '',
           category: item.category,
           subcategory: item.subcategory,
           marketSection: item.marketSection,
@@ -400,6 +401,7 @@ export class ShopController {
           itemId: item._id,
           name: item.name,
           description: item.description,
+          descriptionHtml: item.descriptionHtml || '',
           price: shopItem.price,
           priceFormatted: ShopController.formatCurrency(shopItem.price),
           inStock: shopItem.currentStock > 0,

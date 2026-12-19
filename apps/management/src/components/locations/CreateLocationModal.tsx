@@ -8,8 +8,7 @@ import React, { useState } from 'react';
 import { Modal } from '@/components/shared/Modal';
 import { FormField, type FormFieldChangeEvent } from '@/components/shared/FormField';
 import { ImageUploader } from '@/components/shared/ImageUploader';
-import { PositionsEditor } from '@/components/locations/PositionsEditor';
-import { LocationSettingsFields } from '@/components/locations/LocationSettingsFields';
+import { LocationFormTabs } from '@/components/locations/LocationFormTabs';
 import { useCreateLocation, useLocations } from '@/hooks/api/useLocations';
 import { RichDescriptionField } from '@/components/locations/RichDescriptionField';
 import { LocationParentFields } from '@/components/locations/LocationParentFields';
@@ -110,6 +109,9 @@ export function CreateLocationModal({
       }
     >
       <form onSubmit={handleSubmit} className={styles.form}>
+        <LocationFormTabs
+          base={
+            <>
         <div className={styles.row}>
           <FormField
             label="Nome"
@@ -145,9 +147,11 @@ export function CreateLocationModal({
           parentLocation={formData.parentLocation}
           onChange={(parent) => handleChange('parentLocation', parent)}
         />
-
+            </>
+          }
+          image={
+            <>
         <div className={styles.section}>
-          <h3>Immagine</h3>
           <ImageUploader
             value={formData.imageUrl || ''}
             onChange={(url) => handleChange('imageUrl', url)}
@@ -155,21 +159,15 @@ export function CreateLocationModal({
             helpText="Salva la location per abilitare l'upload delle immagini"
           />
         </div>
-
-        <LocationSettingsFields
+            </>
+          }
           settings={formData.settings}
           maxOccupants={formData.maxOccupants}
+          positions={formData.positions}
           onSettingChange={handleSettingChange}
           onMaxOccupantsChange={(value) => handleChange('maxOccupants', value)}
+          onPositionsChange={(positions) => handleChange('positions', positions)}
         />
-
-        <div className={styles.section}>
-          <h3>Posizioni</h3>
-          <PositionsEditor
-            positions={formData.positions || []}
-            onChange={(positions) => handleChange('positions', positions)}
-          />
-        </div>
       </form>
     </Modal>
   );

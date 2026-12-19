@@ -1,0 +1,27 @@
+// Testo ricco di oggetti e occupazioni: stessi tag delle location, ma i colori inline si ignorano
+// (i fondi dei popup sono diversi e un colore scelto per la carta chiara sparirebbe su quello scuro).
+.rich {
+  white-space: normal;
+
+  p {
+    margin: 0 0 6px;
+  }
+
+  p:last-child {
+    margin-bottom: 0;
+  }
+
+  img {
+    max-width: 100%;
+    height: auto;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: underline;
+  }
+
+  span[style*='color'] {
+    color: inherit !important;
+  }
+}

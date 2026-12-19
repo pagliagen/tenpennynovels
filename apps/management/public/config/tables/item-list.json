@@ -17,7 +17,7 @@
   },
   "columns": [
     {
-      "key": "imageUrl",
+      "key": "imageDisplay",
       "label": "Immagine",
       "type": "text",
       "visible": true,

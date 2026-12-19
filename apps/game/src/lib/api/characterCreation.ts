@@ -32,6 +32,7 @@ export interface Occupation {
   id: string;
   name: string;
   description: string;
+  descriptionHtml?: string | undefined;
   category: string;
   contacts: string;
   earnings: string;

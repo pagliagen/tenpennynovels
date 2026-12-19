@@ -6,6 +6,7 @@ import styles from '@/styles/components/character/wizard/OccupationCard.module.s
 import { describeSlots } from '@/lib/utils/occupationSlots';
 
 import { getOccupationImage } from './OccupationIconMap';
+import { RichDescription } from '@/components/shared/RichDescription';
 
 interface OccupationCardProps {
   occupation: Occupation;
@@ -39,7 +40,7 @@ export function OccupationCard({ occupation, isSelected, onSelect }: OccupationC
       </header>
 
       <div className={styles.body}>
-        <p className={styles.description}>{occupation.description}</p>
+        <RichDescription className={styles.description} text={occupation.description} html={occupation.descriptionHtml} />
       </div>
 
       <footer className={styles.footer}>

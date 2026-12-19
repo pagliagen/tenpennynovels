@@ -1,8 +1,11 @@
+import { RichDescriptionField } from '@/components/locations/RichDescriptionField';
+import { isUploadedOccupationImage, occupationImageSrc } from '@/lib/utils/occupationImage';
 import React, { useState, useMemo, useCallback } from 'react';
 import Head from 'next/head';
 import { ManagementLayout } from '@/components/layout/ManagementLayout';
 import { ConfigurableDataTable } from '@/components/shared/ConfigurableDataTable';
 import { Modal } from '@/components/shared/Modal';
+import { TabbedForm } from '@/components/shared/TabbedForm';
 import { FormField } from '@/components/shared/FormField';
 import { ImageUploader } from '@/components/shared/ImageUploader';
 import { useConfirm } from '@/hooks/useConfirm';
@@ -57,6 +60,7 @@ interface FormBonusSkill {
 interface FormData {
   name: string;
   description: string;
+  descriptionHtml?: string;
   category: OccupationCategory;
   contacts: string;
   earnings: string;
@@ -67,7 +71,7 @@ interface FormData {
 }
 
 const EMPTY_FORM: FormData = {
-  name: '', description: '', category: 'professioni_varie',
+  name: '', description: '', descriptionHtml: '', category: 'professioni_varie',
   contacts: '', earnings: '',
   requiredSkillSlots: [], bonusSkills: [], isActive: true,
 };
@@ -121,6 +125,7 @@ export default function OccupationList() {
     setFormData({
       name: occ.name,
       description: occ.description,
+      descriptionHtml: occ.descriptionHtml || '',
       category: occ.category,
       contacts: occ.contacts,
       earnings: occ.earnings,
@@ -223,6 +228,7 @@ export default function OccupationList() {
     const payload: CreateOccupationData = {
       name: formData.name,
       description: formData.description,
+      descriptionHtml: formData.descriptionHtml,
       category: formData.category,
       contacts: formData.contacts,
       earnings: formData.earnings,
@@ -287,7 +293,8 @@ export default function OccupationList() {
     setParams(prev => ({ ...prev, sortBy, sortOrder, page: 1 }));
 
   const isSaving = createOccupation.isPending || updateOccupation.isPending;
-  const occupations = data?.list ?? [];
+  // `imageDisplay` è solo per la tabella: il percorso del gioco o l'URL della CDN, comunque apribile da qui.
+  const occupations = (data?.list ?? []).map((occ) => ({ ...occ, imageDisplay: occupationImageSrc(occ.image) }));
   const totalItems = data?.pagination?.totalItems ?? 0;
 
   if (error) {
@@ -358,6 +365,10 @@ export default function OccupationList() {
           }
         >
           <form onSubmit={handleSubmit} className={styles.modalForm}>
+            <TabbedForm
+              tabs={[
+                { key: 'base', label: 'Base', content: (
+                  <>
             <div className={styles.formRow}>
               <FormField label="Nome" name="name" required value={formData.name}
                 onChange={(e: any) => handleChange('name', e.target.value)}
@@ -368,10 +379,10 @@ export default function OccupationList() {
                 options={CATEGORY_OPTIONS} />
             </div>
 
-            <FormField label="Descrizione" name="description" type="textarea" required
-              value={formData.description}
-              onChange={(e: any) => handleChange('description', e.target.value)}
-              placeholder="Descrizione dell'occupazione..." />
+            <RichDescriptionField label="Descrizione" required maxChars={2000}
+              description={formData.description}
+              descriptionHtml={formData.descriptionHtml}
+              onChange={({ description, descriptionHtml }) => setFormData(prev => ({ ...prev, description, descriptionHtml }))} />
 
             <div className={styles.formRow}>
               <FormField label="Contatti" name="contacts" required value={formData.contacts}
@@ -381,7 +392,13 @@ export default function OccupationList() {
                 onChange={(e: any) => handleChange('earnings', e.target.value)}
                 placeholder="es. Medio" />
             </div>
-
+            <FormField label="Attiva" name="isActive" type="checkbox"
+              checked={formData.isActive ?? true}
+              onChange={(e: any) => handleChange('isActive', e.target.checked)} />
+                  </>
+                ) },
+                { key: 'skills', label: 'Skill base', content: (
+                  <>
             {/* Required Skill Slots */}
             <div className={styles.skillSection}>
               <div className={styles.skillSectionHeader}>
@@ -432,7 +449,10 @@ export default function OccupationList() {
                 </div>
               ))}
             </div>
-
+                  </>
+                ) },
+                { key: 'bonus', label: 'Skill bonus', content: (
+                  <>
             {/* Bonus Skills */}
             <div className={styles.skillSection}>
               <div className={styles.skillSectionHeader}>
@@ -468,19 +488,19 @@ export default function OccupationList() {
                 </div>
               ))}
             </div>
-
-            <FormField label="Attiva" name="isActive" type="checkbox"
-              checked={formData.isActive ?? true}
-              onChange={(e: any) => handleChange('isActive', e.target.checked)} />
-
+                  </>
+                ) },
+                { key: 'image', label: 'Immagine', content: (
+                  <>
             <div className={styles.imageSection}>
-              <div className={styles.fieldLabel}>Immagine</div>
               {editingOccupation ? (
                 <ImageUploader
-                  value={formData.image || ''}
+                  value={isUploadedOccupationImage(formData.image) ? (formData.image as string) : ''}
                   onChange={(url) => handleChange('image', url)}
                   entityType="occupations"
                   entityId={editingOccupation._id}
+                  fallbackUrl={isUploadedOccupationImage(formData.image) ? '' : occupationImageSrc(formData.image)}
+                  fallbackLabel="Immagine predefinita del gioco"
                 />
               ) : (
                 <p className={styles.imageHelpText}>
@@ -488,6 +508,10 @@ export default function OccupationList() {
                 </p>
               )}
             </div>
+                  </>
+                ) },
+              ]}
+            />
           </form>
         </Modal>
         {ConfirmDialogComponent}
