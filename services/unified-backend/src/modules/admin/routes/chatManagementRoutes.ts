@@ -1,11 +1,16 @@
 import { Router } from 'express';
 import { ChatManagementController } from '../controllers/ChatManagementController';
 import { AdminAuthMiddleware } from '../middleware/adminAuth';
+import { requireViewPermission } from '../utils/permissions';
 
 const router = Router();
 
 // Apply admin auth middleware to all routes
 router.use(AdminAuthMiddleware.requireAdminAccess);
+// Lettura = attività chat; eliminazione dei log = moderazione.
+router.use((req, res, next) =>
+  requireViewPermission(req.method === 'GET' ? 'chat.view_activity' : 'chat.view_moderation')(req, res, next)
+);
 
 /**
  * @route GET /chats

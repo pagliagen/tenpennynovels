@@ -130,7 +130,7 @@ export default function ForumModerationPage() {
   return (
     <ManagementLayout>
       <Head>
-        <title>Ten Penny Novels</title>
+        <title>Moderazione Forum AI · Ten Penny Novels</title>
       </Head>
 
       <div className={styles.container}>

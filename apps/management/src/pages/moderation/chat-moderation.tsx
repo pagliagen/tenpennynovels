@@ -138,13 +138,13 @@ export default function ChatModerationPage() {
   return (
     <ManagementLayout>
       <Head>
-        <title>Ten Penny Novels</title>
+        <title>Moderazione Chat AI · Ten Penny Novels</title>
       </Head>
 
       <div className={styles.container}>
         <header className={styles.header}>
           <div>
-            <h1>Moderazione AI</h1>
+            <h1>Moderazione Chat AI</h1>
             <p>Contenuti flaggati automaticamente dal sistema di moderazione AI</p>
           </div>
         </header>

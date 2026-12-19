@@ -458,7 +458,10 @@ export function requireAccess(section: string) {
  * Middleware per verificare permesso specifico
  * IMPORTANTE: Usa CHARACTER.gameplayRoles dal database (non JWT token)
  */
-export function requireViewPermission(permission: AdminPermission) {
+/** Con un elenco basta UNO dei permessi (es. una rotta condivisa fra due pagine con permessi diversi). */
+export function requireViewPermission(permissionOrAny: AdminPermission | AdminPermission[]) {
+  const accepted = Array.isArray(permissionOrAny) ? permissionOrAny : [permissionOrAny];
+  const permission = accepted.join(' | ');
   return async (req: any, res: any, next: any) => {
     const user = req.user;
 
@@ -500,7 +503,7 @@ export function requireViewPermission(permission: AdminPermission) {
 
       if (isGestore) return next();
 
-      if (!hasAdminPermission(gameplayRoles, adminPermissions, isGestore, permission)) {
+      if (!accepted.some((p) => hasAdminPermission(gameplayRoles, adminPermissions, isGestore, p))) {
         logger.warn(`Permission denied: ${permission}`, {
           userId: user.userId,
           characterId: selectedCharacter?._id,

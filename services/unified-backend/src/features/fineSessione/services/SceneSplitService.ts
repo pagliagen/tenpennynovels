@@ -36,7 +36,7 @@ export class SceneSplitService {
         startedAt: s.startedAt,
         closedAt: s.closedAt,
         messageCount: countById.get(String(s._id)) ?? 0,
-        participants: s.participantCharacterIds.map((id: string) => names.get(id) ?? 'Sconosciuto'),
+        participants: s.participantCharacterIds.map((id: string) => names.get(id) ?? 'Personaggio eliminato'),
         hasSummary: !!s.summaryText,
       })),
     };

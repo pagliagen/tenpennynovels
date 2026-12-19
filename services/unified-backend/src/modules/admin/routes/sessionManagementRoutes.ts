@@ -1,11 +1,14 @@
 import { Router } from 'express';
 import { SessionManagementController } from '../controllers/SessionManagementController';
 import { AdminAuthMiddleware } from '../middleware/adminAuth';
+import { requireViewPermission } from '../utils/permissions';
 
 const router = Router();
 
 // Apply admin auth middleware to all routes
 router.use(AdminAuthMiddleware.requireAdminAccess);
+// Nessuna pagina del gestionale le usa e non esiste un permesso dedicato: riservate a chi ha `system.view_logs`.
+router.use(requireViewPermission('system.view_logs'));
 
 // Session management overview and statistics
 router.get('/sessions/overview',

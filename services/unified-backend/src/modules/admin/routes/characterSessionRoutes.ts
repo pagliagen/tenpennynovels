@@ -1,11 +1,14 @@
 import { Router } from 'express';
 import { CharacterSessionManagementController } from '../controllers/CharacterSessionManagementController';
 import { AdminAuthMiddleware } from '../middleware/adminAuth';
+import { requireViewPermission } from '../utils/permissions';
 
 const router = Router();
 
 // Apply admin auth middleware to all routes
 router.use(AdminAuthMiddleware.requireAdminAccess);
+// Nessuna pagina del gestionale le usa e non esiste un permesso dedicato: riservate a chi ha `system.view_logs`.
+router.use(requireViewPermission('system.view_logs'));
 
 /**
  * @route GET /character-sessions
