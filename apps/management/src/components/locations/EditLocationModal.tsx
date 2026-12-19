@@ -161,7 +161,6 @@ export function EditLocationModal({
             value={formData.description || ''}
             onChange={(e: FormFieldChangeEvent) => handleChange('description', e.target.value)}
           />
-          <LocationAiSuggest kind="description" locationId={locationId} currentText={formData.description || ''} onApplyDescription={(text) => handleChange('description', text)} />
 
           <div className={styles.row}>
             <FormField
@@ -171,7 +170,7 @@ export function EditLocationModal({
               onChange={(e: FormFieldChangeEvent) => handleChange('district', e.target.value)}
             />
             <FormField
-              label="Location Padre"
+              label="Quartiere"
               name="parentLocation"
               type="select"
               value={formData.parentLocation || ''}
