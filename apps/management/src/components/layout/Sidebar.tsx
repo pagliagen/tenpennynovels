@@ -140,7 +140,7 @@ const NAV_ITEMS: NavItem[] = [
     label: 'Supporto',
     icon: '🎫',
     children: [
-      { key: 'tickets-dashboard', label: 'Dashboard', href: '/tickets/dashboard', permission: 'tickets.view_stats' },
+      { key: 'tickets-dashboard', label: 'Panoramica ticket', href: '/tickets/dashboard', permission: 'tickets.view_stats' },
       { key: 'tickets-list', label: 'Tutti i Ticket', href: '/tickets/ticket-list', permission: 'tickets.view_stats' },
       { key: 'tickets-character-approvals', label: 'Approvazioni Personaggio', href: '/tickets/character-approvals', permission: 'tickets.view_stats' }
     ]

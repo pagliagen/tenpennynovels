@@ -123,11 +123,11 @@ export default function TicketDashboard() {
   return (
     <ManagementLayout>
       <Head>
-        <title>Dashboard Ticket · Ten Penny Novels</title>
+        <title>Panoramica ticket · Ten Penny Novels</title>
       </Head>
       <div className={styles.container}>
         <div className={styles.header}>
-          <h1>Dashboard Ticket</h1>
+          <h1>Panoramica ticket</h1>
           <p className={styles.subtitle}>Panoramica sistema supporto</p>
         </div>
 
