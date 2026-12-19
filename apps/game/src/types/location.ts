@@ -63,6 +63,8 @@ export interface AccessibleLocation {
   name: string;
   slug: string;
   description: string;
+  /** Descrizione con stili e immagini, già sanificata dal backend; assente = vale `description`. */
+  descriptionHtml?: string;
   district: string;
   parentLocation?: string;
   imageUrl?: string;
@@ -93,7 +95,7 @@ export interface AccessibleLocation {
   isPrivate: boolean;  // Computed from settings.private
 
   // Physical positions within location (for chat position tags + location info popup)
-  positions?: Array<{ name: string; description?: string; image?: string }>;
+  positions?: Array<{ name: string; description?: string; descriptionHtml?: string; image?: string }>;
 
   // Cabinet of curiosities, pericolosità e avviso (popup info location)
   curiosities?: LocationCuriosity[];
@@ -149,9 +151,10 @@ export interface RootLocation {
   slug: string;
   name: string;
   description?: string;
+  descriptionHtml?: string;
   imageUrl?: string;
   image?: string;
-  positions?: Array<{ name: string; description?: string; image?: string }>;
+  positions?: Array<{ name: string; description?: string; descriptionHtml?: string; image?: string }>;
   descriptionImages?: string[];
 }
 

@@ -69,7 +69,7 @@
   white-space: nowrap;
   cursor: grab;
   touch-action: none;
-  transition: background-color $transition-fast, border-color $transition-fast;
+  
 
   &:active {
     cursor: grabbing;

@@ -100,7 +100,7 @@
   cursor: pointer;
   padding: $spacing-sm;
   line-height: 1;
-  transition: color $transition-fast;
+  
 
   &:hover {
     color: $color-text-primary;
@@ -155,7 +155,7 @@
     color: $color-text-primary;
     font-size: 15px;
     font-family: inherit;
-    transition: border-color $transition-fast;
+    
 
     &:focus {
       outline: none;
@@ -207,7 +207,7 @@
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
-  transition: all $transition-fast;
+  
   border: none;
 
   &:disabled {

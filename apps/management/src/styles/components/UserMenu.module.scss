@@ -15,7 +15,7 @@
   color: $color-text-secondary;
   font-size: 15px;
   cursor: pointer;
-  transition: color $transition-fast, background $transition-fast, border-color $transition-fast;
+  
 
   &:hover,
   &[aria-expanded='true'] {
@@ -59,7 +59,7 @@
   color: $color-text-primary;
   font-size: 14px;
   cursor: pointer;
-  transition: all $transition-fast;
+  
 
   &:hover:not(:disabled) {
     border-color: $color-primary;

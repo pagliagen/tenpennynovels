@@ -62,7 +62,7 @@
   border: none;
   cursor: pointer;
   font-size: 14px;
-  transition: all $transition-fast;
+  
 
   &.primary {
     background-color: $color-primary;
@@ -98,7 +98,7 @@
     cursor: pointer;
     font-size: 14px;
     padding: 0;
-    transition: color $transition-fast;
+    
 
     &:hover {
       color: color.adjust($color-primary, $lightness: 10%);
@@ -165,7 +165,7 @@
   }
 
   tbody tr {
-    transition: background-color $transition-fast;
+    
 
     &:hover {
       background-color: rgba(255, 255, 255, 0.03);
@@ -201,7 +201,7 @@
   border-radius: $radius-sm;
   cursor: pointer;
   font-size: 14px;
-  transition: all $transition-fast;
+  
   width: 40px;
   opacity: 0.5;
 
@@ -257,7 +257,7 @@
   background-color: transparent;
   color: $color-text-primary;
   cursor: pointer;
-  transition: all $transition-fast;
+  
 
   &:hover:not(:disabled) {
     border-color: $color-primary;
@@ -283,7 +283,7 @@
   font-size: 13px;
   font-weight: 500;
   border: 1px solid rgba(255, 255, 255, 0.2);
-  transition: all $transition-fast;
+  
   margin: auto;
   display: block;
   text-align: center;

@@ -19,7 +19,7 @@
   border-radius: $radius-md;
   color: $color-text-secondary;
   cursor: pointer;
-  transition: color $transition-fast, background $transition-fast, border-color $transition-fast;
+  
 
   &:hover {
     color: $color-primary;
@@ -112,7 +112,7 @@
   cursor: pointer;
   padding: 2px $spacing-xs;
   border-radius: $radius-sm;
-  transition: background $transition-fast;
+  
   white-space: nowrap;
 
   &:hover {
@@ -135,7 +135,7 @@
   color: $color-text-muted;
   font-size: 12px;
   cursor: pointer;
-  transition: color $transition-fast, border-color $transition-fast;
+  
 
   &:hover {
     color: $color-text-secondary;
@@ -168,7 +168,7 @@
   align-items: flex-start;
   padding: $spacing-sm $spacing-md;
   cursor: pointer;
-  transition: background $transition-fast;
+  
   border-left: 3px solid transparent;
 
   &:hover {
@@ -234,7 +234,7 @@
   cursor: pointer;
   border-radius: $radius-sm;
   opacity: 0;
-  transition: opacity $transition-fast, color $transition-fast, background $transition-fast;
+  
   margin-left: $spacing-xs;
 
   .notificationItem:hover & {

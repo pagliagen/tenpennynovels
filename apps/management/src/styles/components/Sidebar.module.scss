@@ -6,7 +6,7 @@
   border-right: 1px solid rgba(255, 255, 255, 0.1);
   display: flex;
   flex-direction: column;
-  transition: width $transition-normal;
+  
   position: relative;
 
   &.collapsed {
@@ -20,7 +20,7 @@
     bottom: 0;
     z-index: $z-dropdown;
     transform: translateX(-100%);
-    transition: transform $transition-normal;
+    
 
     &:not(.collapsed) {
       transform: translateX(0);
@@ -42,7 +42,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all $transition-fast;
+  
   z-index: 1;
 
   &:hover {
@@ -68,7 +68,7 @@
   border-radius: $radius-md;
   color: $color-text-secondary;
   text-decoration: none;
-  transition: all $transition-fast;
+  
   white-space: nowrap;
   overflow: hidden;
 
@@ -110,7 +110,7 @@
   border: none;
   cursor: pointer;
   text-align: left;
-  transition: all $transition-fast;
+  
   white-space: nowrap;
   overflow: hidden;
   font-size: 15px;
@@ -141,7 +141,7 @@
   .chevron {
     font-size: 11px;
     opacity: 0.6;
-    transition: transform $transition-fast;
+    
   }
 }
 

@@ -28,7 +28,7 @@ textarea.input {
   background-color: $color-bg-tertiary;
   color: $color-text-primary;
   font-size: 15px;
-  transition: all $transition-fast;
+  
 
   &:focus {
     outline: none;
@@ -98,7 +98,7 @@ textarea.input {
   padding: $spacing-xs;
   cursor: pointer;
   user-select: none;
-  transition: background-color $transition-fast;
+  
   border-radius: $radius-sm;
 
   &:hover {

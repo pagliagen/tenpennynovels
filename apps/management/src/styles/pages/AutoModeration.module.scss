@@ -179,7 +179,7 @@
       width: var(--score-pct, 0%);
       background-color: var(--score-bg, #6b7280);
       border-radius: 3px;
-      transition: width $transition-fast;
+      
     }
   }
 
@@ -236,7 +236,7 @@
   color: $color-text-secondary;
   font-size: 11px;
   cursor: pointer;
-  transition: all $transition-fast;
+  
   white-space: nowrap;
 
   &:hover {
@@ -277,7 +277,7 @@
       color: $color-text-secondary;
       font-size: 13px;
       cursor: pointer;
-      transition: all $transition-fast;
+      
 
       &:hover:not(:disabled) {
         color: $color-text-primary;
@@ -376,7 +376,7 @@
     font-size: 13px;
     font-weight: 600;
     cursor: pointer;
-    transition: all $transition-fast;
+    
 
     &:disabled {
       opacity: 0.5;

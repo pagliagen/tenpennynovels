@@ -12,6 +12,7 @@ import { logger } from '../utils/logger';
 import { Location } from '@core/location/models/Location';
 import { appConfig } from '@config/runtime';
 import { validateReorder } from '@core/location/utils/reorder';
+import { DESCRIPTION_LIMITS, sanitizePositions, sanitizeRichText } from '@core/location/utils/locationRichText';
 import { syncLocationDistricts } from '@core/location/utils/districtSync';
 import { isLocationLevel, validateChildrenLevels, validateParentLevel, wouldCreateCycle, type LocationLevel } from '@core/location/utils/hierarchyRules';
 import { locationTagList, sanitizeLocationTags } from '@core/location/constants/locationTags';
@@ -229,6 +230,7 @@ export class LocationManagementController {
         slug: location.slug,
         district: location.district,
         description: location.description,
+        descriptionHtml: location.descriptionHtml || '',
         locationLevel: location.locationLevel,
         parentLocation: location.parentLocation?._id?.toString() || null,
         parentLocationName: location.parentLocation?.name || null,
@@ -579,7 +581,7 @@ export class LocationManagementController {
   static async createLocation(req: Request, res: Response): Promise<void> {
     try {
       const {
-        name, description, settings, locationLevel,
+        name, description, descriptionHtml, settings, locationLevel,
         parentLocation, imageUrl, descriptionImages, positions, maxOccupants, tags
       } = req.body;
 
@@ -609,14 +611,18 @@ export class LocationManagementController {
         return;
       }
 
-      if (!description || description.trim().length === 0) {
-        res.status(400).json(errorResponse(
-          'La descrizione è richiesta',
-          'DESCRIPTION_REQUIRED',
-          undefined,
-          400,
-          getRequestId(req)
-        ));
+      const richDescription = sanitizeRichText({ text: description, html: descriptionHtml }, DESCRIPTION_LIMITS, 'La descrizione', appConfig.cdn.baseUrl);
+      if (!richDescription.ok) {
+        res.status(400).json(errorResponse(richDescription.error, 'INVALID_DESCRIPTION', undefined, 400, getRequestId(req)));
+        return;
+      }
+      if (richDescription.text.length === 0) {
+        res.status(400).json(errorResponse('La descrizione è richiesta', 'DESCRIPTION_REQUIRED', undefined, 400, getRequestId(req)));
+        return;
+      }
+      const cleanPositions = sanitizePositions(positions ?? [], appConfig.cdn.baseUrl);
+      if (!cleanPositions.ok) {
+        res.status(400).json(errorResponse(cleanPositions.error, 'INVALID_POSITIONS', undefined, 400, getRequestId(req)));
         return;
       }
 
@@ -661,7 +667,8 @@ export class LocationManagementController {
       const newLocation = await Location.create({
         name: name.trim(),
         slug,
-        description: description.trim(),
+        description: richDescription.text,
+        ...(richDescription.html ? { descriptionHtml: richDescription.html } : {}),
         district: '', // lo ricava syncLocationDistricts subito dopo
         locationLevel,
         parentLocation: parentLocation || undefined,
@@ -671,7 +678,7 @@ export class LocationManagementController {
         curiosities: descriptive.curiosities?.curiosities ?? [],
         dangerLevel: descriptive.dangerLevel ?? DEFAULT_LOCATION_DANGER,
         ...(descriptive.notice ? { notice: descriptive.notice } : {}),
-        positions: positions || [],
+        positions: cleanPositions.positions,
         // Niente mapPosition: senza, il marker non compare nel gioco; lo si piazza da «Posiziona Mappa».
         maxOccupants: maxOccupants || undefined,
         sortOrder: siblingCount,
@@ -731,7 +738,7 @@ export class LocationManagementController {
     try {
       const locationId = req.params.locationId;
       const {
-        name, description, settings, locationLevel,
+        name, description, descriptionHtml, settings, locationLevel,
         parentLocation, imageUrl, descriptionImages, positions, maxOccupants, sortOrder, tags
       } = req.body;
 
@@ -808,7 +815,20 @@ export class LocationManagementController {
           updateData.slug = await generateUniqueSlug(name.trim(), locationId);
         }
       }
-      if (description !== undefined) updateData.description = description.trim();
+      if (description !== undefined || descriptionHtml !== undefined) {
+        const rich = sanitizeRichText({ text: description, html: descriptionHtml }, DESCRIPTION_LIMITS, 'La descrizione', appConfig.cdn.baseUrl);
+        if (!rich.ok) {
+          res.status(400).json(errorResponse(rich.error, 'INVALID_DESCRIPTION', undefined, 400, getRequestId(req)));
+          return;
+        }
+        if (rich.text.length === 0) {
+          res.status(400).json(errorResponse('La descrizione è richiesta', 'DESCRIPTION_REQUIRED', undefined, 400, getRequestId(req)));
+          return;
+        }
+        updateData.description = rich.text;
+        // Un testo semplice inviato da solo (altro client) invalida l'HTML precedente: non devono divergere.
+        updateData.descriptionHtml = rich.html;
+      }
       if (locationLevel !== undefined) updateData.locationLevel = locationLevel;
       if (imageUrl !== undefined) updateData.imageUrl = imageUrl || null;
       if (descriptionImages !== undefined) updateData.descriptionImages = descriptionImages;
@@ -816,7 +836,14 @@ export class LocationManagementController {
       if (descriptive.curiosities) updateData.curiosities = descriptive.curiosities.curiosities;
       if (descriptive.dangerLevel !== undefined) updateData.dangerLevel = descriptive.dangerLevel;
       if (descriptive.notice !== undefined) updateData.notice = descriptive.notice;
-      if (positions !== undefined) updateData.positions = positions;
+      if (positions !== undefined) {
+        const cleanPositions = sanitizePositions(positions, appConfig.cdn.baseUrl);
+        if (!cleanPositions.ok) {
+          res.status(400).json(errorResponse(cleanPositions.error, 'INVALID_POSITIONS', undefined, 400, getRequestId(req)));
+          return;
+        }
+        updateData.positions = cleanPositions.positions;
+      }
       if (maxOccupants !== undefined) updateData.maxOccupants = maxOccupants;
       if (sortOrder !== undefined) updateData.sortOrder = sortOrder;
 

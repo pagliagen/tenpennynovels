@@ -46,7 +46,7 @@
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: all $transition-fast;
+  
 
   &:hover {
     background-color: color.adjust($color-primary, $lightness: 10%);
@@ -88,7 +88,7 @@
     font-size: 16px;
     font-weight: 600;
     cursor: pointer;
-    transition: all $transition-fast;
+    
 
     &:hover {
       background-color: color.adjust($color-primary, $lightness: 10%);
@@ -208,7 +208,7 @@
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
-  transition: all $transition-fast;
+  
 
   &:hover:not(:disabled) {
     background-color: rgba($color-primary, 0.25);
@@ -234,7 +234,7 @@
   border-radius: $radius-sm;
   font-size: 14px;
   cursor: pointer;
-  transition: all $transition-fast;
+  
 
   &:hover {
     background-color: rgba(255, 255, 255, 0.05);
@@ -251,7 +251,7 @@
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: all $transition-fast;
+  
 
   &:hover:not(:disabled) {
     background-color: color.adjust($color-primary, $lightness: 10%);
