@@ -1,9 +1,9 @@
 import React, { useState, useMemo, useCallback } from 'react';
 import Head from 'next/head';
-import classNames from 'classnames';
 import { ManagementLayout } from '@/components/layout/ManagementLayout';
 import { ConfigurableDataTable } from '@/components/shared/ConfigurableDataTable';
 import { Modal } from '@/components/shared/Modal';
+import { TabbedForm } from '@/components/shared/TabbedForm';
 import { FormField } from '@/components/shared/FormField';
 import { ImageUploader } from '@/components/shared/ImageUploader';
 import { GenerateImageButton } from '@/components/shared/GenerateImageButton';
@@ -33,16 +33,6 @@ const CONSUMPTION_TYPE_OPTIONS = [
   { value: '', label: 'Nessuno' },
   { value: 'direct', label: 'Diretto' },
   { value: 'indirect', label: 'Indiretto' },
-];
-
-type TabKey = 'base' | 'availability' | 'properties' | 'shop' | 'finance';
-
-const TABS: { key: TabKey; label: string }[] = [
-  { key: 'base', label: 'Base' },
-  { key: 'availability', label: 'Disponibilità' },
-  { key: 'properties', label: 'Proprietà' },
-  { key: 'shop', label: 'Shop' },
-  { key: 'finance', label: 'Finanza' },
 ];
 
 const EMPTY_FORM: CreateItemData = {
@@ -118,7 +108,6 @@ export default function ItemList() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<Item | null>(null);
   const [formData, setFormData] = useState<CreateItemData>(EMPTY_FORM);
-  const [activeTab, setActiveTab] = useState<TabKey>('base');
 
   const { data, isLoading, error } = useItems(params);
   const { data: locationsData } = useLocations({ pageSize: 500 });
@@ -138,20 +127,17 @@ export default function ItemList() {
     setModalOpen(false);
     setEditingItem(null);
     setFormData(EMPTY_FORM);
-    setActiveTab('base');
   }, []);
 
   const openCreateModal = useCallback(() => {
     setEditingItem(null);
     setFormData(EMPTY_FORM);
-    setActiveTab('base');
     setModalOpen(true);
   }, []);
 
   const openEditModal = useCallback((item: Item) => {
     setEditingItem(item);
     setFormData(itemToFormData(item));
-    setActiveTab('base');
     setModalOpen(true);
   }, []);
 
@@ -283,27 +269,10 @@ export default function ItemList() {
           }
         >
           <form onSubmit={handleSubmit} className={styles.modalForm}>
-            <div className={styles.tabs}>
-              {TABS.map(tab => (
-                <button
-                  key={tab.key}
-                  type="button"
-                  className={classNames(styles.tab, activeTab === tab.key && styles.tabActive)}
-                  onClick={() => setActiveTab(tab.key)}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
-
-            <div className={styles.slideViewport}>
-              <div
-                className={styles.slideTrack}
-                style={{ '--slide-index': TABS.findIndex(t => t.key === activeTab) } as React.CSSProperties}
-              >
-                {/* Tab: Base */}
-                <div className={styles.slidePanel}>
-                  <div className={styles.tabContent}>
+            <TabbedForm
+              tabs={[
+                { key: 'base', label: 'Base', content: (
+                  <>
                     <div className={styles.formRow}>
                       <FormField label="Nome" name="name" required value={formData.name}
                         onChange={(e: any) => handleChange('name', e.target.value)}
@@ -330,35 +299,10 @@ export default function ItemList() {
                       description={formData.description}
                       descriptionHtml={formData.descriptionHtml}
                       onChange={({ description, descriptionHtml }) => setFormData(prev => ({ ...prev, description, descriptionHtml }))} />
-
-                    {editingItem ? (
-                      <>
-                        <ImageUploader
-                          value={formData.imageUrl || ''}
-                          onChange={(url) => handleChange('imageUrl', url)}
-                          entityType="items"
-                          entityId={editingItem._id}
-                          fallbackUrl={staticItemImageUrl(editingItem.image)}
-                          fallbackLabel={`Immagine predefinita del catalogo (${editingItem.image ?? ''})`}
-                        />
-                        <GenerateImageButton
-                          entityType="item"
-                          entityId={editingItem._id}
-                          entityName={editingItem.name}
-                          onSuccess={(url) => handleChange('imageUrl', url)}
-                        />
-                      </>
-                    ) : (
-                      <p className={styles.helpText}>
-                        L'immagine potrà essere caricata dopo aver salvato l'item.
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                {/* Tab: Disponibilità */}
-                <div className={styles.slidePanel}>
-                  <div className={styles.tabContent}>
+                  </>
+                ) },
+                { key: 'availability', label: 'Disponibilità', content: (
+                  <>
                     <div className={styles.formRow}>
                       <FormField label="Vendita Libera" name="isPublic" type="checkbox"
                         checked={formData.isPublic ?? false}
@@ -416,12 +360,10 @@ export default function ItemList() {
                         );
                       })()}
                     </div>
-                  </div>
-                </div>
-
-                {/* Tab: Proprietà */}
-                <div className={styles.slidePanel}>
-                  <div className={styles.tabContent}>
+                  </>
+                ) },
+                { key: 'properties', label: 'Proprietà', content: (
+                  <>
                     <div className={styles.formRow}>
                       <FormField label="Impilabile" name="isStackable" type="checkbox"
                         checked={formData.properties?.isStackable ?? false}
@@ -446,12 +388,10 @@ export default function ItemList() {
                         onChange={(e: any) => handleNestedChange('properties', 'consumptionType', e.target.value || undefined)}
                         options={CONSUMPTION_TYPE_OPTIONS} />
                     )}
-                  </div>
-                </div>
-
-                {/* Tab: Shop */}
-                <div className={styles.slidePanel}>
-                  <div className={styles.tabContent}>
+                  </>
+                ) },
+                { key: 'shop', label: 'Shop', content: (
+                  <>
                     <div className={styles.formRow}>
                       <FormField label="Acquistabile" name="canBePurchased" type="checkbox"
                         checked={formData.shopSettings?.canBePurchased ?? true}
@@ -491,20 +431,44 @@ export default function ItemList() {
                           onChange={(e: any) => handleNestedChange('shopSettings', 'restockQuantity', e.target.value ? parseInt(e.target.value) : undefined)} />
                       </div>
                     )}
-                  </div>
-                </div>
-
-                {/* Tab: Finanza */}
-                <div className={styles.slidePanel}>
-                  <div className={styles.tabContent}>
+                  </>
+                ) },
+                { key: 'finance', label: 'Finanza', content: (
+                  <>
                     <FormField label="Idoneo per Credito" name="eligibleForCredit" type="checkbox"
                       checked={formData.financialSettings?.eligibleForCredit ?? true}
                       onChange={(e: any) => handleNestedChange('financialSettings', 'eligibleForCredit', e.target.checked)}
                       helpText="L'item può essere acquistato usando la linea di credito" />
-                  </div>
-                </div>
-              </div>
-            </div>
+                  </>
+                ) },
+                { key: 'image', label: 'Immagine', content: (
+                  <>
+                    {editingItem ? (
+                      <>
+                        <ImageUploader
+                          value={formData.imageUrl || ''}
+                          onChange={(url) => handleChange('imageUrl', url)}
+                          entityType="items"
+                          entityId={editingItem._id}
+                          fallbackUrl={staticItemImageUrl(editingItem.image)}
+                          fallbackLabel={`Immagine predefinita del catalogo (${editingItem.image ?? ''})`}
+                        />
+                        <GenerateImageButton
+                          entityType="item"
+                          entityId={editingItem._id}
+                          entityName={editingItem.name}
+                          onSuccess={(url) => handleChange('imageUrl', url)}
+                        />
+                      </>
+                    ) : (
+                      <p className={styles.helpText}>
+                        L'immagine potrà essere caricata dopo aver salvato l'item.
+                      </p>
+                    )}
+                  </>
+                ) },
+              ]}
+            />
           </form>
         </Modal>
         {ConfirmDialogComponent}

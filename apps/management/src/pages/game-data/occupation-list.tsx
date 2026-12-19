@@ -5,6 +5,7 @@ import Head from 'next/head';
 import { ManagementLayout } from '@/components/layout/ManagementLayout';
 import { ConfigurableDataTable } from '@/components/shared/ConfigurableDataTable';
 import { Modal } from '@/components/shared/Modal';
+import { TabbedForm } from '@/components/shared/TabbedForm';
 import { FormField } from '@/components/shared/FormField';
 import { ImageUploader } from '@/components/shared/ImageUploader';
 import { useConfirm } from '@/hooks/useConfirm';
@@ -364,6 +365,10 @@ export default function OccupationList() {
           }
         >
           <form onSubmit={handleSubmit} className={styles.modalForm}>
+            <TabbedForm
+              tabs={[
+                { key: 'base', label: 'Base', content: (
+                  <>
             <div className={styles.formRow}>
               <FormField label="Nome" name="name" required value={formData.name}
                 onChange={(e: any) => handleChange('name', e.target.value)}
@@ -387,7 +392,13 @@ export default function OccupationList() {
                 onChange={(e: any) => handleChange('earnings', e.target.value)}
                 placeholder="es. Medio" />
             </div>
-
+            <FormField label="Attiva" name="isActive" type="checkbox"
+              checked={formData.isActive ?? true}
+              onChange={(e: any) => handleChange('isActive', e.target.checked)} />
+                  </>
+                ) },
+                { key: 'skills', label: 'Skill base', content: (
+                  <>
             {/* Required Skill Slots */}
             <div className={styles.skillSection}>
               <div className={styles.skillSectionHeader}>
@@ -438,7 +449,10 @@ export default function OccupationList() {
                 </div>
               ))}
             </div>
-
+                  </>
+                ) },
+                { key: 'bonus', label: 'Skill bonus', content: (
+                  <>
             {/* Bonus Skills */}
             <div className={styles.skillSection}>
               <div className={styles.skillSectionHeader}>
@@ -474,13 +488,11 @@ export default function OccupationList() {
                 </div>
               ))}
             </div>
-
-            <FormField label="Attiva" name="isActive" type="checkbox"
-              checked={formData.isActive ?? true}
-              onChange={(e: any) => handleChange('isActive', e.target.checked)} />
-
+                  </>
+                ) },
+                { key: 'image', label: 'Immagine', content: (
+                  <>
             <div className={styles.imageSection}>
-              <div className={styles.fieldLabel}>Immagine</div>
               {editingOccupation ? (
                 <ImageUploader
                   value={isUploadedOccupationImage(formData.image) ? (formData.image as string) : ''}
@@ -496,6 +508,10 @@ export default function OccupationList() {
                 </p>
               )}
             </div>
+                  </>
+                ) },
+              ]}
+            />
           </form>
         </Modal>
         {ConfirmDialogComponent}

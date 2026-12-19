@@ -6,6 +6,7 @@
 
 import React, { useState } from 'react';
 import { Modal } from '@/components/shared/Modal';
+import { TabbedForm } from '@/components/shared/TabbedForm';
 import { FormField, type FormFieldChangeEvent } from '@/components/shared/FormField';
 import { ImageUploader } from '@/components/shared/ImageUploader';
 import { PositionsEditor } from '@/components/locations/PositionsEditor';
@@ -110,6 +111,10 @@ export function CreateLocationModal({
       }
     >
       <form onSubmit={handleSubmit} className={styles.form}>
+        <TabbedForm
+          tabs={[
+            { key: 'base', label: 'Base', content: (
+              <>
         <div className={styles.row}>
           <FormField
             label="Nome"
@@ -145,9 +150,31 @@ export function CreateLocationModal({
           parentLocation={formData.parentLocation}
           onChange={(parent) => handleChange('parentLocation', parent)}
         />
-
+              </>
+            ) },
+            { key: 'settings', label: 'Impostazioni', content: (
+              <>
+        <LocationSettingsFields
+          settings={formData.settings}
+          maxOccupants={formData.maxOccupants}
+          onSettingChange={handleSettingChange}
+          onMaxOccupantsChange={(value) => handleChange('maxOccupants', value)}
+        />
+              </>
+            ) },
+            { key: 'positions', label: 'Posizioni', content: (
+              <>
         <div className={styles.section}>
-          <h3>Immagine</h3>
+          <PositionsEditor
+            positions={formData.positions || []}
+            onChange={(positions) => handleChange('positions', positions)}
+          />
+        </div>
+              </>
+            ) },
+            { key: 'image', label: 'Immagine', content: (
+              <>
+        <div className={styles.section}>
           <ImageUploader
             value={formData.imageUrl || ''}
             onChange={(url) => handleChange('imageUrl', url)}
@@ -155,21 +182,10 @@ export function CreateLocationModal({
             helpText="Salva la location per abilitare l'upload delle immagini"
           />
         </div>
-
-        <LocationSettingsFields
-          settings={formData.settings}
-          maxOccupants={formData.maxOccupants}
-          onSettingChange={handleSettingChange}
-          onMaxOccupantsChange={(value) => handleChange('maxOccupants', value)}
+              </>
+            ) },
+          ]}
         />
-
-        <div className={styles.section}>
-          <h3>Posizioni</h3>
-          <PositionsEditor
-            positions={formData.positions || []}
-            onChange={(positions) => handleChange('positions', positions)}
-          />
-        </div>
       </form>
     </Modal>
   );
