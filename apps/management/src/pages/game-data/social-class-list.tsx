@@ -41,7 +41,7 @@ export default function SocialClassListPage() {
   const createMutation = useCreateSocialClass();
   const updateMutation = useUpdateSocialClass();
   const deleteMutation = useDeleteSocialClass();
-  const { confirm, ConfirmDialogComponent } = useConfirm();
+  const { confirmWithInput, ConfirmDialogComponent } = useConfirm();
   const addNotification = useNotificationStore(s => s.addNotification);
 
   const socialClasses = useMemo(() => data?.data?.socialClasses ?? [], [data]);
@@ -127,18 +127,21 @@ export default function SocialClassListPage() {
 
   const handleDelete = async (sc: SocialClass) => {
     const used = sc.usage?.characterCount ?? 0;
-    const confirmed = await confirm({
-      title: 'Conferma Eliminazione',
+    const { confirmed, inputValue } = await confirmWithInput({
+      title: `Elimina «${sc.label}»`,
       message: used > 0
-        ? `Questa classe è usata da ${used} personaggi. Vuoi eliminarla comunque?`
-        : `Sei sicuro di voler eliminare "${sc.label}"?`
+        ? `${used} ${used === 1 ? 'personaggio rientra' : 'personaggi rientrano'} in questa classe (per la loro abilità Finanza). Eliminarla non cambia le loro abilità, ma resteranno senza classe. La classe viene archiviata in «Record Cancellati».`
+        : 'La classe viene archiviata in «Record Cancellati».',
+      type: 'danger',
+      confirmLabel: 'Elimina',
+      input: { placeholder: "Motivo dell'eliminazione (obbligatorio)", required: true, multiline: true },
     });
-    if (!confirmed) return;
+    if (!confirmed || !inputValue) return;
 
     try {
       await deleteMutation.mutateAsync({
         id: sc._id,
-        reason: 'Eliminazione da pannello admin',
+        reason: inputValue,
         forceDelete: used > 0
       });
       addNotification({ type: 'success', message: 'Classe sociale eliminata' });
@@ -155,7 +158,7 @@ export default function SocialClassListPage() {
   return (
     <ManagementLayout>
       <Head>
-        <title>Ten Penny Novels</title>
+        <title>Classi Sociali · Ten Penny Novels</title>
       </Head>
 
       <div className={styles.page}>
@@ -229,8 +232,8 @@ export default function SocialClassListPage() {
                     <td>{sc.displayOrder}</td>
                     <td>
                       <div className={styles.actions}>
-                        <button className={styles.editBtn} onClick={() => openEdit(sc)} title="Modifica">✏️</button>
-                        <button className={styles.deleteBtn} onClick={() => handleDelete(sc)} title="Elimina">🗑️</button>
+                        <button className={styles.editBtn} onClick={() => openEdit(sc)} title="Modifica" aria-label={`Modifica ${sc.label}`}>✏️</button>
+                        <button className={styles.deleteBtn} onClick={() => handleDelete(sc)} title="Elimina" aria-label={`Elimina ${sc.label}`}>🗑️</button>
                       </div>
                     </td>
                   </tr>

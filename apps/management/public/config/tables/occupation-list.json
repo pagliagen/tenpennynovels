@@ -12,7 +12,12 @@
     "selectable": false,
     "pagination": {
       "defaultPageSize": 25,
-      "pageSizeOptions": [10, 25, 50, 100]
+      "pageSizeOptions": [
+        10,
+        25,
+        50,
+        100
+      ]
     }
   },
   "columns": [
@@ -51,7 +56,81 @@
       "sortable": true,
       "width": "150px",
       "render": {
-        "type": "text"
+        "type": "text",
+        "options": [
+          {
+            "value": "avventurieri",
+            "label": "Avventurieri"
+          },
+          {
+            "value": "arti_creative",
+            "label": "Arti Creative"
+          },
+          {
+            "value": "artisti_spettacolo",
+            "label": "Artisti e Spettacolo"
+          },
+          {
+            "value": "sport",
+            "label": "Sport"
+          },
+          {
+            "value": "affari",
+            "label": "Affari"
+          },
+          {
+            "value": "religiosi",
+            "label": "Religiosi"
+          },
+          {
+            "value": "criminali",
+            "label": "Criminali"
+          },
+          {
+            "value": "giornalismo",
+            "label": "Giornalismo"
+          },
+          {
+            "value": "lavoro_rurale",
+            "label": "Lavoro Rurale"
+          },
+          {
+            "value": "lavoro_urbano",
+            "label": "Lavoro Urbano"
+          },
+          {
+            "value": "tutori_ordine",
+            "label": "Tutori dell'Ordine"
+          },
+          {
+            "value": "professione_legale",
+            "label": "Professione Legale"
+          },
+          {
+            "value": "operatori_sanitari",
+            "label": "Operatori Sanitari"
+          },
+          {
+            "value": "salute_mentale",
+            "label": "Salute Mentale"
+          },
+          {
+            "value": "forze_armate",
+            "label": "Forze Armate"
+          },
+          {
+            "value": "politica",
+            "label": "Politica"
+          },
+          {
+            "value": "studiosi",
+            "label": "Studiosi"
+          },
+          {
+            "value": "professioni_varie",
+            "label": "Professioni Varie"
+          }
+        ]
       }
     },
     {
@@ -92,25 +171,82 @@
       "type": "select",
       "field": "category",
       "options": [
-        { "value": "", "label": "Tutte" },
-        { "value": "avventurieri", "label": "Avventurieri" },
-        { "value": "arti_creative", "label": "Arti Creative" },
-        { "value": "artisti_spettacolo", "label": "Artisti e Spettacolo" },
-        { "value": "sport", "label": "Sport" },
-        { "value": "affari", "label": "Affari" },
-        { "value": "religiosi", "label": "Religiosi" },
-        { "value": "criminali", "label": "Criminali" },
-        { "value": "giornalismo", "label": "Giornalismo" },
-        { "value": "lavoro_rurale", "label": "Lavoro Rurale" },
-        { "value": "lavoro_urbano", "label": "Lavoro Urbano" },
-        { "value": "tutori_ordine", "label": "Tutori dell'Ordine" },
-        { "value": "professione_legale", "label": "Professione Legale" },
-        { "value": "operatori_sanitari", "label": "Operatori Sanitari" },
-        { "value": "salute_mentale", "label": "Salute Mentale" },
-        { "value": "forze_armate", "label": "Forze Armate" },
-        { "value": "politica", "label": "Politica" },
-        { "value": "studiosi", "label": "Studiosi" },
-        { "value": "professioni_varie", "label": "Professioni Varie" }
+        {
+          "value": "",
+          "label": "Tutte"
+        },
+        {
+          "value": "avventurieri",
+          "label": "Avventurieri"
+        },
+        {
+          "value": "arti_creative",
+          "label": "Arti Creative"
+        },
+        {
+          "value": "artisti_spettacolo",
+          "label": "Artisti e Spettacolo"
+        },
+        {
+          "value": "sport",
+          "label": "Sport"
+        },
+        {
+          "value": "affari",
+          "label": "Affari"
+        },
+        {
+          "value": "religiosi",
+          "label": "Religiosi"
+        },
+        {
+          "value": "criminali",
+          "label": "Criminali"
+        },
+        {
+          "value": "giornalismo",
+          "label": "Giornalismo"
+        },
+        {
+          "value": "lavoro_rurale",
+          "label": "Lavoro Rurale"
+        },
+        {
+          "value": "lavoro_urbano",
+          "label": "Lavoro Urbano"
+        },
+        {
+          "value": "tutori_ordine",
+          "label": "Tutori dell'Ordine"
+        },
+        {
+          "value": "professione_legale",
+          "label": "Professione Legale"
+        },
+        {
+          "value": "operatori_sanitari",
+          "label": "Operatori Sanitari"
+        },
+        {
+          "value": "salute_mentale",
+          "label": "Salute Mentale"
+        },
+        {
+          "value": "forze_armate",
+          "label": "Forze Armate"
+        },
+        {
+          "value": "politica",
+          "label": "Politica"
+        },
+        {
+          "value": "studiosi",
+          "label": "Studiosi"
+        },
+        {
+          "value": "professioni_varie",
+          "label": "Professioni Varie"
+        }
       ],
       "placeholder": "Filtra per categoria"
     },
@@ -120,9 +256,18 @@
       "type": "select",
       "field": "isActive",
       "options": [
-        { "value": "", "label": "Tutti" },
-        { "value": "true", "label": "Attivi" },
-        { "value": "false", "label": "Inattivi" }
+        {
+          "value": "",
+          "label": "Tutti"
+        },
+        {
+          "value": "true",
+          "label": "Attivi"
+        },
+        {
+          "value": "false",
+          "label": "Inattivi"
+        }
       ],
       "placeholder": "Filtra per stato"
     }

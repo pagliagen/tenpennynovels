@@ -54,7 +54,8 @@ export async function updateSkill(id: string, data: UpdateSkillData): Promise<Sk
   return response.data.data;
 }
 
-export async function deleteSkill(id: string, reason?: string): Promise<void> {
+/** `message` dice cosa è successo davvero (eliminato oppure solo nascosto/ritirato perché in uso). */
+export async function deleteSkill(id: string, reason?: string): Promise<{ message?: string }> {
   const response = await withRetry(() =>
     apiClient.delete<ApiResponse<void>>(`/admin/skills/${id}`, {
       data: reason ? { reason } : undefined
@@ -64,4 +65,5 @@ export async function deleteSkill(id: string, reason?: string): Promise<void> {
   if (!response.data.success) {
     throw new Error(response.data.error || 'Errore nell\'eliminazione skill');
   }
+  return { message: (response.data as { message?: string }).message };
 }

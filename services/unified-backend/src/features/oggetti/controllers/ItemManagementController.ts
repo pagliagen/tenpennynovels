@@ -554,7 +554,7 @@ export class ItemManagementController {
         });
 
         res.json(deleteResponse(
-          `Item removed from availability but preserved due to ${inventoryCount} character(s) owning it`,
+          `Oggetto ritirato dal mercato ma conservato: ${inventoryCount} ${inventoryCount === 1 ? 'personaggio lo possiede' : 'personaggi lo possiedono'}`,
           getRequestId(req)
         ));
       } else {

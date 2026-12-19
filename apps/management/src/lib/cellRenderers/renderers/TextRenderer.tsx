@@ -7,7 +7,7 @@ import { CellRendererProps } from '../registry';
 
 import styles from './CellRenderers.module.scss';
 
-export function TextRenderer({ value }: CellRendererProps): React.ReactNode {
+export function TextRenderer({ value, column }: CellRendererProps): React.ReactNode {
   if (value === null || value === undefined || value === '') {
     return <span className={styles.empty}>-</span>;
   }
@@ -22,5 +22,7 @@ export function TextRenderer({ value }: CellRendererProps): React.ReactNode {
     return <span className={styles.empty}>[Object]</span>;
   }
 
-  return <span>{String(value)}</span>;
+  // Etichetta leggibile dalla config della colonna (`render.options`), es. «artisti_spettacolo» → «Artisti e Spettacolo».
+  const label = column.render?.options?.find((o) => String(o.value) === String(value))?.label;
+  return <span>{label ?? String(value)}</span>;
 }

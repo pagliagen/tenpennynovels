@@ -54,7 +54,8 @@ export async function updateOccupation(id: string, data: UpdateOccupationData): 
   return response.data.data;
 }
 
-export async function deleteOccupation(id: string, reason?: string): Promise<void> {
+/** Il backend elimina, oppure disattiva se qualche personaggio la usa: `message` dice quale delle due. */
+export async function deleteOccupation(id: string, reason?: string): Promise<{ message?: string }> {
   const response = await withRetry(() =>
     apiClient.delete<ApiResponse<void>>(`/admin/occupations/${id}`, {
       data: reason ? { reason } : undefined
@@ -64,4 +65,5 @@ export async function deleteOccupation(id: string, reason?: string): Promise<voi
   if (!response.data.success) {
     throw new Error(response.data.error || 'Errore nell\'eliminazione occupazione');
   }
+  return { message: (response.data as { message?: string }).message };
 }

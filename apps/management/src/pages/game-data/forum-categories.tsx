@@ -218,12 +218,12 @@ export default function ForumCategoriesPage() {
 
   return (
     <ManagementLayout>
-      <Head><title>Ten Penny Novels</title></Head>
+      <Head><title>Forum - Categorie · Ten Penny Novels</title></Head>
       <div className={styles.forumCategories}>
         <header className={styles.header}>
           <div>
             <h1>Forum - Categorie</h1>
-            <p>Totale: {totalItems} categorie</p>
+            <p>{isLoading ? 'Caricamento…' : `${totalItems} ${totalItems === 1 ? 'categoria' : 'categorie'}`}</p>
           </div>
           <div className={styles.headerActions}>
             <button className={styles.createButton} onClick={openCreateModal}>+ Nuova Categoria</button>
