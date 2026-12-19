@@ -46,6 +46,8 @@ const destructiveLimiter = rateLimit({
 // List OffGame messages with filters
 // Posta e chat dei giocatori sono private: serve il permesso di moderazione e le letture finiscono nell'audit.
 // Fino al 2026-12-19 bastava l'accesso al pannello.
+// Il limitatore viene PRIMA dell'autenticazione, che altrimenti si può martellare senza freno.
+router.use(readLimiter);
 router.use(AdminAuthMiddleware.requireAdminAccess);
 
 router.get('/offgame', readLimiter, requireViewPermission('messaging.moderation.manage'), AdminAuthMiddleware.logAdminAction('view_offgame_mail_list', 'mail_moderation'), OffGameMailController.getMessages);

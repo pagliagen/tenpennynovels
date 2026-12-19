@@ -87,7 +87,7 @@ export async function getLocationDangerLevels(): Promise<LocationDangerOption[]>
  */
 export async function getLocationById(id: string): Promise<LocationDetail> {
   const response = await withRetry(() =>
-    apiClient.get<ApiResponse<LocationDetail>>(`/admin/locations/${id}`)
+    apiClient.get<ApiResponse<LocationDetail>>(`/admin/locations/${encodeURIComponent(id)}`)
   );
   if (!response.data.success || !response.data.data) {
     throw new Error('Errore nel recupero dettaglio location');

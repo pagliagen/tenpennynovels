@@ -81,5 +81,5 @@ export function groupBySection(permissions: readonly string[]): Array<{ section:
   }
   return [...groups.entries()]
     .sort(([a], [b]) => a.localeCompare(b))
-    .map(([section, items]) => ({ section, items: [...items].sort() }));
+    .map(([section, items]) => ({ section, items: [...items].sort((a, b) => a.localeCompare(b)) }));
 }

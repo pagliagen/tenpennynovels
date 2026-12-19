@@ -641,16 +641,16 @@ export class CharacterApprovalController {
     const gameRoleGrants: Record<string, string[]> = {};
     const adminRoleGrants: Record<string, string[]> = {};
     for (const role of roles) {
-      gameRoleGrants[role.value] = [...getGameRoleGrants(role.value)].sort();
+      gameRoleGrants[role.value] = [...getGameRoleGrants(role.value)].sort((a, b) => a.localeCompare(b));
       adminRoleGrants[role.value] = [...new Set(
         gameplayRolesToAdminRoles([role.value]).flatMap(adminRole => (AdminRolePermissions[adminRole] || []) as AdminPermission[])
-      )].sort();
+      )].sort((a, b) => a.localeCompare(b));
     }
 
     res.json(successResponse({
       roles,
-      game: Object.values(GamePermissions).sort(),
-      admin: Object.values(AdminPermissions).sort(),
+      game: Object.values(GamePermissions).sort((a, b) => a.localeCompare(b)),
+      admin: Object.values(AdminPermissions).sort((a, b) => a.localeCompare(b)),
       gameRoleGrants,
       adminRoleGrants
     }, undefined, getRequestId(req)));

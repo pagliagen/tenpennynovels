@@ -32,7 +32,7 @@ export async function getDocuments(params: Partial<DocumentListParams>): Promise
  */
 export async function getDocumentById(id: string): Promise<Document> {
   const response = await withRetry(() =>
-    apiClient.get<ApiResponse<Document>>(`/admin/documents/${id}`)
+    apiClient.get<ApiResponse<Document>>(`/admin/documents/${encodeURIComponent(id)}`)
   );
 
   if (!response.data.success || !response.data.data) {
@@ -52,7 +52,7 @@ export async function getDocumentWithChildren(id: string): Promise<{
   exceededLimit: boolean;
 }> {
   const response = await withRetry(() =>
-    apiClient.get<ApiResponse<any>>(`/admin/documents/${id}/with-children?depth=10`)
+    apiClient.get<ApiResponse<any>>(`/admin/documents/${encodeURIComponent(id)}/with-children?depth=10`)
   );
 
   if (!response.data.success || !response.data.data) {
@@ -82,7 +82,7 @@ export async function createDocument(data: CreateDocumentData): Promise<Document
  */
 export async function updateDocument(id: string, data: UpdateDocumentData): Promise<Document> {
   const response = await withRetry(() =>
-    apiClient.patch<ApiResponse<Document>>(`/admin/documents/${id}`, data)
+    apiClient.patch<ApiResponse<Document>>(`/admin/documents/${encodeURIComponent(id)}`, data)
   );
 
   if (!response.data.success || !response.data.data) {
@@ -96,7 +96,7 @@ export async function updateDocument(id: string, data: UpdateDocumentData): Prom
  * Autosave leggero (debounce editor): niente re-embed/SEO, a differenza di updateDocument.
  */
 export async function autosaveDocument(id: string, data: { title?: string; contentDelta?: any }): Promise<{ lastUpdated: string }> {
-  const response = await apiClient.patch<ApiResponse<{ lastUpdated: string }>>(`/admin/documents/${id}/autosave`, data);
+  const response = await apiClient.patch<ApiResponse<{ lastUpdated: string }>>(`/admin/documents/${encodeURIComponent(id)}/autosave`, data);
 
   if (!response.data.success || !response.data.data) {
     throw new Error(response.data.error || 'Errore nell\'autosave documento');
@@ -109,7 +109,7 @@ export async function autosaveDocument(id: string, data: { title?: string; conte
  * Token firmato short-lived per l'iframe di preview live in apps/documents
  */
 export async function getDocumentPreviewToken(id: string): Promise<{ token: string; expiresAt: string }> {
-  const response = await apiClient.get<ApiResponse<{ token: string; expiresAt: string }>>(`/admin/documents/${id}/preview-token`);
+  const response = await apiClient.get<ApiResponse<{ token: string; expiresAt: string }>>(`/admin/documents/${encodeURIComponent(id)}/preview-token`);
 
   if (!response.data.success || !response.data.data) {
     throw new Error(response.data.error || 'Errore nella generazione del token preview');
@@ -123,7 +123,7 @@ export async function getDocumentPreviewToken(id: string): Promise<{ token: stri
  */
 export async function deleteDocument(id: string): Promise<void> {
   const response = await withRetry(() =>
-    apiClient.delete<ApiResponse<void>>(`/admin/documents/${id}`)
+    apiClient.delete<ApiResponse<void>>(`/admin/documents/${encodeURIComponent(id)}`)
   );
 
   if (!response.data.success) {
@@ -182,7 +182,7 @@ export async function reorderDocument(documentId: string, order: number, parentI
  */
 export async function toggleDocumentVisibility(id: string): Promise<void> {
   const response = await withRetry(() =>
-    apiClient.patch<ApiResponse<void>>(`/admin/documents/${id}/toggle-visibility`)
+    apiClient.patch<ApiResponse<void>>(`/admin/documents/${encodeURIComponent(id)}/toggle-visibility`)
   );
 
   if (!response.data.success) {
@@ -195,7 +195,7 @@ export async function toggleDocumentVisibility(id: string): Promise<void> {
  */
 export async function toggleDocumentDraft(id: string): Promise<void> {
   const response = await withRetry(() =>
-    apiClient.patch<ApiResponse<void>>(`/admin/documents/${id}/toggle-draft`)
+    apiClient.patch<ApiResponse<void>>(`/admin/documents/${encodeURIComponent(id)}/toggle-draft`)
   );
 
   if (!response.data.success) {
@@ -208,7 +208,7 @@ export async function toggleDocumentDraft(id: string): Promise<void> {
  */
 export async function toggleDocumentPublic(id: string): Promise<void> {
   const response = await withRetry(() =>
-    apiClient.patch<ApiResponse<void>>(`/admin/documents/${id}/toggle-public`)
+    apiClient.patch<ApiResponse<void>>(`/admin/documents/${encodeURIComponent(id)}/toggle-public`)
   );
 
   if (!response.data.success) {
@@ -312,7 +312,7 @@ export async function getSeoDocuments(): Promise<{ documents: SeoDocument[] }> {
  */
 export async function updateSeoDescription(id: string, description: string): Promise<{ _id: string; description: string; previous: string }> {
   const response = await withRetry(() =>
-    apiClient.patch<ApiResponse<{ _id: string; description: string; previous: string }>>(`/admin/documents/${id}/seo-description`, { description })
+    apiClient.patch<ApiResponse<{ _id: string; description: string; previous: string }>>(`/admin/documents/${encodeURIComponent(id)}/seo-description`, { description })
   );
 
   if (!response.data.success || !response.data.data) {
