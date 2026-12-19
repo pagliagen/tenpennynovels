@@ -1,8 +1,8 @@
 {
   "name": "@tenpennynovels/bot-service",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
-  "description": "Servizi AI locali: character-bot (bot personaggio), dietro un HTTP interno con /health",
+  "description": "Bot di chat con LLM locale: sito di prova e gestione, DB proprio. Gira solo in locale.",
   "main": "dist/index.js",
   "scripts": {
     "dev": "tsx watch src/index.ts",
@@ -10,12 +10,11 @@
     "start": "node dist/index.js",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test \"src/**/*.test.ts\"",
-    "simulate": "tsx src/character-bot/scripts/publishTestEvent.ts",
-    "scenario": "LOG_LEVEL=error tsx src/character-bot/scripts/scenario.ts"
+    "lore:eval": "tsx src/scripts/loreEval.ts",
+    "impression:eval": "tsx src/scripts/impressionEval.ts"
   },
   "dependencies": {
     "dotenv": "^17.4.2",
-    "ioredis": "^5.11.1",
     "mongodb": "^7.10.0",
     "p-queue": "^9.3.3",
     "winston": "^3.19.0",

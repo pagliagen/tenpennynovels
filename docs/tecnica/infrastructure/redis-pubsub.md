@@ -85,7 +85,7 @@ flowchart TB
 
 | Canale | Chi pubblica | Chi legge | Note |
 |---|---|---|---|
-| `bot:chat:message` | `unified-backend` (`BotChatEventPublisher`, dopo ogni messaggio `standard` di una location) | `BotChatForwarder` (stesso backend) | Pubblica **solo con la configurazione completa** della chat dei bot (`ENABLE_BOT_CHAT`, `BOT_SERVICE_SECRET`, `BOT_REPLY_BASE_URL`, gateway AI). Il forwarder spinge l'evento al servizio AI esterno (gateway → `bot-service`); il servizio **non** legge Redis. Vedi `.claude/rules/30-ai-services.md`. |
+| `bot:chat:message` (**inerte dal 2026-12-19**) | `unified-backend` (`BotChatEventPublisher`, dopo ogni messaggio `standard` di una location) | `BotChatForwarder` (stesso backend) | Pubblica **solo con la configurazione completa** della chat dei bot (`ENABLE_BOT_CHAT`, `BOT_SERVICE_SECRET`, `BOT_REPLY_BASE_URL`, gateway AI). Il forwarder spinge l'evento al servizio AI esterno (gateway → `bot-service`); il servizio **non** legge Redis. Vedi `.claude/rules/30-ai-services.md`. |
 
 ## BullMQ Job Queues
 

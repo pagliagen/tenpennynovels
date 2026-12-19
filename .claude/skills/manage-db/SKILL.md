@@ -15,7 +15,7 @@ Execute MongoDB queries on the project databases using natural language. You tra
 Parameters:
 - **database**: Target database name
   - `tenpennynovels` - Main game database (locations, characters, users, chats)
-  - `botservice` - State of `bot-service/`: bot moods and relationships with players
+  - `botservice` - Everything of `bot-service/`: bots, conversations, messages, settings, the copy of places/people/news/lore, moods and relations
 - **natural_language_request**: What you want to do in plain language
 
 Examples:
@@ -47,9 +47,10 @@ Both databases live in the same MongoDB container (`tenpennynovels-mongodb`), cr
 - Collections:
   - `bot_moods` — `_id` = characterId del bot, `pad: {p, a, d}` (-1..1), `updatedAt`
   - `relations` — una per coppia (`botId`, `playerId`): `trust`, `respect`, `suspicion` (0-100), `interactions`, `firstSeenAt`, `lastSeenAt`, `knownName` (assente finché il giocatore non si presenta), `facts[]`, `playerName` (solo per leggere il DB)
-- Code: `bot-service/src/character-bot/psyche/` (types.ts, store.ts)
+  - `bots`, `conversations`, `messages`, `settings`, `places`, `people`, `news`, `lore` (con vettori), `sync_runs` — vedi `bot-service/src/db.ts`
+- Code: `bot-service/src/bot/psyche/` (types.ts, store.ts)
 
-The characters of the bots are in `tenpennynovels.characters` with `userId` = `000000000000000000000001` (user `system-bot`).
+I bot NON sono più personaggi del gioco: stanno nella collezione `botservice.bots`.
 
 ### Command Execution Template
 ```bash
@@ -103,4 +104,4 @@ db.relations.find({ botId: '<characterId>' }, { _id: 0, interactions: 1, knownNa
 ## Related Files
 - Infrastructure: `docker-compose.yml`
 - Game models: `services/unified-backend/src/`
-- Bot-service state: `bot-service/src/character-bot/psyche/`
+- Bot-service state: `bot-service/src/bot/psyche/`, collections in `bot-service/src/db.ts`

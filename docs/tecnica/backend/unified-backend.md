@@ -114,7 +114,7 @@ via `requireFeature`). Una feature può avere un **flag** runtime (`SystemConfig
 |---|---|---|
 | `bibliotecario` | Q&A sui documenti (RAG), flag runtime `keeper_qa_enabled` | estensione di `documenti` |
 | `botAdmin` | tab «Bot» del gestionale: elenco e generazione dei bot | admin `/bots` (flag d'ambiente + servizio AI) |
-| `botChat` | chat dei bot con servizio AI esterno: inoltro degli eventi e API di risposta | public `/bot-api` (config completa o 404) |
+| `botChat` | **inerte dal 2026-12-19** (nessun servizio AI esterno): inoltro degli eventi e API di risposta | public `/bot-api` (config completa o 404) |
 | `confronti` | TiroContrapposto: conflitti sociali e combattimento con richiesta di reazione | game `/chats` |
 | `corporazioni` | gilde, associazioni professionali e organizzazioni di personaggio | game `/`, admin `/corporations` |
 | `documenti` | documenti, sottotipi, ricerca, descrizione SEO | public `/documents`, admin `/documents`, `/subtypes` |
@@ -243,14 +243,14 @@ Famiglie di canali (elenco non esaustivo; dettagli in [redis-pubsub.md](../infra
 | Canale | Chi pubblica | Chi legge |
 |---|---|---|
 | `embedding:document:*`, `embedding:chat:*`, `embedding:forum_post:*` | hook dei modelli (create/update/delete) | `embeddings-worker` |
-| `bot:chat:message` | `BotChatEventPublisher` (solo con la chat dei bot configurata per intero) | `BotChatForwarder` (stesso backend → servizio AI esterno) |
+| `bot:chat:message` (**inerte dal 2026-12-19**) | `BotChatEventPublisher` (solo con la chat dei bot configurata per intero) | `BotChatForwarder` (stesso backend → servizio AI esterno) |
 | `user:events`, `character:events`, `character:review_completed`, `game:events`, `game:weather_changed`, `location:events`, `corporation:events`, `relationship:events`, `ticket:events`, `system:broadcast`, `forum:events` | vari punti del backend | `RedisSubscriber` (`modules/game/events`, enum `RedisChannel`) |
 | `auth:*` (login, registrazione, reset password…) | `core/auth` | nessun subscriber nel backend |
 | `system_config_updated`, `system_config_cache_invalidated` | `ConfigurationService` | `ConfigurationService` (cache dei flag) |
 
 ---|---|---|
 | `embedding:document:*`, `embedding:chat:*`, `embedding:forum_post:*` | hook dei modelli (create/update/delete) | `embeddings-worker` |
-| `bot:chat:message` | `BotChatEventPublisher` (solo con la chat dei bot configurata per intero) | `BotChatForwarder` (stesso backend → servizio AI esterno) |
+| `bot:chat:message` (**inerte dal 2026-12-19**) | `BotChatEventPublisher` (solo con la chat dei bot configurata per intero) | `BotChatForwarder` (stesso backend → servizio AI esterno) |
 | `auth:*`, `user:events` | `core/auth` (registrazione, login, reset password…) | `RedisSubscriber` (`modules/game/events`) |
 | `ticket:events` | feature `tickets` | `RedisSubscriber` |
 | `system_config_updated`, `system_config_cache_invalidated` | `ConfigurationService` | `ConfigurationService` (cache dei flag) |

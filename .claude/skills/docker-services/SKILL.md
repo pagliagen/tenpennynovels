@@ -27,45 +27,4 @@ Tutti i comandi vanno eseguiti dalla root del progetto.
 `unified-backend` monta i sorgenti in volume (hot-reload con tsx watch). Un semplice `restart` applica le modifiche al codice senza rebuild.
 
 ### bot-service
-Non è in Docker: gira in locale con `npm run bot-service:dev` (vedi `bot-service/README.md`). Usa Ollama dell'host. Non ha Redis: lo chiama il gioco (azione `event` via `ai-gateway`) e risponde su `/bot-api` del backend (3001) con il token ricevuto.
-`ai-gateway/` (ingresso dei servizi AI, porta 8787) e `bot-service` (servizi `editorial` e `character-bot`, HTTP interno 8788) girano in locale, non in Docker: `npm run ai-gateway:dev`, `npm run bot-service:dev`. Il backend in Docker raggiunge il gateway con `AI_GATEWAY_URL=http://host.docker.internal:8787`.
-
-## Alias servizi
-
-Riconosci questi nomi informali:
-
-| L'utente dice | Servizio Docker |
-|---------------|-----------------|
-| unified, backend, server | unified-backend |
-| gateway, proxy, api gateway | api-gateway |
-| mongo, database, db | mongodb |
-| elastic, search | elasticsearch |
-| embeddings, worker | embeddings-worker |
-
-## Operazioni -> Comandi
-
-| Richiesta | Comando |
-|-----------|---------|
-| Riavvia i backend | `docker compose restart unified-backend api-gateway` |
-| Riavvia tutto | `docker compose restart` |
-| Builda e riavvia [servizio] | `docker compose up -d --build [servizio]` |
-| Avvia tutto / Start | `docker compose up -d` |
-| Ferma tutto / Stop | `docker compose down` |
-| Stato / Status | `docker compose ps` |
-| Log di [servizio] | `docker compose logs --tail=50 [servizio]` |
-
-## Procedura
-
-1. **Interpreta** la richiesta dell'utente usando la tabella alias e operazioni
-2. **Esegui** il comando con Shell tool (working_directory: root del progetto)
-3. **Verifica** lo stato con `docker compose ps`
-4. **Mostra** il risultato all'utente
-
-Per i log, usa `block_until_ms: 5000` e leggi l'output dal file terminale.
-
-## Note
-
-- Se l'utente chiede di riavviare "i backend" senza specificare, riavvia `unified-backend` e `api-gateway`
-- Se l'utente chiede di riavviare "tutto", riavvia tutti i servizi dello stack principale
-- Le **variabili d'ambiente** (`environment:` nel compose, `.env` della root) si rileggono solo ricreando il container: `docker compose up -d <servizio>`. `restart` non le rilegge. Il codice invece si ricarica da solo (volume + `tsx watch`)
-- Il rebuild (`--build`) serve solo quando cambia il Dockerfile o le dipendenze, non per modifiche al codice sorgente
+Non è in Docker: gira in locale con `npm run bot-service:dev` (sito su http://127.0.0.1:8790, vedi `bot-service/README.md`). Usa Ollama dell'host e un Mongo locale. `ai-gateway` non esiste più.

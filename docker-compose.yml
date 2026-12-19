@@ -189,6 +189,7 @@ services:
       # UserSeeder — non è un segreto, può stare in chiaro col default qui.
       SYSTEM_BOT_USER_ID: ${SYSTEM_BOT_USER_ID:-000000000000000000000001}
 
+      # OBSOLETO dal 2026-12-19 (bot-service indipendente, ai-gateway rimosso): le variabili BOT_*/ENABLE_BOT_*/AI_GATEWAY_* sono inerti.
       # Chiave con cui il backend firma i token di risposta dei bot (>= 32 caratteri). Vuoto = /bot-api disattivata (404).
       BOT_SERVICE_SECRET: ${BOT_SERVICE_SECRET:-}
       # Chat dei bot con servizio AI esterno (il Mac): l'evento parte SOLO con tutto questo al suo posto —
