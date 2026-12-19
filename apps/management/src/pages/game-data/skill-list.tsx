@@ -41,7 +41,7 @@ export default function SkillList() {
   const createSkill = useCreateSkill();
   const updateSkill = useUpdateSkill();
   const deleteSkill = useDeleteSkill();
-  const { confirm, ConfirmDialogComponent } = useConfirm();
+  const { confirmWithInput, ConfirmDialogComponent } = useConfirm();
   const addNotification = useNotificationStore(s => s.addNotification);
 
   const visibleColumns = useMemo(() => {
@@ -99,13 +99,16 @@ export default function SkillList() {
       if (action === 'edit') {
         openEditModal(skill);
       } else if (action === 'delete') {
-        const confirmed = await confirm({
-          title: 'Conferma Eliminazione',
-          message: `Sei sicuro di voler eliminare la skill "${skill.name}"? Questa azione è irreversibile.`,
+        const { confirmed, inputValue } = await confirmWithInput({
+          title: `Elimina «${skill.name}»`,
+          message: 'Se nessun personaggio la usa viene archiviata in «Record Cancellati». Se qualcuno la usa viene solo nascosta (non si sceglie più, ma i personaggi la mantengono).',
+          type: 'danger',
+          confirmLabel: 'Elimina',
+          input: { placeholder: "Motivo dell'eliminazione (obbligatorio)", required: true, multiline: true },
         });
-        if (confirmed) {
-          await deleteSkill.mutateAsync({ id: skill._id });
-          addNotification({ type: 'success', message: `Skill "${skill.name}" eliminata` });
+        if (confirmed && inputValue) {
+          const result = await deleteSkill.mutateAsync({ id: skill._id, reason: inputValue });
+          addNotification({ type: 'success', message: result.message || `Skill "${skill.name}" eliminata` });
         }
       }
     } catch (err) {
@@ -136,12 +139,12 @@ export default function SkillList() {
 
   return (
     <ManagementLayout>
-      <Head><title>Ten Penny Novels</title></Head>
+      <Head><title>Skills · Ten Penny Novels</title></Head>
       <div className={styles.skillList}>
         <header className={styles.header}>
           <div>
             <h1>Gestione Skills</h1>
-            <p>Totale: {totalItems} skills</p>
+            <p>{isLoading ? 'Caricamento…' : `${totalItems} ${totalItems === 1 ? 'skill' : 'skills'}`}</p>
           </div>
           <div className={styles.headerActions}>
             <button className={styles.createButton} onClick={openCreateModal}>+ Nuova Skill</button>

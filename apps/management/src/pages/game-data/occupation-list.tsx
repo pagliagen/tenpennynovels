@@ -89,7 +89,7 @@ export default function OccupationList() {
   const createOccupation = useCreateOccupation();
   const updateOccupation = useUpdateOccupation();
   const deleteOccupation = useDeleteOccupation();
-  const { confirm, ConfirmDialogComponent } = useConfirm();
+  const { confirmWithInput, ConfirmDialogComponent } = useConfirm();
   const addNotification = useNotificationStore(s => s.addNotification);
 
   // Load all skills for dropdowns
@@ -261,13 +261,16 @@ export default function OccupationList() {
       if (action === 'edit') {
         openEditModal(occ);
       } else if (action === 'delete') {
-        const confirmed = await confirm({
-          title: 'Conferma Eliminazione',
-          message: `Sei sicuro di voler eliminare l'occupazione "${occ.name}"? Questa azione è irreversibile.`,
+        const { confirmed, inputValue } = await confirmWithInput({
+          title: `Elimina «${occ.name}»`,
+          message: "Se nessun personaggio la usa viene eliminata. Se qualcuno la usa viene solo disattivata (non si può più scegliere, ma i personaggi la mantengono).",
+          type: 'danger',
+          confirmLabel: 'Elimina',
+          input: { placeholder: "Motivo dell'eliminazione (obbligatorio)", required: true, multiline: true },
         });
-        if (confirmed) {
-          await deleteOccupation.mutateAsync({ id: occ._id, reason: 'Eliminazione da gestionale' });
-          addNotification({ type: 'success', message: `Occupazione "${occ.name}" eliminata` });
+        if (confirmed && inputValue) {
+          const result = await deleteOccupation.mutateAsync({ id: occ._id, reason: inputValue });
+          addNotification({ type: 'success', message: result.message || `Occupazione "${occ.name}" eliminata` });
         }
       }
     } catch (err) {
@@ -301,12 +304,12 @@ export default function OccupationList() {
 
   return (
     <ManagementLayout>
-      <Head><title>Ten Penny Novels</title></Head>
+      <Head><title>Occupazioni · Ten Penny Novels</title></Head>
       <div className={styles.occupationList}>
         <header className={styles.header}>
           <div>
             <h1>Gestione Occupazioni</h1>
-            <p>Totale: {totalItems} occupazioni</p>
+            <p>{isLoading ? 'Caricamento…' : `${totalItems} ${totalItems === 1 ? 'occupazione' : 'occupazioni'}`}</p>
           </div>
           <div className={styles.headerActions}>
             <button className={styles.createButton} onClick={openCreateModal}>

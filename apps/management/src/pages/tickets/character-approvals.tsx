@@ -74,7 +74,7 @@ export default function CharacterApprovals() {
   return (
     <ManagementLayout>
       <Head>
-        <title>Ten Penny Novels</title>
+        <title>Approvazioni Personaggio · Ten Penny Novels</title>
       </Head>
 
       <div className={styles.container}>

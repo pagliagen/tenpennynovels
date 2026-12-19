@@ -130,7 +130,7 @@ export const usePermissionsStore = create<PermissionsStore>((set, get) => ({
    * @example
    * ```typescript
    * const { hasPermission } = usePermissionsStore();
-   * if (hasPermission('users.list')) {
+   * if (hasPermission('users.read')) {
    *   // Show Users List menu item
    * }
    * ```

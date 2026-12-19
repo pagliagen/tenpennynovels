@@ -446,6 +446,14 @@ function resolveGameplayRolePermissions(roleName: string): GamePermission[] {
 }
 
 /**
+ * Permessi che un ruolo dà da solo (con l'ereditarietà da `player` già risolta).
+ * Serve al pannello di gestione per mostrare «dal ruolo» senza tenerne una copia.
+ */
+export function getGameRoleGrants(roleName: string): GamePermission[] {
+  return resolveGameplayRolePermissions(roleName);
+}
+
+/**
  * Check if character has specific game permission
  *
  * Resolution order:

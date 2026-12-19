@@ -91,7 +91,7 @@ export default function AuditLogs() {
   return (
     <ManagementLayout>
       <Head>
-        <title>Ten Penny Novels</title>
+        <title>Audit Logs · Ten Penny Novels</title>
       </Head>
 
       <div className={styles.container}>

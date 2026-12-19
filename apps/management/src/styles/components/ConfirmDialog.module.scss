@@ -12,17 +12,34 @@
   line-height: 1.6;
   color: $color-text-primary;
 
+  // Il colore non basta (utente daltonico): in più un simbolo davanti al messaggio.
+  &.danger,
+  &.warning {
+    padding-left: $spacing-md;
+    border-left: 3px solid currentColor;
+
+    &::before {
+      content: '⚠ ';
+    }
+  }
+
   &.danger {
-    color: $color-error;
+    color: #e07a7a;
   }
 
   &.warning {
-    color: $color-warning;
+    color: #d8b25a;
   }
 
   &.info {
     color: $color-info;
   }
+}
+
+.hint {
+  margin: $spacing-xs 0 0;
+  font-size: 13px;
+  color: $color-text-secondary;
 }
 
 .actions {
@@ -92,6 +109,13 @@
 
   &:hover {
     background-color: color.adjust($color-primary, $lightness: 10%);
+  }
+
+  // Testo chiaro: sui fondi scuri di danger/warning/info il colore primario del bottone illeggeva male.
+  &.danger,
+  &.warning,
+  &.info {
+    color: #ffffff;
   }
 
   &.danger {

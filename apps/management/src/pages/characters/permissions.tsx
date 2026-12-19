@@ -1,272 +1,143 @@
 /**
  * Character Permissions Page
  *
- * Gestione permessi granulari dei personaggi con divisione Game vs Admin.
- * Auto-enable permessi dai ruoli con indicatori visivi.
+ * Ruoli (`gameplayRoles`) e override di permesso (gioco: `characterPermissions`, pannello:
+ * `adminPermissions`) di un personaggio. I permessi mostrati sono quelli veri del backend
+ * (`GET /admin/characters/permissions-catalog`): fino al 2026-12-19 la pagina teneva un elenco scritto
+ * a mano con nomi che il backend non conosce, salvava i ruoli in un campo che ignorava e metteva i permessi
+ * del pannello nel campo del gioco, e diceva comunque «aggiornato con successo».
  */
 
-import React, { useState, useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import Head from 'next/head';
 import { ManagementLayout } from '@/components/layout/ManagementLayout';
-import { ConfigurableDataTable, FilterState } from '@/components/shared/ConfigurableDataTable';
+import { ConfigurableDataTable } from '@/components/shared/ConfigurableDataTable';
 import { SidePanel } from '@/components/shared/SidePanel';
-import { PermissionCheckboxGroup, Permission } from '@/components/shared/PermissionCheckboxGroup';
-import { RoleCheckboxGroup } from '@/components/shared/RoleCheckboxGroup';
+import { PermissionsEditor } from '@/components/characters/PermissionsEditor';
 import { useTableConfig } from '@/hooks/useTableConfig';
 import { useTableFilters } from '@/hooks/useTableFilters';
-import { useCharacters, useUpdateCharacter } from '@/hooks/api/useCharacters';
+import { useCharacters, usePermissionsCatalog, useUpdateCharacter } from '@/hooks/api/useCharacters';
 import { useNotificationStore } from '@/store/notificationStore';
+import { usePermissionsStore } from '@/store/permissionsStore';
 import { useURLFilter } from '@/hooks/useURLFilter';
 import { clearFilterHash } from '@/lib/utils/urlFilters';
-import { useAuthStore, selectUser } from '@/store/authStore';
-import type { Character, CharacterListParams } from '@/types/api/Character';
+import { splitObsolete } from '@/lib/permissions/overrides';
+import type { Character, CharacterListParams, GameplayRole } from '@/types/api/Character';
 import styles from '@/styles/pages/CharacterList.module.scss';
-import { logger } from '@/lib/logger';
-
-// ============================================================================
-// ROLES AND PERMISSIONS (synced with services/unified-backend/src/config/roles/roles.json)
-// ============================================================================
-
-const CHARACTER_ROLES = [
-  { value: 'personaggio', label: 'Personaggio' },
-  { value: 'master', label: 'Master' },
-  { value: 'moderatore', label: 'Moderatore' }
-];
-
-const ROLE_PERMISSIONS: Record<string, string[]> = {
-  personaggio: ['chat.send', 'documents.read', 'locations.view', 'market.browse'],
-  master: [
-    'chat.send', 'chat.moderate', 'documents.read', 'documents.create', 'documents.edit_own',
-    'documents.edit_all', 'locations.view', 'locations.manage', 'market.browse', 'market.manage',
-    'quests.create', 'quests.edit', 'quests.delete', 'logs.view', 'character.assignPoints',
-    'events.view', 'events.create'
-  ],
-  moderatore: [
-    'chat.send', 'chat.moderate', 'chat.delete_messages', 'documents.read', 'documents.edit_all',
-    'locations.view', 'market.browse'
-  ]
-};
-
-const GAME_PERMISSIONS: Permission[] = [
-  { value: 'chat.send', label: 'Inviare messaggi chat', category: 'chat', description: 'Permesso base per partecipare alle chat di gioco' },
-  { value: 'chat.moderate', label: 'Moderare chat', category: 'chat', description: 'Moderare discussioni e contenuti in chat' },
-  { value: 'chat.delete_messages', label: 'Eliminare messaggi', category: 'chat', description: 'Rimuovere messaggi inappropriati dalla chat' },
-  { value: 'documents.read', label: 'Leggere documenti', category: 'documents', description: 'Visualizzare documenti di gioco pubblici' },
-  { value: 'documents.create', label: 'Creare documenti', category: 'documents', description: 'Creare nuovi documenti di gioco' },
-  { value: 'documents.edit_own', label: 'Modificare propri documenti', category: 'documents', description: 'Modificare documenti creati da sé' },
-  { value: 'documents.edit_all', label: 'Modificare tutti i documenti', category: 'documents', description: 'Modificare qualsiasi documento di gioco' },
-  { value: 'documents.delete', label: 'Eliminare documenti', category: 'documents', description: 'Rimuovere documenti dal sistema' },
-  { value: 'locations.view', label: 'Visualizzare location', category: 'locations', description: 'Vedere le location disponibili' },
-  { value: 'locations.manage', label: 'Gestire location', category: 'locations', description: 'Creare, modificare location di gioco' },
-  { value: 'locations.delete', label: 'Eliminare location', category: 'locations', description: 'Rimuovere location permanentemente' },
-  { value: 'market.browse', label: 'Navigare mercato', category: 'market', description: 'Vedere articoli in vendita' },
-  { value: 'market.manage', label: 'Gestire mercato', category: 'market', description: 'Creare, modificare articoli nel mercato' },
-  { value: 'quests.create', label: 'Creare quest', category: 'quests', description: 'Creare nuove missioni' },
-  { value: 'quests.edit', label: 'Modificare quest', category: 'quests', description: 'Modificare missioni esistenti' },
-  { value: 'quests.delete', label: 'Eliminare quest', category: 'quests', description: 'Rimuovere missioni' },
-  { value: 'events.view', label: 'Visualizzare eventi', category: 'events', description: 'Vedere calendario eventi di gioco' },
-  { value: 'events.create', label: 'Creare eventi', category: 'events', description: 'Creare nuovi eventi nel calendario' },
-  { value: 'logs.view', label: 'Visualizzare log gioco', category: 'logs', description: 'Vedere log delle giocate' },
-  { value: 'character.assignPoints', label: 'Assegnare punti personaggi', category: 'character', description: 'Modificare punti/stats dei personaggi in gioco' }
-];
-
-const ADMIN_PERMISSIONS: Permission[] = [
-  { value: 'users.view', label: 'Visualizzare utenti', category: 'users', description: 'Accedere alla lista utenti (pagina /users/user-list)' },
-  { value: 'users.edit', label: 'Modificare utenti', category: 'users', description: 'Modificare dati account utente' },
-  { value: 'users.delete', label: 'Eliminare utenti', category: 'users', description: 'Eliminare account utente permanentemente' },
-  { value: 'users.warn', label: 'Avvisare utenti', category: 'users', description: 'Inviare warning ufficiali agli utenti' },
-  { value: 'users.mute', label: 'Silenziare utenti', category: 'users', description: 'Mettere utenti in mute temporaneo' },
-  { value: 'users.ban', label: 'Bannare utenti', category: 'users', description: 'Bannare utenti dal sistema (pagina /users/ban-list)' },
-  { value: 'users.delete', label: 'Eliminare utenti', category: 'users', description: 'Eliminare (soft delete) un utente dalla lista utenti; rifiutato se ha personaggi non in bozza' },
-  { value: 'characters.approve', label: 'Approvare personaggi', category: 'characters', description: 'Approvare personaggi in attesa (pagina /characters/character-pending)' },
-  { value: 'characters.reject', label: 'Rifiutare personaggi', category: 'characters', description: 'Rifiutare richieste di creazione personaggi' },
-  { value: 'characters.manage_permissions', label: 'Gestire permessi personaggi', category: 'characters', description: 'Modificare ruoli e permessi dei personaggi (pagina /characters/permissions)' },
-  { value: 'system.view_audit_logs', label: 'Visualizzare audit logs', category: 'system', description: 'Accedere ai log di audit del sistema (pagina /system/audit-logs)' },
-  { value: 'system.broadcast', label: 'Broadcast messaggi', category: 'system', description: 'Inviare messaggi broadcast a tutti gli utenti (pagina /system/broadcast)' },
-  { value: 'system.manage_config', label: 'Gestire configurazioni', category: 'system', description: 'Modificare configurazioni di sistema (pagina /system/configurations)' },
-  { value: 'system.maintenance_mode', label: 'Modalità manutenzione', category: 'system', description: 'Attivare/disattivare manutenzione sistema (pagina /system/maintenance)' },
-  { value: 'system.manage_roles', label: 'Gestire ruoli', category: 'system', description: 'Modificare ruoli e permessi di altri utenti' },
-  { value: 'logs.view_moderation', label: 'Visualizzare log moderazione', category: 'logs', description: 'Vedere log azioni di moderazione admin' }
-];
 
 export default function CharacterPermissions() {
-  // Auth
-  const user = useAuthStore(selectUser);
+  const isRequesterGestore = usePermissionsStore((s) => s.isGestore);
 
   // State
-  const { filters, params, setParams, handleFilterChange } = useTableFilters<CharacterListParams>({
+  const { filters, params, setParams, handleFilterChange, handleSearchChange } = useTableFilters<CharacterListParams>({
     page: 1,
     pageSize: 25,
-    sortBy: 'metadata.createdAt',
-    sortOrder: 'desc'
+    sortBy: 'fullName',
+    sortOrder: 'asc'
   });
-  const [activeSidePanel, setActiveSidePanel] = useState<'edit' | null>(null);
   const [currentCharacter, setCurrentCharacter] = useState<Character | null>(null);
 
-  // Local state for permissions form
-  const [selectedRoles, setSelectedRoles] = useState<string[]>([]);
-  const [selectedGamePerms, setSelectedGamePerms] = useState<string[]>([]);
-  const [selectedAdminPerms, setSelectedAdminPerms] = useState<string[]>([]);
+  // Form: copia di lavoro del personaggio aperto
+  const [roles, setRoles] = useState<GameplayRole[]>([]);
   const [isGestore, setIsGestore] = useState(false);
+  const [gameOverrides, setGameOverrides] = useState<string[]>([]);
+  const [adminOverrides, setAdminOverrides] = useState<string[]>([]);
+  const [obsoleteGame, setObsoleteGame] = useState<string[]>([]);
+  const [obsoleteAdmin, setObsoleteAdmin] = useState<string[]>([]);
 
   // Hooks
   const urlFilter = useURLFilter<{ userId?: string }>();
+  const filteredParams = useMemo(
+    () => (urlFilter?.userId ? { ...params, userId: urlFilter.userId } : params),
+    [params, urlFilter]
+  );
 
-  // Apply URL filter to params
-  const filteredParams = useMemo(() => {
-    if (urlFilter?.userId) {
-      return { ...params, userId: urlFilter.userId };
-    }
-    return params;
-  }, [params, urlFilter]);
-
-  const { data, isLoading, error } = useCharacters(filteredParams);
+  const { data, isLoading, error, refetch } = useCharacters(filteredParams);
+  const catalogQuery = usePermissionsCatalog();
   const tableConfig = useTableConfig('character-permissions');
   const updateCharacter = useUpdateCharacter();
   const addNotification = useNotificationStore(state => state.addNotification);
 
-  // Prepare visible columns
   const visibleColumns = useMemo(() => {
     if (!tableConfig.config) return [];
-    return tableConfig.config.columns.filter(
-      col => tableConfig.columnVisibility[col.key] !== false
-    );
+    return tableConfig.config.columns.filter(col => tableConfig.columnVisibility[col.key] !== false);
   }, [tableConfig.config, tableConfig.columnVisibility]);
 
-  // Calculate permissions granted by selected roles
-  const roleGrantedPermissions = useMemo(() => {
-    const perms = new Set<string>();
-    selectedRoles.forEach(role => {
-      ROLE_PERMISSIONS[role]?.forEach(perm => perms.add(perm));
-    });
-    return Array.from(perms);
-  }, [selectedRoles]);
+  const catalog = catalogQuery.data;
 
-  // Map permission -> role label
-  const permissionRoleLabels = useMemo(() => {
-    const labels: Record<string, string> = {};
-    selectedRoles.forEach(role => {
-      const roleLabel = CHARACTER_ROLES.find(r => r.value === role)?.label || role;
-      ROLE_PERMISSIONS[role]?.forEach(perm => {
-        if (!labels[perm]) {
-          labels[perm] = roleLabel;
-        }
-      });
-    });
-    return labels;
-  }, [selectedRoles]);
-
-  /**
-   * Handler azioni row
-   */
-  const handleAction = async (action: string, character: Character) => {
-    if (action === 'edit-permissions') {
-      // DEBUG: Log character data to verify fields
-      logger.info('📊 Character data:', { value: {
-        fullName: character.fullName,
-        isGestore: character.isGestore,
-        characterRoles: character.characterRoles,
-        characterPermissions: character.characterPermissions
-      } });
-
-      setCurrentCharacter(character);
-      setSelectedRoles(character.characterRoles || []);
-      setSelectedGamePerms(character.characterPermissions?.filter(p =>
-        GAME_PERMISSIONS.some(gp => gp.value === p)
-      ) || []);
-      setSelectedAdminPerms(character.characterPermissions?.filter(p =>
-        ADMIN_PERMISSIONS.some(ap => ap.value === p)
-      ) || []);
-      setIsGestore(character.isGestore || false);
-      setActiveSidePanel('edit');
+  const openEditor = (character: Character) => {
+    if (!catalog) {
+      addNotification({ type: 'error', message: 'Elenco dei permessi non disponibile: riprova tra un attimo.' });
+      return;
     }
+    const game = splitObsolete(character.characterPermissions ?? [], new Set(catalog.game), true);
+    const admin = splitObsolete(character.adminPermissions ?? [], new Set(catalog.admin));
+    setCurrentCharacter(character);
+    setRoles(character.gameplayRoles?.length ? character.gameplayRoles : ['player']);
+    setIsGestore(character.isGestore || false);
+    setGameOverrides(game.valid);
+    setObsoleteGame(game.obsolete);
+    setAdminOverrides(admin.valid);
+    setObsoleteAdmin(admin.obsolete);
   };
 
-  /**
-   * Handler save permissions
-   */
-  const handleSavePermissions = async () => {
+  const closeEditor = () => setCurrentCharacter(null);
+
+  const handleAction = (action: string, character: Character) => {
+    if (action === 'edit-permissions') openEditor(character);
+  };
+
+  const handleSave = async () => {
     if (!currentCharacter) return;
-
     try {
-      // Merge game + admin permissions (excluding role-granted ones to avoid redundancy)
-      const manualPerms = [
-        ...selectedGamePerms.filter(p => !roleGrantedPermissions.includes(p)),
-        ...selectedAdminPerms.filter(p => !roleGrantedPermissions.includes(p))
-      ];
-
       await updateCharacter.mutateAsync({
         id: currentCharacter._id,
         data: {
           isGestore,
-          characterRoles: selectedRoles as ('personaggio' | 'master' | 'moderatore' | 'amministratore')[],
-          characterPermissions: manualPerms
+          gameplayRoles: roles.length > 0 ? roles : ['player'],
+          characterPermissions: gameOverrides,
+          adminPermissions: adminOverrides
         }
       });
-
-      addNotification({ type: 'success', message: 'Permessi aggiornati con successo' });
-      setActiveSidePanel(null);
-      setCurrentCharacter(null);
-    } catch (error) {
+      addNotification({ type: 'success', message: `Permessi di ${currentCharacter.fullName} aggiornati` });
+      closeEditor();
+    } catch (saveError) {
       addNotification({
         type: 'error',
-        message: error instanceof Error ? error.message : 'Errore nell\'aggiornamento'
+        message: saveError instanceof Error ? saveError.message : 'Errore nell\'aggiornamento dei permessi'
       });
     }
   };
 
-  /**
-   * Handler pagination
-   */
-  const handlePageChange = (page: number) => {
-    setParams(prev => ({ ...prev, page }));
-  };
-
-  const handlePageSizeChange = (pageSize: number) => {
-    setParams(prev => ({ ...prev, pageSize, page: 1 }));
-  };
-
-  /**
-   * Handler sorting
-   */
-  const handleSortChange = (sortBy: string, sortOrder: 'asc' | 'desc') => {
-    setParams(prev => ({ ...prev, sortBy, sortOrder, page: 1 }));
-  };
-
-
-  /**
-   * Render error state
-   */
   if (error) {
     return (
       <ManagementLayout>
         <div className={styles.errorContainer}>
           <h2>Errore nel caricamento personaggi</h2>
           <p>{error instanceof Error ? error.message : 'Errore sconosciuto'}</p>
-          <button onClick={() => window.location.reload()}>Riprova</button>
+          <button onClick={() => refetch()}>Riprova</button>
         </div>
       </ManagementLayout>
     );
   }
 
+  const total = data?.pagination.totalItems ?? 0;
+
   return (
     <ManagementLayout>
       <Head>
-        <title>Ten Penny Novels</title>
+        <title>Permessi personaggi · Ten Penny Novels</title>
       </Head>
 
       <div className={styles.characterList}>
         <header className={styles.header}>
           <h1>Gestione Permessi Personaggi</h1>
-          <p>Totale: {data?.pagination.totalItems ?? 0} personaggi</p>
+          <p>{total === 1 ? '1 personaggio' : `${total} personaggi`}</p>
         </header>
 
-        {/* Filter Badge */}
         {urlFilter?.userId && (
           <div className={styles.filterBadge}>
-            <span className={styles.filterLabel}>
-              🔓 Filtrato per utente
-            </span>
+            <span className={styles.filterLabel}>🔓 Filtrato per utente</span>
             <button
               className={styles.filterRemove}
               onClick={() => {
@@ -274,6 +145,7 @@ export default function CharacterPermissions() {
                 window.location.reload();
               }}
               title="Rimuovi filtro"
+              aria-label="Rimuovi il filtro per utente"
             >
               ✕
             </button>
@@ -285,33 +157,33 @@ export default function CharacterPermissions() {
           data={data?.list ?? []}
           loading={isLoading || tableConfig.loading}
           onAction={handleAction}
+          onSearchChange={handleSearchChange}
           pagination={{
             page: params.page,
             pageSize: params.pageSize,
-            total: data?.pagination.totalItems ?? 0,
-            onPageChange: handlePageChange,
-            onPageSizeChange: handlePageSizeChange
+            total,
+            onPageChange: (page) => setParams(prev => ({ ...prev, page })),
+            onPageSizeChange: (pageSize) => setParams(prev => ({ ...prev, pageSize, page: 1 }))
           }}
           sortBy={params.sortBy}
           sortOrder={params.sortOrder}
-          onSortChange={handleSortChange}
+          onSortChange={(sortBy, sortOrder) => setParams(prev => ({ ...prev, sortBy, sortOrder, page: 1 }))}
           filters={filters}
           onFilterChange={handleFilterChange}
           externalConfig={tableConfig.config ? {
             config: tableConfig.config,
-            visibleColumns: visibleColumns,
+            visibleColumns,
             getNestedValue: tableConfig.getNestedValue,
             resolveConditionalValue: tableConfig.resolveConditionalValue
           } : undefined}
         />
 
-        {/* Side Panel: Edit Permissions */}
-        {activeSidePanel === 'edit' && currentCharacter && (
+        {currentCharacter && catalog && (
           <SidePanel
             isOpen={true}
             config={{
-              title: `Modifica Permessi - ${currentCharacter.fullName}`,
-              subtitle: 'Gestisci ruoli e permessi del personaggio',
+              title: `Permessi di ${currentCharacter.fullName}`,
+              subtitle: 'Ruoli e permessi: salvando si applicano subito',
               width: 'large',
               fields: [],
               actions: [
@@ -321,53 +193,28 @@ export default function CharacterPermissions() {
             }}
             data={{}}
             customContent={
-              <div className={styles.sidePanelBody}>
-                <RoleCheckboxGroup
-                  title="🧑‍🤝‍🧑 Ruoli"
-                  roles={CHARACTER_ROLES}
-                  selectedRoles={selectedRoles}
-                  isGestore={isGestore}
-                  onRolesChange={setSelectedRoles}
-                  onGestoreChange={setIsGestore}
-                />
-
-                {/* Game Permissions */}
-                <PermissionCheckboxGroup
-                  title="🎮 Permessi di Gioco"
-                  permissions={GAME_PERMISSIONS}
-                  selectedPermissions={selectedGamePerms}
-                  rolePermissions={roleGrantedPermissions}
-                  roleLabels={permissionRoleLabels}
-                  isGestore={isGestore}
-                  onChange={setSelectedGamePerms}
-                />
-
-                {/* Admin Permissions - Only visible to users with canAccessAdminPanel */}
-                {user?.canAccessAdminPanel && (
-                  <PermissionCheckboxGroup
-                    title="⚙️ Permessi Admin"
-                    permissions={ADMIN_PERMISSIONS}
-                    selectedPermissions={selectedAdminPerms}
-                    rolePermissions={[]} // Admin permissions are never granted by character roles
-                    roleLabels={{}}
-                    isGestore={isGestore}
-                    onChange={setSelectedAdminPerms}
-                  />
-                )}
-              </div>
+              <PermissionsEditor
+                catalog={catalog}
+                characterName={currentCharacter.fullName}
+                playerStatus={currentCharacter.playerStatus}
+                roles={roles}
+                onRolesChange={setRoles}
+                isGestore={isGestore}
+                onGestoreChange={setIsGestore}
+                canChangeGestore={isRequesterGestore}
+                gameOverrides={gameOverrides}
+                onGameOverridesChange={setGameOverrides}
+                obsoleteGame={obsoleteGame}
+                adminOverrides={adminOverrides}
+                onAdminOverridesChange={setAdminOverrides}
+                obsoleteAdmin={obsoleteAdmin}
+              />
             }
             onAction={(action) => {
-              if (action === 'save') {
-                handleSavePermissions();
-              } else if (action === 'cancel') {
-                setActiveSidePanel(null);
-                setCurrentCharacter(null);
-              }
+              if (action === 'save') void handleSave();
+              else if (action === 'cancel') closeEditor();
             }}
-            onClose={() => {
-              setActiveSidePanel(null);
-              setCurrentCharacter(null);
-            }}
+            onClose={closeEditor}
           />
         )}
       </div>

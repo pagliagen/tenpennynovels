@@ -39,10 +39,22 @@ export function useTableFilters<T extends Record<string, any>>(initialParams: T)
     setParams(prev => ({ ...prev, ...newFilters, page: 1 }));
   }, []);
 
+  /**
+   * Handler per la ricerca lato server (ConfigurableDataTable `onSearchChange`).
+   * Non fa nulla se il testo non è cambiato: la tabella lo chiama anche al primo render.
+   */
+  const handleSearchChange = useCallback((search: string) => {
+    setParams(prev => {
+      if ((prev.search ?? '') === search) return prev;
+      return { ...prev, search: search || undefined, page: 1 };
+    });
+  }, []);
+
   return {
     filters,
     params,
     setParams,
-    handleFilterChange
+    handleFilterChange,
+    handleSearchChange
   };
 }

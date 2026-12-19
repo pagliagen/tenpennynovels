@@ -36,6 +36,13 @@ router.get(
   CharacterApprovalController.getPendingCharactersForMe
 );
 
+// Catalogo dei permessi reali (pagina Permessi): prima delle rotte con :characterId
+router.get(
+  '/permissions-catalog',
+  requireViewPermission('manager.manage_user_permissions'),
+  CharacterApprovalController.getPermissionsCatalog
+);
+
 // IMPORTANT: Specific routes (/:characterId/xxx) must come BEFORE generic route (/:characterId)
 
 // Approve character - specific route

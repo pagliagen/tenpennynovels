@@ -3,10 +3,16 @@ import Head from 'next/head';
 import { ManagementLayout } from '@/components/layout/ManagementLayout';
 import { useOffGameMail, useOffGameMailStats, useHardDeleteOffGameMail, useSoftDeleteOffGameMail } from '@/hooks/api/useMail';
 import { useNotificationStore } from '@/store/notificationStore';
+import { useConfirm } from '@/hooks/useConfirm';
 import styles from '@/styles/pages/AutoModeration.module.scss';
 
 export default function OffGameMessagesPage() {
   const addNotification = useNotificationStore((s) => s.addNotification);
+  const { confirm, confirmWithInput, ConfirmDialogComponent } = useConfirm();
+  const errorText = (err: unknown, fallback: string): string => {
+    const e = err as { response?: { data?: { error?: string } }; message?: string };
+    return e?.response?.data?.error || e?.message || fallback;
+  };
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('all');
@@ -28,23 +34,34 @@ export default function OffGameMessagesPage() {
   const softDeleteMutation = useSoftDeleteOffGameMail();
 
   const handleHardDelete = async (id: string) => {
-    const reason = prompt('Motivazione eliminazione permanente:');
-    if (!reason) return;
+    const { confirmed, inputValue } = await confirmWithInput({
+      title: 'Elimina definitivamente il messaggio',
+      message: 'Sparisce per tutti i partecipanti e non si può recuperare. Per archiviarlo senza perderlo usa «Archivia».',
+      type: 'danger',
+      confirmLabel: 'Elimina definitivamente',
+      input: { placeholder: 'Motivo (obbligatorio, resta nell\'audit)', required: true, multiline: true },
+    });
+    if (!confirmed || !inputValue) return;
     try {
-      await hardDeleteMutation.mutateAsync({ id, reason });
-      addNotification({ type: 'success', message: 'Messaggio eliminato permanentemente' });
-    } catch {
-      addNotification({ type: 'error', message: 'Errore durante l\'eliminazione' });
+      await hardDeleteMutation.mutateAsync({ id, reason: inputValue });
+      addNotification({ type: 'success', message: 'Messaggio eliminato definitivamente' });
+    } catch (err) {
+      addNotification({ type: 'error', message: errorText(err, 'Eliminazione non riuscita') });
     }
   };
 
   const handleSoftDelete = async (id: string) => {
-    if (!confirm('Archiviare questo messaggio?')) return;
+    const ok = await confirm({
+      title: 'Archivia il messaggio',
+      message: 'Scompare dalla vista dei giocatori ma resta nel database (puoi ritrovarlo con il filtro «Eliminati»).',
+      confirmLabel: 'Archivia',
+    });
+    if (!ok) return;
     try {
       await softDeleteMutation.mutateAsync(id);
       addNotification({ type: 'success', message: 'Messaggio archiviato' });
-    } catch {
-      addNotification({ type: 'error', message: 'Errore durante l\'archiviazione' });
+    } catch (err) {
+      addNotification({ type: 'error', message: errorText(err, 'Archiviazione non riuscita') });
     }
   };
 
@@ -54,14 +71,14 @@ export default function OffGameMessagesPage() {
   return (
     <ManagementLayout>
       <Head>
-        <title>Ten Penny Novels</title>
+        <title>Chat OffGame · Ten Penny Novels</title>
       </Head>
 
       <div className={styles.container}>
         <header className={styles.header}>
           <div>
             <h1>Chat OffGame</h1>
-            <p>Tutti i messaggi delle chat dirette e di gruppo</p>
+            <p>Tutti i messaggi delle chat dirette e di gruppo dei personaggi</p>
           </div>
         </header>
 
@@ -112,6 +129,7 @@ export default function OffGameMessagesPage() {
                 <thead>
                   <tr>
                     <th>Data</th>
+                    <th>Conversazione</th>
                     <th>Mittente</th>
                     <th>Anteprima</th>
                     <th>Stato</th>
@@ -127,6 +145,7 @@ export default function OffGameMessagesPage() {
                           hour: '2-digit', minute: '2-digit'
                         })}
                       </td>
+                      <td>{msg.chatTitle}</td>
                       <td>{msg.senderName}</td>
                       <td><div className={styles.contentPreview} title={msg.content}>{msg.content}</div></td>
                       <td>
@@ -168,6 +187,7 @@ export default function OffGameMessagesPage() {
           )}
         </div>
       </div>
+      {ConfirmDialogComponent}
     </ManagementLayout>
   );
 }

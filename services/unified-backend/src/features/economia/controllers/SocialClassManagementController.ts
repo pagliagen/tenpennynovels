@@ -740,7 +740,7 @@ export class SocialClassManagementController {
 
       if (!reason || reason.trim().length === 0) {
         res.status(400).json(errorResponse(
-          'Deletion reason is required',
+          'Il motivo dell\'eliminazione è richiesto',
           'DELETION_REASON_REQUIRED',
           undefined,
           400,
@@ -782,7 +782,7 @@ export class SocialClassManagementController {
 
       if (affectedCharacters > 0 && !forceDelete) {
         res.status(409).json(errorResponse(
-          `Cannot delete social class. ${affectedCharacters} characters are currently using this class. Use forceDelete to proceed.`,
+          `Impossibile eliminare la classe sociale: ${affectedCharacters} ${affectedCharacters === 1 ? 'personaggio rientra' : 'personaggi rientrano'} in questa classe. Conferma l'eliminazione forzata per procedere.`,
           'SOCIAL_CLASS_IN_USE',
           {
             affectedCharacters

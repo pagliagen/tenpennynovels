@@ -102,7 +102,7 @@ export function useImageGeneration(
 
     try {
       const styleParam = options.style ? `?style=${encodeURIComponent(options.style)}` : '';
-      const url = `${API_CONFIG.BASE_URL}/admin/image-gen/generate/${entityType}/${entityId}${styleParam}`;
+      const url = `${API_CONFIG.BASE_URL}/admin/image-gen/generate/${encodeURIComponent(entityType)}/${encodeURIComponent(entityId)}${styleParam}`;
 
       const res = await fetch(url, {
         method: 'POST',

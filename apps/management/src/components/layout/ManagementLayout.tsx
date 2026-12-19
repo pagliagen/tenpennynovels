@@ -11,15 +11,16 @@
  */
 
 import React, { useEffect } from 'react';
-import { useRouter } from 'next/router';
 import { useAuthStore } from '@/store/authStore';
 import { usePermissionsStore } from '@/store/permissionsStore';
 import { useFeatureFlagsStore } from '@/store/featureFlagsStore';
 import { Sidebar } from './Sidebar';
+import { UserMenu } from './UserMenu';
 import { NotificationBell } from '@/components/shared/NotificationBell';
 import { LoadingSpinner } from '@/components/shared/LoadingSpinner';
 import { ToastContainer } from '@/components/shared/ToastContainer';
 import { useAdminNotifications } from '@/hooks/useAdminNotifications';
+import { logoutEverywhere } from '@/lib/auth/logout';
 import styles from '@/styles/components/ManagementLayout.module.scss';
 
 /** Intervallo del polling dei flag: lungo di proposito (quota di richieste del tunnel ngrok). */
@@ -30,7 +31,6 @@ export interface ManagementLayoutProps {
 }
 
 export function ManagementLayout({ children }: ManagementLayoutProps): React.ReactElement {
-  const router = useRouter();
   const { user, isAuthenticated, isLoading } = useAuthStore();
   const { loadPermissions, clearPermissions } = usePermissionsStore();
   const { loadFeatureFlags, refreshFeatureFlags, clearFeatureFlags } = useFeatureFlagsStore();
@@ -45,14 +45,6 @@ export function ManagementLayout({ children }: ManagementLayoutProps): React.Rea
       window.location.href = `${landingUrl}`;
     }
   }, [isLoading, isAuthenticated]);
-
-  // Check admin panel access permission
-  useEffect(() => {
-    if (isAuthenticated && user && !user.canAccessAdminPanel) {
-      // User authenticated but no admin access
-      window.location.href = process.env.NEXT_PUBLIC_LANDING_URL || 'http://localhost:4000';
-    }
-  }, [isAuthenticated, user]);
 
   // Load permissions when authenticated
   useEffect(() => {
@@ -95,6 +87,25 @@ export function ManagementLayout({ children }: ManagementLayoutProps): React.Rea
     );
   }
 
+  // Autenticato ma senza accesso al pannello: si dice perché, invece di rimbalzare in silenzio sulla landing
+  // (con un personaggio in bozza sembrava che il sito «non funzionasse»).
+  if (user && !user.canAccessAdminPanel) {
+    const landingUrl = process.env.NEXT_PUBLIC_LANDING_URL || 'http://localhost:4000';
+    return (
+      <div className={styles.loadingContainer} role="alert">
+        <h2>Nessun accesso al pannello</h2>
+        <p className={styles.loadingText}>
+          Il personaggio con cui sei entrato non può usare il pannello di gestione. Serve un personaggio approvato
+          con questo permesso: scegline un altro dalla landing, oppure chiedi a un gestore.
+        </p>
+        <p>
+          <a href={landingUrl}>Torna alla landing</a>{' · '}
+          <button type="button" onClick={() => { void logoutEverywhere(); }}>Esci da tutti i siti</button>
+        </p>
+      </div>
+    );
+  }
+
   return (
     <div className={styles.layout}>
       {/* Sidebar */}
@@ -108,9 +119,7 @@ export function ManagementLayout({ children }: ManagementLayoutProps): React.Rea
             <h1 className={styles.logo}>Ten Penny Novels</h1>
             <div className={styles.headerActions}>
               <NotificationBell />
-              <div className={styles.userInfo}>
-                <span className={styles.userName}>{user?.displayName || user?.username}</span>
-              </div>
+              <UserMenu name={user?.displayName || user?.username || 'Utente'} />
             </div>
           </div>
         </header>
@@ -122,7 +131,7 @@ export function ManagementLayout({ children }: ManagementLayoutProps): React.Rea
 
         {/* Footer */}
         <footer className={styles.footer}>
-          <p>© 2026 Ten Penny Novels - Management Panel v1.0.0</p>
+          <p>Ten Penny Novels · Pannello di gestione</p>
         </footer>
       </div>
 

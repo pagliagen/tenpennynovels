@@ -86,6 +86,9 @@ export function ConfirmDialog({
                 autoFocus
               />
             )}
+            {isConfirmDisabled && (
+              <p className={styles.hint}>Scrivi un motivo per poter confermare.</p>
+            )}
           </div>
         )}
 

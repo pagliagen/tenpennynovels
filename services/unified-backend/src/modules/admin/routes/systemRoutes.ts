@@ -17,6 +17,12 @@ router.get(
 );
 
 // Maintenance mode management
+router.get(
+  '/maintenance',
+  requireViewPermission('system.maintenance_mode'),
+  SystemConfigController.getMaintenanceStatus
+);
+
 router.post(
   '/maintenance',
   requireViewPermission('system.maintenance_mode'),
@@ -44,6 +50,7 @@ router.get(
 
 router.post(
   '/audit-logs',
+  requireViewPermission('system.view_logs'),
   // All authenticated users can submit audit logs (the logs themselves contain auth info)
   SystemConfigController.submitAuditLogs
 );

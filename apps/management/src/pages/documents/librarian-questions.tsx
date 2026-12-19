@@ -228,7 +228,7 @@ export default function LibrarianQuestionsPage(): React.ReactElement {
   return (
     <ManagementLayout>
       <Head>
-        <title>Ten Penny Novels</title>
+        <title>Domande al Bibliotecario · Ten Penny Novels</title>
       </Head>
       <div className={styles.page}>
         <header className={styles.header}>
@@ -312,7 +312,15 @@ export default function LibrarianQuestionsPage(): React.ReactElement {
                 ))}
               </tbody>
             </table>
-            {data.list.length === 0 && <p>Nessuna domanda.</p>}
+            {data.list.length === 0 && (
+              <p>
+                {search.trim() || route || scope
+                  ? 'Nessuna domanda con questi filtri.'
+                  : tab === 'pending' && (countOf('all') ?? 0) > 0
+                    ? `Niente da valutare. Le altre ${countOf('all')} domande sono già state valutate (tab «Valide» o «Non valide»).`
+                    : 'Nessuna domanda.'}
+              </p>
+            )}
             <div className={styles.pager}>
               <button type="button" className={styles.button} disabled={page <= 1} onClick={() => setPage(page - 1)}>Precedenti</button>
               <span>Pagina {data.pagination.currentPage} di {data.pagination.totalPages}</span>

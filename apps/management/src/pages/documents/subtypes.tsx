@@ -75,15 +75,17 @@ function SortableSubtypeRow({
       <button
         className={`${styles.expandToggle} ${subtype.expandedByDefault ? styles.expanded : ''}`}
         onClick={() => onToggleExpanded(subtype._id, !subtype.expandedByDefault)}
-        title={subtype.expandedByDefault ? 'Espanso in sidebar' : 'Chiuso in sidebar'}
+        title={subtype.expandedByDefault ? 'Nel menu del sito è aperto di default (clic per chiuderlo)' : 'Nel menu del sito è chiuso di default (clic per aprirlo)'}
+        aria-label={`${subtype.title}: ${subtype.expandedByDefault ? 'aperto' : 'chiuso'} di default nel menu del sito`}
+        aria-pressed={subtype.expandedByDefault}
       >
         {subtype.expandedByDefault ? '▼' : '▶'}
       </button>
       <div className={styles.subtypeActions}>
-        <button onClick={() => onEdit(subtype)} className={styles.editBtn} title="Modifica">
+        <button onClick={() => onEdit(subtype)} className={styles.editBtn} title="Modifica" aria-label={`Modifica ${subtype.title}`}>
           ✏️
         </button>
-        <button onClick={() => onDelete(subtype._id)} className={styles.deleteBtn} title="Elimina">
+        <button onClick={() => onDelete(subtype._id)} className={styles.deleteBtn} title="Elimina" aria-label={`Elimina ${subtype.title}`}>
           🗑️
         </button>
       </div>
@@ -183,7 +185,7 @@ export default function SubtypesPage() {
   const handleDelete = async (id: string) => {
     const confirmed = await confirm({
       title: 'Conferma Eliminazione',
-      message: 'Sei sicuro di voler eliminare questo sottotipo? I documenti associati perderanno il riferimento.'
+      message: 'Eliminare questo sottotipo? È definitivo. Si può eliminare solo se non ha documenti: se ne ha, sposta o elimina prima quelli.'
     });
     if (!confirmed) return;
 
@@ -330,7 +332,7 @@ export default function SubtypesPage() {
                 <span className={styles.colOrder}>#</span>
                 <span className={styles.colTitle}>Titolo</span>
                 <span className={styles.colSlug}>Slug</span>
-                <span className={styles.colExpand}>Sidebar</span>
+                <span className={styles.colExpand} title="Se il sottotipo è aperto o chiuso di default nel menu laterale del sito">Menu sito</span>
                 <span className={styles.colActions}>Azioni</span>
               </div>
               <SortableContext

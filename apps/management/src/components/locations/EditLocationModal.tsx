@@ -15,6 +15,7 @@ import { LocationTagsEditor } from '@/components/locations/LocationTagsEditor';
 import { LocationAiSuggest } from '@/components/locations/LocationAiSuggest';
 import { LoadingSpinner } from '@/components/shared/LoadingSpinner';
 import { useLocation, useUpdateLocation, useLocations } from '@/hooks/api/useLocations';
+import { canBeParent, descendantIds } from '@/lib/locationHierarchy';
 import { useNotificationStore } from '@/store/notificationStore';
 import type { LocationLevel, LocationDetail, UpdateLocationData } from '@/types/api/Location';
 import styles from '@/styles/components/CreateLocationModal.module.scss';
@@ -97,8 +98,9 @@ export function EditLocationModal({
   };
 
   const allLocations = locationsData?.data?.locations || [];
+  const excluded = descendantIds(locationId, allLocations);
   const parentOptions = allLocations
-    .filter(l => l.locationLevel !== 'location' && l._id !== locationId)
+    .filter(l => !excluded.has(l._id) && canBeParent(l.locationLevel, formData.locationLevel || 'location'))
     .map(l => ({ value: l._id, label: `${l.name} (${l.locationLevel})` }));
 
   return (

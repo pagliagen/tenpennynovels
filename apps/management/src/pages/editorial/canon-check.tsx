@@ -21,11 +21,25 @@ const SEVERITY_LABEL: Record<CanonFinding['severity'], string> = {
   info: 'Informativo',
 };
 
-const OPEN_IN: Record<CanonTargetKind, { href: string; label: string }> = {
-  location: { href: '/locations/location-list', label: 'Apri Location' },
-  document: { href: '/documents/document-list', label: 'Apri Documenti' },
-  subtype: { href: '/documents/subtypes', label: 'Apri Sottotipi' },
+/** Location e documenti si aprono direttamente in modifica (`?edit=`); i sottotipi non hanno una modifica per id. */
+const OPEN_IN: Record<CanonTargetKind, { href: (id: string) => string; label: string }> = {
+  location: { href: (id) => `/locations/location-list?edit=${encodeURIComponent(id)}`, label: 'Modifica location' },
+  document: { href: (id) => `/documents/document-list?edit=${encodeURIComponent(id)}`, label: 'Modifica documento' },
+  subtype: { href: () => '/documents/subtypes', label: 'Apri Sottotipi' },
 };
+
+/** L'estratto con il pezzo che ha fatto scattare il rilievo in evidenza (grassetto + sottolineato: mai solo colore). */
+function Excerpt({ text, highlight }: { text: string; highlight?: string }): React.ReactElement {
+  const at = highlight ? text.indexOf(highlight) : -1;
+  if (!highlight || at < 0) return <span className={styles.excerpt}>{text}</span>;
+  return (
+    <span className={styles.excerpt}>
+      {text.slice(0, at)}
+      <mark className={styles.mark}>{highlight}</mark>
+      {text.slice(at + highlight.length)}
+    </span>
+  );
+}
 
 /** Oltre questa soglia l'elenco dei luoghi coinvolti si apre su richiesta. */
 const COLLAPSE_AFTER = 6;
@@ -34,8 +48,8 @@ function TargetRow({ target }: { target: CanonTarget }): React.ReactElement {
   return (
     <li className={styles.target}>
       <span className={styles.targetLabel}>{target.label}</span>
-      {target.excerpt && <span className={styles.excerpt}>{target.excerpt}</span>}
-      <Link href={OPEN_IN[target.kind].href} className={styles.openLink}>{OPEN_IN[target.kind].label}</Link>
+      {target.excerpt && <Excerpt text={target.excerpt} highlight={target.highlight} />}
+      <Link href={OPEN_IN[target.kind].href(target.id)} className={styles.openLink}>{OPEN_IN[target.kind].label}</Link>
     </li>
   );
 }
@@ -69,7 +83,7 @@ export default function CanonCheckPage(): React.ReactElement {
   return (
     <ManagementLayout>
       <Head>
-        <title>Ten Penny Novels</title>
+        <title>Revisione canone · Ten Penny Novels</title>
       </Head>
 
       <div className={styles.page}>
@@ -97,7 +111,7 @@ export default function CanonCheckPage(): React.ReactElement {
           <>
             <p className={styles.summary}>
               Controllati {data.stats.documents} documenti, {data.stats.subtypes} sottotipi e {data.stats.locations} location:
-              {' '}{data.stats.findings === 0 ? 'nessun rilievo.' : `${data.stats.findings} rilievi.`}
+              {' '}{data.stats.findings === 0 ? 'nessun rilievo.' : data.stats.findings === 1 ? '1 rilievo.' : `${data.stats.findings} rilievi.`}
             </p>
             {data.findings.map((finding) => <FindingCard key={finding.code} finding={finding} />)}
           </>

@@ -304,3 +304,9 @@
   color: $color-text-muted;
   font-style: italic;
 }
+.emptyRow {
+  padding: $spacing-xl;
+  text-align: center;
+  color: $color-text-secondary;
+  font-size: 14px;
+}

@@ -12,6 +12,7 @@
 import React, { useMemo, useRef, useState } from 'react';
 import {
   DndContext,
+  KeyboardSensor,
   PointerSensor,
   useDraggable,
   useSensor,
@@ -122,7 +123,10 @@ export function LocationMapEditor({ tree }: LocationMapEditorProps): React.React
     const flat: FlatNode[] = [];
     for (const district of districts) {
       flat.push({ node: district, kind: 'district' });
-      const children = district.children.slice().sort((a, b) => a.sortOrder - b.sortOrder);
+      // Solo i quartieri: le location (strade, edifici) figlie dirette di un distretto non hanno un marker.
+      const children = district.children
+        .filter((child) => child.locationLevel === 'quartiere')
+        .sort((a, b) => a.sortOrder - b.sortOrder);
       for (const child of children) {
         flat.push({ node: child, kind: 'sottoquartiere', districtName: district.name });
       }
@@ -133,8 +137,25 @@ export function LocationMapEditor({ tree }: LocationMapEditorProps): React.React
   const positioned = allNodes.filter(({ node }) => node.mapPosition !== null);
 
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 8 } })
+    useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
+    // Da tastiera: Spazio per prendere il marker, frecce per spostarlo, Spazio per lasciarlo.
+    useSensor(KeyboardSensor)
   );
+
+  const unpositioned = allNodes.filter(({ node }) => node.mapPosition === null);
+
+  const placeAtCenter = (id: string): void => {
+    updateMapPosition.mutate(
+      { id, mapPosition: { x: 50, y: 50 } },
+      {
+        onError: (error) =>
+          addNotification({
+            type: 'error',
+            message: error instanceof Error ? error.message : 'Errore nel salvataggio della posizione'
+          })
+      }
+    );
+  };
 
   const handleDragMove = (event: DragMoveEvent) => {
     const position = rectToMapPercent(event.active.rect.current.translated, mapRef.current);
@@ -169,12 +190,29 @@ export function LocationMapEditor({ tree }: LocationMapEditorProps): React.React
   return (
     <div className={styles.editor}>
       <p className={styles.hint}>
-        Trascina un marker per posizionarlo: il salvataggio è automatico al rilascio.
+        Trascina un marker per posizionarlo (o selezionalo con Tab e usa Spazio e le frecce): il salvataggio è automatico al rilascio.
         <span className={styles.legend}>
           <span className={styles.legendDistrict}>●</span> distretto
           <span className={styles.legendSub}>●</span> sottoquartiere
         </span>
       </p>
+
+      {unpositioned.length > 0 && (
+        <div className={styles.unpositioned} role="region" aria-label="Marker da posizionare">
+          <strong>Da posizionare ({unpositioned.length}):</strong> non compaiono ancora sulla mappa di gioco.
+          <ul>
+            {unpositioned.map(({ node, kind, districtName }) => (
+              <li key={node._id}>
+                {node.name}
+                {kind === 'sottoquartiere' && districtName ? ` (${districtName})` : ''}
+                <button type="button" onClick={() => placeAtCenter(node._id)}>
+                  Metti al centro
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       <DndContext sensors={sensors} onDragMove={handleDragMove} onDragEnd={handleDragEnd}>
         <div className={styles.mapArea} ref={mapRef}>

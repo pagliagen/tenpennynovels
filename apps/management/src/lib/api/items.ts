@@ -54,7 +54,8 @@ export async function updateItem(id: string, data: UpdateItemData): Promise<Item
   return response.data.data;
 }
 
-export async function deleteItem(id: string, reason?: string): Promise<void> {
+/** `message` dice cosa è successo davvero (eliminato oppure solo nascosto/ritirato perché in uso). */
+export async function deleteItem(id: string, reason?: string): Promise<{ message?: string }> {
   const response = await withRetry(() =>
     apiClient.delete<ApiResponse<void>>(`/admin/items/${id}`, {
       data: reason ? { reason } : undefined
@@ -64,4 +65,5 @@ export async function deleteItem(id: string, reason?: string): Promise<void> {
   if (!response.data.success) {
     throw new Error(response.data.error || 'Errore nell\'eliminazione item');
   }
+  return { message: (response.data as { message?: string }).message };
 }

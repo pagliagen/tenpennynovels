@@ -1,0 +1,164 @@
+@use '../variables' as *;
+
+.editor {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-lg;
+  padding: $spacing-lg;
+}
+
+.card {
+  box-sizing: border-box;
+  min-width: 0;
+  background-color: $color-bg-secondary;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: $radius-md;
+  padding: $spacing-lg;
+}
+
+.cardTitle {
+  margin: 0 0 $spacing-sm;
+  font-size: 18px;
+  color: $color-primary;
+}
+
+.cardHint {
+  margin: $spacing-sm 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: $color-text-secondary;
+}
+
+.notice {
+  margin: $spacing-sm 0;
+  padding: $spacing-sm $spacing-md;
+  font-size: 13px;
+  line-height: 1.5;
+  color: $color-text-primary;
+  background-color: rgba(255, 255, 255, 0.05);
+  border-left: 3px solid $color-primary;
+  border-radius: $radius-sm;
+
+  code {
+    word-break: break-all;
+  }
+}
+
+.roleList {
+  display: flex;
+  gap: $spacing-lg;
+  flex-wrap: wrap;
+}
+
+.inlineCheck {
+  display: inline-flex;
+  align-items: center;
+  gap: $spacing-sm;
+  font-size: 15px;
+  color: $color-text-primary;
+  cursor: pointer;
+
+  input:disabled + & {
+    cursor: not-allowed;
+  }
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: $spacing-lg;
+  margin: $spacing-md 0;
+}
+
+.search {
+  flex: 1;
+  padding: $spacing-sm $spacing-md;
+  color: $color-text-primary;
+  background-color: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: $radius-md;
+  font-size: 14px;
+
+  &:focus {
+    outline: none;
+    border-color: $color-primary;
+  }
+}
+
+.group {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding: $spacing-sm 0;
+}
+
+.groupTitle {
+  cursor: pointer;
+  font-weight: 600;
+  text-transform: capitalize;
+  color: $color-text-primary;
+  padding: $spacing-xs 0;
+}
+
+.count {
+  font-weight: 400;
+  color: $color-text-secondary;
+}
+
+.rows {
+  list-style: none;
+  margin: $spacing-xs 0 0;
+  padding: 0;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 140px 150px;
+  align-items: center;
+  gap: $spacing-md;
+  padding: 6px 0;
+}
+
+.code {
+  font-size: 13px;
+  color: $color-text-primary;
+  word-break: break-all;
+}
+
+.access {
+  font-size: 13px;
+  color: $color-text-secondary;
+
+  // Il testo dice già tutto; il bordo a sinistra aiuta a scorrere con l'occhio senza dipendere dal colore.
+  &[data-access='granted'],
+  &[data-access='role'],
+  &[data-access='gestore'] {
+    color: $color-text-primary;
+  }
+
+  &[data-access='denied'] {
+    color: $color-text-primary;
+    text-decoration: line-through;
+  }
+}
+
+.select {
+  padding: 4px 8px;
+  color: $color-text-primary;
+  background-color: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: $radius-sm;
+  font-size: 13px;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.empty {
+  margin: $spacing-md 0 0;
+  font-size: 14px;
+  color: $color-text-secondary;
+}

@@ -94,6 +94,8 @@ export function TableFilters({ filters, values, onChange }: TableFiltersProps): 
               value={String(values[filter.field || filter.key] ?? '')}
               onChange={(e) => handleFilterChange(filter, e.target.value)}
             >
+              {/* Senza un'opzione vuota il browser mostra la prima voce come se il filtro fosse attivo (e l'elenco non la applica) */}
+              {!filter.options?.some(opt => String(opt.value) === '') && <option value="">Tutti</option>}
               {filter.options?.map(opt => (
                 <option key={String(opt.value)} value={String(opt.value)}>
                   {opt.label}

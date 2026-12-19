@@ -25,21 +25,32 @@ import {
 import type { FaceClaimGroup, FaceClaimCharacter } from '@/lib/api/faceClaims';
 import styles from '@/styles/pages/CharacterList.module.scss';
 
+const PLAYER_STATUS_LABELS: Record<string, string> = {
+  draft: 'bozza',
+  pending: 'in attesa',
+  approved: 'approvato'
+};
+
 /**
  * Face Claims Management Page
  */
 export default function CharacterFaceClaims() {
   // State
-  const [selectedGroup, setSelectedGroup] = useState<FaceClaimGroup | null>(null);
+  // Si tiene solo la chiave: il gruppo si rilegge dai dati, così dopo un'approvazione la scheda mostra lo stato nuovo.
+  const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [activeSidePanel, setActiveSidePanel] = useState<'view' | null>(null);
 
   // Hooks
-  const { data, isLoading, error } = useDuplicateFaceClaims();
+  const { data, isLoading, error, refetch } = useDuplicateFaceClaims();
+  const selectedGroup: FaceClaimGroup | null = useMemo(
+    () => data?.faceClaimGroups.find(group => group.prestavolto === selectedKey) ?? null,
+    [data, selectedKey]
+  );
   const tableConfig = useTableConfig('face-claims-list');
   const { mutate: approveFaceClaim, isPending: isApproving } = useApproveFaceClaim();
   const { mutate: rejectFaceClaim, isPending: isRejecting } = useRejectFaceClaim();
   const { mutate: bulkApprove, isPending: isBulkApproving } = useBulkApproveFaceClaims();
-  const { confirm, ConfirmDialogComponent } = useConfirm();
+  const { confirm, confirmWithInput, ConfirmDialogComponent } = useConfirm();
 
   const visibleColumns = useMemo(() => {
     if (!tableConfig.config) return [];
@@ -56,7 +67,7 @@ export default function CharacterFaceClaims() {
       prestavolto: group.prestavolto,
       duplicateCount: group.duplicateCount,
       characters: group.characters.map((c) => `${c.name} ${c.surname}`).join(', '),
-      status: group.hasApproved ? 'Approved' : group.hasPending ? 'Pending' : 'Mixed',
+      status: group.hasPending ? (group.hasApproved ? 'Da decidere (in parte approvato)' : 'Da decidere') : 'Tutti approvati',
       _raw: group
     }));
   }, [data]);
@@ -66,7 +77,7 @@ export default function CharacterFaceClaims() {
    */
   const handleAction = (action: string, row: any) => {
     if (action === 'view') {
-      setSelectedGroup(row._raw);
+      setSelectedKey(row.prestavolto);
       setActiveSidePanel('view');
     }
   };
@@ -97,16 +108,21 @@ export default function CharacterFaceClaims() {
    * Handle reject face claim for single character
    */
   const handleRejectCharacter = async (character: FaceClaimCharacter) => {
-    const confirmed = await confirm({
+    const { confirmed, inputValue } = await confirmWithInput({
       title: 'Rifiuta Prestavolto',
-      message: `Confermi il rifiuto del prestavolto "${selectedGroup?.prestavolto}" per ${character.name} ${character.surname}? Il campo prestavolto verrà cancellato.`,
-      confirmLabel: 'Rifiuta',
-      type: 'danger'
+      message: `Il prestavolto "${selectedGroup?.prestavolto}" viene tolto a ${character.name} ${character.surname}, che dovrà sceglierne un altro. Il motivo resta nello storico del personaggio; il giocatore non lo vede ancora, avvisalo tu.`,
+      confirmLabel: 'Rifiuta prestavolto',
+      type: 'danger',
+      input: {
+        placeholder: 'Motivo (es. già usato da un altro personaggio non gemello)…',
+        required: true,
+        multiline: true
+      }
     });
 
-    if (confirmed) {
+    if (confirmed && inputValue) {
       rejectFaceClaim(
-        { characterId: character._id, reason: 'Prestavolto duplicato non autorizzato' },
+        { characterId: character._id, reason: inputValue.trim() },
         {
           onSuccess: () => {
             // Keep side panel open, data will refresh automatically
@@ -122,14 +138,16 @@ export default function CharacterFaceClaims() {
   const handleApproveAll = async () => {
     if (!selectedGroup) return;
 
+    // Solo chi non è già approvato: gli altri non hanno nulla da decidere.
+    const toApprove = selectedGroup.characters.filter((c) => c.prestavoltoStatus !== 'approved');
     const confirmed = await confirm({
-      title: 'Approva Tutti',
-      message: `Confermi l'approvazione del prestavolto "${selectedGroup.prestavolto}" per tutti i ${selectedGroup.duplicateCount} personaggi?`,
-      confirmLabel: 'Approva Tutti'
+      title: 'Approva i duplicati',
+      message: `Stai dicendo che ${toApprove.length === 1 ? 'questo personaggio può' : 'questi personaggi possono'} usare lo stesso prestavolto "${selectedGroup.prestavolto}": ${toApprove.map((c) => `${c.name} ${c.surname}`).join(', ')}. Vale solo se sono davvero gemelli o casi voluti.`,
+      confirmLabel: `Approva ${toApprove.length}`
     });
 
     if (confirmed) {
-      const characterIds = selectedGroup.characters.map((c) => c._id);
+      const characterIds = toApprove.map((c) => c._id);
       bulkApprove(characterIds, {
         onSuccess: () => {
           setActiveSidePanel(null);
@@ -152,7 +170,7 @@ export default function CharacterFaceClaims() {
             {selectedGroup.prestavolto}
           </h3>
           <p className={styles.faceClaimsSubtitle}>
-            {selectedGroup.duplicateCount} personaggi usano questo prestavolto
+            {selectedGroup.duplicateCount} {selectedGroup.duplicateCount === 1 ? 'personaggio usa' : 'personaggi usano'} questo prestavolto
           </p>
         </div>
 
@@ -164,7 +182,7 @@ export default function CharacterFaceClaims() {
             disabled={isBulkApproving || selectedGroup.characters.every((c) => c.prestavoltoStatus === 'approved')}
             className={styles.faceClaimsBulkBtn}
           >
-            {isBulkApproving ? 'Approvazione in corso...' : '✓ Approva Tutti'}
+            {isBulkApproving ? 'Approvazione in corso...' : '✓ Approva tutti i non approvati'}
           </button>
         </div>
 
@@ -193,7 +211,7 @@ export default function CharacterFaceClaims() {
                       {character.name} {character.surname}
                     </div>
                     <div className={styles.faceClaimsCharSub}>
-                      Status: {character.playerStatus} · Prestavolto: {character.prestavoltoStatus || 'null'}
+                      Personaggio: {PLAYER_STATUS_LABELS[character.playerStatus] ?? character.playerStatus} · Prestavolto: {character.prestavoltoStatus === 'approved' ? 'approvato' : character.prestavoltoStatus === 'pending_duplicate' ? 'duplicato da decidere' : 'non verificato'}
                     </div>
                   </div>
                 </div>
@@ -231,7 +249,7 @@ export default function CharacterFaceClaims() {
   return (
     <ManagementLayout>
       <Head>
-        <title>Ten Penny Novels</title>
+        <title>Prestavolti · Ten Penny Novels</title>
       </Head>
 
       <div className={styles.pageContainer}>
@@ -244,7 +262,8 @@ export default function CharacterFaceClaims() {
 
         {error && (
           <div className={styles.faceClaimsErrorBanner}>
-            Errore nel caricamento: {(error as Error).message}
+            Errore nel caricamento: {(error as Error).message}{' '}
+            <button type="button" onClick={() => refetch()}>Riprova</button>
           </div>
         )}
 
@@ -263,10 +282,10 @@ export default function CharacterFaceClaims() {
 
         {/* Modal - Face Claim Details */}
         <Modal
-          isOpen={activeSidePanel === 'view'}
+          isOpen={activeSidePanel === 'view' && selectedGroup !== null}
           onClose={() => {
             setActiveSidePanel(null);
-            setSelectedGroup(null);
+            setSelectedKey(null);
           }}
           title="Dettagli Prestavolto"
           size="large"

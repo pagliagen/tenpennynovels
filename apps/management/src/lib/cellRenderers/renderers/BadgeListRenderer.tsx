@@ -13,10 +13,18 @@ import styles from './CellRenderers.module.scss';
  * Default badge colors for roles
  */
 const ROLE_COLORS: Record<string, string> = {
+  player: '#2196f3',      // Blue
   personaggio: '#2196f3', // Blue
   master: '#9c27b0',      // Purple
   moderatore: '#ff9800',  // Orange
   gestore: '#f44336'      // Red
+};
+
+/** Nomi mostrati: `player` è il valore nel DB, «Personaggio» ciò che si legge. */
+const ROLE_LABELS: Record<string, string> = {
+  player: 'Personaggio',
+  master: 'Master',
+  moderatore: 'Moderatore'
 };
 
 export function BadgeListRenderer({ value }: CellRendererProps): React.ReactNode {
@@ -52,7 +60,7 @@ export function BadgeListRenderer({ value }: CellRendererProps): React.ReactNode
             className={styles.badgeListItem}
             style={{ '--badge-color': color } as CSSProperties}
           >
-            {String(item)}
+            {ROLE_LABELS[itemLower] ?? String(item)}
           </span>
         );
       })}

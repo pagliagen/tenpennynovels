@@ -3,7 +3,7 @@
  * Per ora si gestiscono solo sui distretti (le location sotto un distretto non compaiono);
  * ogni root mostra quante ne contengono i suoi distretti.
  */
-import React, { useState, type CSSProperties } from 'react';
+import React, { useEffect, useState, type CSSProperties } from 'react';
 import Head from 'next/head';
 import { ManagementLayout } from '@/components/layout/ManagementLayout';
 import {
@@ -35,6 +35,17 @@ function LeafEditor({ node, depth }: { node: LocationTreeNode; depth: number }):
   const addNotification = useNotificationStore((s) => s.addNotification);
   const cleaned = withoutBlankCuriosities(draft);
   const changed = !sameCuriosities(cleaned, node.curiosities);
+
+  // Chiudere la scheda con modifiche non salvate chiede conferma al browser.
+  useEffect(() => {
+    if (!changed) return;
+    const warn = (e: BeforeUnloadEvent): void => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [changed]);
 
   const save = (): void => {
     mutate(
@@ -78,6 +89,8 @@ function LeafEditor({ node, depth }: { node: LocationTreeNode; depth: number }):
 
 function CuriosityNode({ node, depth }: { node: LocationTreeNode; depth: number }): React.ReactElement {
   const [expanded, setExpanded] = useState(depth < 1);
+  // L'editor resta montato anche a ramo chiuso: smontarlo butterebbe via la bozza non salvata.
+  const [opened, setOpened] = useState(depth < 1);
   const editable = isDistrict(node);
   const total = districtsOf(node).reduce((sum, d) => sum + d.curiosities.length, 0);
 
@@ -86,25 +99,28 @@ function CuriosityNode({ node, depth }: { node: LocationTreeNode; depth: number 
       <div className={styles.nodeRow} style={{ '--depth': depth } as CSSProperties}>
         <button
           className={styles.toggle}
-          onClick={() => setExpanded(!expanded)}
+          onClick={() => { setExpanded(!expanded); setOpened(true); }}
           aria-label={expanded ? 'Comprimi' : 'Espandi'}
         >
           {expanded ? '▼' : '▶'}
         </button>
-        <button className={styles.nodeName} onClick={() => setExpanded(!expanded)}>
+        <button className={styles.nodeName} onClick={() => { setExpanded(!expanded); setOpened(true); }}>
           {node.name}
         </button>
         <span className={styles.count}>{total} curiosità</span>
       </div>
-      {expanded && (
-        editable ? (
+      {editable && opened && (
+        <div hidden={!expanded}>
           <LeafEditor node={node} depth={depth} />
-        ) : (
-          [...node.children]
+        </div>
+      )}
+      {!editable && opened && (
+        <div hidden={!expanded}>
+          {[...node.children]
             .filter((child) => child.locationLevel !== 'location')
             .sort(bySortOrder)
-            .map((child) => <CuriosityNode key={child._id} node={child} depth={depth + 1} />)
-        )
+            .map((child) => <CuriosityNode key={child._id} node={child} depth={depth + 1} />)}
+        </div>
       )}
     </div>
   );
@@ -117,7 +133,7 @@ export default function LocationCuriosities() {
   return (
     <ManagementLayout>
       <Head>
-        <title>Ten Penny Novels</title>
+        <title>Curiosità · Ten Penny Novels</title>
       </Head>
 
       <div className={styles.page}>

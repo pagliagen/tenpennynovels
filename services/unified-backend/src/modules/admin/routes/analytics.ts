@@ -5,12 +5,15 @@
 import express from 'express';
 import { AnalyticsService } from '@shared/services/AnalyticsService';
 import { AdminAuthMiddleware } from '../middleware/adminAuth';
+import { requireViewPermission } from '../utils/permissions';
 import { logger } from '../utils/logger';
 import { appConfig } from '@config/runtime';
 
 const router = express.Router();
 
 router.use(AdminAuthMiddleware.requireAdminAccess);
+// Nessuna pagina del gestionale le usa e non esiste un permesso dedicato: riservate a chi ha `system.view_logs`.
+router.use(requireViewPermission('system.view_logs'));
 
 /**
  * GET /admin/analytics/dashboard

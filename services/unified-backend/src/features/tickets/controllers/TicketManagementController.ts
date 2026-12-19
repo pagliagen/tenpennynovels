@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import { DEPARTMENT_ROLES_MAPPING, accessibleDepartments } from '../utils/departmentAccess';
 import mongoose from 'mongoose';
 import {
   TicketManagement,
@@ -25,13 +26,7 @@ import { Ticket } from '../models/Ticket';
 import { TicketMessage } from '../models/TicketMessage';
 
 // Department role mapping for access control
-const DEPARTMENT_ROLES_MAPPING = {
-  'master': ['master', 'amministratore'],
-  'technical': ['amministratore'],
-  'moderation': ['moderatore', 'amministratore'],
-  'administration': ['master', 'moderatore', 'amministratore'],
-  'general': ['master', 'moderatore', 'amministratore']
-} as const;
+// Mappa reparto→ruoli: vive in utils/departmentAccess.ts (una sola regola, fail-closed)
 
 // Category labels mapping
 const TICKET_CATEGORIES = {
@@ -103,8 +98,12 @@ export class TicketManagementController {
         mongoFilters.category = filters.category;
       }
 
+      // L'elenco mostra solo i reparti a cui lo staff ha accesso (prima li vedeva tutti chiunque entrasse nel pannello)
+      const allowedDepartments = accessibleDepartments(req.user);
       if (filters.department && filters.department !== 'all') {
-        mongoFilters.department = filters.department;
+        mongoFilters.department = allowedDepartments.includes(filters.department as never) ? filters.department : { $in: [] };
+      } else {
+        mongoFilters.department = { $in: allowedDepartments };
       }
 
       if (filters.assignedTo && filters.assignedTo !== 'all') {

@@ -8,6 +8,7 @@ import {
   useRestoreForumPostAdmin,
 } from '@/hooks/api/useForumModeration';
 import { useNotificationStore } from '@/store/notificationStore';
+import { useConfirm } from '@/hooks/useConfirm';
 import { API_CONFIG } from '@/constants/config';
 import type { ForumPostAdmin } from '@/types/api/ForumModeration';
 import styles from '@/styles/pages/AutoModeration.module.scss';
@@ -18,6 +19,7 @@ function stripHtml(html: string): string {
 
 export default function ForumPostsModerationPage() {
   const addNotification = useNotificationStore((s) => s.addNotification);
+  const { confirm, ConfirmDialogComponent } = useConfirm();
 
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
@@ -57,8 +59,14 @@ export default function ForumPostsModerationPage() {
     );
   };
 
-  const handleDelete = (post: ForumPostAdmin) => {
-    if (!confirm('Eliminare questo post? Sarà ripristinabile in seguito.')) return;
+  const handleDelete = async (post: ForumPostAdmin) => {
+    const ok = await confirm({
+      title: 'Elimina il post',
+      message: 'Il post sparisce dal forum ma resta archiviato: per riaverlo spunta «Includi eliminati» e usa «Ripristina».',
+      type: 'danger',
+      confirmLabel: 'Elimina',
+    });
+    if (!ok) return;
     deleteMutation.mutate(post._id, {
       onSuccess: () => addNotification({ type: 'success', message: 'Post eliminato' }),
       onError: (err: Error) => addNotification({ type: 'error', message: err.message }),
@@ -83,7 +91,8 @@ export default function ForumPostsModerationPage() {
           <h2>Errore</h2>
           <p>{error instanceof Error ? error.message : 'Errore sconosciuto'}</p>
         </div>
-      </ManagementLayout>
+        {ConfirmDialogComponent}
+    </ManagementLayout>
     );
   }
 
@@ -93,7 +102,7 @@ export default function ForumPostsModerationPage() {
   return (
     <ManagementLayout>
       <Head>
-        <title>Ten Penny Novels</title>
+        <title>Moderazione Post · Ten Penny Novels</title>
       </Head>
 
       <div className={styles.container}>
@@ -188,6 +197,7 @@ export default function ForumPostsModerationPage() {
           )}
         </div>
       </div>
+      {ConfirmDialogComponent}
     </ManagementLayout>
   );
 }

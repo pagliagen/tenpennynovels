@@ -33,7 +33,7 @@ export interface DeletedRecordsParams {
 }
 
 export interface DeletedRecordsResponse {
-  items: DeletedRecordDTO[];
+  list: DeletedRecordDTO[];
   pagination: {
     currentPage: number;
     pageSize: number;
@@ -72,7 +72,7 @@ export class DeletedRecordsService {
     const totalPages = Math.ceil(totalItems / pageSize);
 
     return {
-      items: items.map((doc: any) => ({
+      list: items.map((doc: any) => ({
         _id: doc._id.toString(),
         type: doc.originalCollection,
         displayName: doc.displayName,

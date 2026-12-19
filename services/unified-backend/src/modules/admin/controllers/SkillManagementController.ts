@@ -642,8 +642,8 @@ export class SkillManagementController {
 
       res.json(deleteResponse(
         inUse 
-          ? `Skill hidden (soft delete) - ${charactersUsingSkill} characters are using this skill`
-          : 'Skill deleted successfully',
+          ? `Skill nascosta ma non eliminata: ${charactersUsingSkill} ${charactersUsingSkill === 1 ? 'personaggio la usa' : 'personaggi la usano'}`
+          : 'Skill eliminata e archiviata',
         getRequestId(req)
       ));
 

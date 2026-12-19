@@ -44,21 +44,22 @@ export interface Character {
   prestavoltoStatus?: 'approved' | 'pending_duplicate' | null;
   prestavoltoApprovedBy?: string;
   prestavoltoApprovedAt?: string;
+  /** Dalla lista admin: nome già risolto (prima arrivava l'`_id` grezzo e le colonne restavano vuote). */
   occupation?: {
     _id: string;
     name: string;
-    category: string;
-  };
+    category?: string;
+  } | null;
   location?: {
     _id: string;
     name: string;
     slug: string;
   };
-  socialClass: {
-    level: number;
+  /** Dalle finanze del personaggio (create all'approvazione): `null` finché non è approvato. */
+  socialClass?: {
+    value: string;
     name: string;
-    wealth: number;
-  };
+  } | null;
   skills: CharacterSkill[];
   relationships: CharacterRelation[];
   inventory: {
@@ -89,6 +90,10 @@ export interface Character {
 
   metadata: {
     createdAt: string;
+    /** Quando è stato inviato in approvazione (la lista «In attesa» ordina e mostra questa, non la creazione). */
+    submittedAt?: string | null;
+    approvedAt?: string | null;
+    rejectedAt?: string | null;
     updatedAt: string;
     createdBy: string;
     isNPC: boolean;
@@ -97,9 +102,15 @@ export interface Character {
 
   // Granular permission system
   isGestore: boolean;
-  characterRoles: ('personaggio' | 'master' | 'moderatore' | 'amministratore')[];
+  /** Ruoli reali del personaggio (`player` = «Personaggio»). */
+  gameplayRoles: GameplayRole[];
+  /** Override di gioco: `game:chat:send` concede, `-game:chat:send` nega. */
   characterPermissions: string[];
+  /** Override del pannello: `characters.detail.read` concede, `-characters.detail.read` nega. */
+  adminPermissions?: string[];
 }
+
+export type GameplayRole = 'player' | 'master' | 'moderatore';
 
 export interface CharacterSkill {
   _id: string;
@@ -133,10 +144,13 @@ export interface CharacterListParams {
   sortBy?: string;
   sortOrder?: 'asc' | 'desc';
   search?: string;
-  status?: 'pending' | 'approved' | 'rejected' | 'active' | 'inactive';
+  /** Gli unici stati che il backend distingue (prima la UI ne offriva altri tre che non filtravano nulla). */
+  status?: 'draft' | 'pending' | 'approved';
   userId?: string;
-  socialClass?: number;
-  characterType?: 'pg_principale' | 'pg_master' | 'png' | 'bot';
+  /** Uno dei 10 valori di `SocialClass` (`working_class`, `wealthy`…), non un numero. */
+  socialClass?: string;
+  characterType?: 'pg_principale' | 'pg_master' | 'png';
+  isGestore?: boolean;
 }
 
 export interface CharacterListResponse {
@@ -166,14 +180,11 @@ export interface UpdateCharacterData {
   };
   occupation?: string;
   location?: string;
-  socialClass?: {
-    level?: number;
-    wealth?: number;
-  };
   // Permission fields (used by /characters/permissions page)
   isGestore?: boolean;
-  characterRoles?: ('personaggio' | 'master' | 'moderatore' | 'amministratore')[];
+  gameplayRoles?: GameplayRole[];
   characterPermissions?: string[];
+  adminPermissions?: string[];
 }
 
 export interface ApproveCharacterData {
@@ -182,4 +193,66 @@ export interface ApproveCharacterData {
 
 export interface RejectCharacterData {
   note: string;
+}
+
+/** Voce dello storico revisioni, con chi ha deciso (nel DB c'è solo l'id utente). */
+export interface CharacterReviewEntry {
+  _id: string;
+  action: 'approve' | 'reject' | 'draft' | string;
+  note: string;
+  reviewedAt: string | null;
+  reviewedBy: { _id: string; username: string | null };
+}
+
+/** Risposta di `GET /admin/characters/:id`: tutto ciò che serve a chi deve approvare. */
+export interface CharacterReviewDetail {
+  _id: string;
+  characterName: string;
+  characterSurname: string;
+  username: string;
+  email: string;
+  age?: number;
+  apparentAge?: number;
+  gender?: string;
+  birthPlace: string;
+  physicalDescription: string;
+  publicDescription: string;
+  privateDescription: string;
+  playerStatus: 'draft' | 'pending' | 'approved';
+  createdAt: string;
+  submittedAt: string | null;
+  approvedAt: string | null;
+  rejectedAt: string | null;
+  occupation?: { _id?: string; name?: string; description?: string; category?: string } | string | null;
+  socialClass: { value: string; name: string } | null;
+  stats: Record<string, number> | null;
+  derived: Record<string, number | string> | null;
+  skills: Array<{
+    _id: string;
+    name: string;
+    category: string | null;
+    total: number;
+    base: number | null;
+    manualPoints: number | null;
+    occupationBonus: number | null;
+  }>;
+  backgroundCompleted: boolean;
+  background: Partial<Record<
+    | 'briefHistory' | 'significantEvents' | 'importantRelationships' | 'personality' | 'ideology'
+    | 'significantPlaces' | 'fearsAndPhobias' | 'secrets' | 'goalsAndMotivations',
+    string
+  >>;
+  equipment: Array<{ _id: string; name: string; quantity: number; source: 'character' | 'occupation'; category?: string }>;
+  prestavolto?: string | null;
+  reviewHistory: CharacterReviewEntry[];
+  rejectionReason: string | null;
+}
+
+/** Risposta di `GET /admin/characters/permissions-catalog`. */
+export interface PermissionsCatalog {
+  roles: Array<{ value: GameplayRole; label: string }>;
+  game: string[];
+  admin: string[];
+  gameRoleGrants: Record<GameplayRole, string[]>;
+  adminRoleGrants: Record<GameplayRole, string[]>;
 }

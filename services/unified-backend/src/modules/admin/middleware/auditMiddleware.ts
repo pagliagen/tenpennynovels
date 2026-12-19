@@ -76,6 +76,13 @@ function extractActorFromRequest(req: Request): IAuditLogActor {
  * Must be used AFTER logAdminAction() middleware which sets req.adminAction
  */
 export function autoLogOutcome(req: Request, res: Response, next: NextFunction): void {
+  // Una sola scrittura per richiesta: `logAdminAction` può averlo già installato.
+  if (res.locals.auditOutcomeWrapped) {
+    next();
+    return;
+  }
+  res.locals.auditOutcomeWrapped = true;
+
   // Store start time for performance tracking
   const startTime = Date.now();
 
@@ -119,6 +126,7 @@ export function autoLogOutcome(req: Request, res: Response, next: NextFunction):
       category,
       target,
       success,
+      severity: severityOf(req, action, success),
       errorMessage,
       details: extractDetails(req, body, success),
       ipAddress: req.ip || 'unknown',
@@ -135,7 +143,7 @@ export function autoLogOutcome(req: Request, res: Response, next: NextFunction):
         });
       })
       .catch((error: Error) => {
-        logger.error('Failed to save audit log', {
+        logger.error(`Failed to save audit log: ${error instanceof Error ? error.message : String(error)}`, {
           error: error instanceof Error ? error.message : String(error),
           action,
           category
@@ -147,6 +155,17 @@ export function autoLogOutcome(req: Request, res: Response, next: NextFunction):
   };
 
   next();
+}
+
+/**
+ * Gravità dell'azione. Il modello la richiede (`required`) e prima nessuno la valorizzava: ogni `AuditLog.create`
+ * falliva la validazione e l'Audit Log del gestionale restava vuoto (scoperto il 2026-12-19).
+ */
+function severityOf(req: Request, action: string, success: boolean): 'low' | 'medium' | 'high' | 'critical' {
+  if (/hard_delete|bulk_delete|permanent|maintenance|broadcast|role\.grant|permission/.test(action)) return 'critical';
+  if (req.method === 'DELETE' || /delete|ban|invalidate|resolve_appeal|moderation/.test(action)) return 'high';
+  if (!success) return 'medium';
+  return req.method === 'GET' ? 'low' : 'medium';
 }
 
 /**

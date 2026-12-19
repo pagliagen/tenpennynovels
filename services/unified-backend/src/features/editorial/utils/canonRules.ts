@@ -43,6 +43,8 @@ export interface CanonTarget {
   id: string;
   label: string;
   excerpt?: string;
+  /** Il pezzo di `excerpt` da evidenziare (l'anno o la parola che ha fatto scattare il rilievo). */
+  highlight?: string;
 }
 
 export interface CanonFinding {
@@ -69,8 +71,31 @@ const YEAR = /(?<!\d)(1[89]\d{2})(?!\d)/g;
 /** Anno detto come «presente»: «nell'anno 1889», «anno 1889». */
 const PRESENT_YEAR = /(?:nell['’]\s?)?\banno\s+(1[89]\d{2})\b/gi;
 
+/** Estratto attorno a `at`, senza tagliare le parole a metà; «…» dove il testo continua. */
 function around(text: string, at: number, length: number): string {
-  return text.slice(Math.max(0, at - 50), at + length + 50).replace(/\s+/g, ' ').trim();
+  let start = Math.max(0, at - 60);
+  let end = Math.min(text.length, at + length + 60);
+  while (start > 0 && start < at && !/\s/.test(text[start - 1] ?? ' ')) start++;
+  while (end < text.length && end > at + length && !/\s/.test(text[end] ?? ' ')) end--;
+  const body = text.slice(start, end).replace(/\s+/g, ' ').trim();
+  return `${start > 0 ? '…' : ''}${body}${end < text.length ? '…' : ''}`;
+}
+
+/**
+ * Anni vicini al canone che vanno rivisti: quelli SUCCESSIVI (il mondo non può conoscerli) e quelli detti come
+ * presente («nell'anno 1889»); i futuri solo nelle location (i documenti ne citano di legittimi, es. la fine di un
+ * regno). Un anno passato citato di passaggio («tra il 1888 e il 1891 gli omicidi…») è storia.
+ */
+function suspiciousYears(text: string, canon: number, includeFuture: boolean): { at: number; length: number; text: string }[] {
+  const found = new Map<number, { at: number; length: number; text: string }>();
+  for (const match of text.matchAll(YEAR)) {
+    const year = Number(match[1]);
+    if (includeFuture && isNear(year, canon) && year > canon) found.set(match.index ?? 0, { at: match.index ?? 0, length: match[0].length, text: match[0] });
+  }
+  for (const match of text.matchAll(PRESENT_YEAR)) {
+    if (isNear(Number(match[1]), canon)) found.set(match.index ?? 0, { at: match.index ?? 0, length: match[0].length, text: match[0] });
+  }
+  return [...found.values()].sort((a, b) => a.at - b.at);
 }
 
 /** L'anno più citato nei documenti di ambientazione; a parità, il più recente. */
@@ -99,17 +124,13 @@ export function findYearMismatches(canon: number, input: CanonInput): CanonFindi
   const targets: CanonTarget[] = [];
 
   for (const loc of input.locations) {
-    for (const match of loc.description.matchAll(YEAR)) {
-      if (isNear(Number(match[1]), canon)) {
-        targets.push({ kind: 'location', id: loc._id, label: loc.name, excerpt: around(loc.description, match.index ?? 0, 4) });
-      }
+    for (const hit of suspiciousYears(loc.description, canon, true)) {
+      targets.push({ kind: 'location', id: loc._id, label: loc.name, excerpt: around(loc.description, hit.at, hit.length), highlight: hit.text });
     }
   }
   for (const doc of input.documents) {
-    for (const match of doc.text.matchAll(PRESENT_YEAR)) {
-      if (isNear(Number(match[1]), canon)) {
-        targets.push({ kind: 'document', id: doc._id, label: doc.title, excerpt: around(doc.text, match.index ?? 0, match[0].length) });
-      }
+    for (const hit of suspiciousYears(doc.text, canon, false)) {
+      targets.push({ kind: 'document', id: doc._id, label: doc.title, excerpt: around(doc.text, hit.at, hit.length), highlight: hit.text });
     }
   }
   if (targets.length === 0) return [];
@@ -117,7 +138,7 @@ export function findYearMismatches(canon: number, input: CanonInput): CanonFindi
     code: 'year-mismatch',
     severity: 'warning',
     title: `Anno diverso dal canone (${canon})`,
-    detail: `I documenti ambientano il gioco nel ${canon}. Questi testi citano un anno vicino ma diverso: se non è un riferimento storico voluto, va corretto.`,
+    detail: `I documenti ambientano il gioco nel ${canon}. Questi testi citano un anno successivo al canone, o dicono «anno XXXX» con un anno diverso: se non è voluto, va corretto. (Gli anni passati citati di passaggio non vengono segnalati.)`,
     targets,
   }];
 }

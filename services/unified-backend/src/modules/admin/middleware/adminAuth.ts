@@ -7,6 +7,7 @@ import { logger } from '../utils/logger';
 import type { SuccessResponse, ErrorResponse, ListResponse } from '@shared/types/responses';
 import { errorResponse, getRequestId } from '@shared/utils/apiResponse';
 import { appConfig } from '@config/runtime';
+import { autoLogOutcome } from './auditMiddleware';
 
 function getJwtSecret(): string {
   if (!appConfig.jwt.secret) throw new Error('JWT_SECRET non configurato');
@@ -56,6 +57,20 @@ export class AdminAuthMiddleware {
         canAccessAdminPanel: false
       };
       req.user = requestUser;
+
+      // Account disattivato o eliminato dopo l'emissione del token: il JWT dura 24 h, il pannello non deve restare aperto.
+      const { User: AccountUser } = await import('@core/auth/models/User');
+      const account = await AccountUser.findById(decoded.userId).select('isActive accountStatus').lean().exec();
+      if (account && (account.isActive === false || account.accountStatus === 'deleted' || account.accountStatus === 'anonymized')) {
+        res.status(403).json(errorResponse(
+          'Account disattivato. Contatta lo staff.',
+          'ACCOUNT_DISABLED',
+          undefined,
+          403,
+          getRequestId(req)
+        ));
+        return;
+      }
 
       // NEW FLOW: Try X-Session-Id header first (multi-tab support)
       const sessionId = req.headers['x-session-id'] as string | undefined;
@@ -359,6 +374,16 @@ export class AdminAuthMiddleware {
         method: req.method,
         ip: req.ip
       });
+
+      // Salva l'esito nell'Audit Log (DB) per le scritture: fino al 2026-12-19 lo facevano solo le rotte con
+      // `autoLogOutcome` (utenti, personaggi, documenti, sistema) e le altre ~190 finivano solo nei file di log,
+      // quindi la pagina «Audit Logs» del gestionale restava vuota. Le letture non si salvano (sarebbe rumore),
+      // salvo la posta privata dei giocatori (`mail_moderation`): leggerla va lasciata in traccia.
+      const persist = req.method !== 'GET' || category === 'mail_moderation';
+      if (persist && !res.locals.auditOutcomeWrapped) {
+        autoLogOutcome(req, res, next);
+        return;
+      }
 
       next();
     };

@@ -54,6 +54,26 @@ describe('findYearMismatches', () => {
     assert.deepEqual(findings, []);
   });
 
+  it('non segnala una storia passata citata di passaggio, ma sì un anno futuro', () => {
+    const findings = findYearMismatches(1895, input({
+      locations: [
+        { _id: 'a', name: 'Spitalfields', description: 'Tra il 1888 e il 1891 gli omicidi attribuiti a Jack lo Squartatore scossero il quartiere.', locationLevel: 'quartiere' },
+        { _id: 'b', name: 'Futura', description: 'Nel 1899 il quartiere sarà demolito.', locationLevel: 'location' },
+      ],
+    }));
+    assert.deepEqual(findings[0]!.targets.map((t) => t.label), ['Futura']);
+    assert.equal(findings[0]!.targets[0]!.highlight, '1899');
+  });
+
+  it('l\'estratto non taglia le parole e segna dove continua il testo', () => {
+    const text = `${'parola '.repeat(30)}nell'anno 1889 accadde ${'altro '.repeat(30)}`;
+    const [finding] = findYearMismatches(1895, input({ locations: [{ _id: 'a', name: 'A', description: text, locationLevel: 'location' }] }));
+    const excerpt = finding!.targets[0]!.excerpt!;
+    assert.match(excerpt, /^…parola /);
+    assert.match(excerpt, /altro…$/);
+    assert.match(excerpt, /anno 1889/);
+  });
+
   it('nei documenti conta solo l\'anno detto come «presente» («nell\'anno 1889»)', () => {
     const history = doc({ _id: 'h', text: 'La regina nasce nel 1819 e nel 1887 festeggia il giubileo. '.repeat(3) });
     const wrong = doc({ _id: 'w', title: 'Sbagliato', text: "Siamo nell'anno 1889 e tutto cambia. ".repeat(2) });

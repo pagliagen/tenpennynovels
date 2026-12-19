@@ -14,6 +14,26 @@ import { logger } from '../utils/logger';
 import { redis } from '@config/runtime/redis';
 import type { SuccessResponse, ErrorResponse, ListResponse } from '@shared/types/responses';
 import { successResponse, errorResponse, listResponse, createResponse, updateResponse, getRequestId } from '@shared/utils/apiResponse';
+import { SOCIAL_CLASS_LABELS } from '@shared/types/socialClass';
+import {
+  AdminPermissions,
+  AdminRolePermissions,
+  GamePermissions,
+  gameplayRolesToAdminRoles,
+  getGameRoleGrants,
+  hasAdminPermission,
+  type AdminPermission
+} from '@config/permissions';
+import { conflictingOverrides, findUnknownOverrides, findUnknownRoles } from '../utils/permissionOverrides';
+import {
+  escapeRegex,
+  isCharacterStatus,
+  isCharacterType,
+  isSocialClass,
+  parsePagination,
+  resolveSort,
+  searchTokens
+} from '../utils/characterListQuery';
 
 
 export class CharacterApprovalController {
@@ -23,29 +43,55 @@ export class CharacterApprovalController {
    */
   static async getAllCharacters(req: Request, res: Response): Promise<void> {
     try {
-      const page = Number.parseInt(req.query.page as string) || 1;
-      const pageSize = Number.parseInt(req.query.pageSize as string) || 25;
+      const { page, pageSize, skip } = parsePagination(req.query.page, req.query.pageSize);
       const statusFilter = req.query.status as string;
       const userId = req.query.userId as string;
       const characterType = req.query.characterType as string;
+      const socialClass = req.query.socialClass as string;
+      const tokens = searchTokens(req.query.search);
 
-      const skip = (page - 1) * pageSize;
-
-      // Build query filter
-      let filter: any = {};
-      if (statusFilter && ['draft', 'pending', 'approved'].includes(statusFilter)) {
+      // Build query filter. Un valore non riconosciuto si scarta (mai un filtro inventato).
+      const filter: Record<string, unknown> = {};
+      const andClauses: Record<string, unknown>[] = [];
+      if (isCharacterStatus(statusFilter)) {
         filter.playerStatus = statusFilter;
       }
       if (userId) {
         filter.userId = userId;
       }
-      if (characterType && ['pg_principale', 'pg_master', 'png'].includes(characterType)) {
+      if (isCharacterType(characterType)) {
         filter.characterType = characterType;
+      }
+      if (req.query.isGestore === 'true') {
+        filter.isGestore = true;
+      } else if (req.query.isGestore === 'false') {
+        filter.isGestore = { $ne: true };
       }
 
       // Use local model with proper imports
       const { Character } = await import('@core/character/models/Character');
-      
+
+      // Ricerca: ogni parola deve comparire in nome, cognome o nome utente.
+      if (tokens.length > 0) {
+        const { User } = await import('@core/auth/models/User');
+        for (const token of tokens) {
+          const rx = new RegExp(escapeRegex(token), 'i');
+          const users = await User.find({ username: rx }).select('_id').limit(200).lean();
+          andClauses.push({ $or: [{ name: rx }, { surname: rx }, { userId: { $in: users.map(u => u._id) } }] });
+        }
+      }
+
+      // La classe sociale non sta sul personaggio ma sulle sue finanze (create all'approvazione).
+      // boundary-allow: debito dichiarato, CharacterApprovalController.ts resta fuori dalla feature economia (Fase 6.3) fino al consolidamento del core (Fase 7)
+      const { CharacterFinances } = await import('@features/economia/models/CharacterFinances');
+      if (isSocialClass(socialClass)) {
+        const withClass = await CharacterFinances.find({ socialClass }).select('characterId').lean();
+        andClauses.push({ _id: { $in: withClass.map(f => f.characterId) } });
+      }
+      if (andClauses.length > 0) {
+        filter.$and = andClauses;
+      }
+
       // Get total count for pagination with error handling
       let totalItems;
       try {
@@ -74,8 +120,14 @@ export class CharacterApprovalController {
             select: 'name slug',
             options: { strictPopulate: false }
           })
-          .select('name surname fullName occupation playerStatus createdAt submittedAt approvedAt rejectedAt userId canAccessAdminPanel isGestore gameplayRoles characterPermissions adminPermissions age gender socialClass location characterType referentCharacterId avatar currentLocation')
-          .sort({ createdAt: -1 })
+          .populate({
+            path: 'occupation',
+            select: 'name',
+            options: { strictPopulate: false }
+          })
+          .select('name surname fullName occupation playerStatus createdAt submittedAt approvedAt rejectedAt userId canAccessAdminPanel isGestore gameplayRoles characterPermissions adminPermissions age gender location characterType referentCharacterId avatar currentLocation')
+          .sort(resolveSort(req.query.sortBy, req.query.sortOrder))
+          .collation({ locale: 'it', strength: 2 }) // «testuser» non va dopo «Tibbi»: l'ordine ignora le maiuscole
           .skip(skip)
           .limit(pageSize)
           .lean()
@@ -84,6 +136,14 @@ export class CharacterApprovalController {
         logger.error('Error fetching characters from database:', { error: findError instanceof Error ? findError.message : String(findError), filter, skip, pageSize });
         throw new Error('Impossibile recuperare i personaggi dal database');
       }
+
+      // Classe sociale delle sole righe della pagina (una query, non una per personaggio).
+      const financesRows = await CharacterFinances.find({ characterId: { $in: characters.map((c: any) => c._id) } })
+        .select('characterId socialClass')
+        .lean();
+      const socialClassByCharacter = new Map<string, string>(
+        financesRows.map(f => [String(f.characterId), f.socialClass as string])
+      );
 
       // Transform data to match frontend expectations with safe property access
       const transformedCharacters = characters.map((char: any) => {
@@ -107,14 +167,20 @@ export class CharacterApprovalController {
           },
           age: char.age || 0,
           gender: char.gender || 'other',
-          occupation: char.occupation || null,
-          socialClass: char.socialClass || null,
+          occupation: char.occupation?._id
+            ? { _id: char.occupation._id.toString(), name: char.occupation.name || '' }
+            : null,
+          socialClass: (() => {
+            const value = socialClassByCharacter.get(String(char._id));
+            return value && isSocialClass(value) ? { value, name: SOCIAL_CLASS_LABELS[value] } : null;
+          })(),
           location: char.location || null,
           avatar: char.avatar || '',
           playerStatus: char.playerStatus || 'draft',
           isGestore: char.isGestore || false,
           gameplayRoles: char.gameplayRoles || [],
           characterPermissions: char.characterPermissions || [],
+          adminPermissions: char.adminPermissions || [],
           characterType: char.characterType || 'pg_principale',
           currentLocation: char.currentLocation ? {
             _id: char.currentLocation._id?.toString() || char.currentLocation.toString(),
@@ -339,7 +405,7 @@ export class CharacterApprovalController {
               const itemData = startingItemsData.find((item: any) => item._id.toString() === startingItem.itemId.toString());
               if (itemData) {
                 return {
-                  id: itemData._id.toString(),
+                  _id: itemData._id.toString(),
                   name: itemData.name,
                   description: itemData.description,
                   category: itemData.category,
@@ -350,7 +416,7 @@ export class CharacterApprovalController {
                 };
               }
               return {
-                id: startingItem.itemId.toString(),
+                _id: startingItem.itemId.toString(),
                 name: 'Unknown Starting Item',
                 description: 'Item not found in database',
                 category: 'unknown',
@@ -381,7 +447,7 @@ export class CharacterApprovalController {
             const itemData = equipmentItems.find((item: any) => item._id.toString() === itemId);
             if (itemData) {
               return {
-                id: itemData._id.toString(),
+                _id: itemData._id.toString(),
                 name: itemData.name,
                 description: itemData.description,
                 category: itemData.category,
@@ -392,7 +458,7 @@ export class CharacterApprovalController {
               };
             }
             return {
-              id: itemId,
+              _id: itemId,
               name: `Unknown Item`,
               description: 'Item not found in database',
               category: 'unknown',
@@ -416,8 +482,48 @@ export class CharacterApprovalController {
       const userIdString = userData._id ? userData._id.toString() : 
                           (typeof character.userId === 'string' ? character.userId : 'unknown');
 
+      // Abilità con il nome (sul personaggio sono chiavi `_id` della skill) e classe sociale (sulle finanze).
+      const { Skill } = await import('@database/models/Skill');
+      // boundary-allow: debito dichiarato, CharacterApprovalController.ts resta fuori dalla feature economia (Fase 6.3) fino al consolidamento del core (Fase 7)
+      const { CharacterFinances } = await import('@features/economia/models/CharacterFinances');
+      const skillEntries = Object.entries((character.skills || {}) as Record<string, unknown>);
+      const skillDocs = skillEntries.length > 0
+        ? await Skill.find({ _id: { $in: skillEntries.map(([key]) => key).filter(key => /^[0-9a-f]{24}$/i.test(key)) } })
+            .select('name category')
+            .lean()
+        : [];
+      const skillById = new Map<string, { name: string; category?: string }>(
+        skillDocs.map((skill: any) => [String(skill._id), { name: skill.name, category: skill.category }])
+      );
+      const skillsDetailed = skillEntries
+        .map(([key, raw]) => {
+          const breakdown = typeof raw === 'number' ? { total: raw } : (raw as { total?: number; base?: number; manualPoints?: number; occupationBonus?: number });
+          return {
+            _id: key,
+            name: skillById.get(key)?.name ?? key,
+            category: skillById.get(key)?.category ?? null,
+            total: breakdown.total ?? 0,
+            base: breakdown.base ?? null,
+            manualPoints: breakdown.manualPoints ?? null,
+            occupationBonus: breakdown.occupationBonus ?? null
+          };
+        })
+        .sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
+
+      const finances = await CharacterFinances.findOne({ characterId: character._id }).select('socialClass').lean();
+      const financesClass: unknown = finances?.socialClass;
+      const socialClassValue: SocialClass | null = isSocialClass(financesClass) ? financesClass : null;
+
+      // Chi ha revisionato: nel DB c'è solo l'id utente, a chi decide serve il nome.
+      const { User: ReviewerUser } = await import('@core/auth/models/User');
+      const reviewerIds = [...new Set((character.reviewHistory || []).map((r: any) => String(r.reviewedBy)).filter(Boolean))];
+      const reviewers = reviewerIds.length > 0
+        ? await ReviewerUser.find({ _id: { $in: reviewerIds } }).select('username').lean()
+        : [];
+      const reviewerName = new Map<string, string>(reviewers.map((u: any) => [String(u._id), u.username]));
+
       const transformedCharacter = {
-        id: character._id.toString(),
+        _id: character._id.toString(),
         characterName: character.name || 'Unnamed',
         characterSurname: character.surname || '',
         age: character.age,
@@ -435,6 +541,7 @@ export class CharacterApprovalController {
         
         // Occupation details (populated or ID)
         occupation: occupationDetails || character.occupation,
+        socialClass: socialClassValue ? { value: socialClassValue, name: SOCIAL_CLASS_LABELS[socialClassValue] } : null,
         
         // Status and workflow
         playerStatus: character.playerStatus || 'draft',
@@ -452,10 +559,12 @@ export class CharacterApprovalController {
         // Character sheet data
         stats: character.stats || null,
         derived: character.derived || null,
-        skills: character.skills || {},
+        skills: skillsDetailed,
 
         // Character description and background
         backgroundCompleted: character.backgroundCompleted || false,
+        // Chi approva è staff: vede anche paure e segreti (nella scheda pubblica sono riservati).
+        background: character.background || {},
 
         // Equipment (populated with full item details + occupation starting items)
         equipment: allEquipment,
@@ -467,7 +576,13 @@ export class CharacterApprovalController {
         prestavolto: character.prestavolto || null,
         
         // Review data
-        reviewHistory: character.reviewHistory || [],
+        reviewHistory: (character.reviewHistory || []).map((entry: any) => ({
+          _id: String(entry._id),
+          action: entry.action,
+          note: entry.note || '',
+          reviewedAt: entry.reviewedAt ? new Date(entry.reviewedAt).toISOString() : null,
+          reviewedBy: { _id: String(entry.reviewedBy), username: reviewerName.get(String(entry.reviewedBy)) || null }
+        })),
         approvedBy: character.approvedBy ? character.approvedBy.toString() : null,
         rejectedBy: character.rejectedBy ? character.rejectedBy.toString() : null,
         rejectionReason: character.rejectionReason || null
@@ -512,6 +627,36 @@ export class CharacterApprovalController {
   }
 
   /**
+   * Catalogo dei permessi reali per la pagina «Permessi» del gestionale.
+   * GET /admin/characters/permissions-catalog
+   *
+   * La pagina teneva un elenco scritto a mano di nomi che il backend non conosce: qui la fonte è la config.
+   */
+  static async getPermissionsCatalog(req: Request, res: Response): Promise<void> {
+    const roles = [
+      { value: 'player', label: 'Personaggio' },
+      { value: 'master', label: 'Master' },
+      { value: 'moderatore', label: 'Moderatore' }
+    ];
+    const gameRoleGrants: Record<string, string[]> = {};
+    const adminRoleGrants: Record<string, string[]> = {};
+    for (const role of roles) {
+      gameRoleGrants[role.value] = [...getGameRoleGrants(role.value)].sort((a, b) => a.localeCompare(b));
+      adminRoleGrants[role.value] = [...new Set(
+        gameplayRolesToAdminRoles([role.value]).flatMap(adminRole => (AdminRolePermissions[adminRole] || []) as AdminPermission[])
+      )].sort((a, b) => a.localeCompare(b));
+    }
+
+    res.json(successResponse({
+      roles,
+      game: Object.values(GamePermissions).sort((a, b) => a.localeCompare(b)),
+      admin: Object.values(AdminPermissions).sort((a, b) => a.localeCompare(b)),
+      gameRoleGrants,
+      adminRoleGrants
+    }, undefined, getRequestId(req)));
+  }
+
+  /**
    * Update character fields including permissions
    * PATCH /admin/characters/:characterId
    */
@@ -534,6 +679,63 @@ export class CharacterApprovalController {
           getRequestId(req)
         ));
         return;
+      }
+
+      // Ruoli e permessi: solo un gestore, o chi ha `manager.manage_user_permissions`, li cambia.
+      // Chi può solo «modificare personaggi» non deve potersi (o poter dare ad altri) il potere totale.
+      const touchesAccess = ['isGestore', 'canAccessAdminPanel', 'gameplayRoles', 'characterPermissions', 'adminPermissions']
+        .some(field => updateData[field] !== undefined);
+      if (touchesAccess) {
+        const requester = req.user;
+        const canManageAccess = !!requester && hasAdminPermission(
+          requester.gameplayRoles ?? [],
+          requester.adminPermissions ?? [],
+          requester.isGestore ?? false,
+          AdminPermissions.MANAGER_MANAGE_USER_PERMISSIONS
+        );
+        const changesGestore = updateData.isGestore !== undefined && Boolean(updateData.isGestore) !== Boolean(character.isGestore);
+        if (!canManageAccess || (changesGestore && !requester?.isGestore)) {
+          res.status(403).json(errorResponse(
+            changesGestore ? 'Solo un gestore può cambiare il flag Gestore' : 'Non hai il permesso di modificare ruoli e permessi',
+            'INSUFFICIENT_PERMISSIONS',
+            undefined,
+            403,
+            getRequestId(req)
+          ));
+          return;
+        }
+
+        const problems: string[] = [];
+        if (updateData.gameplayRoles !== undefined) {
+          const unknownRoles = findUnknownRoles(updateData.gameplayRoles);
+          if (unknownRoles.length > 0) problems.push(`ruoli non validi: ${unknownRoles.join(', ')}`);
+        }
+        if (updateData.characterPermissions !== undefined) {
+          const unknown = findUnknownOverrides(updateData.characterPermissions, new Set<string>(Object.values(GamePermissions)), true);
+          if (unknown.length > 0) problems.push(`permessi di gioco non validi: ${unknown.join(', ')}`);
+          else {
+            const conflicts = conflictingOverrides(updateData.characterPermissions);
+            if (conflicts.length > 0) problems.push(`concessi e negati insieme: ${conflicts.join(', ')}`);
+          }
+        }
+        if (updateData.adminPermissions !== undefined) {
+          const unknown = findUnknownOverrides(updateData.adminPermissions, new Set<string>(Object.values(AdminPermissions)));
+          if (unknown.length > 0) problems.push(`permessi admin non validi: ${unknown.join(', ')}`);
+          else {
+            const conflicts = conflictingOverrides(updateData.adminPermissions);
+            if (conflicts.length > 0) problems.push(`concessi e negati insieme: ${conflicts.join(', ')}`);
+          }
+        }
+        if (problems.length > 0) {
+          res.status(400).json(errorResponse(
+            `Dati non validi: ${problems.join('; ')}`,
+            'INVALID_PERMISSIONS',
+            undefined,
+            400,
+            getRequestId(req)
+          ));
+          return;
+        }
       }
 
       // Build update object with only allowed fields
@@ -950,6 +1152,10 @@ export class CharacterApprovalController {
         character.rejectedByName = auditInfo.adminUsername; // Set rejector username
         character.rejectionReason = note; // Store rejection reason
         character.reviewNote = note; // Store rejection reason (legacy field)
+        // Non più approvato: la data di una vecchia approvazione farebbe sembrare «approvato il…» chi è in bozza.
+        character.approvedAt = undefined;
+        character.approvedBy = undefined;
+        character.approvedByName = undefined;
         
         // Add to review history
         character.addReview({
@@ -1101,6 +1307,10 @@ export class CharacterApprovalController {
 
       character.playerStatus = 'draft';
       character.reviewNote = note;
+      // Vedi il rifiuto: la data dell'approvazione revocata non deve restare.
+      character.approvedAt = undefined;
+      character.approvedBy = undefined;
+      character.approvedByName = undefined;
 
       character.addReview({
         action: 'draft',
@@ -1591,6 +1801,10 @@ export class CharacterApprovalController {
         character.rejectedBy = auditInfo.adminId;
         character.rejectedByName = auditInfo.adminUsername;
         character.rejectionReason = trimmedReason;
+        character.reviewNote = trimmedReason;
+        character.approvedAt = undefined;
+        character.approvedBy = undefined;
+        character.approvedByName = undefined;
         character.addReview({ action: 'reject', reviewedBy: auditInfo.adminId, note: trimmedReason });
         await character.save();
 
@@ -1774,6 +1988,20 @@ export class CharacterApprovalController {
     try {
       const character = await CharacterApprovalController.loadCharacterForFaceClaim(req, res);
       if (!character) return;
+
+      // Il motivo era ignorato: ora resta nello storico (il giocatore non lo vede ancora in nessuna schermata).
+      const rawReason: unknown = req.body?.reason;
+      const notes = typeof rawReason === 'string' ? rawReason.trim().slice(0, 500) : '';
+      const rejectedValue = character.prestavolto ?? null;
+      character.prestavoltoHistory = character.prestavoltoHistory ?? [];
+      character.prestavoltoHistory.push({
+        oldValue: rejectedValue,
+        newValue: rejectedValue ?? '(nessuno)', // required nello schema: il valore proposto e rifiutato
+        changedAt: new Date(),
+        changedBy: req.user!.userId,
+        status: 'rejected',
+        notes: notes || undefined
+      } as unknown as NonNullable<typeof character.prestavoltoHistory>[number]);
 
       character.prestavolto = undefined;
       character.prestavoltoStatus = null;

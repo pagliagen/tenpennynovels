@@ -183,7 +183,9 @@ export default function ForumTopicsPage() {
       } else if (action === 'delete') {
         const confirmed = await confirm({
           title: 'Conferma Eliminazione',
-          message: `Sei sicuro di voler eliminare l'argomento "${topic.title}"? Questa azione è irreversibile.`,
+          message: `Eliminare l'argomento "${topic.title}"? Vengono cancellati DEFINITIVAMENTE anche le sue ${topic.discussionCount} discussioni e i suoi ${topic.postCount} post (nessun archivio, non si recuperano).`,
+          type: 'danger',
+          confirmLabel: 'Elimina tutto',
         });
         if (confirmed) {
           await deleteTopic.mutateAsync({ topicId: topic._id });
@@ -222,12 +224,12 @@ export default function ForumTopicsPage() {
 
   return (
     <ManagementLayout>
-      <Head><title>Ten Penny Novels</title></Head>
+      <Head><title>Forum - Argomenti · Ten Penny Novels</title></Head>
       <div className={styles.forumTopics}>
         <header className={styles.header}>
           <div>
             <h1>Forum - Argomenti</h1>
-            <p>Totale: {totalItems} argomenti</p>
+            <p>{isLoading ? 'Caricamento…' : `${totalItems} ${totalItems === 1 ? 'argomento' : 'argomenti'}`}</p>
           </div>
           <div className={styles.headerActions}>
             <button className={styles.createButton} onClick={openCreateModal}>+ Nuovo Argomento</button>

@@ -12,26 +12,45 @@
     "selectable": true,
     "pagination": {
       "defaultPageSize": 25,
-      "pageSizeOptions": [10, 25, 50, 100]
+      "pageSizeOptions": [
+        10,
+        25,
+        50,
+        100
+      ]
     }
   },
   "columns": [
-    {
-      "key": "ticketNumber",
-      "label": "#",
-      "type": "number",
-      "sortable": true,
-      "width": "80px",
-      "render": {
-        "type": "text"
-      }
-    },
     {
       "key": "category",
       "label": "Categoria",
       "type": "text",
       "sortable": true,
-      "render": { "type": "badge" }
+      "render": {
+        "type": "badge",
+        "options": [
+          {
+            "value": "character_approval",
+            "label": "Approvazione Personaggio"
+          },
+          {
+            "value": "character_edit",
+            "label": "Modifica Personaggio"
+          },
+          {
+            "value": "quest_proposal",
+            "label": "Proposta Trama"
+          },
+          {
+            "value": "game_bug_report",
+            "label": "Segnalazione Bug"
+          },
+          {
+            "value": "improvement_suggestion",
+            "label": "Suggerimento"
+          }
+        ]
+      }
     },
     {
       "key": "title",
@@ -48,17 +67,65 @@
       "label": "Status",
       "type": "text",
       "sortable": true,
-      "render": { "type": "badge" }
+      "render": {
+        "type": "badge",
+        "options": [
+          {
+            "value": "open",
+            "label": "Aperto"
+          },
+          {
+            "value": "assigned",
+            "label": "Assegnato"
+          },
+          {
+            "value": "in_progress",
+            "label": "In Lavorazione"
+          },
+          {
+            "value": "waiting_user",
+            "label": "In Attesa"
+          },
+          {
+            "value": "closed",
+            "label": "Chiuso"
+          },
+          {
+            "value": "reopened",
+            "label": "Riaperto"
+          }
+        ]
+      }
     },
     {
       "key": "priority",
       "label": "Priorità",
       "type": "text",
       "sortable": true,
-      "render": { "type": "badge" }
+      "render": {
+        "type": "badge",
+        "options": [
+          {
+            "value": "low",
+            "label": "Bassa"
+          },
+          {
+            "value": "medium",
+            "label": "Media"
+          },
+          {
+            "value": "high",
+            "label": "Alta"
+          },
+          {
+            "value": "critical",
+            "label": "Critica"
+          }
+        ]
+      }
     },
     {
-      "key": "createdBy.characterName",
+      "key": "createdBy.name",
       "label": "Character",
       "type": "text",
       "sortable": true,
@@ -67,7 +134,7 @@
       }
     },
     {
-      "key": "assignedTo.username",
+      "key": "assignedToName",
       "label": "Assegnato a",
       "type": "text",
       "sortable": true,
@@ -80,7 +147,9 @@
       "label": "Creato",
       "type": "datetime",
       "sortable": true,
-      "render": { "type": "datetime" }
+      "render": {
+        "type": "datetime"
+      }
     }
   ],
   "filters": [
@@ -90,12 +159,30 @@
       "type": "select",
       "field": "status",
       "options": [
-        { "value": "open", "label": "Aperto" },
-        { "value": "assigned", "label": "Assegnato" },
-        { "value": "in_progress", "label": "In Lavorazione" },
-        { "value": "waiting_user", "label": "In Attesa" },
-        { "value": "closed", "label": "Chiuso" },
-        { "value": "reopened", "label": "Riaperto" }
+        {
+          "value": "open",
+          "label": "Aperto"
+        },
+        {
+          "value": "assigned",
+          "label": "Assegnato"
+        },
+        {
+          "value": "in_progress",
+          "label": "In Lavorazione"
+        },
+        {
+          "value": "waiting_user",
+          "label": "In Attesa"
+        },
+        {
+          "value": "closed",
+          "label": "Chiuso"
+        },
+        {
+          "value": "reopened",
+          "label": "Riaperto"
+        }
       ]
     },
     {
@@ -104,11 +191,26 @@
       "type": "select",
       "field": "category",
       "options": [
-        { "value": "character_approval", "label": "Approvazione Personaggio" },
-        { "value": "character_edit", "label": "Modifica Personaggio" },
-        { "value": "quest_proposal", "label": "Proposta Trama" },
-        { "value": "game_bug_report", "label": "Segnalazione Bug" },
-        { "value": "improvement_suggestion", "label": "Suggerimento" }
+        {
+          "value": "character_approval",
+          "label": "Approvazione Personaggio"
+        },
+        {
+          "value": "character_edit",
+          "label": "Modifica Personaggio"
+        },
+        {
+          "value": "quest_proposal",
+          "label": "Proposta Trama"
+        },
+        {
+          "value": "game_bug_report",
+          "label": "Segnalazione Bug"
+        },
+        {
+          "value": "improvement_suggestion",
+          "label": "Suggerimento"
+        }
       ]
     },
     {
@@ -117,10 +219,22 @@
       "type": "select",
       "field": "priority",
       "options": [
-        { "value": "low", "label": "Bassa" },
-        { "value": "medium", "label": "Media" },
-        { "value": "high", "label": "Alta" },
-        { "value": "critical", "label": "Critica" }
+        {
+          "value": "low",
+          "label": "Bassa"
+        },
+        {
+          "value": "medium",
+          "label": "Media"
+        },
+        {
+          "value": "high",
+          "label": "Alta"
+        },
+        {
+          "value": "critical",
+          "label": "Critica"
+        }
       ]
     }
   ],

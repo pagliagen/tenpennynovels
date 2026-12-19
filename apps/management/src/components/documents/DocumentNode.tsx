@@ -89,7 +89,8 @@ export const DocumentNode: React.FC<DocumentNodeProps> = React.memo(({
           <button
             onClick={() => onToggle(doc._id)}
             className={styles.expandButton}
-            aria-label={isExpanded ? 'Collapse' : 'Expand'}
+            aria-label={isExpanded ? `Comprimi ${doc.title}` : `Espandi ${doc.title}`}
+            aria-expanded={isExpanded}
           >
             {isExpanded ? '▼' : '▶'}
           </button>
@@ -98,7 +99,15 @@ export const DocumentNode: React.FC<DocumentNodeProps> = React.memo(({
 
         <span className={styles.icon}>📝</span>
 
-        <span className={styles.title}>
+        <span
+          className={styles.title}
+          role="button"
+          tabIndex={0}
+          title="Clic per modificare"
+          onClick={() => onEdit(doc._id)}
+          onKeyDown={(e) => { if (e.key === 'Enter') onEdit(doc._id); }}
+          style={{ cursor: 'pointer' }}
+        >
           {doc.title}
           {doc.isDraft && <span className={styles.draftBadge}>Bozza</span>}
           {!doc.visible && <span className={styles.hiddenBadge}>Nascosto</span>}
@@ -133,7 +142,10 @@ export const DocumentNode: React.FC<DocumentNodeProps> = React.memo(({
           <button
             onClick={() => setMenuOpen(!menuOpen)}
             className={styles.menuButton}
-            aria-label="Azioni"
+            aria-label={`Azioni per ${doc.title}`}
+            aria-haspopup="menu"
+            aria-expanded={menuOpen}
+            onKeyDown={(e) => { if (e.key === 'Escape') setMenuOpen(false); }}
           >
             ⋮
           </button>

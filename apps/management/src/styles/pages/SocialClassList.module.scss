@@ -157,8 +157,10 @@
   font-weight: 600;
 
   &.yes {
-    background-color: rgba($color-success, 0.2);
-    color: $color-success;
+    // Testo chiaro con bordo: il verde su sfondo scuro non si leggeva (e non basta il colore: c'è la parola «Sì»).
+    background-color: rgba($color-success, 0.25);
+    border: 1px solid rgba($color-success, 0.6);
+    color: #e6f4ea;
   }
 
   &.no {

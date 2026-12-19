@@ -12,7 +12,9 @@ import type {
   CharacterListResponse,
   UpdateCharacterData,
   ApproveCharacterData,
-  RejectCharacterData
+  RejectCharacterData,
+  CharacterReviewDetail,
+  PermissionsCatalog
 } from '@/types/api/Character';
 import type { ApiResponse } from '@/types/api/common';
 
@@ -24,6 +26,36 @@ export async function getCharacters(params: CharacterListParams): Promise<Charac
     apiClient.get<CharacterListResponse>('/admin/characters', { params })
   );
   return response.data;
+}
+
+/**
+ * Dettaglio completo per chi approva (statistiche, abilità, background, storico).
+ */
+export async function getCharacterReviewDetail(id: string): Promise<CharacterReviewDetail> {
+  const response = await withRetry(() =>
+    apiClient.get<ApiResponse<CharacterReviewDetail>>(`/admin/characters/${id}`)
+  );
+
+  if (!response.data.success || !response.data.data) {
+    throw new Error(response.data.error || 'Errore nel caricamento del personaggio');
+  }
+
+  return response.data.data;
+}
+
+/**
+ * Permessi reali (gioco e pannello) e cosa dà ogni ruolo.
+ */
+export async function getPermissionsCatalog(): Promise<PermissionsCatalog> {
+  const response = await withRetry(() =>
+    apiClient.get<ApiResponse<PermissionsCatalog>>('/admin/characters/permissions-catalog')
+  );
+
+  if (!response.data.success || !response.data.data) {
+    throw new Error(response.data.error || 'Errore nel caricamento dei permessi');
+  }
+
+  return response.data.data;
 }
 
 /**

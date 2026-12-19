@@ -9,12 +9,14 @@ import {
 } from '@/hooks/api/useForumModeration';
 import { useForumTopics } from '@/hooks/api/useForumTopics';
 import { useNotificationStore } from '@/store/notificationStore';
+import { useConfirm } from '@/hooks/useConfirm';
 import { API_CONFIG } from '@/constants/config';
 import type { ForumDiscussionAdmin } from '@/types/api/ForumModeration';
 import styles from '@/styles/pages/AutoModeration.module.scss';
 
 export default function ForumDiscussionsModerationPage() {
   const addNotification = useNotificationStore((s) => s.addNotification);
+  const { confirm, ConfirmDialogComponent } = useConfirm();
 
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
@@ -67,8 +69,14 @@ export default function ForumDiscussionsModerationPage() {
     );
   };
 
-  const handleDelete = (discussion: ForumDiscussionAdmin) => {
-    if (!confirm(`Eliminare la discussione "${discussion.title}"? Sarà ripristinabile in seguito.`)) return;
+  const handleDelete = async (discussion: ForumDiscussionAdmin) => {
+    const ok = await confirm({
+      title: 'Elimina la discussione',
+      message: `«${discussion.title}» sparisce dal forum con tutti i suoi post. Resta archiviata: per riaverla spunta «Includi eliminate» e usa «Ripristina».`,
+      type: 'danger',
+      confirmLabel: 'Elimina',
+    });
+    if (!ok) return;
     deleteMutation.mutate(discussion._id, {
       onSuccess: () => addNotification({ type: 'success', message: 'Discussione eliminata' }),
       onError: (err: Error) => addNotification({ type: 'error', message: err.message }),
@@ -112,7 +120,8 @@ export default function ForumDiscussionsModerationPage() {
           <h2>Errore</h2>
           <p>{error instanceof Error ? error.message : 'Errore sconosciuto'}</p>
         </div>
-      </ManagementLayout>
+        {ConfirmDialogComponent}
+    </ManagementLayout>
     );
   }
 
@@ -123,7 +132,7 @@ export default function ForumDiscussionsModerationPage() {
   return (
     <ManagementLayout>
       <Head>
-        <title>Ten Penny Novels</title>
+        <title>Moderazione Discussioni · Ten Penny Novels</title>
       </Head>
 
       <div className={styles.container}>
@@ -261,6 +270,7 @@ export default function ForumDiscussionsModerationPage() {
           </div>
         </div>
       )}
+      {ConfirmDialogComponent}
     </ManagementLayout>
   );
 }

@@ -132,7 +132,7 @@ export default function NewspaperPage(): React.ReactElement {
   const { confirm, ConfirmDialogComponent } = useConfirm();
 
   const handleDelete = async (item: NewspaperItem): Promise<void> => {
-    const ok = await confirm({ title: 'Eliminare la notizia?', message: 'Sparisce dal giornale e non si può recuperare.' });
+    const ok = await confirm({ title: 'Eliminare la notizia?', message: `«${item.text.length > 90 ? `${item.text.slice(0, 90)}…` : item.text}» sparisce dal giornale e non si può recuperare.`, type: 'danger', confirmLabel: 'Elimina' });
     if (!ok) return;
     try {
       await remove.mutateAsync(item._id);
@@ -145,7 +145,7 @@ export default function NewspaperPage(): React.ReactElement {
   return (
     <ManagementLayout>
       <Head>
-        <title>Ten Penny Novels</title>
+        <title>Giornale · Ten Penny Novels</title>
       </Head>
       <div className={styles.page}>
         <header className={styles.header}>

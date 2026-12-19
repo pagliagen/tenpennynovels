@@ -12,7 +12,12 @@
     "selectable": false,
     "pagination": {
       "defaultPageSize": 25,
-      "pageSizeOptions": [10, 25, 50, 100]
+      "pageSizeOptions": [
+        10,
+        25,
+        50,
+        100
+      ]
     }
   },
   "columns": [
@@ -35,7 +40,7 @@
       "type": "text",
       "visible": true,
       "defaultVisible": true,
-      "sortable": true,
+      "sortable": false,
       "width": "150px",
       "render": {
         "type": "text"
@@ -66,7 +71,7 @@
       }
     },
     {
-      "key": "status",
+      "key": "playerStatus",
       "label": "Stato",
       "type": "text",
       "visible": true,
@@ -74,7 +79,24 @@
       "sortable": true,
       "width": "120px",
       "render": {
-        "type": "badge"
+        "type": "badge",
+        "options": [
+          {
+            "value": "draft",
+            "label": "Bozza",
+            "color": "#78909c"
+          },
+          {
+            "value": "pending",
+            "label": "In attesa",
+            "color": "#ff9800"
+          },
+          {
+            "value": "approved",
+            "label": "Approvato",
+            "color": "#4caf50"
+          }
+        ]
       }
     },
     {
@@ -82,9 +104,9 @@
       "label": "Classe Sociale",
       "type": "text",
       "visible": true,
-      "defaultVisible": false,
+      "defaultVisible": true,
       "sortable": false,
-      "width": "150px",
+      "width": "170px",
       "render": {
         "type": "text"
       }
@@ -155,12 +177,22 @@
       "type": "select",
       "field": "status",
       "options": [
-        { "value": "", "label": "Tutti" },
-        { "value": "pending", "label": "In Attesa" },
-        { "value": "approved", "label": "Approvati" },
-        { "value": "rejected", "label": "Rifiutati" },
-        { "value": "active", "label": "Attivi" },
-        { "value": "inactive", "label": "Inattivi" }
+        {
+          "value": "",
+          "label": "Tutti"
+        },
+        {
+          "value": "draft",
+          "label": "Bozza"
+        },
+        {
+          "value": "pending",
+          "label": "In attesa"
+        },
+        {
+          "value": "approved",
+          "label": "Approvati"
+        }
       ],
       "placeholder": "Filtra per stato"
     },
@@ -168,13 +200,52 @@
       "key": "socialClass",
       "label": "Classe Sociale",
       "type": "select",
-      "field": "socialClass.name",
+      "field": "socialClass",
       "options": [
-        { "value": "", "label": "Tutte" },
-        { "value": "Aristocrazia", "label": "Aristocrazia" },
-        { "value": "Borghesia", "label": "Borghesia" },
-        { "value": "Classe Operaia", "label": "Classe Operaia" },
-        { "value": "Sottoproletariato", "label": "Sottoproletariato" }
+        {
+          "value": "",
+          "label": "Tutte"
+        },
+        {
+          "value": "destitute",
+          "label": "Indigenza"
+        },
+        {
+          "value": "poor",
+          "label": "Povertà"
+        },
+        {
+          "value": "modest",
+          "label": "Sottoproletariato"
+        },
+        {
+          "value": "working_class",
+          "label": "Classe Lavoratrice"
+        },
+        {
+          "value": "lower_middle",
+          "label": "Lower Middle Class"
+        },
+        {
+          "value": "middle_class",
+          "label": "Middle Class"
+        },
+        {
+          "value": "upper_middle",
+          "label": "Upper Middle Class"
+        },
+        {
+          "value": "wealthy",
+          "label": "Borghesia Agiata"
+        },
+        {
+          "value": "affluent",
+          "label": "Alta Borghesia"
+        },
+        {
+          "value": "elite",
+          "label": "Élite Economica"
+        }
       ],
       "placeholder": "Filtra per classe"
     }

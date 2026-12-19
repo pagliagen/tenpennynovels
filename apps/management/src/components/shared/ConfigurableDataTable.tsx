@@ -12,7 +12,7 @@
  * CRITICAL: Max 250 linee (vs 335 del vecchio)
  */
 
-import React, { useState, useMemo, useCallback, useEffect, type CSSProperties } from 'react';
+import React, { useState, useMemo, useCallback, useEffect, useRef, type CSSProperties } from 'react';
 import classNames from 'classnames';
 import { TableConfig, TableColumn } from '@/lib/config/schemas';
 import { getNestedValue } from '@/lib/config/loader';
@@ -51,6 +51,12 @@ export interface ConfigurableDataTableProps<T extends object = Record<string, un
   filters?: FilterState;
   onFilterChange?: (filters: FilterState) => void;
   defaultSearch?: string;
+  /**
+   * Ricerca lato server: se presente la tabella NON filtra più le righe della pagina corrente
+   * (una ricerca sulla sola pagina caricata non trova ciò che sta nelle altre) e chiama questa
+   * funzione, dopo 300 ms dall'ultima lettera, con il testo cercato.
+   */
+  onSearchChange?: (search: string) => void;
   externalConfig?: {
     config: TableConfig;
     visibleColumns: TableColumn[];
@@ -84,9 +90,22 @@ export function ConfigurableDataTable<T extends object = Record<string, unknown>
   filters,
   onFilterChange,
   defaultSearch,
+  onSearchChange,
   externalConfig
 }: ConfigurableDataTableProps<T>): React.ReactElement {
   const [search, setSearch] = useState(defaultSearch || '');
+
+  // Il callback cambia a ogni render della pagina: letto da un ref, altrimenti il debounce riparte sempre.
+  const onSearchChangeRef = useRef(onSearchChange);
+  useEffect(() => {
+    onSearchChangeRef.current = onSearchChange;
+  }, [onSearchChange]);
+  const hasServerSearch = onSearchChange !== undefined;
+  useEffect(() => {
+    if (!hasServerSearch) return;
+    const timer = setTimeout(() => onSearchChangeRef.current?.(search.trim()), 300);
+    return () => clearTimeout(timer);
+  }, [search, hasServerSearch]);
 
   useEffect(() => {
     if (defaultSearch !== undefined) {
@@ -107,6 +126,7 @@ export function ConfigurableDataTable<T extends object = Record<string, unknown>
 
   // Filter data by search
   const filteredData = useMemo(() => {
+    if (hasServerSearch) return data;
     if (!search || !config?.table.searchable) return data;
 
     return data.filter(item =>
@@ -115,7 +135,7 @@ export function ConfigurableDataTable<T extends object = Record<string, unknown>
         return String(value).toLowerCase().includes(search.toLowerCase());
       })
     );
-  }, [data, search, visibleColumns, config]);
+  }, [data, search, visibleColumns, config, hasServerSearch]);
 
   // Sort data (only if NOT controlled externally)
   const sortedData = useMemo(() => {
@@ -225,6 +245,7 @@ export function ConfigurableDataTable<T extends object = Record<string, unknown>
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className={styles.searchInput}
+              aria-label="Cerca nella tabella"
             />
           )}
           {config.bulkActions && selectedItems.length > 0 && (
@@ -300,6 +321,7 @@ export function ConfigurableDataTable<T extends object = Record<string, unknown>
                     type="checkbox"
                     checked={selectedItems.length === sortedData.length && sortedData.length > 0}
                     onChange={handleSelectAll}
+                    aria-label="Seleziona tutte le righe della pagina"
                   />
                 </th>
               )}
@@ -307,6 +329,18 @@ export function ConfigurableDataTable<T extends object = Record<string, unknown>
                 <th
                   key={column.key}
                   onClick={() => handleHeaderClick(column)}
+                  onKeyDown={column.sortable ? (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      handleHeaderClick(column);
+                    }
+                  } : undefined}
+                  tabIndex={column.sortable ? 0 : undefined}
+                  aria-sort={
+                    effectiveSortBy === column.key
+                      ? (effectiveSortOrder === 'asc' ? 'ascending' : 'descending')
+                      : (column.sortable ? 'none' : undefined)
+                  }
                   className={classNames(
                     column.sortable && styles.sortable,
                     effectiveSortBy === column.key && styles.sorted,
@@ -330,6 +364,16 @@ export function ConfigurableDataTable<T extends object = Record<string, unknown>
             </tr>
           </thead>
           <tbody>
+            {sortedData.length === 0 && (
+              <tr>
+                <td
+                  className={styles.emptyRow}
+                  colSpan={visibleColumns.length + (config.table.selectable ? 1 : 0) + (config.actions ? 1 : 0)}
+                >
+                  {search.trim() ? `Nessun risultato per «${search.trim()}».` : 'Nessun elemento da mostrare.'}
+                </td>
+              </tr>
+            )}
             {sortedData.map((item, index) => {
               const isSelected = selectedItems.some(selected =>
                 getNestedValue(selected, '_id') === getNestedValue(item, '_id')
@@ -346,6 +390,7 @@ export function ConfigurableDataTable<T extends object = Record<string, unknown>
                         type="checkbox"
                         checked={isSelected}
                         onChange={() => handleRowSelect(item)}
+                        aria-label="Seleziona la riga"
                       />
                     </td>
                   )}
@@ -396,8 +441,9 @@ export function ConfigurableDataTable<T extends object = Record<string, unknown>
       {pagination && (
         <div className={styles.pagination}>
           <div className={styles.paginationInfo}>
-            Showing {((pagination.page - 1) * pagination.pageSize) + 1} to{' '}
-            {Math.min(pagination.page * pagination.pageSize, pagination.total)} of {pagination.total}
+            {pagination.total === 0
+              ? 'Nessun elemento'
+              : `Elementi ${((pagination.page - 1) * pagination.pageSize) + 1}–${Math.min(pagination.page * pagination.pageSize, pagination.total)} di ${pagination.total}`}
           </div>
           <div className={styles.paginationControls}>
             <button
@@ -405,15 +451,17 @@ export function ConfigurableDataTable<T extends object = Record<string, unknown>
               disabled={pagination.page === 1}
               className={styles.paginationButton}
             >
-              Previous
+              Precedente
             </button>
-            <span className={styles.pageNumber}>Page {pagination.page}</span>
+            <span className={styles.pageNumber}>
+              Pagina {pagination.page} di {Math.max(1, Math.ceil(pagination.total / pagination.pageSize))}
+            </span>
             <button
               onClick={() => pagination.onPageChange(pagination.page + 1)}
               disabled={pagination.page * pagination.pageSize >= pagination.total}
               className={styles.paginationButton}
             >
-              Next
+              Successiva
             </button>
           </div>
         </div>

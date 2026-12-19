@@ -122,7 +122,7 @@ export default function ItemList() {
   const createItem = useCreateItem();
   const updateItem = useUpdateItem();
   const deleteItem = useDeleteItem();
-  const { confirm, ConfirmDialogComponent } = useConfirm();
+  const { confirmWithInput, ConfirmDialogComponent } = useConfirm();
   const addNotification = useNotificationStore(s => s.addNotification);
 
   const visibleColumns = useMemo(() => {
@@ -186,13 +186,16 @@ export default function ItemList() {
       if (action === 'edit') {
         openEditModal(item);
       } else if (action === 'delete') {
-        const confirmed = await confirm({
-          title: 'Conferma Eliminazione',
-          message: `Sei sicuro di voler eliminare l'item "${item.name}"? Questa azione è irreversibile.`,
+        const { confirmed, inputValue } = await confirmWithInput({
+          title: `Elimina «${item.name}»`,
+          message: "Se nessun personaggio lo possiede viene archiviato in «Record Cancellati». Se qualcuno lo possiede viene solo ritirato dal mercato e dai luoghi (i personaggi lo tengono).",
+          type: 'danger',
+          confirmLabel: 'Elimina',
+          input: { placeholder: "Motivo dell'eliminazione (obbligatorio)", required: true, multiline: true },
         });
-        if (confirmed) {
-          await deleteItem.mutateAsync({ id: item._id });
-          addNotification({ type: 'success', message: `Item "${item.name}" eliminato` });
+        if (confirmed && inputValue) {
+          const result = await deleteItem.mutateAsync({ id: item._id, reason: inputValue });
+          addNotification({ type: 'success', message: result.message || `Oggetto "${item.name}" eliminato` });
         }
       }
     } catch (err) {
@@ -223,12 +226,12 @@ export default function ItemList() {
 
   return (
     <ManagementLayout>
-      <Head><title>Ten Penny Novels</title></Head>
+      <Head><title>Mercato · Ten Penny Novels</title></Head>
       <div className={styles.itemList}>
         <header className={styles.header}>
           <div>
             <h1>Gestione Mercato</h1>
-            <p>Totale: {totalItems} oggetti</p>
+            <p>{isLoading ? 'Caricamento…' : `${totalItems} ${totalItems === 1 ? 'oggetto' : 'oggetti'}`}</p>
           </div>
           <div className={styles.headerActions}>
             <button className={styles.createButton} onClick={openCreateModal}>+ Nuovo Item</button>

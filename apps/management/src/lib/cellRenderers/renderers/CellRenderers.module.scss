@@ -8,8 +8,9 @@
   border-radius: 4px;
   font-size: 0.85em;
   font-weight: 600;
-  color: var(--badge-color, #666);
-  border: 1px solid var(--badge-color, #666);
+  // Testo schiarito: con il colore pieno (es. #666) su fondo scuro non si leggeva. L'etichetta è sempre testo.
+  color: color-mix(in srgb, var(--badge-color, #888) 45%, #ffffff);
+  border: 1px solid var(--badge-color, #888);
   background-color: color-mix(in srgb, var(--badge-color, #666) 12.5%, transparent);
 }
 

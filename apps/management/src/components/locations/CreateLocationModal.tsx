@@ -12,6 +12,7 @@ import { PositionsEditor } from '@/components/locations/PositionsEditor';
 import { LocationSettingsFields } from '@/components/locations/LocationSettingsFields';
 import { LocationTagsEditor } from '@/components/locations/LocationTagsEditor';
 import { useCreateLocation, useLocations } from '@/hooks/api/useLocations';
+import { canBeParent } from '@/lib/locationHierarchy';
 import { useNotificationStore } from '@/store/notificationStore';
 import type { CreateLocationData, LocationLevel } from '@/types/api/Location';
 import styles from '@/styles/components/CreateLocationModal.module.scss';
@@ -89,7 +90,7 @@ export function CreateLocationModal({
 
   const allLocations = locationsData?.data?.locations || [];
   const parentOptions = allLocations
-    .filter(l => l.locationLevel !== 'location')
+    .filter(l => canBeParent(l.locationLevel, formData.locationLevel || 'location'))
     .map(l => ({ value: l._id, label: `${l.name} (${l.locationLevel})` }));
 
   return (
@@ -151,7 +152,7 @@ export function CreateLocationModal({
             value={formData.district}
             onChange={(e: FormFieldChangeEvent) => handleChange('district', e.target.value)}
             placeholder="es. Whitechapel"
-            helpText="Opzionale per location di livello root"
+            helpText="Se lo lasci vuoto si usa quello del padre"
           />
           <FormField
             label="Location Padre"

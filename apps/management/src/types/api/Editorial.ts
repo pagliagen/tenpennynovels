@@ -9,6 +9,8 @@ export interface CanonTarget {
   id: string;
   label: string;
   excerpt?: string;
+  /** Il pezzo di `excerpt` da evidenziare. */
+  highlight?: string;
 }
 
 export interface CanonFinding {

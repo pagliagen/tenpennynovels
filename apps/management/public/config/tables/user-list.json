@@ -12,7 +12,12 @@
     "selectable": true,
     "pagination": {
       "defaultPageSize": 25,
-      "pageSizeOptions": [10, 25, 50, 100]
+      "pageSizeOptions": [
+        10,
+        25,
+        50,
+        100
+      ]
     }
   },
   "columns": [
@@ -55,12 +60,24 @@
     },
     {
       "key": "accountStatus.isActive",
-      "label": "Account Attivo",
+      "label": "Attivo",
       "type": "boolean",
       "visible": true,
       "defaultVisible": true,
       "sortable": true,
       "width": "120px",
+      "render": {
+        "type": "boolean"
+      }
+    },
+    {
+      "key": "accountStatus.isBanned",
+      "label": "Bannato",
+      "type": "boolean",
+      "visible": true,
+      "defaultVisible": true,
+      "sortable": true,
+      "width": "100px",
       "render": {
         "type": "boolean"
       }
@@ -133,7 +150,7 @@
       "type": "number",
       "visible": true,
       "defaultVisible": false,
-      "sortable": true,
+      "sortable": false,
       "width": "100px",
       "render": {
         "type": "number"
@@ -145,7 +162,7 @@
       "type": "number",
       "visible": true,
       "defaultVisible": false,
-      "sortable": true,
+      "sortable": false,
       "width": "100px",
       "render": {
         "type": "number"
@@ -166,7 +183,7 @@
       "icon": "🗑️",
       "type": "danger",
       "visible": true,
-      "confirmMessage": "Sei sicuro di voler eliminare questo utente? Questa azione è irreversibile."
+      "confirmMessage": "Eliminare questo utente? Utente e personaggi in bozza vengono archiviati in «Record Cancellati»; con personaggi già approvati o in attesa l'eliminazione è rifiutata."
     }
   ],
   "bulkActions": [
@@ -188,11 +205,24 @@
       "key": "status",
       "label": "Stato Account",
       "type": "select",
-      "field": "accountStatus.isActive",
+      "field": "status",
       "options": [
-        { "value": "", "label": "Tutti" },
-        { "value": "active", "label": "Attivi" },
-        { "value": "inactive", "label": "Inattivi" }
+        {
+          "value": "",
+          "label": "Tutti"
+        },
+        {
+          "value": "active",
+          "label": "Attivi e non bannati"
+        },
+        {
+          "value": "inactive",
+          "label": "Disattivati"
+        },
+        {
+          "value": "banned",
+          "label": "Bannati"
+        }
       ],
       "placeholder": "Filtra per stato"
     },
@@ -202,9 +232,18 @@
       "type": "select",
       "field": "canAccessAdminPanel",
       "options": [
-        { "value": "", "label": "Tutti" },
-        { "value": true, "label": "Admin" },
-        { "value": false, "label": "Non Admin" }
+        {
+          "value": "",
+          "label": "Tutti"
+        },
+        {
+          "value": true,
+          "label": "Admin"
+        },
+        {
+          "value": false,
+          "label": "Non Admin"
+        }
       ],
       "placeholder": "Filtra per accesso admin"
     }

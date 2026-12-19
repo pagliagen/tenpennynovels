@@ -16,6 +16,7 @@ const DEFAULT_COLORS: Record<string, string> = {
   inactive: '#999',
   banned: '#f44336',
   pending: '#ff9800',
+  draft: '#78909c',
   approved: '#4caf50',
   rejected: '#f44336',
   success: '#4caf50',
@@ -30,11 +31,12 @@ export function BadgeRenderer({ value, column }: CellRendererProps): React.React
   }
 
   const stringValue = String(value).toLowerCase();
-  const label = String(value);
 
-  // Get color from column config or default
+  // Colore ed etichetta dalla config della colonna (`render.options`); senza etichetta si mostra il valore grezzo.
+  // L'etichetta è sempre testo: il colore da solo non deve distinguere gli stati.
   const options = column.render?.options || [];
   const option = options.find(opt => String(opt.value).toLowerCase() === stringValue);
+  const label = option?.label ?? String(value);
   const color = option?.color || DEFAULT_COLORS[stringValue] || '#666';
 
   return (

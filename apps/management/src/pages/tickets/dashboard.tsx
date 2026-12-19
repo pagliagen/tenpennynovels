@@ -4,6 +4,7 @@
  * Overview statistics and metrics for ticket system
  */
 
+import Head from 'next/head';
 import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'next/router';
 import { ManagementLayout } from '@/components/layout/ManagementLayout';
@@ -121,9 +122,12 @@ export default function TicketDashboard() {
 
   return (
     <ManagementLayout>
+      <Head>
+        <title>Panoramica ticket · Ten Penny Novels</title>
+      </Head>
       <div className={styles.container}>
         <div className={styles.header}>
-          <h1>Dashboard Ticket</h1>
+          <h1>Panoramica ticket</h1>
           <p className={styles.subtitle}>Panoramica sistema supporto</p>
         </div>
 
