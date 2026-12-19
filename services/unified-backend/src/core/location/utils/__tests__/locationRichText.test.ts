@@ -46,3 +46,8 @@ test('posizioni: nome obbligatorio, campi estranei scartati, descrizione derivat
     assert.equal(r.positions[0]?.description, 'Legno scuro');
   }
 });
+
+test('richPlainText non lascia tag con annidamenti insidiosi', () => {
+  const out = richPlainText('<p><<script>script>alert(1)<</script>/script></p>');
+  assert.ok(!/<script/i.test(out));
+});

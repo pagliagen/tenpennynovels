@@ -1,3 +1,4 @@
+import sanitizeHtml from 'sanitize-html';
 import { sanitizeCuriosityHtml } from './curiosityHtml';
 
 /**
@@ -17,7 +18,8 @@ const ENTITIES: Record<string, string> = { '&amp;': '&', '&lt;': '<', '&gt;': '>
 /** Testo visibile con i paragrafi e gli a capo conservati come `\n` (a differenza delle citazioni, che sono una riga sola). */
 export function richPlainText(html: string): string {
   const withBreaks = html.replace(/<\/p>|<br\s*\/?>/gi, '\n');
-  const stripped = withBreaks.replace(/<[^>]*>/g, '');
+  // Mai una regex sui tag (`<<script>script>` ne lascerebbe uno): si usa lo stesso parser delle citazioni.
+  const stripped = sanitizeHtml(withBreaks, { allowedTags: [], allowedAttributes: {} });
   return stripped
     .replace(/&(amp|lt|gt|quot|#39|nbsp);/g, (m) => ENTITIES[m] ?? m)
     .split('\n')
