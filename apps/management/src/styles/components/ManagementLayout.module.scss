@@ -5,7 +5,9 @@
   min-height: 100vh;
   background-color: $color-bg-primary;
   color: $color-text-primary;
-  min-width: 1500px;
+  // Era 1500px: su un portatile da 1366-1440 la pagina intera scorreva in orizzontale e tagliava
+  // intestazioni e azioni. Le tabelle larghe scorrono nel proprio contenitore (overflow-x).
+  min-width: 1024px;
 }
 
 .loadingContainer {

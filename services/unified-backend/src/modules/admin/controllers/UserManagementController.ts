@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import { canManageAccess, isSelf, parseFutureDate, touchesAdminAccess } from '../utils/userActionRules';
 import validator from 'validator';
 import {
   ApiResponse,
@@ -70,7 +71,7 @@ export class UserManagementController {
   static async getUsers(req: Request, res: Response): Promise<void> {
     try {
       const page = Number.parseInt(req.query.page as string) || 1;
-      const pageSize = Number.parseInt(req.query.pageSize as string) || 25;
+      const pageSize = Math.min(Math.max(Number.parseInt(req.query.pageSize as string) || 25, 1), 100);
       const search = req.query.search as string;
       const status = req.query.status as string;
       const role = req.query.role as string;
@@ -448,6 +449,15 @@ export class UserManagementController {
     try {
       const userId = req.params.userId;
       const banData: UserBan = req.body;
+
+      if (!Types.ObjectId.isValid(userId)) {
+        res.status(400).json(errorResponse('ID utente non valido', 'INVALID_USER_ID', undefined, 400, getRequestId(req)));
+        return;
+      }
+      if (isSelf(req.user?.userId, userId)) {
+        res.status(403).json(errorResponse('Non puoi bannare il tuo stesso utente', 'CANNOT_BAN_SELF', undefined, 403, getRequestId(req)));
+        return;
+      }
 
       if (!UserManagementController.validateBanInput(req, res, banData)) {
         return;
@@ -913,6 +923,7 @@ export class UserManagementController {
         errorLog: 'Error in bulk ban users:',
         errorMsg: 'Failed to bulk ban users',
         errorCode: 'BULK_BAN_ERROR',
+        protectSelf: 'Non puoi bannare il tuo stesso utente',
         logExtra: { reason }
       }
     );
@@ -974,6 +985,7 @@ export class UserManagementController {
         characterRoles, 
         characterPermissions,
         isActive, 
+        isEmailVerified,
         multipleCharactersAllowed 
       } = updateData;
 
@@ -983,10 +995,33 @@ export class UserManagementController {
           'Request body cannot be empty. At least one field must be provided for update.',
           'EMPTY_UPDATE_PAYLOAD',
           {
-            allowedFields: ['username', 'email', 'displayName', 'canAccessAdminPanel', 'userRoles', 'characterRoles', 'characterPermissions', 'isActive', 'multipleCharactersAllowed'],
+            allowedFields: ['username', 'email', 'displayName', 'canAccessAdminPanel', 'userRoles', 'characterRoles', 'characterPermissions', 'isActive', 'isEmailVerified', 'multipleCharactersAllowed'],
             receivedFields: Object.keys(updateData)
           },
           400,
+          getRequestId(req)
+        ));
+        return;
+      }
+
+      // Accesso al pannello e ruoli: non bastano `users.update` (altrimenti chi può solo modificare un profilo
+      // si dà, o dà ad altri, il pannello). Nessuno toglie a se stesso accesso o attività: sarebbe un blocco.
+      if (touchesAdminAccess(updateData) && !canManageAccess(req.user)) {
+        res.status(403).json(errorResponse(
+          'Non hai il permesso di cambiare accesso al pannello o ruoli',
+          'INSUFFICIENT_PERMISSIONS',
+          undefined,
+          403,
+          getRequestId(req)
+        ));
+        return;
+      }
+      if (isSelf(req.user?.userId, userId) && (isActive === false || canAccessAdminPanel === false)) {
+        res.status(403).json(errorResponse(
+          'Non puoi disattivare il tuo utente né togliere a te stesso l\'accesso al pannello',
+          'CANNOT_LOCK_SELF_OUT',
+          undefined,
+          403,
           getRequestId(req)
         ));
         return;
@@ -1078,6 +1113,10 @@ export class UserManagementController {
         }
       }
 
+      if (isEmailVerified !== undefined && typeof isEmailVerified !== 'boolean') {
+        validationErrors.push('isEmailVerified must be a boolean value (true or false)');
+      }
+
       // multipleCharactersAllowed validation
       if (multipleCharactersAllowed !== undefined) {
         if (typeof multipleCharactersAllowed !== 'boolean') {
@@ -1127,6 +1166,9 @@ export class UserManagementController {
       }
       if (isActive !== undefined) {
         updateFields.isActive = isActive;
+      }
+      if (isEmailVerified !== undefined) {
+        updateFields.isEmailVerified = isEmailVerified;
       }
       if (multipleCharactersAllowed !== undefined) {
         updateFields.multipleCharactersAllowed = multipleCharactersAllowed;
@@ -1650,7 +1692,8 @@ export class UserManagementController {
         responseMsg: (s, f) => `Bulk deactivate completed: ${s} successful, ${f} failed`,
         errorLog: 'Error in bulk deactivate users:',
         errorMsg: 'Failed to bulk deactivate users',
-        errorCode: 'BULK_DEACTIVATE_ERROR'
+        errorCode: 'BULK_DEACTIVATE_ERROR',
+        protectSelf: 'Non puoi disattivare il tuo stesso utente'
       }
     );
   }
@@ -1944,6 +1987,10 @@ export class UserManagementController {
       res.status(400).json(errorResponse('Ban end date required for temporary bans', 'BAN_END_DATE_REQUIRED', undefined, 400, getRequestId(req)));
       return false;
     }
+    if (input.duration === 'temporary' && !parseFutureDate(input.bannedUntil)) {
+      res.status(400).json(errorResponse('La fine del ban deve essere una data futura', 'BAN_END_DATE_INVALID', undefined, 400, getRequestId(req)));
+      return false;
+    }
     return true;
   }
 
@@ -1965,6 +2012,8 @@ export class UserManagementController {
       errorLog: string;
       errorMsg: string;
       errorCode: string;
+      /** Messaggio per l'utente che sta agendo: se è fra i selezionati, quella riga fallisce. */
+      protectSelf?: string;
       logExtra?: Record<string, unknown>;
     }
   ): Promise<void> {
@@ -1981,6 +2030,9 @@ export class UserManagementController {
         ids.map(async (userId: string) => {
           if (!Types.ObjectId.isValid(userId)) {
             throw new Error(`Invalid userId: ${userId}`);
+          }
+          if (labels.protectSelf && isSelf(req.user?.userId, userId)) {
+            throw new Error(labels.protectSelf);
           }
           const user = await User.findByIdAndUpdate(userId, buildUpdate(userId), { returnDocument: 'after' });
           if (!user) {

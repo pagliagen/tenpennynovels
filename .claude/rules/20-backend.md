@@ -87,6 +87,8 @@ Catena middleware: `authenticateUser()` → `authenticateCharacter()` → `requi
 | `requireGameplayRoles()` / `requireGameplayRole()` | `modules/game/middleware/auth.ts`, `core/auth/middleware/auth.ts` | filtra da 2026-08-22 (`requireApproved`, default `true`) |
 | room Socket.IO all'handshake (`resolveLiveRooms()`) | `core/chat/liveRooms.ts`, `modules/game/websocket/index.ts` | filtra da 2026-11-15 |
 
+**Utenti: `isActive` vale davvero dal 2026-12-19.** Prima il flag «Disattiva» del gestionale non era letto da nessuno (login, `authenticateUser` e `requireAdminAccess` non lo controllavano): disattivare non impediva nulla. Ora login e i due middleware rispondono 403 `ACCOUNT_DISABLED` (una lettura `User` per richiesta admin). `modules/admin/utils/userActionRules.ts`: nessuno banna, disattiva o si toglie l'accesso al pannello da solo; `canAccessAdminPanel` e `userRoles` si cambiano solo con `manager.manage_user_permissions`; un ban temporaneo deve finire nel futuro. Il form del gestionale (react-hook-form) tiene `accountStatus.isActive` sia piatto sia annidato: vale l'annidato.
+
 **Eccezione voluta (2026-11-10): nel pannello admin `isGestore` vince anche su un personaggio non approvato** (`modules/admin/middleware/adminAuth.ts`, `requireAdminAccess`). L'admin di produzione (`System Administrator`) è in `draft` e senza questo eliminava documenti con 403 `documents.delete` (aveva solo i permessi del ruolo master). Il gioco (`hasGamePermission`, `requireGameplayRole`) continua a richiedere `approved`. Rischio accettato: un PG draft con `isGestore: true` ha tutto il pannello.
 
 Per un check di ruolo preferire **`hasGamePermission()`**: risolve già stato, override e bypass gestore in un punto solo.

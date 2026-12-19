@@ -8,8 +8,9 @@
 import React, { useState, useMemo } from 'react';
 import Head from 'next/head';
 import { ManagementLayout } from '@/components/layout/ManagementLayout';
-import { ConfigurableDataTable, FilterState } from '@/components/shared/ConfigurableDataTable';
+import { ConfigurableDataTable } from '@/components/shared/ConfigurableDataTable';
 import { SidePanel } from '@/components/shared/SidePanel';
+import { ContextMenu, ContextMenuItem } from '@/components/shared/ContextMenu';
 import { useConfirm } from '@/hooks/useConfirm';
 import { useTableConfig } from '@/hooks/useTableConfig';
 import { useTableFilters } from '@/hooks/useTableFilters';
@@ -23,7 +24,7 @@ import { logger } from '@/lib/logger';
 
 export default function BanList() {
   // State
-  const { filters, params, setParams, handleFilterChange } = useTableFilters<UserListParams>({
+  const { filters, params, setParams, handleFilterChange, handleSearchChange } = useTableFilters<UserListParams>({
     page: 1,
     pageSize: 25,
     sortBy: 'createdAt',
@@ -48,7 +49,7 @@ export default function BanList() {
     return params;
   }, [params, urlFilter]);
 
-  const { data, isLoading, error } = useUsers(filteredParams);
+  const { data, isLoading, error, refetch } = useUsers(filteredParams);
   const tableConfig = useTableConfig('ban-list');
   const banUser = useBanUser();
   const unbanUser = useUnbanUser();
@@ -64,6 +65,17 @@ export default function BanList() {
       col => tableConfig.columnVisibility[col.key] !== false
     );
   }, [tableConfig.config, tableConfig.columnVisibility]);
+
+  /** Solo le azioni sensate per lo stato: un bannato si sbanna, un non bannato si banna. */
+  const getMenuItems = (user: User): ContextMenuItem[] => {
+    const banned = user.accountStatus.isBanned;
+    return [
+      { key: 'view-details', label: 'Dettagli', icon: '👁️', onClick: () => handleAction('view-details', user) },
+      banned
+        ? { key: 'unban', label: 'Rimuovi ban', icon: '✓', onClick: () => handleAction('unban', user) }
+        : { key: 'ban', label: 'Banna utente', icon: '🚫', variant: 'danger', onClick: () => handleAction('ban', user) }
+    ];
+  };
 
   /**
    * Handler azioni row
@@ -202,12 +214,12 @@ export default function BanList() {
       if (result.failed > 0) {
         addNotification({
           type: 'warning',
-          message: `${result.success} utenti bannati, ${result.failed} falliti`
+          message: `${result.success} bannati, ${result.failed} non riusciti (il tuo utente non si banna)`
         });
       } else {
         addNotification({
           type: 'success',
-          message: `${result.success} utenti bannati con successo`
+          message: result.success === 1 ? '1 utente bannato' : `${result.success} utenti bannati`
         });
       }
 
@@ -283,7 +295,7 @@ export default function BanList() {
             if (result.failed > 0) {
               addNotification({
                 type: 'warning',
-                message: `Ban rimosso per ${result.success} utenti, ${result.failed} falliti`
+                message: `Ban rimosso per ${result.success}, ${result.failed} non riusciti`
               });
             } else {
               addNotification({
@@ -311,7 +323,7 @@ export default function BanList() {
         <div className={styles.errorContainer}>
           <h2>Errore nel caricamento utenti</h2>
           <p>{error instanceof Error ? error.message : 'Errore sconosciuto'}</p>
-          <button onClick={() => window.location.reload()}>Riprova</button>
+          <button onClick={() => refetch()}>Riprova</button>
         </div>
       </ManagementLayout>
     );
@@ -320,13 +332,13 @@ export default function BanList() {
   return (
     <ManagementLayout>
       <Head>
-        <title>Ten Penny Novels</title>
+        <title>Ban utenti · Ten Penny Novels</title>
       </Head>
 
       <div className={styles.userList}>
         <header className={styles.header}>
           <h1>🚫 Gestione Ban Utenti</h1>
-          <p>Totale: {data?.pagination.totalItems ?? 0} utenti</p>
+          <p>{(data?.pagination.totalItems ?? 0) === 1 ? '1 utente' : `${data?.pagination.totalItems ?? 0} utenti`}</p>
         </header>
 
         {/* Filter Badge */}
@@ -353,6 +365,10 @@ export default function BanList() {
           data={data?.list ?? []}
           loading={isLoading || tableConfig.loading}
           onAction={handleAction}
+          renderActions={(user) => (
+            <ContextMenu items={getMenuItems(user)} position="left" ariaLabel={`Menu azioni per ${user.username}`} />
+          )}
+          onSearchChange={handleSearchChange}
           pagination={{
             page: params.page,
             pageSize: params.pageSize,
@@ -412,7 +428,7 @@ export default function BanList() {
                 },
                 {
                   key: 'bulkBanReason',
-                  label: 'Motivo Ban (applicato a tutti)',
+                  label: 'Motivo Ban (obbligatorio, applicato a tutti)',
                   type: 'textarea',
                   required: false,
                   disabled: false,
@@ -483,7 +499,7 @@ export default function BanList() {
                     { value: 'permanent', label: 'Permanente' }
                   ]
                 },
-                { key: 'banReason', label: 'Motivo Ban', type: 'textarea', required: false, disabled: false, placeholder: 'Inserisci il motivo del ban...' }
+                { key: 'banReason', label: 'Motivo Ban (obbligatorio)', type: 'textarea', required: false, disabled: false, placeholder: 'Inserisci il motivo del ban...' }
               ],
               actions: [
                 { key: 'submit', label: 'Banna Utente', type: 'danger', loading: banUser.isPending },

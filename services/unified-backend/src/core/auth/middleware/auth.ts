@@ -45,7 +45,17 @@ export class AuthMiddleware {
           req.user = decoded;
 
           // Check if account is deleted/anonymized
-          const user = await User.findById(decoded.userId).select('accountStatus');
+          const user = await User.findById(decoded.userId).select('accountStatus isActive');
+          if (user && user.isActive === false) {
+            AuthMiddleware.clearAuthCookies(res);
+            const disabled: ApiResponse = {
+              result: false,
+              error: 'Account disattivato. Contatta lo staff.',
+              code: 'ACCOUNT_DISABLED',
+              timestamp: new Date().toISOString()
+            };
+            return res.status(403).json(disabled);
+          }
           if (user && (user.accountStatus === 'anonymized' || user.accountStatus === 'deleted')) {
             AuthMiddleware.clearAuthCookies(res);
 

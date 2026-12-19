@@ -57,6 +57,20 @@ export class AdminAuthMiddleware {
       };
       req.user = requestUser;
 
+      // Account disattivato o eliminato dopo l'emissione del token: il JWT dura 24 h, il pannello non deve restare aperto.
+      const { User: AccountUser } = await import('@core/auth/models/User');
+      const account = await AccountUser.findById(decoded.userId).select('isActive accountStatus').lean().exec();
+      if (account && (account.isActive === false || account.accountStatus === 'deleted' || account.accountStatus === 'anonymized')) {
+        res.status(403).json(errorResponse(
+          'Account disattivato. Contatta lo staff.',
+          'ACCOUNT_DISABLED',
+          undefined,
+          403,
+          getRequestId(req)
+        ));
+        return;
+      }
+
       // NEW FLOW: Try X-Session-Id header first (multi-tab support)
       const sessionId = req.headers['x-session-id'] as string | undefined;
       let characterIdFromSession: string | undefined;

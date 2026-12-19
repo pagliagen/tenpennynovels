@@ -8,7 +8,7 @@
  * - Invalidation automatica post-mutation
  */
 
-import { useQuery, useMutation, useQueryClient, type QueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient, keepPreviousData, type QueryClient } from '@tanstack/react-query';
 import * as userAPI from '@/lib/api/users';
 import type {
   User,
@@ -36,7 +36,9 @@ export function useUsers(params: UserListParams) {
     queryKey: userKeys.list(params),
     queryFn: () => userAPI.getUsers(params),
     staleTime: 5 * 60 * 1000, // 5 minuti
-    retry: 3
+    retry: 3,
+    // Ricerca/ordinamento cambiano la chiave: senza questo la tabella (e il campo di ricerca) si smonta a ogni lettera.
+    placeholderData: keepPreviousData
   });
 }
 

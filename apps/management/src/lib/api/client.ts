@@ -106,10 +106,11 @@ export async function withRetry<T>(
     } catch (error) {
       lastError = error;
 
-      // Don't retry on 4xx errors (except 408 Request Timeout and 429 Too Many Requests)
+      // Non si ritenta sui 4xx, salvo 408 (timeout). Nemmeno sul 429: i limiti del backend sono orari
+      // («operazioni sensibili», 10/ora) e ritentare dopo 1-3 secondi li consuma e basta.
       if (axios.isAxiosError(error)) {
         const status = error.response?.status;
-        if (status && status >= 400 && status < 500 && status !== 408 && status !== 429) {
+        if (status && status >= 400 && status < 500 && status !== 408) {
           throw error;
         }
       }

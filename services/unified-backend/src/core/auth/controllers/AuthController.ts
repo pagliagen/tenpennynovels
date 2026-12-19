@@ -110,6 +110,18 @@ export class AuthController {
 
       // Ban di gioco/chat/forum sono sul singolo personaggio (e legacy sullo User): non si blocca il login qui.
 
+      // Account disattivato da un admin («Disattiva» nel gestionale): prima il flag non era letto da nessuno
+      // e la disattivazione non impediva nulla.
+      if (user.isActive === false) {
+        res.status(403).json(errorResponse(
+          'Account disattivato. Contatta lo staff.',
+          'ACCOUNT_DISABLED',
+          undefined,
+          403
+        ));
+        return;
+      }
+
       // Password verification will be done first, email verification after
 
       // Verify password

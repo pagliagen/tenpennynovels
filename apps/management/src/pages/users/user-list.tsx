@@ -9,22 +9,23 @@ import React, { useState, useMemo } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { ManagementLayout } from '@/components/layout/ManagementLayout';
-import { ConfigurableDataTable, FilterState } from '@/components/shared/ConfigurableDataTable';
+import { ConfigurableDataTable } from '@/components/shared/ConfigurableDataTable';
 import { SidePanel } from '@/components/shared/SidePanel';
 import { ContextMenu, ContextMenuItem } from '@/components/shared/ContextMenu';
 import { useConfirm } from '@/hooks/useConfirm';
 import { useTableConfig } from '@/hooks/useTableConfig';
 import { useTableFilters } from '@/hooks/useTableFilters';
-import { useUsers, useUpdateUser, useDeleteUser, useBanUser, useUnbanUser, useBulkActivateUsers, useBulkDeactivateUsers, useAssignPNG, useAssignMaster } from '@/hooks/api/useUsers';
+import { useUsers, useUpdateUser, useDeleteUser, useBulkActivateUsers, useBulkDeactivateUsers, useAssignPNG, useAssignMaster } from '@/hooks/api/useUsers';
 import { useNotificationStore } from '@/store/notificationStore';
+import { usePermissionsStore } from '@/store/permissionsStore';
 import { useURLFilter } from '@/hooks/useURLFilter';
 import { encodeFilter, clearFilterHash } from '@/lib/utils/urlFilters';
-import type { User, UserListParams, BanUserData } from '@/types/api/User';
+import type { User, UserListParams } from '@/types/api/User';
 import styles from '@/styles/pages/UserList.module.scss';
 
 export default function UserList() {
   // State
-  const { filters, params, setParams, handleFilterChange } = useTableFilters<UserListParams>({
+  const { filters, params, setParams, handleFilterChange, handleSearchChange } = useTableFilters<UserListParams>({
     page: 1,
     pageSize: 25,
     sortBy: 'registrationInfo.registeredAt',
@@ -46,12 +47,12 @@ export default function UserList() {
     return params;
   }, [params, urlFilter]);
 
-  const { data, isLoading, error } = useUsers(filteredParams);
+  const { data, isLoading, error, refetch } = useUsers(filteredParams);
+  // Accesso al pannello e ruoli li cambia solo chi ha questo permesso (lo impone anche il backend).
+  const canManageAccess = usePermissionsStore((s) => s.hasPermission('manager.manage_user_permissions'));
   const tableConfig = useTableConfig('user-list');
   const updateUser = useUpdateUser();
   const deleteUser = useDeleteUser();
-  const banUser = useBanUser();
-  const unbanUser = useUnbanUser();
   const bulkActivate = useBulkActivateUsers();
   const bulkDeactivate = useBulkDeactivateUsers();
   const { confirm, ConfirmDialogComponent } = useConfirm();
@@ -72,7 +73,7 @@ export default function UserList() {
    */
   const getMenuItems = (user: User): ContextMenuItem[] => {
     const characterCount = user.characters?.length || 0;
-    const hasMaster = user.characters?.some((c: any) => c.characterType === 'pg_master');
+    const hasMaster = user.characters?.some((c) => (c as { characterType?: string }).characterType === 'pg_master');
 
     return [
       {
@@ -138,8 +139,10 @@ export default function UserList() {
 
         case 'delete': {
           const confirmed = await confirm({
-            title: 'Conferma Eliminazione',
-            message: `Sei sicuro di voler eliminare ${user.username}? Questa azione è irreversibile.`
+            title: 'Eliminare l\'utente?',
+            message: `${user.username} e i suoi personaggi in bozza vengono archiviati in «Record Cancellati». Se ha personaggi approvati o in attesa l'eliminazione viene rifiutata: gestiscili prima dai personaggi.`,
+            confirmLabel: 'Elimina',
+            type: 'danger'
           });
 
           if (confirmed) {
@@ -166,9 +169,38 @@ export default function UserList() {
   const handleSidePanelAction = async (action: string, formData: Record<string, unknown>) => {
     if (action === 'save' && currentUser) {
       try {
+        // react-hook-form tiene `accountStatus.isActive` sia piatto (valore iniziale) sia annidato (valore modificato): vale l'annidato.
+        // Il backend legge `isActive` e `isEmailVerified`.
+        // Si invia solo ciò che è cambiato, così chi non può gestire i permessi non fa rifiutare tutto il salvataggio.
+        const flat = formData as Record<string, unknown>;
+        const nested = (key: 'isActive' | 'isEmailVerified'): unknown =>
+          (flat.accountStatus as Record<string, unknown> | undefined)?.[key] ?? flat[`accountStatus.${key}`];
+        const next: Record<string, unknown> = {
+          displayName: flat.displayName,
+          email: flat.email,
+          isActive: nested('isActive'),
+          isEmailVerified: nested('isEmailVerified')
+        };
+        if (canManageAccess) next.canAccessAdminPanel = flat.canAccessAdminPanel;
+        const current: Record<string, unknown> = {
+          displayName: currentUser.displayName,
+          email: currentUser.email,
+          isActive: currentUser.accountStatus.isActive,
+          isEmailVerified: currentUser.accountStatus.isEmailVerified,
+          canAccessAdminPanel: currentUser.canAccessAdminPanel
+        };
+        const changes = Object.fromEntries(
+          Object.entries(next).filter(([key, value]) => value !== undefined && value !== current[key])
+        );
+        if (Object.keys(changes).length === 0) {
+          addNotification({ type: 'info', message: 'Nessuna modifica da salvare' });
+          setActiveSidePanel(null);
+          setCurrentUser(null);
+          return;
+        }
         await updateUser.mutateAsync({
           id: currentUser._id,
-          data: formData
+          data: changes
         });
 
         addNotification({ type: 'success', message: 'Utente aggiornato con successo' });
@@ -220,8 +252,8 @@ export default function UserList() {
       if (actionKey === 'bulk-activate') {
         const confirmed = await confirm({
           title: 'Conferma Attivazione Multipla',
-          message: `Vuoi attivare ${items.length} utenti selezionati?`,
-          confirmLabel: 'Attiva',
+          message: `Vuoi attivare ${items.length === 1 ? 'l\'utente selezionato' : `${items.length} utenti selezionati`}?`,
+          confirmLabel: `Attiva ${items.length}`,
           type: 'info'
         });
 
@@ -234,12 +266,12 @@ export default function UserList() {
         if (result.failed > 0) {
           addNotification({
             type: 'warning',
-            message: `${result.success} utenti attivati, ${result.failed} falliti`
+            message: `${result.success} attivati, ${result.failed} non riusciti`
           });
         } else {
           addNotification({
             type: 'success',
-            message: `${result.success} utenti attivati con successo`
+            message: result.success === 1 ? '1 utente attivato' : `${result.success} utenti attivati`
           });
         }
 
@@ -248,8 +280,8 @@ export default function UserList() {
       } else if (actionKey === 'bulk-deactivate') {
         const confirmed = await confirm({
           title: 'Conferma Disattivazione Multipla',
-          message: `Vuoi disattivare ${items.length} utenti selezionati? Gli utenti non potranno più accedere al sistema.`,
-          confirmLabel: 'Disattiva',
+          message: `Vuoi disattivare ${items.length === 1 ? 'l\'utente selezionato' : `${items.length} utenti selezionati`}? Non potranno più accedere finché non li riattivi. Il tuo utente non può essere disattivato.`,
+          confirmLabel: `Disattiva ${items.length}`,
           type: 'danger'
         });
 
@@ -262,12 +294,12 @@ export default function UserList() {
         if (result.failed > 0) {
           addNotification({
             type: 'warning',
-            message: `${result.success} utenti disattivati, ${result.failed} falliti`
+            message: `${result.success} disattivati, ${result.failed} non riusciti (il tuo utente non si disattiva)`
           });
         } else {
           addNotification({
             type: 'success',
-            message: `${result.success} utenti disattivati con successo`
+            message: result.success === 1 ? '1 utente disattivato' : `${result.success} utenti disattivati`
           });
         }
 
@@ -291,7 +323,7 @@ export default function UserList() {
         <div className={styles.errorContainer}>
           <h2>Errore nel caricamento utenti</h2>
           <p>{error instanceof Error ? error.message : 'Errore sconosciuto'}</p>
-          <button onClick={() => window.location.reload()}>Riprova</button>
+          <button onClick={() => refetch()}>Riprova</button>
         </div>
       </ManagementLayout>
     );
@@ -300,13 +332,13 @@ export default function UserList() {
   return (
     <ManagementLayout>
       <Head>
-        <title>Ten Penny Novels</title>
+        <title>Utenti · Ten Penny Novels</title>
       </Head>
 
       <div className={styles.userList}>
         <header className={styles.header}>
           <h1>Gestione Utenti</h1>
-          <p>Totale: {data?.pagination.totalItems ?? 0} utenti</p>
+          <p>{(data?.pagination.totalItems ?? 0) === 1 ? '1 utente' : `${data?.pagination.totalItems ?? 0} utenti`}</p>
         </header>
 
         {/* Filter Badge */}
@@ -333,6 +365,7 @@ export default function UserList() {
           data={data?.list ?? []}
           loading={isLoading || tableConfig.loading}
           onAction={handleAction}
+          onSearchChange={handleSearchChange}
           renderActions={(user) => (
             <ContextMenu
               items={getMenuItems(user)}
@@ -372,8 +405,8 @@ export default function UserList() {
               fields: [
                 { key: 'displayName', label: 'Nome Visualizzato', type: 'text', required: true, disabled: false },
                 { key: 'email', label: 'Email', type: 'email', required: true, disabled: false },
-                { key: 'canAccessAdminPanel', label: 'Accesso Admin Panel', type: 'checkbox', required: false, disabled: false },
-                { key: 'accountStatus.isActive', label: 'Account Attivo', type: 'checkbox', required: false, disabled: false },
+                { key: 'canAccessAdminPanel', label: 'Accesso al pannello di gestione', type: 'checkbox', required: false, disabled: !canManageAccess, helpText: canManageAccess ? undefined : 'Lo cambia solo chi può gestire i permessi' },
+                { key: 'accountStatus.isActive', label: 'Account attivo (se spento non può accedere)', type: 'checkbox', required: false, disabled: false },
                 { key: 'accountStatus.isEmailVerified', label: 'Email Verificata', type: 'checkbox', required: false, disabled: false }
               ],
               actions: [
