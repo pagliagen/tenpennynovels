@@ -11,6 +11,13 @@ import styles from '@/styles/pages/LocationDescriptive.module.scss';
 
 export const NOTICE_MAX = 300;
 
+const LEVEL_LABEL: Record<string, string> = {
+  root: 'Root',
+  district: 'Distretto',
+  quartiere: 'Quartiere',
+  location: 'Location'
+};
+
 /** Salva una modifica e avvisa se fallisce. */
 function useSaveDescriptive(): (id: string, patch: LocationDescriptivePatch) => void {
   const { mutate } = useUpdateLocationDescriptive();
@@ -58,7 +65,7 @@ export function DangerTable({ rows, filter }: { rows: LocationRow[]; filter: str
         {shown.map((row) => (
           <tr key={row._id}>
             <LocationCell row={row} />
-            <td>{row.locationLevel}</td>
+            <td>{LEVEL_LABEL[row.locationLevel] ?? row.locationLevel}</td>
             <td>
               <select
                 aria-label={`Pericolosità di ${row.name}`}

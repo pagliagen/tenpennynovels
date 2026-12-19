@@ -19,12 +19,17 @@ export default function LocationDangerNotices() {
 
   const { data: hierarchy, isLoading, error } = useLocationHierarchy();
   const { data: levels } = useLocationDangerLevels();
-  const rows = useMemo(() => flattenLocations(hierarchy?.tree ?? []), [hierarchy]);
+  const [search, setSearch] = useState('');
+  const allRows = useMemo(() => flattenLocations(hierarchy?.tree ?? []), [hierarchy]);
+  const rows = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return q ? allRows.filter((r) => `${r.name} ${r.path}`.toLowerCase().includes(q)) : allRows;
+  }, [allRows, search]);
 
   return (
     <ManagementLayout>
       <Head>
-        <title>Ten Penny Novels</title>
+        <title>Pericolosità e avvisi · Ten Penny Novels</title>
       </Head>
 
       <div className={styles.page}>
@@ -53,6 +58,13 @@ export default function LocationDangerNotices() {
         </div>
 
         <div className={styles.toolbar}>
+          <input
+            type="search"
+            aria-label="Cerca una location"
+            placeholder="Cerca una location…"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
           {tab === 'danger' ? (
             <select aria-label="Filtra per livello" value={dangerFilter} onChange={(e) => setDangerFilter(e.target.value)}>
               <option value="all">Tutti i livelli</option>

@@ -680,7 +680,7 @@ export class LocationManagementController {
         dangerLevel: descriptive.dangerLevel ?? DEFAULT_LOCATION_DANGER,
         ...(descriptive.notice ? { notice: descriptive.notice } : {}),
         positions: positions || [],
-        mapPosition: { x: 0, y: 0 },
+        // Niente mapPosition: senza, il marker non compare nel gioco; lo si piazza da «Posiziona Mappa».
         maxOccupants: maxOccupants || undefined,
         sortOrder: siblingCount,
         settings: {
