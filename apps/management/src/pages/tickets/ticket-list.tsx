@@ -18,6 +18,7 @@ import { api } from '@/lib/api/client';
 import type { AdminTicketRow } from '@/types/api/AdminTicket';
 import styles from '@/styles/pages/TicketList.module.scss';
 import { logger } from '@/lib/logger';
+import { useConfirm } from '@/hooks/useConfirm';
 
 interface TicketListParams {
   page: number;
@@ -42,6 +43,7 @@ export default function TicketList() {
 
   const tableConfig = useTableConfig('ticket-list');
   const addNotification = useNotificationStore(s => s.addNotification);
+  const { confirmWithInput, ConfirmDialogComponent } = useConfirm();
 
   const { data, isLoading } = useAdminTicketsListQuery({
     variant: 'list',
@@ -90,34 +92,34 @@ export default function TicketList() {
       const selectedIds = items.map((row) => row.id).filter(Boolean);
       if (!selectedIds.length) return;
 
-      if (!confirm(`Chiudere ${selectedIds.length} ticket?`)) return;
+      const { confirmed, inputValue } = await confirmWithInput({
+        title: `Chiudi ${selectedIds.length} ticket`,
+        message: 'I ticket vengono chiusi e chi li ha aperti ne è informato. Il motivo resta registrato su ciascuno.',
+        type: 'warning',
+        confirmLabel: 'Chiudi i ticket',
+        input: { placeholder: 'Motivo della chiusura (obbligatorio)', required: true, multiline: true },
+      });
+      if (!confirmed || !inputValue) return;
 
-      try {
-        await Promise.all(
-          selectedIds.map(id =>
-            api.put(`/admin/tickets/${id}/close`, { reason: 'Chiusura massiva da staff' })
-          )
-        );
+      const results = await Promise.allSettled(
+        selectedIds.map(id => api.put(`/admin/tickets/${id}/close`, { reason: inputValue }))
+      );
+      const failed = results.filter(r => r.status === 'rejected').length;
+      const closed = results.length - failed;
 
-        addNotification({
-          type: 'success',
-          message: `${selectedIds.length} ticket chiusi con successo`,
-        });
-
+      if (closed > 0) {
         await queryClient.invalidateQueries({ queryKey: adminTicketsQueryKeys.all });
-      } catch {
-        addNotification({
-          type: 'error',
-          message: 'Errore durante la chiusura dei ticket',
-        });
       }
+      addNotification(failed === 0
+        ? { type: 'success', message: `${closed} ticket chiusi` }
+        : { type: closed > 0 ? 'warning' : 'error', message: `${closed} ticket chiusi, ${failed} non chiusi (permessi o stato): riprova su quelli rimasti.` });
     }
   };
 
   return (
     <ManagementLayout>
       <Head>
-        <title>Ten Penny Novels</title>
+        <title>Tutti i Ticket · Ten Penny Novels</title>
       </Head>
 
       <div className={styles.container}>
@@ -157,6 +159,7 @@ export default function TicketList() {
           onClose={() => setSelectedTicketId(null)}
         />
       </div>
+      {ConfirmDialogComponent}
     </ManagementLayout>
   );
 }

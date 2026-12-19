@@ -3,6 +3,9 @@ import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
 import { TicketManagementController } from '../controllers/TicketManagementController';
 import { TicketDashboardController } from '../controllers/TicketDashboardController';
 import { AdminAuthMiddleware } from '@modules/admin/middleware/adminAuth';
+import { Ticket } from '../models/Ticket';
+import { canAccessDepartment } from '../utils/departmentAccess';
+import { errorResponse, getRequestId } from '@shared/utils/apiResponse';
 
 const router = Router();
 
@@ -17,6 +20,22 @@ router.use(routeLimiter);
 
 // Apply admin authentication to all ticket management routes
 router.use(AdminAuthMiddleware.requireAdminAccess);
+
+// Ogni rotta `/:id/...` passa da qui: il reparto del ticket deve essere accessibile allo staff.
+// (Prima lo controllava solo il dettaglio, e solo se `characterRoles` era presente.)
+router.param('id', async (req, res, next, id) => {
+  try {
+    const ticket = await Ticket.findById(id).select('department').lean();
+    if (!ticket) { next(); return; } // il controller risponde 400/404 come prima
+    if (!canAccessDepartment(req.user, String(ticket.department))) {
+      res.status(403).json(errorResponse('Permessi insufficienti per questo ticket', 'INSUFFICIENT_PERMISSIONS', undefined, 403, getRequestId(req)));
+      return;
+    }
+    next();
+  } catch {
+    next(); // id non valido: lo gestisce il controller
+  }
+});
 
 /**
  * Dashboard & Stats Endpoints (NEW)

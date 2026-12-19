@@ -12,20 +12,15 @@
     "selectable": false,
     "pagination": {
       "defaultPageSize": 25,
-      "pageSizeOptions": [10, 25, 50, 100]
+      "pageSizeOptions": [
+        10,
+        25,
+        50,
+        100
+      ]
     }
   },
   "columns": [
-    {
-      "key": "ticketNumber",
-      "label": "#",
-      "type": "number",
-      "sortable": true,
-      "width": "80px",
-      "render": {
-        "type": "text"
-      }
-    },
     {
       "key": "title",
       "label": "Titolo",
@@ -41,10 +36,30 @@
       "label": "Status",
       "type": "text",
       "sortable": true,
-      "render": { "type": "badge" }
+      "render": {
+        "type": "badge",
+        "options": [
+          {
+            "value": "open",
+            "label": "Aperto"
+          },
+          {
+            "value": "assigned",
+            "label": "Assegnato"
+          },
+          {
+            "value": "in_progress",
+            "label": "In Lavorazione"
+          },
+          {
+            "value": "closed",
+            "label": "Chiuso"
+          }
+        ]
+      }
     },
     {
-      "key": "createdBy.characterName",
+      "key": "createdBy.name",
       "label": "Personaggio",
       "type": "text",
       "sortable": true,
@@ -53,7 +68,7 @@
       }
     },
     {
-      "key": "assignedTo.username",
+      "key": "assignedToName",
       "label": "Assegnato a",
       "type": "text",
       "sortable": true,
@@ -66,7 +81,9 @@
       "label": "Data Richiesta",
       "type": "datetime",
       "sortable": true,
-      "render": { "type": "datetime" }
+      "render": {
+        "type": "datetime"
+      }
     }
   ],
   "filters": [
@@ -76,10 +93,22 @@
       "type": "select",
       "field": "status",
       "options": [
-        { "value": "open", "label": "Aperto" },
-        { "value": "assigned", "label": "Assegnato" },
-        { "value": "in_progress", "label": "In Lavorazione" },
-        { "value": "closed", "label": "Chiuso" }
+        {
+          "value": "open",
+          "label": "Aperto"
+        },
+        {
+          "value": "assigned",
+          "label": "Assegnato"
+        },
+        {
+          "value": "in_progress",
+          "label": "In Lavorazione"
+        },
+        {
+          "value": "closed",
+          "label": "Chiuso"
+        }
       ]
     }
   ],
