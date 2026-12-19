@@ -1,3 +1,4 @@
+import { isUploadedOccupationImage, occupationImageSrc } from '@/lib/utils/occupationImage';
 import React, { useState, useMemo, useCallback } from 'react';
 import Head from 'next/head';
 import { ManagementLayout } from '@/components/layout/ManagementLayout';
@@ -287,7 +288,8 @@ export default function OccupationList() {
     setParams(prev => ({ ...prev, sortBy, sortOrder, page: 1 }));
 
   const isSaving = createOccupation.isPending || updateOccupation.isPending;
-  const occupations = data?.list ?? [];
+  // `imageDisplay` è solo per la tabella: il percorso del gioco o l'URL della CDN, comunque apribile da qui.
+  const occupations = (data?.list ?? []).map((occ) => ({ ...occ, imageDisplay: occupationImageSrc(occ.image) }));
   const totalItems = data?.pagination?.totalItems ?? 0;
 
   if (error) {
@@ -477,10 +479,12 @@ export default function OccupationList() {
               <div className={styles.fieldLabel}>Immagine</div>
               {editingOccupation ? (
                 <ImageUploader
-                  value={formData.image || ''}
+                  value={isUploadedOccupationImage(formData.image) ? (formData.image as string) : ''}
                   onChange={(url) => handleChange('image', url)}
                   entityType="occupations"
                   entityId={editingOccupation._id}
+                  fallbackUrl={isUploadedOccupationImage(formData.image) ? '' : occupationImageSrc(formData.image)}
+                  fallbackLabel="Immagine predefinita del gioco"
                 />
               ) : (
                 <p className={styles.imageHelpText}>

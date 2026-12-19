@@ -84,6 +84,8 @@ export interface Item {
   subcategory?: string;
   marketSection?: MarketSection;
   imageUrl?: string;
+  /** Nome del file statico del gioco (`/artifacts/items/`): ripiego quando manca `imageUrl`. */
+  image?: string | null;
   isPublic: boolean;
   availableLocations: string[];
   isAdminOnly: boolean;

@@ -70,6 +70,7 @@ export class ItemManagementController {
             subcategory: item.subcategory,
             marketSection: item.marketSection,
             imageUrl: item.imageUrl || null,
+            image: item.image || null,
             basePrice: item.basePrice,
             isPublic: item.isPublic,
             isAdminOnly: item.isAdminOnly,

@@ -10,6 +10,7 @@ import { GenerateImageButton } from '@/components/shared/GenerateImageButton';
 import { useConfirm } from '@/hooks/useConfirm';
 import { useTableConfig } from '@/hooks/useTableConfig';
 import { useTableFilters } from '@/hooks/useTableFilters';
+import { itemImageSrc, staticItemImageUrl } from '@/lib/utils/itemImage';
 import { useItems, useCreateItem, useUpdateItem, useDeleteItem } from '@/hooks/api/useItems';
 import { useLocations } from '@/hooks/api/useLocations';
 import { useNotificationStore } from '@/store/notificationStore';
@@ -209,7 +210,8 @@ export default function ItemList() {
     setParams(prev => ({ ...prev, sortBy, sortOrder, page: 1 }));
 
   const isSaving = createItem.isPending || updateItem.isPending;
-  const items = data?.list ?? [];
+  // `imageDisplay` è solo per la tabella: l'immagine caricata, o il file statico del catalogo se manca.
+  const items = (data?.list ?? []).map((item) => ({ ...item, imageDisplay: itemImageSrc(item.imageUrl, item.image) }));
   const totalItems = data?.pagination?.totalItems ?? 0;
 
   if (error) {
@@ -333,6 +335,8 @@ export default function ItemList() {
                           onChange={(url) => handleChange('imageUrl', url)}
                           entityType="items"
                           entityId={editingItem._id}
+                          fallbackUrl={staticItemImageUrl(editingItem.image)}
+                          fallbackLabel={`Immagine predefinita del catalogo (${editingItem.image ?? ''})`}
                         />
                         <GenerateImageButton
                           entityType="item"
