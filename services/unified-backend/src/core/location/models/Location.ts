@@ -183,9 +183,10 @@ const LocationSchema = new Schema<ILocation>({
     trim: true,
     maxlength: 4000
   },
+  // Derivato dalla gerarchia (vedi computeDistrictNames): vuoto per root e distretti.
   district: {
     type: String,
-    required: true,
+    default: '',
     trim: true
   },
   tags: {

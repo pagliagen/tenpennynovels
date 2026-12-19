@@ -56,3 +56,31 @@ export function wouldCreateCycle(
   }
   return false;
 }
+
+export interface DistrictNode {
+  _id: unknown;
+  name: string;
+  locationLevel: string;
+  parentLocation?: unknown;
+}
+
+/**
+ * `Location.district` è DERIVATO dalla gerarchia, mai scelto a mano: root e distretti non hanno un distretto
+ * (stringa vuota), quartieri e location portano il nome del loro antenato `district`. Senza antenato: vuoto.
+ */
+export function computeDistrictNames(nodes: DistrictNode[]): Map<string, string> {
+  const byId = new Map(nodes.map((n) => [String(n._id), n]));
+  const out = new Map<string, string>();
+  for (const node of nodes) {
+    let name = '';
+    if (node.locationLevel !== 'root' && node.locationLevel !== 'district') {
+      let cursor = node.parentLocation ? byId.get(String(node.parentLocation)) : undefined;
+      for (let guard = 0; cursor && guard < 10; guard += 1) {
+        if (cursor.locationLevel === 'district') { name = cursor.name; break; }
+        cursor = cursor.parentLocation ? byId.get(String(cursor.parentLocation)) : undefined;
+      }
+    }
+    out.set(String(node._id), name);
+  }
+  return out;
+}

@@ -12,6 +12,7 @@ import { logger } from '../utils/logger';
 import { Location } from '@core/location/models/Location';
 import { appConfig } from '@config/runtime';
 import { validateReorder } from '@core/location/utils/reorder';
+import { syncLocationDistricts } from '@core/location/utils/districtSync';
 import { isLocationLevel, validateChildrenLevels, validateParentLevel, wouldCreateCycle, type LocationLevel } from '@core/location/utils/hierarchyRules';
 import { locationTagList, sanitizeLocationTags } from '@core/location/constants/locationTags';
 import { locationDangerList, isLocationDangerLevel, DEFAULT_LOCATION_DANGER } from '@core/location/constants/locationDanger';
@@ -576,7 +577,7 @@ export class LocationManagementController {
   static async createLocation(req: Request, res: Response): Promise<void> {
     try {
       const {
-        name, district, description, settings, locationLevel,
+        name, description, settings, locationLevel,
         parentLocation, imageUrl, descriptionImages, positions, maxOccupants, tags
       } = req.body;
 
@@ -628,11 +629,6 @@ export class LocationManagementController {
         return;
       }
 
-      // Il modello richiede `district`: se il form lo lascia vuoto lo si deduce (root e distretti = il proprio nome,
-      // gli altri = il distretto del padre), invece di cadere in un 500 generico.
-      let inferredDistrict = typeof district === 'string' ? district.trim() : '';
-      if (!inferredDistrict && (locationLevel === 'root' || locationLevel === 'district')) inferredDistrict = name.trim();
-
       if (parentLocation) {
         const parent = await Location.findById(parentLocation);
         if (!parent) {
@@ -645,17 +641,11 @@ export class LocationManagementController {
           ));
           return;
         }
-        if (!inferredDistrict) inferredDistrict = parent.district || (parent.locationLevel === 'district' ? parent.name : '');
         const levelError = validateParentLevel(locationLevel as LocationLevel, parent.locationLevel as LocationLevel);
         if (levelError) {
           res.status(400).json(errorResponse(levelError, 'INVALID_PARENT_LEVEL', undefined, 400, getRequestId(req)));
           return;
         }
-      }
-
-      if (!inferredDistrict) {
-        res.status(400).json(errorResponse('Indica il distretto o scegli una location padre', 'DISTRICT_REQUIRED', undefined, 400, getRequestId(req)));
-        return;
       }
 
       const slug = await generateUniqueSlug(name);
@@ -670,7 +660,7 @@ export class LocationManagementController {
         name: name.trim(),
         slug,
         description: description.trim(),
-        district: inferredDistrict,
+        district: '', // lo ricava syncLocationDistricts subito dopo
         locationLevel,
         parentLocation: parentLocation || undefined,
         imageUrl: imageUrl || undefined,
@@ -698,13 +688,13 @@ export class LocationManagementController {
         },
         createdBy: auditInfo?.adminId || req.user?.userId
       });
+      await syncLocationDistricts();
 
       logger.info('New location created by admin', {
         ...auditInfo,
         locationId: newLocation._id.toString(),
         locationName: name,
         locationLevel,
-        district,
         parentLocation,
         category: 'location_management'
       });
@@ -739,7 +729,7 @@ export class LocationManagementController {
     try {
       const locationId = req.params.locationId;
       const {
-        name, district, description, settings, locationLevel,
+        name, description, settings, locationLevel,
         parentLocation, imageUrl, descriptionImages, positions, maxOccupants, sortOrder, tags
       } = req.body;
 
@@ -816,7 +806,6 @@ export class LocationManagementController {
           updateData.slug = await generateUniqueSlug(name.trim(), locationId);
         }
       }
-      if (district !== undefined) updateData.district = district.trim();
       if (description !== undefined) updateData.description = description.trim();
       if (locationLevel !== undefined) updateData.locationLevel = locationLevel;
       if (imageUrl !== undefined) updateData.imageUrl = imageUrl || null;
@@ -846,6 +835,8 @@ export class LocationManagementController {
       }
 
       await Location.findByIdAndUpdate(locationId, { $set: updateData });
+      // Il distretto è derivato: cambia se si sposta il nodo, ne cambia il livello o si rinomina un distretto.
+      if (structureChanged || updateData.name !== undefined) await syncLocationDistricts();
 
       logger.info('Location updated by admin', {
         ...auditInfo,
@@ -1108,7 +1099,7 @@ export class LocationManagementController {
         Location.countDocuments({ 'settings.private': true }),
         Location.countDocuments({ 'settings.chat': true }),
         Location.countDocuments({ 'settings.shop': true }),
-        Location.find({}).select('district occupants statistics').lean()
+        Location.find({}).select('name locationLevel district occupants statistics').lean()
       ]);
 
       const districtCounts = new Map<string, number>();
@@ -1117,7 +1108,7 @@ export class LocationManagementController {
       let messagesExchangedTotal = 0;
 
       for (const loc of allLocations) {
-        const d = loc.district || 'Sconosciuto';
+        const d = loc.locationLevel === 'district' ? loc.name : (loc.district || 'Senza distretto');
         districtCounts.set(d, (districtCounts.get(d) || 0) + 1);
         activeOccupants += loc.occupants?.filter((o: any) => o.isActive)?.length || 0;
         totalVisitsToday += loc.statistics?.totalVisits || 0;

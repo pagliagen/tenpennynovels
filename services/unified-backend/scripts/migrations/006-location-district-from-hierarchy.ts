@@ -1,20 +1,20 @@
 /**
- * Migration: `Location.district` = il distretto vero, non sempre la root
+ * Migration: `Location.district` derivato dalla gerarchia
  *
- * WHY: il seeder copiava `parent.district || parent.name`: i sei distretti avevano come padre la root
- * «London», quindi tutte le 78 location avevano `district: "London"`. Regola corretta: root e distretti
- * = il proprio nome; quartieri e location = nome dell'antenato di livello `district`.
+ * WHY: il seeder copiava `parent.district || parent.name`: i sei distretti stanno sotto la root «London», quindi
+ * tutte le location avevano `district: "London"`. Regola giusta (`computeDistrictNames`): root e distretti non hanno
+ * un distretto (vuoto); quartieri e location portano il nome del loro antenato `district`. Il campo non è più
+ * obbligatorio nel modello e non si sceglie più a mano: lo ricava il backend dal padre.
  *
- * SAFETY: idempotente (riscrive solo i valori diversi). Location senza un antenato `district` e non
- * root/district: non toccate, segnalate. `--dry-run` elenca soltanto. Nessuna altra collection legge
- * il valore «London» (verificato: `locationproperties` vuota, nessun filtro fisso nel codice).
+ * SAFETY: idempotente (riscrive solo i valori diversi), tocca solo `district`. `--dry-run` conta soltanto.
+ * Nessuna altra collection legge il valore «London» (`locationproperties` vuota, nessun filtro fisso nel codice).
  * In produzione: backup prima (vedi README), poi dry-run, poi esecuzione.
  *
  * HOW TO RUN:
  * ```bash
  * cd services/unified-backend
- * npx tsx scripts/migrations/006-location-district-from-hierarchy.ts --dry-run
- * npx tsx scripts/migrations/006-location-district-from-hierarchy.ts
+ * npx tsx -r dotenv/config scripts/migrations/006-location-district-from-hierarchy.ts --dry-run
+ * npx tsx -r dotenv/config scripts/migrations/006-location-district-from-hierarchy.ts
  * ```
  *
  * @since 2026-12-19
@@ -22,8 +22,9 @@
 
 import mongoose from 'mongoose';
 import { appConfig } from '../../src/config/runtime';
+import { computeDistrictNames, type DistrictNode } from '../../src/core/location/utils/hierarchyRules';
 
-interface Row { _id: mongoose.Types.ObjectId; name: string; locationLevel: string; parentLocation?: mongoose.Types.ObjectId; district?: string }
+type Row = DistrictNode & { _id: mongoose.Types.ObjectId; district?: string };
 
 async function migrate(): Promise<void> {
   const dryRun = process.argv.includes('--dry-run');
@@ -33,31 +34,16 @@ async function migrate(): Promise<void> {
   try {
     const locations = mongoose.connection.collection('locations');
     const rows = (await locations.find({}, { projection: { name: 1, locationLevel: 1, parentLocation: 1, district: 1 } }).toArray()) as unknown as Row[];
-    const byId = new Map(rows.map((r) => [String(r._id), r]));
+    const target = computeDistrictNames(rows);
 
-    const targetOf = (row: Row): string | null => {
-      if (row.locationLevel === 'root' || row.locationLevel === 'district') return row.name;
-      let cursor: Row | undefined = row.parentLocation ? byId.get(String(row.parentLocation)) : undefined;
-      for (let guard = 0; cursor && guard < 10; guard += 1) {
-        if (cursor.locationLevel === 'district') return cursor.name;
-        cursor = cursor.parentLocation ? byId.get(String(cursor.parentLocation)) : undefined;
-      }
-      return null;
-    };
-
-    const ops: Array<{ updateOne: { filter: { _id: Row['_id'] }; update: { $set: { district: string } } } }> = [];
-    const unresolved: string[] = [];
+    const ops = rows
+      .filter((r) => (r.district ?? '') !== target.get(String(r._id)))
+      .map((r) => ({ updateOne: { filter: { _id: r._id }, update: { $set: { district: target.get(String(r._id)) ?? '' } } } }));
     const summary = new Map<string, number>();
-    for (const row of rows) {
-      const target = targetOf(row);
-      if (target === null) { unresolved.push(row.name); continue; }
-      summary.set(target, (summary.get(target) ?? 0) + 1);
-      if (row.district !== target) ops.push({ updateOne: { filter: { _id: row._id }, update: { $set: { district: target } } } });
-    }
+    for (const value of target.values()) summary.set(value || '(vuoto: root e distretti)', (summary.get(value || '(vuoto: root e distretti)') ?? 0) + 1);
 
-    process.stdout.write(`Location: ${rows.length}, da aggiornare: ${ops.length}, non risolvibili: ${unresolved.length}\n`);
+    process.stdout.write(`Location: ${rows.length}, da aggiornare: ${ops.length}\n`);
     for (const [district, n] of summary) process.stdout.write(`  ${district}: ${n}\n`);
-    if (unresolved.length) process.stdout.write(`Non toccate (nessun antenato district): ${unresolved.join(', ')}\n`);
     if (dryRun || ops.length === 0) return;
     const result = await locations.bulkWrite(ops as never);
     process.stdout.write(`Aggiornate: ${result.modifiedCount}\n`);

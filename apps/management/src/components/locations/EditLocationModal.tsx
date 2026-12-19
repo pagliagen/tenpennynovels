@@ -14,7 +14,8 @@ import { LocationSettingsFields } from '@/components/locations/LocationSettingsF
 import { LocationTagsEditor } from '@/components/locations/LocationTagsEditor';
 import { LoadingSpinner } from '@/components/shared/LoadingSpinner';
 import { useLocation, useUpdateLocation, useLocations } from '@/hooks/api/useLocations';
-import { canBeParent, descendantIds } from '@/lib/locationHierarchy';
+import { descendantIds } from '@/lib/locationHierarchy';
+import { LocationParentFields } from '@/components/locations/LocationParentFields';
 import { useNotificationStore } from '@/store/notificationStore';
 import type { LocationLevel, LocationDetail, UpdateLocationData } from '@/types/api/Location';
 import styles from '@/styles/components/CreateLocationModal.module.scss';
@@ -36,7 +37,6 @@ function toFormData(location: LocationDetail): UpdateLocationData {
   return {
     name: location.name,
     description: location.description,
-    district: location.district,
     locationLevel: location.locationLevel,
     parentLocation: location.parentLocation,
     imageUrl: location.imageUrl || '',
@@ -82,7 +82,7 @@ export function EditLocationModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    const data: UpdateLocationData = { ...formData };
+    const data: UpdateLocationData = { ...formData, parentLocation: formData.locationLevel === 'root' ? null : formData.parentLocation };
 
     try {
       await updateLocation.mutateAsync({ id: locationId, data });
@@ -98,9 +98,6 @@ export function EditLocationModal({
 
   const allLocations = locationsData?.data?.locations || [];
   const excluded = descendantIds(locationId, allLocations);
-  const parentOptions = allLocations
-    .filter(l => !excluded.has(l._id) && canBeParent(l.locationLevel, formData.locationLevel || 'location'))
-    .map(l => ({ value: l._id, label: `${l.name} (${l.locationLevel})` }));
 
   return (
     <Modal
@@ -161,22 +158,13 @@ export function EditLocationModal({
             onChange={(e: FormFieldChangeEvent) => handleChange('description', e.target.value)}
           />
 
-          <div className={styles.row}>
-            <FormField
-              label="Distretto"
-              name="district"
-              value={formData.district || ''}
-              onChange={(e: FormFieldChangeEvent) => handleChange('district', e.target.value)}
-            />
-            <FormField
-              label="Quartiere"
-              name="parentLocation"
-              type="select"
-              value={formData.parentLocation || ''}
-              onChange={(e: FormFieldChangeEvent) => handleChange('parentLocation', e.target.value || null)}
-              options={[{ value: '', label: '-- Nessun padre (root) --' }, ...parentOptions]}
-            />
-          </div>
+          <LocationParentFields
+            level={formData.locationLevel || 'location'}
+            locations={allLocations}
+            excludedIds={excluded}
+            parentLocation={formData.parentLocation}
+            onChange={(parent) => handleChange('parentLocation', parent)}
+          />
 
           <div className={styles.section}>
             <h3>Immagine</h3>
