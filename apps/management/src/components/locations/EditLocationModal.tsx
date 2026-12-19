@@ -8,14 +8,15 @@ import React, { useState } from 'react';
 import { Modal } from '@/components/shared/Modal';
 import { FormField, type FormFieldChangeEvent } from '@/components/shared/FormField';
 import { ImageUploader } from '@/components/shared/ImageUploader';
+import { staticLocationImageUrl } from '@/lib/utils/locationImage';
 import { GenerateImageButton } from '@/components/shared/GenerateImageButton';
 import { PositionsEditor } from '@/components/locations/PositionsEditor';
 import { LocationSettingsFields } from '@/components/locations/LocationSettingsFields';
 import { LocationTagsEditor } from '@/components/locations/LocationTagsEditor';
-import { LocationAiSuggest } from '@/components/locations/LocationAiSuggest';
 import { LoadingSpinner } from '@/components/shared/LoadingSpinner';
 import { useLocation, useUpdateLocation, useLocations } from '@/hooks/api/useLocations';
-import { canBeParent, descendantIds } from '@/lib/locationHierarchy';
+import { descendantIds } from '@/lib/locationHierarchy';
+import { LocationParentFields } from '@/components/locations/LocationParentFields';
 import { useNotificationStore } from '@/store/notificationStore';
 import type { LocationLevel, LocationDetail, UpdateLocationData } from '@/types/api/Location';
 import styles from '@/styles/components/CreateLocationModal.module.scss';
@@ -37,7 +38,6 @@ function toFormData(location: LocationDetail): UpdateLocationData {
   return {
     name: location.name,
     description: location.description,
-    district: location.district,
     locationLevel: location.locationLevel,
     parentLocation: location.parentLocation,
     imageUrl: location.imageUrl || '',
@@ -83,7 +83,7 @@ export function EditLocationModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    const data: UpdateLocationData = { ...formData };
+    const data: UpdateLocationData = { ...formData, parentLocation: formData.locationLevel === 'root' ? null : formData.parentLocation };
 
     try {
       await updateLocation.mutateAsync({ id: locationId, data });
@@ -99,9 +99,6 @@ export function EditLocationModal({
 
   const allLocations = locationsData?.data?.locations || [];
   const excluded = descendantIds(locationId, allLocations);
-  const parentOptions = allLocations
-    .filter(l => !excluded.has(l._id) && canBeParent(l.locationLevel, formData.locationLevel || 'location'))
-    .map(l => ({ value: l._id, label: `${l.name} (${l.locationLevel})` }));
 
   return (
     <Modal
@@ -161,30 +158,22 @@ export function EditLocationModal({
             value={formData.description || ''}
             onChange={(e: FormFieldChangeEvent) => handleChange('description', e.target.value)}
           />
-          <LocationAiSuggest kind="description" locationId={locationId} currentText={formData.description || ''} onApplyDescription={(text) => handleChange('description', text)} />
 
-          <div className={styles.row}>
-            <FormField
-              label="Distretto"
-              name="district"
-              value={formData.district || ''}
-              onChange={(e: FormFieldChangeEvent) => handleChange('district', e.target.value)}
-            />
-            <FormField
-              label="Location Padre"
-              name="parentLocation"
-              type="select"
-              value={formData.parentLocation || ''}
-              onChange={(e: FormFieldChangeEvent) => handleChange('parentLocation', e.target.value || null)}
-              options={[{ value: '', label: '-- Nessun padre (root) --' }, ...parentOptions]}
-            />
-          </div>
+          <LocationParentFields
+            level={formData.locationLevel || 'location'}
+            locations={allLocations}
+            excludedIds={excluded}
+            parentLocation={formData.parentLocation}
+            onChange={(parent) => handleChange('parentLocation', parent)}
+          />
 
           <div className={styles.section}>
             <h3>Immagine</h3>
             <ImageUploader
               value={formData.imageUrl || ''}
               onChange={(url) => handleChange('imageUrl', url)}
+              fallbackUrl={staticLocationImageUrl(location?.image)}
+              fallbackLabel={`Immagine predefinita del gioco (${location?.image ?? ''})`}
               entityType="locations"
               entityId={locationId}
             />
@@ -209,7 +198,6 @@ export function EditLocationModal({
               value={formData.tags || []}
               onChange={(tags) => handleChange('tags', tags)}
             />
-            <LocationAiSuggest kind="tags" locationId={locationId} currentText={formData.description || ''} onApplyTags={(tags) => handleChange('tags', tags)} />
           </div>
 
           <div className={styles.section}>
@@ -218,7 +206,6 @@ export function EditLocationModal({
               positions={formData.positions || []}
               onChange={(positions) => handleChange('positions', positions)}
               locationId={locationId}
-              aiContext={{ name: formData.name || '', description: formData.description || '', tags: formData.tags || [] }}
             />
           </div>
 

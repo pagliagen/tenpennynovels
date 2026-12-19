@@ -5,6 +5,7 @@
  * Supporta: espansione/collasso, azioni (modifica, figlio, elimina) e riordino dei fratelli con ▲▼.
  */
 
+import { locationImageSrc } from '@/lib/utils/locationImage';
 import React, { useState, type CSSProperties } from 'react';
 import classNames from 'classnames';
 import styles from '@/styles/components/LocationTreeView.module.scss';
@@ -77,8 +78,8 @@ function TreeNode({ node, depth, onEdit, onCreateChild, onDelete, siblings, pare
 
         {/* Node info */}
         <div className={styles.nodeInfo} onClick={() => onEdit(node._id)}>
-          {node.imageUrl && (
-            <img src={node.imageUrl} alt="" className={styles.nodeThumb} />
+          {locationImageSrc(node.imageUrl, node.image) && (
+            <img src={locationImageSrc(node.imageUrl, node.image)} alt="" className={styles.nodeThumb} />
           )}
           <span className={styles.nodeName}>{node.name}</span>
           <LocationLevelBadge level={node.locationLevel} />

@@ -149,7 +149,9 @@ async function seedLocations() {
           description: row.description,
           // Un nome file senza immagine darebbe un riquadro rotto: meglio nessuna immagine.
           image: row.filename && existsSync(join(IMAGES_DIR, row.filename)) ? row.filename : null,
-          district: resolvedLevel === 'root' ? row.name : (parentDoc?.district || parentDoc?.name || ''),
+          // Derivato dalla gerarchia: root e distretti non hanno un distretto; gli altri ereditano dal padre
+          // (un quartiere sotto un distretto prende il nome del distretto, una location sotto un quartiere quello del distretto).
+          district: resolvedLevel === 'root' || resolvedLevel === 'district' ? '' : (parentDoc?.locationLevel === 'district' ? parentDoc.name : (parentDoc?.district || '')),
           parentLocation: parentDoc?._id || undefined,
           locationLevel: resolvedLevel,
           tags: parseTags(row.tags),

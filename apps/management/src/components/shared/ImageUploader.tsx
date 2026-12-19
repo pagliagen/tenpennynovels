@@ -14,6 +14,9 @@ interface ImageUploaderProps {
   placeholder?: string;
   helpText?: string;
   enableCrop?: boolean;
+  /** Immagine di ripiego (non salvata): mostrata finché non si carica un file proprio. */
+  fallbackUrl?: string;
+  fallbackLabel?: string;
 }
 
 const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
@@ -28,6 +31,8 @@ export function ImageUploader({
   placeholder = 'Trascina un\'immagine qui oppure clicca per selezionare',
   helpText,
   enableCrop = false,
+  fallbackUrl,
+  fallbackLabel,
 }: ImageUploaderProps): React.ReactElement {
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -168,6 +173,13 @@ export function ImageUploader({
         onChange={handleFileSelect}
         className={styles.hiddenInput}
       />
+
+      {!hasImage && fallbackUrl && (
+        <div className={styles.previewContainer}>
+          <img src={fallbackUrl} alt="Immagine predefinita" className={styles.previewImage} />
+          <p className={styles.helpText}>{fallbackLabel ?? 'Immagine predefinita'}: carica un file per sostituirla.</p>
+        </div>
+      )}
 
       {hasImage && !previewError ? (
         <div className={styles.previewContainer}>

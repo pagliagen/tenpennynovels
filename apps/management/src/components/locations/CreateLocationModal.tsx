@@ -12,7 +12,7 @@ import { PositionsEditor } from '@/components/locations/PositionsEditor';
 import { LocationSettingsFields } from '@/components/locations/LocationSettingsFields';
 import { LocationTagsEditor } from '@/components/locations/LocationTagsEditor';
 import { useCreateLocation, useLocations } from '@/hooks/api/useLocations';
-import { canBeParent } from '@/lib/locationHierarchy';
+import { LocationParentFields } from '@/components/locations/LocationParentFields';
 import { useNotificationStore } from '@/store/notificationStore';
 import type { CreateLocationData, LocationLevel } from '@/types/api/Location';
 import styles from '@/styles/components/CreateLocationModal.module.scss';
@@ -45,7 +45,6 @@ export function CreateLocationModal({
     name: '',
     description: '',
     locationLevel: preselectedLevel || 'location',
-    district: '',
     parentLocation: preselectedParentId || null,
     imageUrl: '',
     positions: [],
@@ -74,7 +73,7 @@ export function CreateLocationModal({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    const data: CreateLocationData = { ...formData };
+    const data: CreateLocationData = { ...formData, parentLocation: formData.locationLevel === 'root' ? null : formData.parentLocation };
 
     try {
       await createLocation.mutateAsync(data);
@@ -89,9 +88,6 @@ export function CreateLocationModal({
   };
 
   const allLocations = locationsData?.data?.locations || [];
-  const parentOptions = allLocations
-    .filter(l => canBeParent(l.locationLevel, formData.locationLevel || 'location'))
-    .map(l => ({ value: l._id, label: `${l.name} (${l.locationLevel})` }));
 
   return (
     <Modal
@@ -145,24 +141,12 @@ export function CreateLocationModal({
           placeholder="Descrizione della location..."
         />
 
-        <div className={styles.row}>
-          <FormField
-            label="Distretto"
-            name="district"
-            value={formData.district}
-            onChange={(e: FormFieldChangeEvent) => handleChange('district', e.target.value)}
-            placeholder="es. Whitechapel"
-            helpText="Se lo lasci vuoto si usa quello del padre"
-          />
-          <FormField
-            label="Location Padre"
-            name="parentLocation"
-            type="select"
-            value={formData.parentLocation || ''}
-            onChange={(e: FormFieldChangeEvent) => handleChange('parentLocation', e.target.value || null)}
-            options={[{ value: '', label: '-- Nessun padre (root) --' }, ...parentOptions]}
-          />
-        </div>
+        <LocationParentFields
+          level={formData.locationLevel || 'location'}
+          locations={allLocations}
+          parentLocation={formData.parentLocation}
+          onChange={(parent) => handleChange('parentLocation', parent)}
+        />
 
         <div className={styles.section}>
           <h3>Immagine</h3>
@@ -194,7 +178,6 @@ export function CreateLocationModal({
           <PositionsEditor
             positions={formData.positions || []}
             onChange={(positions) => handleChange('positions', positions)}
-            aiContext={{ name: formData.name || '', description: formData.description || '', tags: formData.tags || [] }}
           />
         </div>
       </form>

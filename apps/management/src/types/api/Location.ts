@@ -62,6 +62,8 @@ export interface Location {
   parentLocationName: string | null;
   sortOrder: number;
   imageUrl: string | null;
+  /** Nome del file statico del gioco (`/artifacts/locations/`): ripiego quando manca `imageUrl`. */
+  image?: string | null;
   descriptionImages: string[];
   /** Categorie del luogo (registro chiuso lato backend): le legge il bot per rispondere senza inventare. */
   tags: string[];
@@ -93,6 +95,7 @@ export interface LocationTreeNode {
   visible: boolean;
   private: boolean;
   imageUrl: string | null;
+  image?: string | null;
   currentOccupants: number;
   mapPosition: MapPosition | null;
   dangerLevel: string;
