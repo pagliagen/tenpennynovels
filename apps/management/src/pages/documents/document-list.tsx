@@ -51,6 +51,7 @@ export default function DocumentList() {
   const [createDocModalOpen, setCreateDocModalOpen] = useState(false);
   const [selectedParentDocId, setSelectedParentDocId] = useState<string | null>(null);
 
+  const [search, setSearch] = useState('');
   const [activeSubtypeIds, setActiveSubtypeIds] = useState<Set<string> | null>(null);
 
   const { data, isLoading, error } = useDocuments({ type: typeFilter });
@@ -89,18 +90,21 @@ export default function DocumentList() {
   const filteredDocuments = useMemo(() => {
     const docs = data?.data ?? [];
     const active = activeSubtypeIds ?? new Set(subtypes.map(s => s._id));
-    if (active.size === subtypes.length) return docs;
+    const bySubtype = active.size !== subtypes.length;
+    const q = search.trim().toLowerCase();
+    if (!bySubtype && !q) return docs;
 
+    // Un documento resta se corrisponde lui o un suo discendente (così il percorso fino al risultato si vede).
     const filterTree = (nodes: DocumentTreeNode[]): DocumentTreeNode[] =>
-      nodes
-        .filter(node => node.subtype && active.has(node.subtype._id))
-        .map(node => ({
-          ...node,
-          children: filterTree(node.children)
-        }));
+      nodes.flatMap(node => {
+        const children = filterTree(node.children);
+        const subtypeOk = !bySubtype || (node.subtype && active.has(node.subtype._id));
+        const textOk = !q || `${node.title} ${node.path ?? ''}`.toLowerCase().includes(q);
+        return (subtypeOk && textOk) || (children.length > 0 && (subtypeOk || bySubtype)) ? [{ ...node, children }] : [];
+      });
 
     return filterTree(docs);
-  }, [data?.data, activeSubtypeIds, subtypes]);
+  }, [data?.data, activeSubtypeIds, subtypes, search]);
 
   const handleTypeFilterChange = (type: DocumentType) => {
     setFilterInHash({ type });
@@ -136,7 +140,7 @@ export default function DocumentList() {
   const handleDeleteDocument = async (documentId: string) => {
     const confirmed = await confirm({
       title: 'Conferma Eliminazione',
-      message: 'Sei sicuro di voler eliminare questo documento? Questa azione è irreversibile.'
+      message: 'Eliminare questo documento? Viene archiviato in «Record Cancellati» e sparisce dal sito. Se ha sottodocumenti il sistema rifiuta: spostali o eliminali prima.'
     });
 
     if (!confirmed) return;
@@ -203,14 +207,14 @@ export default function DocumentList() {
   return (
     <ManagementLayout>
       <Head>
-        <title>Ten Penny Novels</title>
+        <title>Gestione Documenti · Ten Penny Novels</title>
       </Head>
 
       <div className={styles.documentList}>
         <header className={styles.header}>
           <div>
             <h1>Gestione Documenti</h1>
-            <p>Totale: {data?.totalItems ?? 0} documenti</p>
+            <p>{data?.totalItems ?? 0} {data?.totalItems === 1 ? 'documento' : 'documenti'} di {DOCUMENT_TYPE_LABELS[typeFilter].replace(/^\S+\s/, '').toLowerCase()}</p>
           </div>
           <div className={styles.headerActions}>
             <button
@@ -236,6 +240,16 @@ export default function DocumentList() {
               {DOCUMENT_TYPE_LABELS[type]}
             </button>
           ))}
+        </div>
+
+        <div className={styles.filters}>
+          <input
+            type="search"
+            aria-label="Cerca un documento"
+            placeholder="Cerca per titolo o percorso…"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
         </div>
 
         {/* Subtype Filters */}
@@ -271,6 +285,7 @@ export default function DocumentList() {
             onToggleDocumentDraft={handleToggleDocumentDraft}
             onToggleDocumentPublic={handleToggleDocumentPublic}
             onMoveDocument={handleMoveDocument}
+            filtered={search.trim() !== ''}
           />
         )}
 

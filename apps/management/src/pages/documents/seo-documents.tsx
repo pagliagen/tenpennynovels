@@ -62,9 +62,13 @@ export default function SeoDocumentsPage() {
   // Client-side filter by type (the TableFilters widget calls onFilterChange)
   const filteredData = useMemo(() => {
     const docs = data?.documents ?? [];
-    if (!filters.type) return docs;
-    return docs.filter(doc => doc.type === filters.type);
-  }, [data?.documents, filters.type]);
+    const seo = (filters as { seo?: string }).seo;
+    return docs.filter(doc =>
+      (!filters.type || doc.type === filters.type) &&
+      (!seo || (seo === 'missing' ? doc.description.trim() === '' : doc.description.trim() !== ''))
+    );
+  }, [data?.documents, filters]);
+  const missingCount = (data?.documents ?? []).filter(d => d.description.trim() === '').length;
 
   const handleAction = async (action: string, doc: SeoDocument): Promise<void> => {
     if (action === 'edit') {
@@ -109,14 +113,16 @@ export default function SeoDocumentsPage() {
   return (
     <ManagementLayout>
       <Head>
-        <title>Ten Penny Novels</title>
+        <title>SEO Documenti · Ten Penny Novels</title>
       </Head>
 
       <div className={styles.seoDocuments}>
         <header className={styles.header}>
           <h1>SEO Documenti</h1>
           <p>
-            Totale: {data?.documents.length ?? 0} documenti
+            {isLoading
+              ? 'Caricamento…'
+              : `${data?.documents.length ?? 0} documenti, ${missingCount === 0 ? 'tutti con descrizione SEO' : `${missingCount} senza descrizione SEO`}`}
           </p>
         </header>
 

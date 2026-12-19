@@ -41,11 +41,21 @@ interface DocumentTreeViewProps {
   onToggleDocumentDraft: (docId: string) => void;
   onToggleDocumentPublic: (docId: string) => void;
   onMoveDocument?: (documentId: string, target: MoveTarget) => void;
+  /** Albero filtrato per testo: tutto aperto e senza trascinamento (le posizioni sarebbero calcolate su un albero parziale). */
+  filtered?: boolean;
 }
 
 interface ActiveDrop {
   indicator: DropIndicator;
   target: MoveTarget;
+}
+
+function collectIds(nodes: DocumentTreeNode[], into: Set<string> = new Set()): Set<string> {
+  for (const node of nodes) {
+    into.add(node._id);
+    collectIds(node.children, into);
+  }
+  return into;
 }
 
 function findTitle(nodes: DocumentTreeNode[], id: string): string | null {
@@ -66,9 +76,11 @@ export function DocumentTreeView({
   onToggleDocumentVisibility,
   onToggleDocumentDraft,
   onToggleDocumentPublic,
-  onMoveDocument
+  onMoveDocument,
+  filtered = false
 }: DocumentTreeViewProps): React.ReactElement {
-  const [expandedDocs, setExpandedDocs] = useState<Set<string>>(new Set());
+  const [manualExpanded, setExpandedDocs] = useState<Set<string>>(new Set());
+  const expandedDocs = filtered ? collectIds(documents) : manualExpanded;
   const [activeId, setActiveId] = useState<string | null>(null);
   const [activeDrop, setActiveDrop] = useState<ActiveDrop | null>(null);
 
@@ -80,7 +92,8 @@ export function DocumentTreeView({
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
-      activationConstraint: { distance: 8 }
+      // Con il filtro di testo attivo il trascinamento non parte mai (soglia impossibile: l'array dei sensori deve restare di forma fissa).
+      activationConstraint: { distance: filtered ? Number.POSITIVE_INFINITY : 8 }
     })
   );
 

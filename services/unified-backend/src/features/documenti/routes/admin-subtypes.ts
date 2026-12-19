@@ -187,7 +187,7 @@ router.delete('/:id',
       const docCount = await Document.countDocuments({ subtypeId: id, deleted: { $ne: true } });
       if (docCount > 0) {
         res.status(400).json(errorResponse(
-          `Impossibile eliminare: ${docCount} documenti ancora associati a questo subtype`,
+          `Impossibile eliminare: ${docCount} ${docCount === 1 ? 'documento è ancora associato' : 'documenti sono ancora associati'} a questo sottotipo`,
           'SUBTYPE_HAS_DOCUMENTS',
           { documentCount: docCount },
           400, getRequestId(req)
