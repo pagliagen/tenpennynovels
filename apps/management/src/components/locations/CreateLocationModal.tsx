@@ -10,7 +10,6 @@ import { FormField, type FormFieldChangeEvent } from '@/components/shared/FormFi
 import { ImageUploader } from '@/components/shared/ImageUploader';
 import { PositionsEditor } from '@/components/locations/PositionsEditor';
 import { LocationSettingsFields } from '@/components/locations/LocationSettingsFields';
-import { LocationTagsEditor } from '@/components/locations/LocationTagsEditor';
 import { useCreateLocation, useLocations } from '@/hooks/api/useLocations';
 import { LocationParentFields } from '@/components/locations/LocationParentFields';
 import { useNotificationStore } from '@/store/notificationStore';
@@ -48,7 +47,6 @@ export function CreateLocationModal({
     parentLocation: preselectedParentId || null,
     imageUrl: '',
     positions: [],
-    tags: [],
     maxOccupants: undefined,
     settings: {
       visible: true,
@@ -164,14 +162,6 @@ export function CreateLocationModal({
           onSettingChange={handleSettingChange}
           onMaxOccupantsChange={(value) => handleChange('maxOccupants', value)}
         />
-
-        <div className={styles.section}>
-          <h3>Cosa c&apos;è qui (tag)</h3>
-          <LocationTagsEditor
-            value={formData.tags || []}
-            onChange={(tags) => handleChange('tags', tags)}
-          />
-        </div>
 
         <div className={styles.section}>
           <h3>Posizioni</h3>
