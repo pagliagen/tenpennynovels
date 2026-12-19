@@ -8,6 +8,7 @@ import React, { useState } from 'react';
 import { Modal } from '@/components/shared/Modal';
 import { FormField, type FormFieldChangeEvent } from '@/components/shared/FormField';
 import { ImageUploader } from '@/components/shared/ImageUploader';
+import { staticLocationImageUrl } from '@/lib/utils/locationImage';
 import { GenerateImageButton } from '@/components/shared/GenerateImageButton';
 import { PositionsEditor } from '@/components/locations/PositionsEditor';
 import { LocationSettingsFields } from '@/components/locations/LocationSettingsFields';
@@ -171,6 +172,8 @@ export function EditLocationModal({
             <ImageUploader
               value={formData.imageUrl || ''}
               onChange={(url) => handleChange('imageUrl', url)}
+              fallbackUrl={staticLocationImageUrl(location?.image)}
+              fallbackLabel={`Immagine predefinita del gioco (${location?.image ?? ''})`}
               entityType="locations"
               entityId={locationId}
             />

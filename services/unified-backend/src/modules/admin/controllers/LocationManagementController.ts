@@ -123,6 +123,7 @@ export class LocationManagementController {
           parentLocationName: loc.parentLocation?.name || null,
           sortOrder: loc.sortOrder || 0,
           imageUrl: loc.imageUrl || null,
+          image: loc.image || null,
           descriptionImages: loc.descriptionImages || [],
           tags: loc.tags || [],
           curiosities: loc.curiosities || [],
@@ -233,6 +234,7 @@ export class LocationManagementController {
         parentLocationName: location.parentLocation?.name || null,
         sortOrder: location.sortOrder || 0,
         imageUrl: location.imageUrl || null,
+        image: location.image || null,
         descriptionImages: location.descriptionImages || [],
         tags: location.tags || [],
         curiosities: location.curiosities || [],
@@ -984,7 +986,7 @@ export class LocationManagementController {
     try {
       const locations = await Location.find({})
         .sort({ locationLevel: 1, sortOrder: 1, name: 1 })
-        .select('name slug district locationLevel parentLocation sortOrder settings.visible settings.private imageUrl occupants mapPosition dangerLevel notice curiosities')
+        .select('name slug district locationLevel parentLocation sortOrder settings.visible settings.private imageUrl occupants mapPosition dangerLevel notice curiosities image')
         .lean();
 
       interface TreeNode {
@@ -998,6 +1000,7 @@ export class LocationManagementController {
         visible: boolean;
         private: boolean;
         imageUrl: string | null;
+        image: string | null;
         currentOccupants: number;
         mapPosition: { x: number; y: number } | null;
         dangerLevel: string;
@@ -1021,6 +1024,7 @@ export class LocationManagementController {
           visible: loc.settings?.visible ?? true,
           private: loc.settings?.private ?? false,
           imageUrl: loc.imageUrl || null,
+          image: loc.image || null,
           currentOccupants: loc.occupants?.filter((o: any) => o.isActive)?.length || 0,
           mapPosition: loc.mapPosition || null,
           dangerLevel: loc.dangerLevel || DEFAULT_LOCATION_DANGER,
