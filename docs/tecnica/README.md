@@ -71,4 +71,4 @@
 
 **Last Major Update**: 2026-03-22  
 
-**Monorepo correlato**: bot di chat locale in [bot-service/README.md](../../bot-service/README.md) (non è avviato da `docker compose` e non va in produzione).
+**Monorepo correlato**: banco di prova dei bot di chat in [bot-service/README.md](../../bot-service/README.md): indipendente dal gioco, solo locale, non è avviato da `docker compose` e non va in produzione.

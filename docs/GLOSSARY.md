@@ -157,8 +157,8 @@ Terminologia Victorian e tecnica usata nel progetto TenPennyNovels.
 ### Bot di chat (bot-service)
 
 **Scheda del bot**
-- Un file `bot-service/bots/<nome>.json`: persona (testo), scheda psicologica e stile
-- La mappatura bot → location sta in `bot-service/mapping.json`
+- Salvata nel database `botservice` (collezione `bots`), creata e modificata dal tab «Bot» del sito su `http://127.0.0.1:8790`: persona (testo), scheda psicologica, stile, luogo dove lavora
+- Il bot non è collegato al gioco: non risponde nelle chat del gioco (vedi `bot-service/README.md`)
 
 **Big Five (OCEAN)**
 - Apertura, Coscienziosità, Estroversione, Gradevolezza, Nevroticismo, ciascuno 1-100
@@ -303,5 +303,5 @@ Terminologia Victorian e tecnica usata nel progetto TenPennyNovels.
 - [Documentazione tecnica](./tecnica/README.md)
 - [Documentazione funzionale](./funzionale/README.md)
 - [Deploy / produzione](../deploy/README.md)
-- [Bot di chat locale (opzionale)](../bot-service/README.md)
+- [Banco di prova locale per bot di chat (indipendente dal gioco)](../bot-service/README.md)
 - Terminologia di gioco (CoC, skill, occupation): sezioni **Game System Terminology** e **Bot di chat** in questo glossario

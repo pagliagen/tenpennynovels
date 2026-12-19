@@ -465,6 +465,8 @@ ENABLE_BOT_CHARACTERS=false
 # (bot-service/.env) ALLOWED_REPLY_ORIGINS=http://localhost:3001,https://api.tenpennynovels.com — gli unici indirizzi a cui il servizio
 # invia un token di risposta; vuota = nessun evento accettato
 
+# OBSOLETO dal 2026-12-19: ai-gateway è stato rimosso e il bot-service è indipendente dal gioco (vedi .claude/rules/30-ai-services.md).
+# Le variabili ENABLE_BOT_*, BOT_*, AI_GATEWAY_* sono inerti e vanno lasciate spente/vuote.
 # Dove sta il gateway AI (ai-gateway/): dominio ngrok oggi, dominio del server AI dedicato domani.
 # In Docker locale: http://host.docker.internal:8787 (senza ngrok).
 AI_GATEWAY_URL=https://onomatopoeically-unforgeable-ozie.ngrok-free.dev

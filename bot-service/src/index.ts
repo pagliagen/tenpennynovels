@@ -1,41 +1,21 @@
-import { createCharacterBot } from './character-bot/service';
+import { loadConfig } from './config';
+import { connectStore } from './db';
+import { createApi } from './http/api';
 import { createHttpServer } from './http/server';
-import type { AiService, ServiceName } from './http/service';
-import { loadLauncherConfig } from './shared/env';
 import { logger } from './shared/logger';
 
-/**
- * Launcher di bot-service: avvia SOLO i servizi elencati in `ENABLED_SERVICES` (default vuoto =
- * nessuno, per non accendere per svista un servizio sul server sbagliato) e l'HTTP interno su loopback
- * con `/health`. Ogni servizio vive nella sua cartella e non sa degli altri.
- */
-const FACTORIES: Record<ServiceName, () => AiService> = {
-  'character-bot': createCharacterBot,
-};
-
 async function main(): Promise<void> {
-  const config = loadLauncherConfig();
-  if (config.enabled.length === 0) {
-    logger.warn('ENABLED_SERVICES è vuoto: nessun servizio attivo. Esempio: ENABLED_SERVICES=character-bot');
-  }
-
-  const services = config.enabled.map((name) => {
-    return FACTORIES[name]();
-  });
-
-  for (const service of services) {
-    await service.start();
-    logger.info('Servizio avviato', { service: service.name });
-  }
-
-  const server = createHttpServer(services);
+  const config = loadConfig();
+  const store = await connectStore(config.mongoUri);
+  const api = await createApi(config, store);
+  const server = createHttpServer(config.port, api.handle);
   await new Promise<void>((resolve) => server.listen(config.port, config.host, resolve));
-  logger.info('bot-service attivo', { http: `${config.host}:${config.port}`, services: services.map((s) => s.name) });
+  logger.info('bot-service attivo', { url: `http://${config.host}:${config.port}`, model: config.model, embed: config.embedModel, sorgente: config.sourceUri ? 'configurata' : 'assente' });
 
   const shutdown = async (): Promise<void> => {
-    logger.info('Arresto');
     server.close();
-    await Promise.allSettled(services.map((s) => s.stop()));
+    api.shutdown();
+    await store.client.close().catch(() => undefined);
     process.exit(0);
   };
   process.on('SIGINT', () => void shutdown());

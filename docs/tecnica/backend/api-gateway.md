@@ -57,11 +57,13 @@ const services = {
   forum:     { target: `${BACKEND}/forum`,      timeout: config.proxy.defaultTimeout },
   documents: { target: `${BACKEND}/documents`,  timeout: config.proxy.documentsTimeout }, // 120 s (ricerca semantica)
   admin:     { target: `${BACKEND}/admin`,      timeout: config.proxy.defaultTimeout },   // 30 s: oltre, una risposta ferma viene tagliata
-  'bot-api': { target: `${BACKEND}/bot-api`,    timeout: config.proxy.defaultTimeout },   // API a cui risponde il servizio AI esterno
+  'bot-api': { target: `${BACKEND}/bot-api`,    timeout: config.proxy.defaultTimeout },   // INERTE dal 2026-12-19 (nessun servizio AI esterno risponde più qui)
 };
 // Il proxy WebSocket (/socket.io/**) ha `socketTimeout` = 60 s.
 // Ogni voce è montata su `/<nome>` (app.use(`/${name}`, createServiceProxy(...))). Il proxy WebSocket (/socket.io/**) è a parte e va montato PRIMA.
 ```
+
+> `/bot-api` è **inerte** dal 2026-12-19 (il bot-service non è più collegato al gioco).
 
 `/bot-api` ha un rate limiter dedicato (120 req/min per IP, attivo solo in produzione) davanti al proxy; l'autenticazione (token per evento)
 la fa il backend. Un flusso SSE con battito (es. `POST /admin/bots/design`) supera i 30 s del proxy `/admin`: la risposta ferma no.

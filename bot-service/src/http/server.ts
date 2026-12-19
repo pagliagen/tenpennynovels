@@ -1,14 +1,30 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
 import { logger } from '../shared/logger';
-import { buildHealthReport } from './health';
-import type { AiService } from './service';
+import { checkRequest } from './guard';
+import type { ApiHandler } from './api';
 
-/** Il gateway tiene già i corpi sotto i 64 KB: qui un secondo limite, nel caso la porta fosse raggiunta in altro modo. */
-const MAX_BODY_BYTES = 128 * 1024;
+const SITE_DIR = path.resolve(__dirname, '..', '..', 'site');
+/** Solo questi file, per nome: niente percorsi costruiti dall'URL. */
+const FILES: Record<string, { file: string; type: string }> = {
+  '/': { file: 'index.html', type: 'text/html; charset=utf-8' },
+  '/app.js': { file: 'app.js', type: 'text/javascript; charset=utf-8' },
+  '/style.css': { file: 'style.css', type: 'text/css; charset=utf-8' },
+};
+/** Una scheda di bot con rapporti e atteggiamenti è lunga ma mai MB. */
+const MAX_BODY_BYTES = 256 * 1024;
 
-function send(res: ServerResponse, status: number, body: unknown): void {
+const SECURITY_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'no-referrer',
+  'Cache-Control': 'no-store',
+  'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+};
+
+function sendJson(res: ServerResponse, status: number, body: unknown): void {
   const json = JSON.stringify(body);
-  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Content-Length': Buffer.byteLength(json) });
+  res.writeHead(status, { ...SECURITY_HEADERS, 'Content-Type': 'application/json; charset=utf-8', 'Content-Length': Buffer.byteLength(json) });
   res.end(json);
 }
 
@@ -17,7 +33,7 @@ async function readJson(req: IncomingMessage): Promise<unknown> {
   let size = 0;
   for await (const chunk of req) {
     size += (chunk as Buffer).length;
-    if (size > MAX_BODY_BYTES) throw Object.assign(new Error('corpo troppo grande'), { status: 413 });
+    if (size > MAX_BODY_BYTES) throw Object.assign(new Error('Corpo troppo grande'), { status: 413 });
     chunks.push(chunk as Buffer);
   }
   if (size === 0) return {};
@@ -28,38 +44,33 @@ async function readJson(req: IncomingMessage): Promise<unknown> {
   }
 }
 
-/**
- * Server HTTP interno di bot-service. Ascolta SOLO su loopback per default: l'unico che lo raggiunge è
- * `ai-gateway` (che autentica). Espone `GET /health` e `POST /v1/<servizio>/<azione>` dei servizi attivi.
- */
-export function createHttpServer(services: readonly AiService[]): Server {
-  const byName = new Map(services.map((s) => [s.name, s]));
-
+export function createHttpServer(port: number, handle: ApiHandler): Server {
   return createServer((req, res) => {
     void (async () => {
       try {
-        const url = new URL(req.url ?? '/', 'http://internal');
+        const method = req.method ?? 'GET';
+        const guard = checkRequest({ method, host: req.headers.host, origin: req.headers.origin, contentType: req.headers['content-type'], port });
+        if (!guard.ok) return sendJson(res, guard.status, { error: guard.message });
 
-        if (req.method === 'GET' && url.pathname === '/health') {
-          const report = await buildHealthReport(services);
-          send(res, report.services.length > 0 ? 200 : 503, report);
-          return;
+        const { pathname } = new URL(req.url ?? '/', 'http://internal');
+        const asset = method === 'GET' ? FILES[pathname] : undefined;
+        if (asset) {
+          const content = await readFile(path.join(SITE_DIR, asset.file));
+          res.writeHead(200, { ...SECURITY_HEADERS, 'Content-Type': asset.type, 'Content-Length': content.length });
+          return void res.end(content);
         }
-
-        const match = /^\/v1\/([a-z-]+)\/([a-z-]+)$/.exec(url.pathname);
-        if (req.method === 'POST' && match) {
-          const handler = byName.get(match[1] as never)?.routes?.[match[2]!];
-          // Servizio non attivo o azione inesistente: lo stesso 404 di una rotta che non c'è.
-          if (!handler) return send(res, 404, { error: 'Non trovato' });
-          const result = await handler(await readJson(req));
-          return send(res, result.status, result.body);
+        if (pathname.startsWith('/api/')) {
+          const body = method === 'GET' || method === 'DELETE' ? undefined : await readJson(req);
+          const result = await handle(method, pathname, body);
+          if (result) return sendJson(res, result.status, result.body);
         }
-
-        send(res, 404, { error: 'Non trovato' });
+        sendJson(res, 404, { error: 'Non trovato' });
       } catch (error: unknown) {
-        const status = (error as { status?: number }).status ?? 500;
-        if (status === 500) logger.error('Errore HTTP interno', { error: error instanceof Error ? error.message : String(error) });
-        send(res, status, { error: status === 500 ? 'Errore interno' : (error as Error).message });
+        const e = error as { status?: number; message?: string; details?: unknown };
+        // Errori attesi (validazione, non trovato, occupato): si dicono. Il resto è interno e non si dettaglia.
+        if (typeof e.status === 'number' && e.status < 500) return sendJson(res, e.status, { error: e.message, ...(e.details ? { details: e.details } : {}) });
+        logger.error('Errore HTTP', { error: error instanceof Error ? error.message : String(error) });
+        sendJson(res, 500, { error: 'Errore interno' });
       }
     })();
   });

@@ -105,10 +105,10 @@ flowchart TD
 
 | Service | Port | Description |
 |---------|------|-------------|
-| bot-service | — | Risponde con un LLM ai messaggi di chat di location configurate; si aggancia al Redis del gioco |
+| bot-service | 8790 | Banco di prova locale per bot di chat con un LLM: sito con chat, bot, storico, agenti |
 | Ollama | 11434 | LLM inference locale (default `gemma4:12b`) |
 
-> Il bot-service è **separato** dal gioco (oggi il Mac dello sviluppatore, domani un server AI dedicato): il gioco gli **spinge** ogni messaggio pubblico di una location con un bot, insieme all'indirizzo e a un token con cui rispondere; il servizio decide se e cosa rispondere e risponde su `POST /bot-api/messages`. Parte solo con la configurazione completa (`ENABLE_BOT_CHAT`, `BOT_SERVICE_SECRET`, `BOT_REPLY_BASE_URL`, gateway AI); con il servizio spento il bot, semplicemente, non esiste. Il suo stato (umore dei bot, rapporti coi giocatori) sta in un database Mongo separato. Vedi [bot-service/README.md](bot-service/README.md).
+>  Il bot-service è **indipendente** dal gioco: non lo chiama, non è chiamato da lui. Un solo bottone («Aggiorna dalla sorgente») legge da un Mongo locale e copia luoghi, personaggi pubblici, notizie e lore nel suo database `botservice`. Non esiste un bot online. Vedi [bot-service/README.md](bot-service/README.md).
 
 ## Quick Start
 
@@ -148,14 +148,12 @@ docker compose ps
 
 ```bash
 cd bot-service
-cp .env.example .env              # BOT_SERVICE_SECRET uguale a quello del backend
-cp bots/barnaby-finch.example.json bots/barnaby-finch.json
-cp mapping.example.json mapping.json
+cp .env.example .env              # MONGODB_URI e, per copiare i dati, SOURCE_MONGODB_URI
 ollama pull gemma4:12b
-npm install && npm run dev
+npm install && npm run dev        # http://127.0.0.1:8790
 ```
 
-Setup completo (personaggio bot, secret, schede): [bot-service/README.md](bot-service/README.md).
+Setup completo: [bot-service/README.md](bot-service/README.md).
 
 ### Start locally (without Docker)
 
@@ -202,7 +200,7 @@ tenpennynovels/
 │   │       └── forum/           # Community forum
 │   └── embeddings-worker/       # ML embeddings service
 │
-├── bot-service/                 # Bot di chat con LLM locale (opzionale, solo locale)
+├── bot-service/                 # Banco di prova locale per bot di chat con LLM (indipendente dal gioco)
 │   ├── bots/                    # Una scheda per bot (persona + psicologia)
 │   ├── mapping.json             # location → bot
 │   └── src/                     # Pipeline a step, umore e rapporti
@@ -266,7 +264,7 @@ docker compose ps                # Check status
 | api.tenpennynovels.com | API Gateway |
 | ws.tenpennynovels.com | WebSocket |
 
-**Servizi AI** (`ai-gateway/`, `bot-service/`) — non vengono deployati (esclusi dal rsync): oggi girano sul Mac dello sviluppatore dietro un tunnel ngrok, domani su un server AI dedicato. Il gioco li chiama (editoriale, bot di chat) solo con la configurazione completa; con i servizi spenti l'AI semplicemente non c'è.
+**bot-service** — non viene deployato (escluso dal rsync): gira solo in locale e non è collegato al gioco.
 
 See [deploy/](deploy/) and [deploy/docs/01-ubuntu-from-zero.md](deploy/docs/01-ubuntu-from-zero.md) for game deployment.
 
