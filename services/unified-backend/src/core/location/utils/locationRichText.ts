@@ -88,3 +88,25 @@ export function sanitizePositions(input: unknown, cdnBaseUrl: string): Positions
   }
   return { ok: true, positions: out };
 }
+
+export type CatalogDescription =
+  | { ok: true; value: { description: string; descriptionHtml: string } | null }
+  | { ok: false; error: string; code: 'INVALID_DESCRIPTION' | 'DESCRIPTION_REQUIRED' };
+
+/**
+ * Descrizione di un oggetto o di un'occupazione: sanifica e ricava il testo semplice dall'HTML.
+ * In modifica (`required: false`) senza né testo né HTML il campo non si tocca (`value: null`);
+ * se c'è qualcosa, il testo non può restare vuoto.
+ */
+export function resolveCatalogDescription(
+  text: unknown,
+  html: unknown,
+  cdnBaseUrl: string,
+  required: boolean
+): CatalogDescription {
+  if (!required && typeof text !== 'string' && typeof html !== 'string') return { ok: true, value: null };
+  const rich = sanitizeRichText({ text, html }, CATALOG_DESCRIPTION_LIMITS, 'La descrizione', cdnBaseUrl);
+  if (!rich.ok) return { ok: false, error: rich.error, code: 'INVALID_DESCRIPTION' };
+  if (rich.text.length === 0) return { ok: false, error: 'La descrizione è richiesta', code: 'DESCRIPTION_REQUIRED' };
+  return { ok: true, value: { description: rich.text, descriptionHtml: rich.html } };
+}

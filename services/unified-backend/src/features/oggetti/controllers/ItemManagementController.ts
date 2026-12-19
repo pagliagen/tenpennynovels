@@ -7,7 +7,7 @@ import { successResponse, errorResponse, listResponse, createResponse, updateRes
 
 import { escapeRegex } from '@shared/utils/validation';
 import { appConfig } from '@config/runtime';
-import { CATALOG_DESCRIPTION_LIMITS, sanitizeRichText } from '@core/location/utils/locationRichText';
+import { resolveCatalogDescription } from '@core/location/utils/locationRichText';
 
 export class ItemManagementController {
 
@@ -347,15 +347,14 @@ export class ItemManagementController {
       // Reparto vuoto dal form = nessun reparto (la stringa vuota non è nell'enum)
       const { marketSection, ...rest } = req.body;
       // La descrizione è testo ricco: si sanifica SEMPRE qui e il testo semplice si ricava dall'HTML.
-      const rich = sanitizeRichText({ text: rest.description, html: rest.descriptionHtml }, CATALOG_DESCRIPTION_LIMITS, 'La descrizione', appConfig.cdn.baseUrl);
-      if (!rich.ok) {
-        res.status(400).json(errorResponse(rich.error, 'INVALID_DESCRIPTION', undefined, 400, getRequestId(req)));
+      const desc = resolveCatalogDescription(rest.description, rest.descriptionHtml, appConfig.cdn.baseUrl, true);
+      if (!desc.ok) {
+        res.status(400).json(errorResponse(desc.error, desc.code, undefined, 400, getRequestId(req)));
         return;
       }
       const item = new Item({
         ...rest,
-        description: rich.text,
-        descriptionHtml: rich.html,
+        ...desc.value,
         ...(marketSection ? { marketSection } : {}),
         createdBy: auditInfo!.adminId
       });
@@ -420,20 +419,16 @@ export class ItemManagementController {
       // chiave "$set"/"$where" a livello root verrebbe interpretato come
       // vero operatore Mongo. Oggetto costruito come literal unico (non per
       // assegnazioni successive) — ogni campo entra solo se del tipo atteso.
-      let richDescription: { text: string; html: string } | null = null;
-      if (typeof description === 'string' || typeof descriptionHtml === 'string') {
-        const rich = sanitizeRichText({ text: description, html: descriptionHtml }, CATALOG_DESCRIPTION_LIMITS, 'La descrizione', appConfig.cdn.baseUrl);
-        if (!rich.ok || rich.text.length === 0) {
-          res.status(400).json(errorResponse(rich.ok ? 'La descrizione è richiesta' : rich.error, rich.ok ? 'DESCRIPTION_REQUIRED' : 'INVALID_DESCRIPTION', undefined, 400, getRequestId(req)));
-          return;
-        }
-        richDescription = { text: rich.text, html: rich.html };
+      const desc = resolveCatalogDescription(description, descriptionHtml, appConfig.cdn.baseUrl, false);
+      if (!desc.ok) {
+        res.status(400).json(errorResponse(desc.error, desc.code, undefined, 400, getRequestId(req)));
+        return;
       }
 
       const updateData: Record<string, unknown> = {
         ...(typeof name === 'string' && { name }),
         // Un testo semplice inviato da solo azzera l'HTML precedente: non devono divergere.
-        ...(richDescription && { description: richDescription.text, descriptionHtml: richDescription.html }),
+        ...desc.value,
         ...(typeof category === 'string' && { category }),
         ...(typeof subcategory === 'string' && { subcategory }),
         ...(typeof marketSection === 'string' && (MARKET_SECTIONS as readonly string[]).includes(marketSection) && { marketSection }),

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { richPlainText, sanitizePositions, sanitizeRichText } from '../locationRichText';
+import { richPlainText, resolveCatalogDescription, sanitizePositions, sanitizeRichText } from '../locationRichText';
 
 const CDN = 'https://cdn.example.com';
 const LIM = { text: 50, html: 500 };
@@ -50,4 +50,21 @@ test('posizioni: nome obbligatorio, campi estranei scartati, descrizione derivat
 test('richPlainText non lascia tag con annidamenti insidiosi', () => {
   const out = richPlainText('<p><<script>script>alert(1)<</script>/script></p>');
   assert.ok(!/<script/i.test(out));
+});
+
+test('resolveCatalogDescription: in modifica senza campi non tocca nulla, con testo vuoto rifiuta', () => {
+  assert.deepEqual(resolveCatalogDescription(undefined, undefined, 'https://cdn.example', false), { ok: true, value: null });
+  const vuota = resolveCatalogDescription('   ', undefined, 'https://cdn.example', false);
+  assert.equal(vuota.ok, false);
+  const creaSenza = resolveCatalogDescription(undefined, undefined, 'https://cdn.example', true);
+  assert.equal(creaSenza.ok, false);
+});
+
+test('resolveCatalogDescription: ricava il testo semplice dall\'HTML e lo sanifica', () => {
+  const r = resolveCatalogDescription('', '<p>Ciao <strong>mondo</strong><script>x</script></p>', 'https://cdn.example', true);
+  assert.ok(r.ok && r.value);
+  if (r.ok && r.value) {
+    assert.equal(r.value.description, 'Ciao mondo');
+    assert.ok(!r.value.descriptionHtml.includes('<script'));
+  }
 });

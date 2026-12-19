@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import { appConfig } from '@config/runtime';
-import { CATALOG_DESCRIPTION_LIMITS, sanitizeRichText } from '@core/location/utils/locationRichText';
+import { resolveCatalogDescription } from '@core/location/utils/locationRichText';
 import mongoose from 'mongoose';
 import { AdminAuthMiddleware } from '@modules/admin/middleware/adminAuth';
 import { logger } from '@modules/admin/utils/logger';
@@ -218,15 +218,14 @@ export class OccupationManagementController {
     try {
       const auditInfo = AdminAuthMiddleware.getAuditInfo(req);
 
-      const rich = sanitizeRichText({ text: req.body?.description, html: req.body?.descriptionHtml }, CATALOG_DESCRIPTION_LIMITS, 'La descrizione', appConfig.cdn.baseUrl);
-      if (!rich.ok) {
-        res.status(400).json(errorResponse(rich.error, 'INVALID_DESCRIPTION', undefined, 400, getRequestId(req)));
+      const desc = resolveCatalogDescription(req.body?.description, req.body?.descriptionHtml, appConfig.cdn.baseUrl, true);
+      if (!desc.ok) {
+        res.status(400).json(errorResponse(desc.error, desc.code, undefined, 400, getRequestId(req)));
         return;
       }
       const occupation = new Occupation({
         ...req.body,
-        description: rich.text,
-        descriptionHtml: rich.html,
+        ...desc.value,
         createdBy: auditInfo!.adminId
       });
 
@@ -300,20 +299,16 @@ export class OccupationManagementController {
       // interpretato come vero operatore Mongo. Oggetto costruito come
       // literal unico (non per assegnazioni successive) — ogni campo entra
       // solo se del tipo atteso.
-      let richDescription: { text: string; html: string } | null = null;
-      if (typeof description === 'string' || typeof descriptionHtml === 'string') {
-        const rich = sanitizeRichText({ text: description, html: descriptionHtml }, CATALOG_DESCRIPTION_LIMITS, 'La descrizione', appConfig.cdn.baseUrl);
-        if (!rich.ok || rich.text.length === 0) {
-          res.status(400).json(errorResponse(rich.ok ? 'La descrizione è richiesta' : rich.error, rich.ok ? 'DESCRIPTION_REQUIRED' : 'INVALID_DESCRIPTION', undefined, 400, getRequestId(req)));
-          return;
-        }
-        richDescription = { text: rich.text, html: rich.html };
+      const desc = resolveCatalogDescription(description, descriptionHtml, appConfig.cdn.baseUrl, false);
+      if (!desc.ok) {
+        res.status(400).json(errorResponse(desc.error, desc.code, undefined, 400, getRequestId(req)));
+        return;
       }
 
       const updateData: Record<string, unknown> = {
         ...(typeof name === 'string' && { name }),
         // Un testo semplice inviato da solo azzera l'HTML precedente: non devono divergere.
-        ...(richDescription && { description: richDescription.text, descriptionHtml: richDescription.html }),
+        ...desc.value,
         ...(typeof category === 'string' && { category }),
         ...(typeof contacts === 'string' && { contacts }),
         ...(typeof earnings === 'string' && { earnings }),
