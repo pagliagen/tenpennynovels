@@ -29,7 +29,7 @@ export function useAdminNotifications(): void {
   }, []);
 
   useEffect(() => {
-    const canApprove = hasPermission('characters.approve');
+    const canApprove = hasPermission('characters.detail.approve');
     if (!canApprove) return;
 
     const handlePendingApproval = (data: CharacterPendingEvent) => {

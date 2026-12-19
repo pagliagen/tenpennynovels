@@ -161,3 +161,39 @@
     }
   }
 }
+
+// Conteggio di lavoro in attesa: sempre un numero (mai solo colore), bordo e peso per leggerlo senza distinguere i colori.
+.badge {
+  margin-left: auto;
+  min-width: 22px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid $color-primary;
+  background-color: rgba($color-primary, 0.15);
+  color: $color-primary;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.badgeCollapsed {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  border: 1px solid $color-primary;
+  background-color: $color-bg-secondary;
+  color: $color-primary;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 14px;
+  text-align: center;
+}
+
+.categoryHeader {
+  position: relative;
+}
