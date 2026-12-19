@@ -94,15 +94,15 @@ export default function TicketList() {
 
       const { confirmed, inputValue } = await confirmWithInput({
         title: `Chiudi ${selectedIds.length} ticket`,
-        message: 'I ticket vengono chiusi e chi li ha aperti ne è informato. Il motivo resta registrato su ciascuno.',
+        message: 'Il testo che scrivi viene mostrato a ciascun GIOCATORE come messaggio «Ticket chiuso: …». Non si potrà più rispondere ai ticket chiusi.',
         type: 'warning',
         confirmLabel: 'Chiudi i ticket',
-        input: { placeholder: 'Motivo della chiusura (obbligatorio)', required: true, multiline: true },
+        input: { placeholder: 'Esito o motivo della chiusura (visibile ai giocatori)', required: true, multiline: true },
       });
       if (!confirmed || !inputValue) return;
 
       const results = await Promise.allSettled(
-        selectedIds.map(id => api.put(`/admin/tickets/${id}/close`, { reason: inputValue }))
+        selectedIds.map(id => api.put(`/admin/tickets/${id}/close`, { resolution: inputValue, notifyUser: true }))
       );
       const failed = results.filter(r => r.status === 'rejected').length;
       const closed = results.length - failed;

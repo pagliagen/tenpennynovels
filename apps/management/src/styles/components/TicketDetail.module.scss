@@ -1,0 +1,82 @@
+@use '../variables' as *;
+
+.meta {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: $spacing-xs $spacing-md;
+  margin: 0 0 $spacing-md;
+  font-size: 14px;
+
+  dt { color: $color-text-secondary; }
+  dd { margin: 0; color: $color-text-primary; }
+}
+
+.badges { display: flex; gap: $spacing-sm; flex-wrap: wrap; margin-bottom: $spacing-md; }
+
+.badge {
+  padding: 2px 8px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  font-size: 13px;
+  font-weight: 600;
+  color: $color-text-primary;
+}
+
+.actions { display: flex; gap: $spacing-sm; flex-wrap: wrap; align-items: center; margin-bottom: $spacing-lg; }
+
+.btn {
+  padding: 6px 12px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: $color-bg-tertiary;
+  color: $color-text-primary;
+  cursor: pointer;
+  font-size: 14px;
+
+  &:disabled { opacity: 0.5; cursor: not-allowed; }
+  &.primary { background: $color-primary; border-color: $color-primary; color: #0f0f0f; font-weight: 600; }
+  &.danger { border-color: #c75a5a; color: #f0b4b4; }
+}
+
+.select {
+  padding: 6px 8px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: $color-bg-tertiary;
+  color: $color-text-primary;
+  font-size: 14px;
+}
+
+.sectionTitle { margin: $spacing-lg 0 $spacing-sm; font-size: 15px; color: $color-primary; }
+
+.textarea {
+  width: 100%;
+  min-height: 72px;
+  padding: $spacing-sm;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: $color-bg-secondary;
+  color: $color-text-primary;
+  font: inherit;
+  resize: vertical;
+}
+
+.thread { display: flex; flex-direction: column; gap: $spacing-sm; }
+
+.message {
+  padding: $spacing-sm $spacing-md;
+  border-radius: 6px;
+  background: $color-bg-secondary;
+  border-left: 3px solid rgba(255, 255, 255, 0.3);
+
+  &.staff { border-left-color: $color-primary; }
+  // Nota interna: bordo tratteggiato + etichetta scritta (non solo colore)
+  &.internal { border-left-style: dashed; background: $color-bg-tertiary; }
+}
+
+.messageHead { display: flex; justify-content: space-between; gap: $spacing-sm; font-size: 13px; color: $color-text-secondary; margin-bottom: 4px; }
+.messageBody { white-space: pre-wrap; word-break: break-word; color: $color-text-primary; }
+.tag { font-weight: 600; color: $color-text-primary; }
+.muted { color: $color-text-secondary; font-size: 14px; }
+.error { color: #f0b4b4; }
+.check { display: flex; gap: $spacing-sm; align-items: center; margin: $spacing-sm 0; font-size: 14px; }
