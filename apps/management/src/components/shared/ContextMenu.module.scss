@@ -21,7 +21,7 @@
   cursor: pointer;
   font-size: 18px;
   line-height: 1;
-  transition: all $transition-fast;
+  
   flex-shrink: 0;
 
   &:hover {
@@ -83,7 +83,7 @@
   text-align: left;
   font-size: 14px;
   line-height: 1.4;
-  transition: background-color $transition-fast;
+  
   white-space: nowrap;
 
   &:hover:not(.disabled) {

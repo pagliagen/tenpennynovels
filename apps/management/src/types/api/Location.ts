@@ -15,7 +15,10 @@ export interface MapPosition {
 export interface LocationPosition {
   name: string;
   image?: string;
+  /** Testo semplice: il backend lo ricava da `descriptionHtml`, se c'è. */
   description?: string;
+  /** Con stili e immagini, già sanificato dal backend. */
+  descriptionHtml?: string;
 }
 
 export interface LocationSettings {
@@ -57,6 +60,8 @@ export interface Location {
   slug: string;
   district: string;
   description: string;
+  /** Descrizione con stili e immagini (sanificata dal backend); assente = vale `description`. */
+  descriptionHtml?: string;
   locationLevel: LocationLevel;
   parentLocation: string | null;
   parentLocationName: string | null;
@@ -153,6 +158,8 @@ export interface LocationListResponse {
 export interface CreateLocationData {
   name: string;
   description: string;
+  /** Descrizione con stili e immagini (sanificata dal backend); assente = vale `description`. */
+  descriptionHtml?: string;
   locationLevel: LocationLevel;
   district?: string;
   parentLocation?: string | null;
@@ -170,6 +177,8 @@ export interface CreateLocationData {
 export interface UpdateLocationData {
   name?: string;
   description?: string;
+  /** Descrizione con stili e immagini (sanificata dal backend); assente = vale `description`. */
+  descriptionHtml?: string;
   district?: string;
   locationLevel?: LocationLevel;
   parentLocation?: string | null;

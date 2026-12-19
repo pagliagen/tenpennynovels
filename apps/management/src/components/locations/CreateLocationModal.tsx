@@ -11,6 +11,7 @@ import { ImageUploader } from '@/components/shared/ImageUploader';
 import { PositionsEditor } from '@/components/locations/PositionsEditor';
 import { LocationSettingsFields } from '@/components/locations/LocationSettingsFields';
 import { useCreateLocation, useLocations } from '@/hooks/api/useLocations';
+import { RichDescriptionField } from '@/components/locations/RichDescriptionField';
 import { LocationParentFields } from '@/components/locations/LocationParentFields';
 import { useNotificationStore } from '@/store/notificationStore';
 import type { CreateLocationData, LocationLevel } from '@/types/api/Location';
@@ -129,14 +130,13 @@ export function CreateLocationModal({
           />
         </div>
 
-        <FormField
+        <RichDescriptionField
           label="Descrizione"
-          name="description"
-          type="textarea"
           required
-          value={formData.description}
-          onChange={(e: FormFieldChangeEvent) => handleChange('description', e.target.value)}
-          placeholder="Descrizione della location..."
+          description={formData.description}
+          descriptionHtml={formData.descriptionHtml}
+          maxChars={4000}
+          onChange={({ description, descriptionHtml }) => setFormData((prev) => ({ ...prev, description, descriptionHtml }))}
         />
 
         <LocationParentFields

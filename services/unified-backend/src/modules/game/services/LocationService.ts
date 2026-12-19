@@ -9,6 +9,8 @@ export interface AccessibleLocation {
   slug: string;
   name: string;
   description: string;
+  /** Descrizione con stili e immagini (già sanificata); assente = vale `description`. */
+  descriptionHtml?: string;
   district?: string;
   parentLocation?: string;
   imageUrl?: string;
@@ -35,7 +37,7 @@ export interface AccessibleLocation {
   mapPosition?: { x: number; y: number };
 
   // Physical positions within location (for chat tags + location info popup)
-  positions?: Array<{ name: string; description?: string; image?: string }>;
+  positions?: Array<{ name: string; description?: string; descriptionHtml?: string; image?: string }>;
 
   // Backward compatibility
   hasShop: boolean;
@@ -52,9 +54,10 @@ export interface RootLocation {
   slug: string;
   name: string;
   description?: string;
+  descriptionHtml?: string;
   imageUrl?: string;
   image?: string;
-  positions?: Array<{ name: string; description?: string; image?: string }>;
+  positions?: Array<{ name: string; description?: string; descriptionHtml?: string; image?: string }>;
   descriptionImages?: string[];
 }
 
@@ -115,6 +118,7 @@ export class LocationService {
             slug: location.slug,
             name: location.name,
             description: location.description,
+            ...(location.descriptionHtml ? { descriptionHtml: location.descriptionHtml } : {}),
             district: location.district,
             parentLocation: location.parentLocation?.toString(),
             imageUrl: location.imageUrl,
@@ -146,6 +150,7 @@ export class LocationService {
             positions: (location.positions || []).map((p: ILocationPosition) => ({
               name: p.name,
               description: p.description,
+              ...(p.descriptionHtml ? { descriptionHtml: p.descriptionHtml } : {}),
               image: p.image
             })),
 
@@ -189,12 +194,14 @@ export class LocationService {
       slug: root.slug,
       name: root.name,
       description: root.description,
+      ...(root.descriptionHtml ? { descriptionHtml: root.descriptionHtml } : {}),
       imageUrl: root.imageUrl,
       image: root.image,
       descriptionImages: root.descriptionImages || [],
       positions: (root.positions || []).map((p: ILocationPosition) => ({
         name: p.name,
         description: p.description,
+        ...(p.descriptionHtml ? { descriptionHtml: p.descriptionHtml } : {}),
         image: p.image
       })),
     };

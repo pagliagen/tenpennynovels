@@ -24,7 +24,7 @@
   gap: $spacing-sm;
   padding: $spacing-sm $spacing-md;
   padding-left: calc(var(--depth, 0) * 24px + 12px);
-  transition: background-color $transition-fast;
+  
 
   &:hover {
     background-color: rgba(255, 255, 255, 0.03);
@@ -52,7 +52,7 @@
   cursor: pointer;
   flex-shrink: 0;
   border-radius: $radius-sm;
-  transition: all $transition-fast;
+  
 
   &:hover:not(:disabled) {
     background-color: rgba(255, 255, 255, 0.1);
@@ -93,7 +93,7 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  transition: color $transition-fast;
+  
 }
 
 .badge {
@@ -154,7 +154,7 @@
   display: flex;
   gap: $spacing-xs;
   opacity: 0;
-  transition: opacity $transition-fast;
+  
   flex-shrink: 0;
 
   .nodeRow:hover & {
@@ -171,7 +171,7 @@
   font-size: 12px;
   cursor: pointer;
   white-space: nowrap;
-  transition: all $transition-fast;
+  
 
   &:hover {
     background-color: rgba(255, 255, 255, 0.12);

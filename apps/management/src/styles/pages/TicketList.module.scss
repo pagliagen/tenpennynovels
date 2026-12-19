@@ -39,7 +39,7 @@
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: all $transition-fast;
+  
 
   &:hover {
     background-color: color.adjust($color-primary, $lightness: -10%);
@@ -111,7 +111,7 @@
     color: $color-text-secondary;
     cursor: pointer;
     padding: $spacing-xs;
-    transition: color $transition-fast;
+    
 
     &:hover {
       color: $color-primary;

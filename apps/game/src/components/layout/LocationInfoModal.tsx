@@ -21,12 +21,15 @@ import styles from '@/styles/components/LocationInfoModal.module.scss';
 interface LocationPosition {
   name: string;
   description?: string;
+  /** HTML sanificato dal backend (lista di permessi, immagini solo dalla nostra CDN). */
+  descriptionHtml?: string | undefined;
   image?: string;
 }
 
 interface LocationInfoModalProps {
   locationName: string;
   description?: string;
+  descriptionHtml?: string | undefined;
   descriptionImages?: string[];
   positions?: LocationPosition[];
   curiosities?: LocationCuriosity[];
@@ -40,6 +43,7 @@ interface LocationInfoModalProps {
 export function LocationInfoModal({
   locationName,
   description,
+  descriptionHtml,
   descriptionImages = [],
   positions = [],
   curiosities = [],
@@ -82,9 +86,14 @@ export function LocationInfoModal({
             </p>
           )}
 
-          {(description || descriptionImages.length > 0) && (
+          {(description || descriptionHtml || descriptionImages.length > 0) && (
             <div className={styles.descriptionRow}>
-              {description && <p className={styles.description}>{description}</p>}
+              {descriptionHtml ? (
+                // HTML sanificato dal backend, come le curiosità: stessa lista di permessi.
+                <div className={`${styles.description} ${styles.richText}`} dangerouslySetInnerHTML={{ __html: descriptionHtml }} />
+              ) : (
+                description && <p className={styles.description}>{description}</p>
+              )}
 
               {descriptionImages.length > 0 && (
                 <div className={styles.descriptionImages}>
@@ -116,8 +125,10 @@ export function LocationInfoModal({
                     )}
                     <div className={styles.positionText}>
                       <div className={styles.positionName}>{position.name}</div>
-                      {position.description && (
-                        <div className={styles.positionDescription}>{position.description}</div>
+                      {position.descriptionHtml ? (
+                        <div className={`${styles.positionDescription} ${styles.richText}`} dangerouslySetInnerHTML={{ __html: position.descriptionHtml }} />
+                      ) : (
+                        position.description && <div className={styles.positionDescription}>{position.description}</div>
                       )}
                     </div>
                   </li>

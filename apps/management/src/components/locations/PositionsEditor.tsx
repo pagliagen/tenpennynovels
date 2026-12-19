@@ -6,6 +6,7 @@
 
 import React from 'react';
 import { FormField, type FormFieldChangeEvent } from '@/components/shared/FormField';
+import { RichDescriptionField } from '@/components/locations/RichDescriptionField';
 import { ImageUploader } from '@/components/shared/ImageUploader';
 import type { LocationPosition } from '@/types/api/Location';
 import styles from '@/styles/components/PositionsEditor.module.scss';
@@ -31,7 +32,7 @@ export function PositionsEditor({
   };
 
   const addPosition = () => {
-    onChange([...positions, { name: '', image: '', description: '' }]);
+    onChange([...positions, { name: '', image: '', description: '', descriptionHtml: '' }]);
   };
 
   return (
@@ -69,13 +70,15 @@ export function PositionsEditor({
             helpText={locationId ? undefined : 'Salva la location per abilitare l\'upload delle immagini'}
           />
 
-          <FormField
+          <RichDescriptionField
             label="Descrizione"
-            name={`position-description-${index}`}
-            type="textarea"
-            value={position.description || ''}
-            onChange={(e: FormFieldChangeEvent) => updatePosition(index, 'description', e.target.value)}
-            placeholder="Descrizione della posizione..."
+            locationId={locationId}
+            description={position.description || ''}
+            descriptionHtml={position.descriptionHtml}
+            maxChars={500}
+            onChange={({ description, descriptionHtml }) =>
+              onChange(positions.map((p, i) => (i === index ? { ...p, description, descriptionHtml } : p)))
+            }
           />
         </div>
       ))}

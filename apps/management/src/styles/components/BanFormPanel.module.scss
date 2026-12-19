@@ -54,7 +54,7 @@
   font-weight: 500;
   font-size: 15px;
   cursor: pointer;
-  transition: all 0.2s;
+  
 
   &:hover:not(:disabled) {
     background: #f3f4f6;
@@ -77,7 +77,7 @@
   font-weight: 600;
   font-size: 15px;
   cursor: pointer;
-  transition: all 0.2s;
+  
 
   &:hover:not(:disabled) {
     background: #b91c1c;
