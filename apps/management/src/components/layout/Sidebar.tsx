@@ -22,7 +22,8 @@ interface NavItem {
   label: string;
   icon?: string;
   href?: string;
-  permission?: string;
+  /** Una stringa, o più: la voce compare solo se le hai tutte (la rotta le richiede tutte). */
+  permission?: string | string[];
   /** Voce nascosta se il flag corrispondente (featureFlagsStore) è false — feature legate a servizi AI non gestiti dal server */
   /** `editorialAiEnabled`: funzioni editoriali con il modello (ENABLE_IA_EDITORIAL sul server). */
   featureFlag?: 'keeperQaEnabled' | 'editorialAiEnabled';
@@ -73,7 +74,7 @@ const NAV_ITEMS: NavItem[] = [
     label: 'Editoriale',
     icon: '🪶',
     children: [
-      { key: 'editorial-canon-check', label: 'Revisione canone', href: '/editorial/canon-check', permission: 'documents.read' }
+      { key: 'editorial-canon-check', label: 'Revisione canone', href: '/editorial/canon-check', permission: ['documents.read', 'locations.read'] }
     ]
   },
   {
@@ -160,7 +161,7 @@ export function Sidebar(): React.ReactElement {
   const featureFlags = { keeperQaEnabled, editorialAiEnabled };
 
   const isNavItemVisible = (item: NavItem): boolean => {
-    if (item.permission && !hasPermission(item.permission)) return false;
+    if (item.permission && ![item.permission].flat().every((p) => hasPermission(p))) return false;
     if (item.featureFlag && !featureFlags[item.featureFlag]) return false;
     return true;
   };

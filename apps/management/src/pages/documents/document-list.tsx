@@ -7,6 +7,7 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import Head from 'next/head';
+import { useRouter } from 'next/router';
 import { ManagementLayout } from '@/components/layout/ManagementLayout';
 import { DocumentTreeView } from '@/components/documents/DocumentTreeView';
 import { EditDocumentModal } from '@/components/documents/EditDocumentModal';
@@ -31,10 +32,20 @@ import { DOCUMENT_TYPES, DOCUMENT_TYPE_LABELS } from '@/types/api/Document';
 import styles from '@/styles/pages/DocumentList.module.scss';
 
 export default function DocumentList() {
+  const router = useRouter();
   const urlFilter = useURLFilter<{ type?: DocumentType }>();
   const typeFilter = urlFilter?.type || 'ambientazione';
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [selectedDocId, setSelectedDocId] = useState<string | null>(null);
+
+  // `?edit=<id>` (dalla Revisione canone) apre subito la modifica di quel documento.
+  const editParam = typeof router.query.edit === 'string' ? router.query.edit : null;
+  useEffect(() => {
+    if (!router.isReady || !editParam) return;
+    setSelectedDocId(editParam);
+    setEditModalOpen(true);
+    void router.replace(router.pathname, undefined, { shallow: true });
+  }, [router, editParam]);
   const [hierarchicalEditorOpen, setHierarchicalEditorOpen] = useState(false);
   const [hierarchicalRootId, setHierarchicalRootId] = useState<string | null>(null);
   const [createDocModalOpen, setCreateDocModalOpen] = useState(false);

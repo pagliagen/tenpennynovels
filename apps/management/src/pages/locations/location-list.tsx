@@ -5,8 +5,9 @@
  * Azioni: crea, modifica, elimina location.
  */
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Head from 'next/head';
+import { useRouter } from 'next/router';
 import { ManagementLayout } from '@/components/layout/ManagementLayout';
 import { LocationTreeView } from '@/components/locations/LocationTreeView';
 import { CreateLocationModal } from '@/components/locations/CreateLocationModal';
@@ -32,6 +33,7 @@ function findNode(nodes: LocationTreeNode[], id: string): LocationTreeNode | nul
 }
 
 export default function LocationList() {
+  const router = useRouter();
   const [createModalOpen, setCreateModalOpen] = useState(false);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [selectedLocationId, setSelectedLocationId] = useState<string | null>(null);
@@ -44,6 +46,15 @@ export default function LocationList() {
   const reorderLocations = useReorderLocations();
   const { confirmWithInput, ConfirmDialogComponent } = useConfirm();
   const addNotification = useNotificationStore(state => state.addNotification);
+
+  // `?edit=<id>` (dalla Revisione canone) apre subito la modifica di quella location.
+  const editParam = typeof router.query.edit === 'string' ? router.query.edit : null;
+  useEffect(() => {
+    if (!router.isReady || !editParam) return;
+    setSelectedLocationId(editParam);
+    setEditModalOpen(true);
+    void router.replace(router.pathname, undefined, { shallow: true });
+  }, [router, editParam]);
 
   const handleCreateChild = (parentId: string, parentLevel: string) => {
     setPreselectedParentId(parentId);
