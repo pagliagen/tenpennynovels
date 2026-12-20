@@ -1,11 +1,12 @@
 /**
- * LocationParentFields - scelta della posizione nella gerarchia, sempre con menu a tendina.
+ * LocationParentFields - «Si trova in»: la scelta del padre nella gerarchia, sempre con menu a tendina.
  *
- * Il padre è l'unica informazione salvata: distretto e quartiere si ricavano da lì.
+ * Il padre è l'unica informazione salvata: distretto e quartiere si ricavano da lì. Il gruppo ha sempre lo
+ * stesso titolo («Si trova in») e i menu si chiamano come il livello che si sceglie, non come quello che si crea:
  * - root: nessun padre
- * - distretto: nessun distretto né quartiere (il padre è la root)
- * - quartiere: solo il Distretto
- * - location: Distretto e Quartiere (il quartiere è facoltativo: alcune zone non lo hanno)
+ * - distretto: menu «Root»
+ * - quartiere: menu «Distretto»
+ * - location: «Distretto» e «Quartiere (facoltativo)», perché alcune zone non hanno il quartiere
  * Nessun campo è obbligatorio di per sé: il backend rifiuta solo combinazioni incoerenti.
  */
 
@@ -32,6 +33,36 @@ interface Props {
 
 const NONE = '';
 
+const HELP: Record<Exclude<LocationLevel, 'root'>, string> = {
+  district: 'Scegli la root che contiene questo distretto.',
+  quartiere: 'Scegli il distretto che contiene questo quartiere.',
+  location: 'Scegli il distretto e, se serve, il quartiere. Senza quartiere la location sta direttamente nel distretto.',
+};
+
+/** Catena dei contenitori, dal più alto al più vicino: «Londra › Westminster». */
+function pathOf(parentId: string | null | undefined, byId: Map<string, HierarchyNode>): string[] {
+  const names: string[] = [];
+  const seen = new Set<string>();
+  let current = parentId ? byId.get(parentId) : undefined;
+  while (current && !seen.has(current._id)) {
+    seen.add(current._id);
+    names.unshift(current.name);
+    current = current.parentLocation ? byId.get(current.parentLocation) : undefined;
+  }
+  return names;
+}
+
+function ParentGroup({ level, path, children }: { level: Exclude<LocationLevel, 'root'>; path: string[]; children: React.ReactNode }): React.ReactElement {
+  return (
+    <fieldset className={styles.parentGroup} aria-describedby="parent-help">
+      <legend className={styles.parentLegend}>Si trova in</legend>
+      <p id="parent-help" className={styles.parentHelp}>{HELP[level]}</p>
+      {children}
+      {path.length > 0 && <p className={styles.parentPath}>Percorso: {path.join(' › ')}</p>}
+    </fieldset>
+  );
+}
+
 export function LocationParentFields({ level, locations, excludedIds, parentLocation, onChange }: Props): React.ReactElement | null {
   const usable = locations.filter((l) => !excludedIds?.has(l._id));
   const byId = new Map(locations.map((l) => [l._id, l]));
@@ -41,6 +72,7 @@ export function LocationParentFields({ level, locations, excludedIds, parentLoca
 
   if (level === 'district') {
     return (
+      <ParentGroup level="district" path={pathOf(parentLocation, byId)}>
       <div className={styles.row}>
         <FormField
           label="Root"
@@ -51,6 +83,7 @@ export function LocationParentFields({ level, locations, excludedIds, parentLoca
           options={options(usable.filter((l) => l.locationLevel === 'root'), '— Seleziona —')}
         />
       </div>
+      </ParentGroup>
     );
   }
 
@@ -61,6 +94,7 @@ export function LocationParentFields({ level, locations, excludedIds, parentLoca
   const quartieri = district ? usable.filter((l) => l.locationLevel === 'quartiere' && l.parentLocation === district._id) : [];
 
   return (
+    <ParentGroup level={level} path={pathOf(parentLocation, byId)}>
     <div className={styles.row}>
       <FormField
         label="Distretto"
@@ -72,7 +106,7 @@ export function LocationParentFields({ level, locations, excludedIds, parentLoca
       />
       {level === 'location' && (
         <FormField
-          label="Quartiere"
+          label="Quartiere (facoltativo)"
           name="quartierePicker"
           type="select"
           value={quartiere?._id || NONE}
@@ -82,5 +116,6 @@ export function LocationParentFields({ level, locations, excludedIds, parentLoca
         />
       )}
     </div>
+    </ParentGroup>
   );
 }

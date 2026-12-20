@@ -232,3 +232,29 @@
   }
 }
 
+
+// «Si trova in»: gruppo del padre nella gerarchia. Il titolo e il percorso sono testo, non solo colore.
+.parentGroup {
+  margin: $spacing-sm 0 0;
+  padding: $spacing-md;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: $radius-sm;
+  min-inline-size: 0;
+}
+
+.parentLegend {
+  padding: 0 $spacing-xs;
+  font-weight: 600;
+}
+
+.parentHelp {
+  margin: 0 0 $spacing-sm;
+  font-size: 0.85em;
+  opacity: 0.8;
+}
+
+.parentPath {
+  margin: $spacing-sm 0 0;
+  font-size: 0.85em;
+  font-weight: 600;
+}
