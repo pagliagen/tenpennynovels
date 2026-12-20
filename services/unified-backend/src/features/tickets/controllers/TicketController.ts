@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import mongoose from 'mongoose';
 import { successResponse, errorResponse, listResponse, createResponse, updateResponse, getRequestId } from '@shared/utils/apiResponse';
 import { Character } from '@core/character/models/Character';
 import { SystemConfiguration } from '@database/models';
@@ -1126,8 +1127,17 @@ export class TicketController {
         characterId
       });
 
-      // Conta i messaggi dello staff non letti dal personaggio
+      // Conta i messaggi dello staff non letti dal personaggio.
+      // In una `aggregate` Mongoose NON converte i tipi: `createdBy` è un ObjectId e confrontarlo con la
+      // stringa dell'id non trovava mai nulla (il numero sul bottone Ticket del giocatore era sempre 0).
       const unreadCount = await TicketMessage.aggregate([
+        {
+          $match: {
+            'sender.type': 'staff',
+            'readAt.character': { $exists: false },
+            isInternal: false
+          }
+        },
         {
           $lookup: {
             from: 'tickets',
@@ -1137,12 +1147,7 @@ export class TicketController {
           }
         },
         {
-          $match: {
-            'ticket.createdBy': characterId,
-            'sender.type': 'staff',
-            'readAt.character': { $exists: false },
-            isInternal: false
-          }
+          $match: { 'ticket.createdBy': new mongoose.Types.ObjectId(characterId) }
         },
         {
           $count: 'unreadCount'

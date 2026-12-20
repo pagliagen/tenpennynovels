@@ -270,3 +270,8 @@ export function useStaffTicketActions(ticketId: string) {
   });
   return { reply, take, close, release, setPriority };
 }
+
+/** Non letti dello staff: messaggi dei giocatori nei ticket non chiusi (un ticket nuovo conta 1). Si azzerano aprendo il ticket da «Gestione». */
+export function countStaffUnread(list: ReadonlyArray<StaffTicket> | undefined): number {
+  return (list ?? []).reduce((n, t) => n + (t.status === 'closed' ? 0 : (t.unreadMessages ?? 0)), 0);
+}
