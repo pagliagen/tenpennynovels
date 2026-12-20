@@ -173,3 +173,10 @@
   align-items: center;
   gap: $spacing-sm;
 }
+
+// Riga di intestazione di un gruppo (reparto): il nome e il numero stanno nel testo, il bordo la separa dalle altre.
+.groupRow th {
+  padding-top: $spacing-md;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.35);
+  font-size: 1.05em;
+}

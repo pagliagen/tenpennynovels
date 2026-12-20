@@ -14,7 +14,7 @@ import { Modal } from '@/components/shared/Modal';
 import { useCreateTicketCategory, useDeleteTicketCategory, useTicketCategories, useUpdateTicketCategory } from '@/hooks/api/useTicketCategories';
 import { useConfirm } from '@/hooks/useConfirm';
 import { useNotificationStore } from '@/store/notificationStore';
-import { CATEGORY_DEPARTMENTS, CATEGORY_PRIORITIES, type TicketCategory, type TicketCategoryInput } from '@/lib/api/ticketCategories';
+import { CATEGORY_DEPARTMENTS, CATEGORY_PRIORITIES, groupByDepartment, type TicketCategory, type TicketCategoryInput } from '@/lib/api/ticketCategories';
 import styles from '@/styles/pages/Newspaper.module.scss';
 
 const labelOf = (list: readonly { value: string; label: string }[], value: string): string =>
@@ -182,14 +182,18 @@ export default function TicketCategoriesPage(): React.ReactElement {
           <>
             <table className={styles.table}>
               <thead>
-                <tr><th>Etichetta</th><th>Valore</th><th>Reparto</th><th>Priorità</th><th>Ticket</th><th>Stato</th><th /></tr>
+                <tr><th>Etichetta</th><th>Valore</th><th>Priorità</th><th>Ticket</th><th>Stato</th><th /></tr>
               </thead>
               <tbody>
-                {data.map((c) => (
+                {groupByDepartment(data).map((group) => (
+                  <React.Fragment key={group.department}>
+                    <tr className={styles.groupRow}>
+                      <th colSpan={6} scope="colgroup">{labelOf(CATEGORY_DEPARTMENTS, group.department)} ({group.items.length})</th>
+                    </tr>
+                {group.items.map((c) => (
                   <tr key={c.value}>
                     <td className={styles.text}>{c.label}{c.description && <><br /><small>{c.description}</small></>}</td>
                     <td><code>{c.value}</code></td>
-                    <td>{labelOf(CATEGORY_DEPARTMENTS, c.department)}</td>
                     <td>{labelOf(CATEGORY_PRIORITIES, c.defaultPriority)}</td>
                     <td>{c.ticketCount}</td>
                     <td><span className={`${styles.badge} ${c.active ? styles.active : styles.expired}`}>{c.active ? 'Attiva' : 'Disattivata'}</span></td>
@@ -201,6 +205,8 @@ export default function TicketCategoriesPage(): React.ReactElement {
                       </div>
                     </td>
                   </tr>
+                ))}
+                  </React.Fragment>
                 ))}
               </tbody>
             </table>

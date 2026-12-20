@@ -17,7 +17,7 @@
 import { useState } from 'react';
 
 import { RichDescription } from '@/components/shared/RichDescription';
-import { useTicketCategories, useCreateTicket } from '@/hooks/useTickets';
+import { useTicketCategories, useCreateTicket, type TicketCategory } from '@/hooks/useTickets';
 import styles from '@/styles/components/tickets/CreateTicketModal.module.scss';
 
 interface CreateTicketModalProps {
@@ -28,6 +28,22 @@ interface CreateTicketModalProps {
   initialContent?: string;
   /** @default 'overlay' */
   variant?: 'overlay' | 'inline';
+}
+
+const DEPARTMENT_LABELS: ReadonlyArray<readonly [string, string]> = [
+  ['administration', 'Amministrazione'],
+  ['master', 'Master'],
+  ['moderation', 'Moderazione'],
+  ['technical', 'Tecnico'],
+  ['general', 'Generale'],
+];
+
+/** Categorie raggruppate per reparto che le gestisce; un reparto sconosciuto finisce in «Altro». */
+function groupCategories(list: TicketCategory[]): { department: string; label: string; items: TicketCategory[] }[] {
+  const known = new Set(DEPARTMENT_LABELS.map(([d]) => d));
+  const groups = DEPARTMENT_LABELS.map(([department, label]) => ({ department, label, items: list.filter((c) => c.department === department) }));
+  groups.push({ department: 'other', label: 'Altro', items: list.filter((c) => !c.department || !known.has(c.department)) });
+  return groups.filter((g) => g.items.length > 0);
 }
 
 export function CreateTicketModal({ onClose, initialTitle = '', initialContent = '', variant = 'overlay' }: CreateTicketModalProps) {
@@ -82,10 +98,14 @@ export function CreateTicketModal({ onClose, initialTitle = '', initialContent =
             required
           >
             <option value="">Seleziona una categoria</option>
-            {categories.map((cat) => (
-              <option key={cat.value} value={cat.value}>
-                {cat.label}
-              </option>
+            {groupCategories(categories).map((group) => (
+              <optgroup key={group.department} label={group.label}>
+                {group.items.map((cat) => (
+                  <option key={cat.value} value={cat.value}>
+                    {cat.label}
+                  </option>
+                ))}
+              </optgroup>
             ))}
           </select>
         )}
