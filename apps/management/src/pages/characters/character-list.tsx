@@ -30,8 +30,6 @@ import {
 } from '@/hooks/api/useCharacters';
 import { useCharacterFinances, useUpdateCharacterFinances } from '@/hooks/api/useCharacterFinances';
 import { useNotificationStore } from '@/store/notificationStore';
-import { useFeatureFlagsStore } from '@/store/featureFlagsStore';
-import { BotsPanel } from '@/components/bots/BotsPanel';
 import { useURLFilter } from '@/hooks/useURLFilter';
 import { clearFilterHash } from '@/lib/utils/urlFilters';
 import { FormField } from '@/components/shared/FormField';
@@ -85,10 +83,8 @@ function CharacterEditContent({
 
 export default function CharacterList() {
   // State
-  const [selectedTab, setSelectedTab] = useState<'all' | 'pg_principale' | 'png' | 'pg_master' | 'bot'>('all');
-  const botAdminEnabled = useFeatureFlagsStore((s) => s.botAdminEnabled);
-  // Il flag può spegnersi mentre il tab è aperto (servizio giù): si torna a «Tutti» invece di mostrare un pannello morto.
-  const activeTab = selectedTab === 'bot' && !botAdminEnabled ? 'all' : selectedTab;
+  const [selectedTab, setSelectedTab] = useState<'all' | 'pg_principale' | 'png' | 'pg_master'>('all');
+  const activeTab = selectedTab;
   const { filters, params, setParams, handleFilterChange, handleSearchChange } = useTableFilters<CharacterListParams>({
     page: 1,
     pageSize: 25,
@@ -117,7 +113,7 @@ export default function CharacterList() {
   // Apply URL filter to params
   const filteredParams = useMemo(() => {
     // Il tipo si filtra sul server: filtrare la pagina già scaricata falsava totale e paginazione.
-    const withType: CharacterListParams = activeTab === 'all' || activeTab === 'bot'
+    const withType: CharacterListParams = activeTab === 'all'
       ? params
       : { ...params, characterType: activeTab };
     if (urlFilter?.userId) {
@@ -534,9 +530,7 @@ export default function CharacterList() {
       <div className={styles.characterList}>
         <header className={styles.header}>
           <h1>Gestione Personaggi</h1>
-          {activeTab !== 'bot' && (
-            <p>{(data?.pagination.totalItems ?? 0) === 1 ? '1 personaggio' : `${data?.pagination.totalItems ?? 0} personaggi`}</p>
-          )}
+          <p>{(data?.pagination.totalItems ?? 0) === 1 ? '1 personaggio' : `${data?.pagination.totalItems ?? 0} personaggi`}</p>
         </header>
 
         {/* Character Type Tabs */}
@@ -565,21 +559,9 @@ export default function CharacterList() {
           >
             Master
           </button>
-          {/* Strumento da sviluppo: compare solo con ENABLE_BOT_CHARACTERS e il character-bot raggiungibile. */}
-          {botAdminEnabled && (
-            <button
-              className={`${styles.tab} ${activeTab === 'bot' ? styles.active : ''}`}
-              onClick={() => setActiveTab('bot')}
-            >
-              Bot
-            </button>
-          )}
         </div>
 
-        {activeTab === 'bot' ? (
-          <BotsPanel />
-        ) : (
-          <>
+        <>
         {/* Filter Badge */}
         {urlFilter?.userId && (
           <div className={styles.filterBadge}>
@@ -628,8 +610,7 @@ export default function CharacterList() {
             resolveConditionalValue: tableConfig.resolveConditionalValue
           } : undefined}
         />
-          </>
-        )}
+        </>
 
         {activeSidePanel === 'edit' && currentCharacter && (
           <SidePanel

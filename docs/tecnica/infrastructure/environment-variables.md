@@ -453,69 +453,23 @@ Variabili lette da `unified-backend` (in Docker: `docker-compose.yml`, valori da
 ```bash
 # «L'AI editoriale è abilitata». Solo il valore esatto "true" (assente, vuoto, "1", "TRUE"... = spenta). Default false.
 ENABLE_IA_EDITORIAL=false
-
-# Tab «Bot» del gestionale (elenco e generazione dei bot). Separato dall'editoriale. Stessa semantica: "true" esatto +
-# il gateway deve dichiarare il servizio `character-bot` (con la variabile spenta il gateway non viene interrogato).
-# Default false. Attivare il tab NON accende il bot di chat (quello dipende da BOT_SERVICE_SECRET).
-ENABLE_BOT_CHARACTERS=false
-
-# Ambiente dei bot creati e mostrati dal tab (`local`, `production`...). NON serve impostarla: di default è `production`
-# con NODE_ENV=production e `local` altrimenti (fail-closed). Serve solo per distinguere un altro ambiente (es. staging).
-# APP_ENVIRONMENT=
-# (bot-service/.env) ALLOWED_REPLY_ORIGINS=http://localhost:3001,https://api.tenpennynovels.com — gli unici indirizzi a cui il servizio
-# invia un token di risposta; vuota = nessun evento accettato
-
-# OBSOLETO dal 2026-12-19: ai-gateway è stato rimosso e il bot-service è indipendente dal gioco (vedi .claude/rules/30-ai-services.md).
-# Le variabili ENABLE_BOT_*, BOT_*, AI_GATEWAY_* sono inerti e vanno lasciate spente/vuote.
-# Dove sta il gateway AI (ai-gateway/): dominio ngrok oggi, dominio del server AI dedicato domani.
-# In Docker locale: http://host.docker.internal:8787 (senza ngrok).
-AI_GATEWAY_URL=https://onomatopoeically-unforgeable-ozie.ngrok-free.dev
-# Stesso valore di GATEWAY_SECRET in ai-gateway/.env (openssl rand -hex 32). Mai nel repo.
-AI_GATEWAY_SECRET=<openssl rand -hex 32>
-
-# Opzionali: validità della sonda a /health del gateway (default 60 s se ok, 10 s se fallita)
-AI_GATEWAY_PROBE_OK_TTL_MS=60000
-AI_GATEWAY_PROBE_FAIL_TTL_MS=10000
 ```
 
-| `ENABLE_IA_EDITORIAL` | `AI_GATEWAY_URL` + segreto | `GET /health` del gateway | AI editoriale |
-|---|---|---|---|
-| ≠ `true` | — | non interrogato | spenta |
-| `true` | mancanti | — | spenta (avviso nel log) |
-| `true` | presenti | 200 con `editorial` fra i `services` | **attiva** |
-| `true` | presenti | errore, timeout, 401, 503 o servizio assente | spenta |
+| `ENABLE_IA_EDITORIAL` | Modello (embeddings-worker) | Effetto |
+|---|---|---|
+| ≠ `true` | — | spenta |
+| `true` | non disponibile (nessuna chiave o credito) | spenta |
+| `true` | disponibile | **attiva** |
 
-Quindi in produzione puoi tenere `true`: se la macchina del gateway è spenta l'AI semplicemente non c'è (route AI 404,
-`editorialAiEnabled: false` in `GET /admin/system/feature-flags`, pulsanti nascosti). La **revisione di canone** (menu
-«Editoriale») è deterministica e **sempre attiva**, non dipende da queste variabili. La sonda è pigra (mai da un timer) per
-non consumare la quota di richieste del tunnel ngrok. Cambiare le variabili richiede ricreare il container (`up -d`, mai `restart`).
-
-Le variabili del gateway (`GATEWAY_SECRET`, `PORT`, `BOT_SERVICE_URL`…) sono in `ai-gateway/.env.example`, quelle dei servizi AI
-(`ENABLED_SERVICES`, `EDITORIAL_MODEL`…) in `bot-service/.env.example`.
+In produzione puoi tenere `true`: se il modello non c'è l'AI semplicemente non c'è (route AI 404, `editorialAiEnabled: false`
+in `GET /admin/system/feature-flags`, pulsanti nascosti). La **revisione di canone** (menu «Editoriale») è deterministica e
+**sempre attiva**. Cambiare le variabili richiede ricreare il container (`up -d`, mai `restart`).
 
 ---
 
 ## Bot Service (solo locale)
 
-Variabili lette da `unified-backend` (in Docker: `docker-compose.yml`, valori dal `.env` della root):
-
-```bash
-# Chiave con cui il backend FIRMA i token di risposta dei bot (HMAC-SHA256), almeno 32 caratteri. Sta solo sul server: il
-# servizio AI riceve un token per evento e non la possiede. Senza (o con la chat spenta) /bot-api risponde 404.
-BOT_SERVICE_SECRET=<openssl rand -hex 32>
-
-# Chat dei bot con servizio AI esterno. L'evento parte SOLO con tutto questo al suo posto (altrimenti non parte niente e il
-# backend dice cosa manca, una volta, all'avvio): ENABLE_BOT_CHAT="true" (valore esatto), BOT_SERVICE_SECRET >= 32 caratteri,
-# BOT_REPLY_BASE_URL, AI_GATEWAY_URL e AI_GATEWAY_SECRET. Più, a runtime, il gateway deve dichiarare il servizio `character-bot`.
-ENABLE_BOT_CHAT=false
-# Indirizzo PUBBLICO di questo backend a cui il servizio AI risponde: https://api.tenpennynovels.com in produzione,
-# http://localhost:3001 in locale (http è lecito solo su localhost).
-BOT_REPLY_BASE_URL=
-
-# Utente proprietario dei personaggi bot (id fisso seedato da UserSeeder)
-SYSTEM_BOT_USER_ID=000000000000000000000001
-```
-
+Il bot-service non è collegato al gioco: il backend non ha variabili per lui.
 Le variabili del servizio stesso (Redis, backend, Ollama, Mongo `botservice`) sono in `bot-service/.env.example`.
 Il servizio non va in produzione.
 

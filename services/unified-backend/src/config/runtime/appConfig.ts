@@ -72,38 +72,14 @@ export const appConfig = {
     emailMock: !isProduction,
   },
 
-  /**
-   * A quale ambiente appartengono i bot creati e mostrati dal tab «Bot» (`local`, `production`...): un bot vive nel
-   * database dell'ambiente dove è stato creato. Si ricava dall'ambiente di esecuzione e non dev'essere impostato a mano:
-   * `APP_ENVIRONMENT` serve solo a distinguere altri ambienti (es. `staging`). Fail-closed: in produzione, anche senza
-   * variabile, è `production` e non `local`.
-   */
-  botEnvironment: (process.env.APP_ENVIRONMENT || (isProduction ? 'production' : 'local')).toLowerCase(),
-
   services: {
     embeddingsUrl: process.env.EMBEDDINGS_SERVICE_URL || 'http://127.0.0.1:5001',
-    // Servizio bot locale (bot-service/): senza secret l'endpoint interno
-    // /internal/bot-chat risponde 404 (fail-closed, mai attivo in produzione per svista).
-    botService: {
-      secret: process.env.BOT_SERVICE_SECRET,
-      systemUserId: process.env.SYSTEM_BOT_USER_ID || '000000000000000000000001',
-    },
     documents: {
       // URL interno (stesso VPS, dietro Nginx solo in produzione): evita il
       // round-trip via internet per una chiamata service-to-service.
       internalUrl: isProduction ? 'http://127.0.0.1:4002' : 'http://localhost:4002',
       revalidateSecret: process.env.DOCUMENTS_REVALIDATE_SECRET || '',
     },
-  },
-
-  // Gateway dei servizi AI (ai-gateway/): oggi un tunnel ngrok verso la macchina di sviluppo, domani un
-  // server AI dedicato. Con ENABLE_IA_EDITORIAL=true l'AI editoriale è attiva solo se il gateway risponde.
-  ai: {
-    gatewayUrl: process.env.AI_GATEWAY_URL,
-    gatewaySecret: process.env.AI_GATEWAY_SECRET,
-    // La sonda è pigra (mai da un timer): la cache sta fra le chiamate. Valori alti perché il tunnel ha una quota.
-    probeOkTtlMs: Number(process.env.AI_GATEWAY_PROBE_OK_TTL_MS) || 60_000,
-    probeFailTtlMs: Number(process.env.AI_GATEWAY_PROBE_FAIL_TTL_MS) || 10_000,
   },
 
   cdn: {

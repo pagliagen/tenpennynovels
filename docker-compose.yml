@@ -185,29 +185,9 @@ services:
       JWT_SECRET: ${JWT_SECRET:-dev_jwt_secret_change_in_production}
       JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-dev_refresh_secret_change_in_production}
 
-      # Utente proprietario dei personaggi bot (isBot: true). ID fisso seedato da
-      # UserSeeder — non è un segreto, può stare in chiaro col default qui.
-      SYSTEM_BOT_USER_ID: ${SYSTEM_BOT_USER_ID:-000000000000000000000001}
-
-      # OBSOLETO dal 2026-12-19 (bot-service indipendente, ai-gateway rimosso): le variabili BOT_*/ENABLE_BOT_*/AI_GATEWAY_* sono inerti.
-      # Chiave con cui il backend firma i token di risposta dei bot (>= 32 caratteri). Vuoto = /bot-api disattivata (404).
-      BOT_SERVICE_SECRET: ${BOT_SERVICE_SECRET:-}
-      # Chat dei bot con servizio AI esterno (il Mac): l'evento parte SOLO con tutto questo al suo posto —
-      # ENABLE_BOT_CHAT=true, BOT_SERVICE_SECRET (>= 32 caratteri), BOT_REPLY_BASE_URL, AI_GATEWAY_URL e AI_GATEWAY_SECRET.
-      ENABLE_BOT_CHAT: ${ENABLE_BOT_CHAT:-false}
-      # L'indirizzo PUBBLICO di questo backend a cui il servizio AI risponde (https, salvo localhost).
-      BOT_REPLY_BASE_URL: ${BOT_REPLY_BASE_URL:-}
-
       # Funzioni editoriali con il MODELLO (SEO, suggerimenti per le location): attive solo con "true" e se
       # embeddings-worker ha una chiave OpenRouter con credito. La revisione di canone non dipende da qui.
       ENABLE_IA_EDITORIAL: ${ENABLE_IA_EDITORIAL:-false}
-      # Tab «Bot» del gestionale (elenco e generazione dei bot): STRUMENTO DA SVILUPPO. Attivo solo con "true" e se il
-      # gateway AI dichiara il servizio `character-bot`. In produzione non si imposta mai: il bot è spento per scelta.
-      ENABLE_BOT_CHARACTERS: ${ENABLE_BOT_CHARACTERS:-false}
-      # Gateway AI: in Docker locale l'host è host.docker.internal (senza ngrok); in produzione il dominio
-      # ngrok (oggi) o del server AI dedicato (domani). Il segreto sta solo nell'env, mai nel repo.
-      AI_GATEWAY_URL: ${AI_GATEWAY_URL:-}
-      AI_GATEWAY_SECRET: ${AI_GATEWAY_SECRET:-}
 
       # Frontend URLs
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:4000}

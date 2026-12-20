@@ -228,10 +228,6 @@ export interface CharacterSheetData {
       note?: string;
     }>;
 
-    // Bot
-    isBot?: boolean;
-    bot_id?: string;
-
     // Metadata
     createdAt: string;
     lastActive?: string;

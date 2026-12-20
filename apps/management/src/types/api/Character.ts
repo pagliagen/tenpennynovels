@@ -81,7 +81,6 @@ export interface Character {
     eventsParticipated: number;
   };
   avatar?: string; // URL to character avatar image
-  isBot: boolean;
   currentLocation?: {
     _id: string;
     name: string | null;

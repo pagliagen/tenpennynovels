@@ -32,7 +32,7 @@ Il menu è `NAV_ITEMS` in `components/layout/Sidebar.tsx`: una pagina senza voce
 | Sezione | Pagine (`src/pages/<sezione>/`) |
 |---|---|
 | users | `user-list`, `ban-list` |
-| characters | `character-list` (con tab «Bot» condizionale), `character-pending`, `character-faceclaims`, `permissions` |
+| characters | `character-list`, `character-pending`, `character-faceclaims`, `permissions` |
 | locations | `location-list`, `position-map` |
 | editorial | `canon-check` |
 | documents | `document-list`, `subtypes`, `seo-documents` |
@@ -122,7 +122,7 @@ Altri componenti dei documenti: `EditSeoDescriptionModal` (modifica a mano della
 - **Client**: `lib/api/<risorsa>.ts` (funzioni sul singleton di `client.ts`) + `hooks/api/use<Risorsa>.ts` (React Query). Non esiste un `adminApi` unico.
 - **Risposte**: formato standard del backend (`success`/`data`/`list`/`pagination`), vedi `00-critical.md` §3.
 - **Optimistic update** per i toggle: regola 5 di `00-critical.md` (niente `invalidateQueries` in `onSuccess`).
-- **Feature flag AI/bot**: `store/featureFlagsStore.ts` legge `GET /admin/system/feature-flags` (`editorialAiEnabled`, `botAdminEnabled`, `botChatEnabled`, `botChatMissing`); `ManagementLayout` lo rilegge ogni 120 s; è l'unico canale con cui la UI sa cosa è acceso (vedi `20-backend.md`).
+- **Feature flag AI**: `store/featureFlagsStore.ts` legge `GET /admin/system/feature-flags` (`keeperQaEnabled`, `editorialAiEnabled`); `ManagementLayout` lo rilegge ogni 120 s; è l'unico canale con cui la UI sa cosa è acceso (vedi `20-backend.md`).
 - **SSE**: la generazione dei bot e le funzioni AI lente leggono flussi SSE con `fetch` (`lib/api/bots.ts`): Axios non li legge.
 
 ### Tempo reale

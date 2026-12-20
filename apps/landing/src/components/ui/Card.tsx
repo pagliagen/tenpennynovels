@@ -25,7 +25,6 @@ export interface CharacterCardData {
   playerStatus?: string;
   avatar?: string;
   characterType?: 'pg_principale' | 'pg_master' | 'png';
-  isBot?: boolean;
 }
 
 /**
@@ -98,7 +97,6 @@ export const Card: React.FC<CardProps> = ({
   const description = character.description;
   const avatarUrl = character.avatar || fallbackAvatarUrl;
   const characterType = character.characterType;
-  const isBot = character.isBot;
   const showAction = onSelectCharacter != null;
   const canSelect = showAction && canSelectCharacter(character);
   const loading = selectingId === character.id;
@@ -153,13 +151,10 @@ export const Card: React.FC<CardProps> = ({
         <div className="card__title-group">
           <div className="card__title-row">
             <h3 className="card__title">{title}</h3>
-            {isBot && (
-              <span className="card__badge card__badge--bot">BOT</span>
-            )}
-            {!isBot && characterType === 'pg_master' && (
+            {characterType === 'pg_master' && (
               <span className="card__badge card__badge--master">MASTER</span>
             )}
-            {!isBot && characterType === 'png' && (
+            {characterType === 'png' && (
               <span className="card__badge card__badge--png">PNG</span>
             )}
           </div>

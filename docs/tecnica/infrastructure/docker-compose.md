@@ -251,7 +251,7 @@ ports:
 
 ### 6. Unified Backend (Port 3001)
 
-> Le variabili del servizio sono molte: l'elenco completo e commentato sta in [environment-variables.md](./environment-variables.md) (incluse quelle dell'AI: `ENABLE_IA_EDITORIAL`, `ENABLE_BOT_CHARACTERS`, `ENABLE_BOT_CHAT`, `BOT_SERVICE_SECRET`, `BOT_REPLY_BASE_URL`, `AI_GATEWAY_URL`, `AI_GATEWAY_SECRET`) e nel `docker-compose.yml`, che è la fonte di verità.
+> Le variabili del servizio sono molte: l'elenco completo e commentato sta in [environment-variables.md](./environment-variables.md) (incluse quelle dell'AI: `ENABLE_IA_EDITORIAL`) e nel `docker-compose.yml`, che è la fonte di verità.
 
 **Build**: `./services/unified-backend/Dockerfile.dev`
 **Container**: `tenpennynovels-unified-backend`
