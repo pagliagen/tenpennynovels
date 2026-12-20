@@ -304,7 +304,7 @@
   border: 1px solid #726143;
   background: $sheet-field;
   color: #d9d4c4;
-  font-family: Georgia, serif;
+  font-family: var(--font-base);
   font-size: 15px;
 }
 
@@ -475,7 +475,7 @@
   border: 1px solid #5b503a;
   background: $sheet-field;
   color: #d9d4c4;
-  font-family: Georgia, serif;
+  font-family: var(--font-base);
   font-size: 14px;
   line-height: 1.5;
   white-space: pre-wrap;
@@ -505,7 +505,7 @@
 
   strong {
     color: #d7b57b;
-    font-family: Georgia, serif;
+    font-family: var(--font-base);
     font-size: 16px;
     font-weight: 400;
     white-space: nowrap;
@@ -544,7 +544,7 @@
 
   strong {
     color: #d4b481;
-    font-family: Georgia, serif;
+    font-family: var(--font-base);
     font-size: 16px;
     font-weight: 400;
     white-space: nowrap;
@@ -607,7 +607,7 @@
   dd {
     margin: 0;
     color: #d4b481;
-    font-family: Georgia, serif;
+    font-family: var(--font-base);
     font-size: 23px;
   }
 

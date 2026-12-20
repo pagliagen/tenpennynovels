@@ -121,7 +121,7 @@
     border-radius: $radius-sm;
     color: $text-primary;
     font-size: 15px;
-    font-family: $font-serif;
+    font-family: var(--font-base);
     transition: border-color $transition-fast;
 
     &:focus {
@@ -176,7 +176,7 @@
   cursor: pointer;
   transition: all $transition-fast;
   border: none;
-  font-family: $font-serif;
+  font-family: var(--font-base);
 
   &:disabled {
     opacity: 0.5;

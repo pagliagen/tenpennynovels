@@ -11,7 +11,7 @@
 .marketContainer {
   display: flex;
   flex-direction: column;
-  font-family: 'Playfair Display', serif;
+  font-family: var(--font-base);
   color: $text-primary;
   background: transparent;
   height: 100%;
@@ -292,7 +292,7 @@
   padding: 0;
   border: 0;
   background: none;
-  font-family: 'Thrifted Attire', 'Playfair Display', serif;
+  font-family: var(--font-heading-secondary);
   line-height: 1.05;
   text-align: center;
   white-space: nowrap;

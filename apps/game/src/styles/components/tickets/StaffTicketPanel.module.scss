@@ -14,7 +14,7 @@
   height: 100%;
   display: flex;
   flex-direction: column;
-  font-family: 'Georgia', 'Times New Roman', serif;
+  font-family: var(--font-base);
   color: #e8e0d5;
   background: rgba(20, 20, 20, 0.98);
   box-sizing: border-box;

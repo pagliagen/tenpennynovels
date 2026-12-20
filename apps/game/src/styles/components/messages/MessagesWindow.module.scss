@@ -3,22 +3,14 @@
 // cambia, si rigenera. Le regole di demo (stage, launch, dock, toast) sono escluse.
 // Breakpoint 760/900/1550 = quelli del prototipo (eccezione voluta alla regola del
 // breakpoint unico: il popup deve restare identico al disegno).
-
-@font-face {
-  font-family: 'Bahnschrift';
-  src: url('/fonts/bahnschrift.ttf') format('truetype');
-  font-style: normal;
-  font-weight: 300 700;
-  font-display: swap;
-}
-
+ 
 .root {
   --gold:#af853e;--gold-text:#c0a376;--ivory:#d4d7bf;--paper:#e0e2ce;--ink:#123b32;
  --black:#050505;--panel:#0f0f0f;--line:#3d392d;--muted:#a9aa99;--red:#a75d49;
   --ink:#07352e;--gold:#af853e;--gold-text:#c0a376;--ivory:#d4d7bf;--paper:#d4d7bf;--panel:#111111;--red:#a43f2d;
   
   box-sizing: border-box;
-  font: 15px Bahnschrift, 'Arial Narrow', Arial, sans-serif;
+  font: 15px var(--font-base);
   color: var(--ivory);
 }
 
@@ -135,7 +127,7 @@
   flex:none
 }
 .root :global(.brand h1) {
-  font:400 23px/1 'Thrifted Attire',Georgia,serif;
+  font:400 23px/1 var(--font-heading-secondary);
   color:var(--gold-text);
   letter-spacing:.5px;
   white-space:nowrap
@@ -358,7 +350,7 @@
   overflow:hidden;
   background:#3c4b40;
   color:#d9c89f;
-  font:19px Georgia,serif;
+  font:19px var(--font-base);
   border:1px solid #74654a;
   border-radius:2px
 }
@@ -373,7 +365,7 @@
   display:block
 }
 .root :global(.avatar .fallback text) {
-  font:9px Georgia,serif;
+  font:9px var(--font-base);
   letter-spacing:1px
 }
 .root :global(.avatar.group) {
@@ -509,7 +501,7 @@
   color:#8f7951
 }
 .root :global(.empty h2) {
-  font:400 23px 'Thrifted Attire',Georgia,serif;
+  font:400 23px var(--font-heading-secondary);
   color:var(--gold-text)
 }
 .root :global(.empty p) {
@@ -535,7 +527,7 @@
   min-width:0
 }
 .root :global(.head-info h2) {
-  font:400 22px/1.15 'Thrifted Attire',Georgia,serif;
+  font:400 22px/1.15 var(--font-heading-secondary);
   color:#d5c09b;
   white-space:nowrap;
   overflow:hidden;
@@ -731,7 +723,7 @@
   color:#596b58
 }
 .root :global(.letter-subject) {
-  font:400 20px/1.15 'Thrifted Attire',Georgia,serif;
+  font:400 20px/1.15 var(--font-heading-secondary);
   color:var(--ink);
   margin:7px 0 5px;
   overflow-wrap:anywhere
@@ -870,7 +862,7 @@
   scrollbar-color:#776540 #22241e
 }
 .root :global(.form-area h2) {
-  font:400 25px 'Thrifted Attire',Georgia,serif;
+  font:400 25px var(--font-heading-secondary);
   color:var(--gold-text);
   margin-bottom:8px
 }
@@ -984,7 +976,7 @@
   background:#0008
 }
 .root :global(.confirm h2) {
-  font:400 24px 'Thrifted Attire',Georgia,serif;
+  font:400 24px var(--font-heading-secondary);
   color:var(--gold-text);
   margin:0 0 12px
 }
@@ -1477,7 +1469,7 @@
   right:15px;
   top:97px;
   white-space:normal;
-  font:400 18px 'Thrifted Attire',Georgia,serif;
+  font:400 18px var(--font-heading-secondary);
   line-height:1.15;
   color:#244a3c;
   display:-webkit-box;
@@ -1742,7 +1734,7 @@
 }
 .root :global(.window[data-mode=on][data-mobile-view=list] .thread-preview) {
   top:94px;
-  font:400 13px/1.35 Bahnschrift,'Arial Narrow',Arial,sans-serif;
+  font:400 13px/1.35 var(--font-base);
   letter-spacing:0;
   color:#244a3c;
   white-space:normal;
@@ -1852,7 +1844,7 @@
   display:none
 }
 .root :global(.window .brand h1) {
-  font:400 2.55cqw/1 'Thrifted Attire',Georgia,serif;
+  font:400 2.55cqw/1 var(--font-heading-secondary);
   color:#b38a47;
   letter-spacing:0;
   padding-bottom:1.05cqw
@@ -1867,7 +1859,7 @@
   gap:.45cqw
 }
 .root :global(.window .window-controls button) {
-  font:400 1.8cqw/1 'Thrifted Attire',Georgia,serif;
+  font:400 1.8cqw/1 var(--font-heading-secondary);
   color:#171712;
   width:2.25cqw;
   height:2.25cqw
@@ -1962,7 +1954,7 @@
   min-width:0;
   padding:.3cqw .15cqw .65cqw;
   border:0;
-  font:400 clamp(14px,1.58cqw,26px)/1.12 'Thrifted Attire',Georgia,serif;
+  font:400 clamp(14px,1.58cqw,26px)/1.12 var(--font-heading-secondary);
   white-space:nowrap;
   letter-spacing:.025em;
   flex:1
@@ -1999,7 +1991,7 @@
   background:transparent;
   border:1px solid #979778;
   color:#c0a376;
-  font:500 clamp(12px,1.04cqw,17px)/1.1 Bahnschrift,Arial,sans-serif;
+  font:500 clamp(12px,1.04cqw,17px)/1.1 var(--font-base);
   letter-spacing:.10em;
   border-radius:4px
 }
@@ -2022,7 +2014,7 @@
 }
 .root :global(.window .sidebar .archive-field input) {
   padding:.92cqw 0;
-  font:500 clamp(10px,.87cqw,14px)/1.2 Bahnschrift,Arial,sans-serif;
+  font:500 clamp(10px,.87cqw,14px)/1.2 var(--font-base);
   letter-spacing:.055em;
   text-align:center;
   color:#d4d7bf
@@ -2110,7 +2102,7 @@
 }
 .root :global(.window .sidebar .index-slot .thread-name) {
   display:block;
-  font:400 clamp(17px,1.96cqw,32px)/1.05 'Thrifted Attire',Georgia,serif;
+  font:400 clamp(17px,1.96cqw,32px)/1.05 var(--font-heading-secondary);
   color:#c0a376;
   white-space:nowrap;
   overflow:hidden;
@@ -2145,7 +2137,7 @@
   display:block;
   width:100%;
   color:#9bada0;
-  font:400 clamp(11px,1.02cqw,17px)/1.15 Bahnschrift,Arial,sans-serif;
+  font:400 clamp(11px,1.02cqw,17px)/1.15 var(--font-base);
   white-space:nowrap;
   overflow:hidden;
   text-overflow:ellipsis
@@ -2233,7 +2225,7 @@
 }
 .root :global(.window .workspace .head-info h2) {
   color:#d4d7bf;
-  font:400 clamp(19px,2.4cqw,39px)/1 'Thrifted Attire',Georgia,serif
+  font:400 clamp(19px,2.4cqw,39px)/1 var(--font-heading-secondary)
 }
 .root :global(.window .workspace .head-info p) {
   color:#b4ad94;
@@ -2260,7 +2252,7 @@
   border:0;
   color:#c0a376;
   text-transform:uppercase;
-  font:500 clamp(10px,.85cqw,14px)/1.2 Bahnschrift,Arial,sans-serif;
+  font:500 clamp(10px,.85cqw,14px)/1.2 var(--font-base);
   letter-spacing:.065em;
   white-space:nowrap;
   padding:.45cqw .46cqw
@@ -2282,7 +2274,7 @@
   border-left:1px solid #78694d;
   padding:.42cqw .6cqw;
   text-transform:uppercase;
-  font:500 clamp(9px,.7cqw,12px)/1.2 Bahnschrift,Arial,sans-serif;
+  font:500 clamp(9px,.7cqw,12px)/1.2 var(--font-base);
   letter-spacing:.05em;
   white-space:nowrap;
   display:flex;
@@ -2341,7 +2333,7 @@
 }
 .root :global(.window .workspace .letter-meta),
 .root :global(.window .workspace .bubble-head) {
-  font:500 clamp(13px,1.28cqw,21px)/1.2 Bahnschrift,Arial,sans-serif;
+  font:500 clamp(13px,1.28cqw,21px)/1.2 var(--font-base);
   color:#a43f2d;
   margin:0 0 .55cqw;
   display:flex;
@@ -2359,13 +2351,13 @@
   display:none
 }
 .root :global(.window .workspace .letter-subject) {
-  font:600 clamp(12px,1.07cqw,18px)/1.2 Bahnschrift,Arial,sans-serif;
+  font:600 clamp(12px,1.07cqw,18px)/1.2 var(--font-base);
   color:#344b3c;
   margin:.15cqw 0 .3cqw
 }
 .root :global(.window[data-mode=on] .workspace .letter .bubble-body),
 .root :global(.window .workspace .message .bubble-body) {
-  font:400 clamp(13px,1.37cqw,23px)/1.22 Bahnschrift,Arial,sans-serif;
+  font:400 clamp(13px,1.37cqw,23px)/1.22 var(--font-base);
   color:#151713;
   white-space:pre-wrap;
   overflow-wrap:anywhere
@@ -2431,7 +2423,7 @@
   color:#d4d7bf
 }
 .root :global(.window .workspace .compose-toolbar .field) {
-  font:500 clamp(11px,.99cqw,16px)/1.2 Bahnschrift,Arial,sans-serif;
+  font:500 clamp(11px,.99cqw,16px)/1.2 var(--font-base);
   letter-spacing:.07em;
   padding:.8cqw .7cqw;
   color:#c0a376
@@ -2525,7 +2517,7 @@
   gap:8px
 }
 .root :global(.window .event-entry strong) {
-  font:400 clamp(18px,1.7cqw,28px)/1.1 'Thrifted Attire',Georgia,serif
+  font:400 clamp(18px,1.7cqw,28px)/1.1 var(--font-heading-secondary)
 }
 .root :global(.window .event-entry small) {
   color:#6b6654
@@ -2539,7 +2531,7 @@
   margin-bottom:5px
 }
 .root :global(.window .event-list-head h3) {
-  font:400 clamp(18px,1.7cqw,28px)/1.1 'Thrifted Attire',Georgia,serif
+  font:400 clamp(18px,1.7cqw,28px)/1.1 var(--font-heading-secondary)
 }
 .root :global(.window .message-pick) {
   position:absolute;
@@ -2587,10 +2579,10 @@
   letter-spacing:0
 }
 .root :global(.window[data-mode=on][data-mobile-view=list] .archive-page .thread-name) {
-  font:400 21px/1.1 'Thrifted Attire',Georgia,serif
+  font:400 21px/1.1 var(--font-heading-secondary)
 }
 .root :global(.window[data-mode=on][data-mobile-view=list] .archive-page .thread-preview) {
-  font:400 13px/1.25 Bahnschrift,Arial,sans-serif;
+  font:400 13px/1.25 var(--font-base);
   top:100px
 }
 .root :global(.window[data-mode=on][data-mobile-view=list] .archive-page .thread .avatar) {
@@ -3149,7 +3141,7 @@
   gap:3px
 }
 .root :global(.window .event-entry .event-entry-people) {
-  font:400 12px/1.3 Bahnschrift,Arial,sans-serif;
+  font:400 12px/1.3 var(--font-base);
   color:#526353;
   overflow-wrap:anywhere
 }
@@ -3225,7 +3217,7 @@
   line-height:1
 }
 .root :global(.window .event-add) {
-  font:500 11px/1.2 Bahnschrift,Arial,sans-serif;
+  font:500 11px/1.2 var(--font-base);
   padding:4px 7px;
   border:1px solid #716449;
   background:transparent;
@@ -3296,7 +3288,7 @@
   font-weight:600
 }
 .root :global(.window[data-mode=off] .workspace .conversation-head .head-info h2) {
-  font:500 clamp(16px,1.2cqw,20px)/1.2 Bahnschrift,Arial,sans-serif
+  font:500 clamp(16px,1.2cqw,20px)/1.2 var(--font-base)
 }
 .root :global(.window[data-mode=off] .workspace .scroll) {
   padding:6px 12px 8px;
@@ -3330,7 +3322,7 @@
   margin:0
 }
 .root :global(.window[data-mode=off] .workspace .message .bubble-head) {
-  font:500 12px/1.3 Bahnschrift,Arial,sans-serif;
+  font:500 12px/1.3 var(--font-base);
   letter-spacing:0;
   margin:0 0 2px;
   color:#d1b987;
@@ -3355,7 +3347,7 @@
   color:#9c9780
 }
 .root :global(.window[data-mode=off] .workspace .message .bubble-body) {
-  font:400 clamp(13px,.92cqw,15px)/1.42 Bahnschrift,Arial,sans-serif;
+  font:400 clamp(13px,.92cqw,15px)/1.42 var(--font-base);
   color:#d7dacd
 }
 .root :global(.window[data-mode=off] .workspace .message .bubble-body a) {
@@ -3624,7 +3616,7 @@
 }
 .root :global(.window[data-mode=on] .workspace .letter .letter-author) {
   display:block;
-  font:500 12px/1.2 Bahnschrift,Arial,sans-serif;
+  font:500 12px/1.2 var(--font-base);
   color:#3b4e3e;
   margin:0 0 4px
 }
@@ -3850,7 +3842,7 @@
 .root :global(.window .sidebar .archive-field input),
 .root :global(.window[data-mode=on] .sidebar .archive-field input) {
   padding:8px 0;
-  font:500 clamp(10px,.95cqw,11px)/1.2 Bahnschrift,Arial,sans-serif;
+  font:500 clamp(10px,.95cqw,11px)/1.2 var(--font-base);
   letter-spacing:.005em;
   text-align:center;
   color:#e5e5d2;
@@ -4017,7 +4009,7 @@
   padding:4px 5px;
   text-transform:uppercase;
   white-space:nowrap;
-  font:500 clamp(9px,.94cqw,11px)/1.1 Bahnschrift,Arial,sans-serif;
+  font:500 clamp(9px,.94cqw,11px)/1.1 var(--font-base);
   letter-spacing:.025em;
   min-height:22px
 }
@@ -4097,7 +4089,7 @@
   gap:7px
 }
 .root :global(.window .archive-filter-head h2) {
-  font:400 18px/1.1 'Thrifted Attire',Georgia,serif;
+  font:400 18px/1.1 var(--font-heading-secondary);
   color:#d4d7bf
 }
 .root :global(.window .workspace .scroll) {
@@ -4140,7 +4132,7 @@
   min-width:0;
   margin:0;
   color:#07352e;
-  font:400 clamp(16px,1.75cqw,21px)/1.13 'Thrifted Attire',Georgia,serif;
+  font:400 clamp(16px,1.75cqw,21px)/1.13 var(--font-heading-secondary);
   overflow:hidden;
   text-overflow:ellipsis;
   white-space:nowrap
@@ -4150,7 +4142,7 @@
   flex:none;
   gap:3px;
   align-items:center;
-  font:500 12px/1.15 Bahnschrift,Arial,sans-serif;
+  font:500 12px/1.15 var(--font-base);
   color:#a43f2d;
   margin:0
 }
@@ -4170,7 +4162,7 @@
   margin:0 0 4px 13px
 }
 .root :global(.window[data-mode=on] .workspace .letter .bubble-body) {
-  font:400 13px/1.42 Bahnschrift,Arial,sans-serif;
+  font:400 13px/1.42 var(--font-base);
   color:#151713;
   padding-left:13px
 }
@@ -4214,7 +4206,7 @@
   border:0;
   background:transparent;
   color:#c0a376;
-  font:500 12px/1 Bahnschrift,Arial,sans-serif;
+  font:500 12px/1 var(--font-base);
   padding:1px
 }
 .root :global(.window .bbcode-toolbar .bbcode-btn:hover) {
@@ -4471,7 +4463,7 @@
   padding:5px 5px 7px;
   margin:0 0 2px;
   border-bottom:1px solid #494b3e;
-  font:400 11px/1.45 Bahnschrift,Arial,sans-serif;
+  font:400 11px/1.45 var(--font-base);
   color:#d4d7bf;
 }
 .root :global(.window .conversation-participants .participants-label) {
@@ -4542,16 +4534,16 @@
   gap:4px
 }
 .root :global(.window .local-thread-copy strong) {
-  font:500 14px/1.2 Bahnschrift,Arial,sans-serif
+  font:500 14px/1.2 var(--font-base)
 }
 .root :global(.window .local-thread-copy span) {
-  font:400 12px/1.3 Bahnschrift,Arial,sans-serif;
+  font:400 12px/1.3 var(--font-base);
   overflow:hidden;
   text-overflow:ellipsis;
   white-space:nowrap
 }
 .root :global(.window .local-thread time) {
-  font:400 10px/1.3 Bahnschrift,Arial,sans-serif;
+  font:400 10px/1.3 var(--font-base);
   white-space:nowrap;
   color:#555b4b
 }
@@ -4576,7 +4568,7 @@
   display:flex;
   align-items:center;
   gap:5px;
-  font:400 10px/1.2 Bahnschrift,Arial,sans-serif;
+  font:400 10px/1.2 var(--font-base);
   color:#c0a376;
   min-width:0
 }
@@ -4706,7 +4698,7 @@
   border-radius:3px;
   background:#a43f2d;
   color:#f2e7ce;
-  font:600 10px/1 Bahnschrift,Arial,sans-serif;
+  font:600 10px/1 var(--font-base);
   letter-spacing:0;
   white-space:nowrap;
   vertical-align:middle

@@ -2,7 +2,6 @@
  * Global Styles
  *
  * Base global styles for Game app:
- * - Custom font declarations
  * - Body background (game-specific)
  * - Typography base styles
  * - Link styles
@@ -14,35 +13,7 @@
 @use '../variables' as *;
 @use '../tokens/mobile' as *;
 
-/* ========================================
-   CUSTOM FONTS
-   ======================================== */
-
-@font-face {
-  font-family: 'Thrifted Attire';
-  src: url('/fonts/thrifted-attire-regular.otf') format('opentype');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Thrifted Attire';
-  src: url('/fonts/thrifted-attire-italic.otf') format('opentype');
-  font-weight: 400;
-  font-style: italic;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Les Mysteres de Paris';
-  src: url('/fonts/les-mysteres-de-paris.ttf') format('truetype');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-/* 'Bahnschrift SemiLight' is registered in tokens/_typography.scss — not redeclared here */
+/* I font (@font-face e variabili) sono definiti solo in tokens/_typography.scss */
 
 /* ========================================
    HTML & BODY
@@ -51,7 +22,7 @@
 html,
 body {
   height: 100%;
-  font-family: 'Thrifted Attire', 'Merriweather', serif;
+  font-family: var(--font-base);
   font-size: 16px;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
@@ -95,7 +66,7 @@ h3,
 h4,
 h5,
 h6 {
-  font-family: 'Les Mysteres de Paris', 'Playfair Display', serif;
+  font-family: var(--font-heading-primary);
   font-weight: 400;
   line-height: 1.2;
   margin-bottom: 10px;

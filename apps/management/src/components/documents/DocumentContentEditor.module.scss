@@ -49,7 +49,7 @@
 .editorContent {
   :global(.ProseMirror) {
     outline: none;
-    font-family: Georgia, 'Times New Roman', serif;
+    font-family: var(--font-base);
     font-size: 17px;
     line-height: 1.6;
     color: #1c1a17;
@@ -154,7 +154,7 @@
           top: 0;
           left: 6px;
           color: rgba(0, 0, 0, 0.4);
-          font: 600 10px/1 sans-serif;
+          font: 600 10px/1 var(--font-base);
           letter-spacing: 0.06em;
           text-transform: uppercase;
           pointer-events: none;
@@ -166,7 +166,7 @@
       > div[data-layout-col]:nth-child(3)::before { content: 'Luogo e data'; }
 
       > div[data-layout-col]:nth-child(1) {
-        font-family: 'Special Elite', 'Courier New', monospace;
+        font-family: 'Special Elite';
         font-size: 0.9em;
         > p:first-of-type { padding-right: 36px; }
       }
@@ -189,7 +189,7 @@
       padding: 2px 6px;
       background-color: rgba(0, 0, 0, 0.08);
       border-radius: $radius-sm;
-      font-family: 'Monaco', 'Courier New', monospace;
+      font-family: var(--font-base);
       font-size: 0.9em;
     }
 

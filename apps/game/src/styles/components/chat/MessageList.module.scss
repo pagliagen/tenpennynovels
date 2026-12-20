@@ -50,7 +50,7 @@
   border: 1px solid $gold;
   border-radius: $radius-lg;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
-  font-family: $font-serif;
+  font-family: var(--font-base);
   font-size: 12px;
   font-weight: 600;
   line-height: 1.2;
@@ -85,7 +85,7 @@
   justify-content: center;
   gap: $spacing-lg;
   color: $parchment-50;
-  font-family: $font-serif;
+  font-family: var(--font-base);
   font-size: 18px;
   font-style: italic;
 }
@@ -115,7 +115,7 @@
   justify-content: center;
   gap: $spacing-lg;
   color: $parchment-50;
-  font-family: $font-serif;
+  font-family: var(--font-base);
   font-size: 18px;
   font-style: italic;
   text-align: center;

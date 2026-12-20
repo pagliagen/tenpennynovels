@@ -28,7 +28,7 @@
   border: unset;
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-bold);
-  font-family: 'Bahnschrift SemiLight', serif;
+  font-family: var(--font-base);
   color: #a13925;
   padding: unset;
   margin: unset;
@@ -53,7 +53,7 @@
 .percent { 
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-bold);
-  font-family: 'Bahnschrift SemiLight', serif;
+  font-family: var(--font-base);
   color: #a13925;
   pointer-events: none;
   line-height: 32px;

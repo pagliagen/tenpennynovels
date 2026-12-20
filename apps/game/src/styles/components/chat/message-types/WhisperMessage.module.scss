@@ -9,7 +9,7 @@
 
 .whisperHeader {
   color: #daddc4;
-  font-family: 'Bahnschrift SemiLight', serif;
+  font-family: var(--font-base);
   font-size: 14px;
   font-style: italic;
   margin: 0 0 $spacing-xs 0;

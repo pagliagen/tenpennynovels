@@ -19,7 +19,7 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  font-family: 'Georgia', 'Times New Roman', serif;
+  font-family: var(--font-base);
   color: #e8e0d5;
   background: rgba(20, 20, 20, 0.98);
 }
@@ -424,7 +424,7 @@
   border: 1px solid rgba(139, 69, 19, 0.6);
   border-radius: 4px;
   color: #e8e0d5;
-  font-family: 'Georgia', serif;
+  font-family: var(--font-base);
   font-size: 15px;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -449,7 +449,7 @@
   border: 1px solid rgba(139, 69, 19, 0.6);
   border-radius: 4px;
   color: #e8e0d5;
-  font-family: 'Georgia', serif;
+  font-family: var(--font-base);
   font-size: 15px;
   line-height: 1.5;
   resize: vertical;
@@ -502,7 +502,7 @@
   border: 1px solid rgba(255, 149, 0, 0.8);
   border-radius: 4px;
   color: #ffe4b5;
-  font-family: 'Georgia', serif;
+  font-family: var(--font-base);
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
@@ -645,7 +645,7 @@
   border: 1px solid rgba(139, 69, 19, 0.6);
   border-radius: 4px;
   color: #e8e0d5;
-  font-family: 'Georgia', serif;
+  font-family: var(--font-base);
   font-size: 15px;
   transition: all 0.2s ease;
 
@@ -680,7 +680,7 @@
   border: 1px solid rgba(139, 69, 19, 0.6);
   border-radius: 4px;
   color: #ccc;
-  font-family: 'Georgia', serif;
+  font-family: var(--font-base);
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
@@ -700,7 +700,7 @@
   border: 1px solid rgba(255, 149, 0, 0.8);
   border-radius: 4px;
   color: #ffe4b5;
-  font-family: 'Georgia', serif;
+  font-family: var(--font-base);
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;

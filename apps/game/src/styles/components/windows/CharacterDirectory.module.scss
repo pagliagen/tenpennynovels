@@ -40,7 +40,7 @@
   padding: 0;
   background: none;
   border: none;
-  font-family: 'Rye', 'Thrifted Attire', serif;
+  font-family: var(--font-display-rye);
   font-size: 22px;
   line-height: 1;
   /* il mockup ha un tratto più pesante di Rye */
@@ -73,7 +73,7 @@
   background: #b4b19b;
   border: none;
   border-radius: 3px;
-  font-family: 'Bahnschrift SemiLight', $font-sans;
+  font-family: var(--font-base);
   font-size: 10px;
   color: #161616;
   text-align: center;
@@ -124,7 +124,7 @@
 .message {
   margin: 24px 0;
   text-align: center;
-  font-family: 'Bahnschrift SemiLight', $font-sans;
+  font-family: var(--font-base);
   font-size: 13px;
   color: #a8a495;
 }
@@ -189,7 +189,7 @@
   padding: 0;
   background: none;
   border: none;
-  font-family: 'Thrifted Attire', serif;
+  font-family: var(--font-heading-secondary);
   font-size: 17px;
   line-height: 1.1;
   text-align: left;
@@ -232,7 +232,7 @@
 
 .line {
   margin: 1px 0 0;
-  font-family: 'Bahnschrift SemiLight', $font-sans;
+  font-family: var(--font-base);
   font-size: 11px;
   line-height: 1.25;
   color: #cfccbd;
@@ -242,7 +242,7 @@
 }
 
 .label {
-  font-family: 'Thrifted Attire', serif;
+  font-family: var(--font-heading-secondary);
   font-size: 14px;
   color: #e08f2b;
 }

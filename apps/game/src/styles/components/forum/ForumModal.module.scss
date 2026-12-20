@@ -94,7 +94,7 @@
 .collapsedLabel {
   writing-mode: vertical-rl;
   text-orientation: mixed;
-  font-family: $font-serif;
+  font-family: var(--font-base);
   font-size: 13px;
   letter-spacing: 0.05em;
   height: 100%;

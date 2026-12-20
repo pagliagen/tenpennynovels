@@ -9,7 +9,7 @@
 
 .container {
   padding: 6px 10px;
-  font-family: 'Playfair Display', serif;
+  font-family: var(--font-base);
   color: $text-primary;
   background: transparent;
   height: 100%;
@@ -55,7 +55,7 @@
   padding: 7px 10px;
   border: 1px solid $gold-30;
   border-radius: 4px;
-  font-family: 'Playfair Display', serif;
+  font-family: var(--font-base);
   font-size: 15px;
   background: $brown-20;
   color: $text-primary;
@@ -135,7 +135,7 @@
   border-radius: 4px;
   cursor: pointer;
   text-align: left;
-  font-family: 'Playfair Display', serif;
+  font-family: var(--font-base);
   transition: background 0.2s ease;
 
   &:hover {
@@ -197,7 +197,7 @@
   color: #1a1612;
   border: none;
   border-radius: 4px;
-  font-family: 'Playfair Display', serif;
+  font-family: var(--font-base);
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
@@ -302,7 +302,7 @@
 .registryTable {
   width: 100%;
   border-collapse: collapse;
-  font-family: 'Playfair Display', serif;
+  font-family: var(--font-base);
 
   thead {
     position: sticky;

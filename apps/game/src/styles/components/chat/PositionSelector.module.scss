@@ -32,7 +32,7 @@
 
 .positionSelectorTitle {
   color: #f0e68c;
-  font-family: 'Thrifted Attire', serif;
+  font-family: var(--font-heading-secondary);
   font-size: 29px;
   margin-bottom: $spacing-sm;
   text-align: center;
@@ -40,7 +40,7 @@
 
 .positionSelectorSubtitle {
   color: rgba(232, 212, 160, 0.8);
-  font-family: $font-serif;
+  font-family: var(--font-base);
   font-size: 15px;
   margin-bottom: $spacing-xl;
   text-align: center;
@@ -60,7 +60,7 @@
   border: 2px solid rgba(184, 134, 11, 0.4);
   border-radius: $radius-md;
   color: $parchment;
-  font-family: $font-serif;
+  font-family: var(--font-base);
   font-size: 16px;
   cursor: pointer;
   transition: all $transition-normal;
@@ -89,7 +89,7 @@
 .confirmButton {
   padding: $spacing-md $spacing-xl;
   border-radius: $radius-md;
-  font-family: $font-serif;
+  font-family: var(--font-base);
   font-size: 16px;
   font-weight: 600;
   cursor: pointer;
@@ -141,7 +141,7 @@
 .customPositionDividerText {
   padding: 0 $spacing-md;
   color: rgba(232, 212, 160, 0.6);
-  font-family: $font-serif;
+  font-family: var(--font-base);
   font-size: 13px;
   font-style: italic;
 }
@@ -154,7 +154,7 @@
 .customPositionLabel {
   display: block;
   color: $parchment;
-  font-family: $font-serif;
+  font-family: var(--font-base);
   font-size: 14px;
   margin-bottom: $spacing-sm;
   font-weight: 600;
@@ -167,7 +167,7 @@
   border: 2px solid rgba(184, 134, 11, 0.4);
   border-radius: $radius-md;
   color: $parchment;
-  font-family: $font-serif;
+  font-family: var(--font-base);
   font-size: 16px;
   transition: all $transition-normal;
 
@@ -194,13 +194,13 @@
 
 .charCount {
   color: rgba(232, 212, 160, 0.5);
-  font-family: $font-sans;
+  font-family: var(--font-base);
   font-size: 12px;
 }
 
 .validationError {
   color: #ff6b6b;
-  font-family: $font-serif;
+  font-family: var(--font-base);
   font-size: 12px;
   font-style: italic;
 }

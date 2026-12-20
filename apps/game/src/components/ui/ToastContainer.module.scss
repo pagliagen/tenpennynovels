@@ -39,7 +39,7 @@
   pointer-events: all;
   transition: all 0.3s ease;
   animation: slideIn 0.3s ease-out;
-  font-family: 'Georgia', serif;
+  font-family: var(--font-base);
   font-size: 14px;
   line-height: 1.4;
 

@@ -22,63 +22,62 @@
  * **Usage**:
  * ```scss
  * .title {
- *   font-family: var(--font-primary);
+ *   font-family: var(--font-base);
  *   font-size: var(--font-size-3xl);
  *   line-height: var(--line-height-tight);
  * }
  * ```
  */
 
+/* ===========================
+   FONT FACES — unico punto di definizione dei font del gioco
+   =========================== */
+
+@font-face {
+  font-family: 'Les Mystères de Paris';
+  src: url('/fonts/les-mysteres-de-paris.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Thrifted Attire';
+  src: url('/fonts/thrifted-attire-regular.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Rye (SIL OFL): lettere dell'alfabeto dell'Anagrafe, la più vicina al mockup */
+@font-face {
+  font-family: 'Rye';
+  src: url('/fonts/rye-regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Bahnschrift SemiLight';
+  src: url('/fonts/bahnschrift.ttf') format('truetype');
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;  
+}
+
 :root {
   /* ===========================
      FONT FAMILIES
      =========================== */
+ 
+  /** Base font - default del testo del gioco */
+  --font-base: 'Bahnschrift SemiLight';
 
-  /** Primary font - Victorian serif */
-  --font-primary: 'IM Fell English', Georgia, serif;
-
-  /** Secondary font - Standard serif */
-  --font-secondary: Georgia, 'Times New Roman', serif;
-
-  /** Monospace font - For code, passwords, etc. */
-  --font-mono: 'Courier New', Courier, monospace;
-
-  /** Font - For headings */
-  @font-face {
-    font-family: 'Les Mystères de Paris';
-    src: url('/fonts/les-mysteres-de-paris.ttf') format('truetype');
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;
-  }
-  
-  @font-face {
-    font-family: 'Thrifted Attire';
-    src: url('/fonts/thrifted-attire-regular.otf') format('opentype');
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;
-  }
-
-  /* Rye (SIL OFL): lettere dell'alfabeto dell'Anagrafe, la più vicina al mockup */
-  @font-face {
-    font-family: 'Rye';
-    src: url('/fonts/rye-regular.ttf') format('truetype');
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;
-  }
-
-  @font-face {
-    font-family: 'Bahnschrift SemiLight';
-    src: url('/fonts/bahnschrift.ttf') format('truetype');
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;  
-  }
-  
-  --font-heading-primary: 'Les Mystères de Paris', 'IM Fell English', Georgia, serif;
-  --font-heading-secondary: 'Thrifted Attire', 'IM Fell English', Georgia, serif;
+  /** Titoli e display */
+  --font-heading-primary: 'Les Mystères de Paris';
+  --font-heading-secondary: 'Thrifted Attire';
+  --font-display-rye: 'Rye';
 
   /* ===========================
      FONT SIZES

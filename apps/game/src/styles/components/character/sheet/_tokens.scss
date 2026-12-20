@@ -22,8 +22,8 @@ $sheet-green: #123d32;
 $sheet-text: #c8c8bc;
 $sheet-muted: #b9b9b0;
 
-$sheet-body-font: 'Bahnschrift SemiLight', Bahnschrift, 'DIN Alternate', sans-serif;
-$sheet-title-font: 'Thrifted Attire', 'IM Fell English SC', Georgia, serif;
+$sheet-body-font: var(--font-base);
+$sheet-title-font: var(--font-heading-secondary);
 
 $sheet-gold-soft: #b89a65;
 $sheet-gold-light: #d1b27b;

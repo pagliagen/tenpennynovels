@@ -18,7 +18,7 @@
   border-radius: 5px;
   transition: all $transition-normal;
   color: #a9aa9b;
-  font-family: 'Bahnschrift SemiLight', serif;
+  font-family: var(--font-base);
   font-size: 14px;
 }
 
@@ -53,7 +53,7 @@
 
     * {
       font-size: 14px;
-      font-family: 'Bahnschrift SemiLight', serif;
+      font-family: var(--font-base);
       padding: 0;
       margin: 0;
       line-height: 15px;
@@ -123,7 +123,7 @@
     line-height: 15px;
 
     time {
-      font-family: 'Bahnschrift SemiLight' !important;
+      font-family: var(--font-base) !important;
       padding: 0;
       margin: 0;
     } 
@@ -211,7 +211,7 @@
 
 .messageAvatarHoverLine {
   color: #daddc4;
-  font-family: 'Bahnschrift SemiLight', serif;
+  font-family: var(--font-base);
   font-size: 12px;
   line-height: 1.4;
   margin: 0;
@@ -263,7 +263,7 @@
 
 .characterName {
   color: #ffa748;
-  font-family: 'Thrifted Attire', serif;
+  font-family: var(--font-heading-secondary);
   font-size: 14px;
   text-align: center;
   word-break: break-word;
@@ -271,13 +271,13 @@
 
 .messageTimestamp {
   color: #daddc4;
-  font-family: 'Bahnschrift SemiLight', serif;
+  font-family: var(--font-base);
   font-size: 14px;
 }
 
 .messageContent {
   color: #a9aa9b;
-  font-family: 'Bahnschrift SemiLight', serif;
+  font-family: var(--font-base);
   font-size: 14px;
   line-height: 1.6;
   white-space: pre-wrap;

@@ -23,7 +23,7 @@
   border: 1px solid $gold-30;
   border-radius: $radius-sm;
   color: $parchment;
-  font-family: $font-serif;
+  font-family: var(--font-base);
   font-size: 14px;
   padding: $spacing-sm $spacing-lg;
   cursor: pointer;
@@ -38,7 +38,7 @@
 
 .locationName {
   color: $parchment;
-  font-family: 'Thrifted Attire', serif;
+  font-family: var(--font-heading-secondary);
   font-size: 24px;
   font-weight: 600;
   text-align: center;
@@ -47,7 +47,7 @@
 
 .occupantCount {
   color: $parchment-60;
-  font-family: $font-serif;
+  font-family: var(--font-base);
   font-size: 14px;
   font-style: italic;
 }

@@ -9,7 +9,7 @@ $tab: #b5b7a5;
 $green: #123d32;
 $red: #a13925;
 $orange: #ffa748;
-$body-font: 'Bahnschrift SemiLight', Bahnschrift, 'DIN Alternate', sans-serif;
+$body-font: var(--font-base);
 
 /** Desktop con poca altezza: resta poco spazio per il contenuto */
 @mixin short-desktop {

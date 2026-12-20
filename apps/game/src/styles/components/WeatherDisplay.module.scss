@@ -19,7 +19,7 @@
 }
 
 .temperature {
-  font-family: 'Thrifted Attire', 'Merriweather', serif;
+  font-family: var(--font-heading-secondary);
   color: #b8860b; // Victorian gold
   font-size: 16px;
   font-weight: 600;

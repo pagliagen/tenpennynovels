@@ -7,7 +7,7 @@
 }
 
 .title {
-  font-family: $font-serif;
+  font-family: var(--font-base);
   color: $text-primary;
   font-size: 20px;
   margin-bottom: $spacing-xl;
@@ -36,7 +36,7 @@
   border-radius: $radius-md;
   padding: $spacing-md;
   color: $text-primary;
-  font-family: $font-sans;
+  font-family: var(--font-base);
   transition: $transition-fast;
 
   &::placeholder {
@@ -56,7 +56,7 @@
   border-radius: $radius-md;
   padding: $spacing-md;
   color: $text-primary;
-  font-family: $font-sans;
+  font-family: var(--font-base);
   resize: vertical;
   min-height: 120px;
   transition: $transition-fast;

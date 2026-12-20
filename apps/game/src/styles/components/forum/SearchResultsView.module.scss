@@ -43,7 +43,7 @@
   border: 1px solid $dark-border;
   border-radius: $radius-sm;
   color: $text-primary;
-  font-family: $font-sans;
+  font-family: var(--font-base);
   font-size: 13px;
 
   &:focus {

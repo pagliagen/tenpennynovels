@@ -16,7 +16,7 @@
   border-radius: $radius-md;
   padding: $spacing-md;
   color: $text-primary;
-  font-family: $font-sans;
+  font-family: var(--font-base);
   resize: vertical;
   min-height: 80px;
   transition: $transition-fast;
@@ -59,7 +59,7 @@
   background: none;
   border: none;
   color: $gold-bright;
-  font-family: 'Thrifted Attire', $font-serif;
+  font-family: var(--font-heading-secondary);
   font-size: 16px;
   letter-spacing: 0.03em;
   cursor: pointer;

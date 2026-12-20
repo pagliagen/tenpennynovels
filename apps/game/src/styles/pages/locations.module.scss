@@ -56,7 +56,7 @@
 
 .loadingText {
   color: #e8d4a0;
-  font-family: 'Playfair Display', serif;
+  font-family: var(--font-base);
   font-size: 12px;
   letter-spacing: 1px;
 }
@@ -82,7 +82,7 @@
 
 .errorTitle {
   color: #ff6b35;
-  font-family: 'Thrifted Attire', serif;
+  font-family: var(--font-heading-secondary);
   font-size: 32px;
   font-weight: 600;
   text-align: center;
@@ -90,7 +90,7 @@
 
 .errorMessage {
   color: #e8d4a0;
-  font-family: 'Playfair Display', serif;
+  font-family: var(--font-base);
   font-size: 18px;
   text-align: center;
   max-width: 600px;
@@ -101,7 +101,7 @@
   background: transparent;
   border: 2px solid #8b4513;
   color: #b8860b;
-  font-family: 'Thrifted Attire', serif;
+  font-family: var(--font-heading-secondary);
   padding: 12px 32px;
   font-size: 16px;
   border-radius: $radius-md;
@@ -142,7 +142,7 @@
 
 .emptyTitle {
   color: #b8860b;
-  font-family: 'Thrifted Attire', serif;
+  font-family: var(--font-heading-secondary);
   font-size: 32px;
   font-weight: 600;
   text-align: center;
@@ -150,7 +150,7 @@
 
 .emptyMessage {
   color: #e8d4a0;
-  font-family: 'Playfair Display', serif;
+  font-family: var(--font-base);
   font-size: 18px;
   text-align: center;
   max-width: 600px;
@@ -178,7 +178,7 @@
 
 .placeholderTitle {
   color: #b8860b;
-  font-family: 'Thrifted Attire', serif;
+  font-family: var(--font-heading-secondary);
   font-size: 32px;
   font-weight: 600;
   text-align: center;
@@ -186,7 +186,7 @@
 
 .placeholderMessage {
   color: rgba(232, 212, 160, 0.7);
-  font-family: 'Playfair Display', serif;
+  font-family: var(--font-base);
   font-size: 18px;
   text-align: center;
   max-width: 600px;

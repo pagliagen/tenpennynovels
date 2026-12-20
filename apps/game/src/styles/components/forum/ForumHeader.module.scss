@@ -71,7 +71,7 @@
 .tabLabel {
   position: relative;
   z-index: 1;
-  font-family: 'Thrifted Attire', $font-serif;
+  font-family: var(--font-heading-secondary);
   font-size: 14px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
@@ -92,7 +92,7 @@
   flex-direction: row;
   gap: $spacing-sm;
   align-items: center;
-  font-family: $font-serif;
+  font-family: var(--font-base);
   color: $text-secondary;
   font-size: 13px;
   flex-wrap: wrap;

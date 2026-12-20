@@ -5,19 +5,19 @@
   justify-content: center;
   min-height: 100vh;
   padding: 2rem;
-  font-family: Merriweather, serif;
+  font-family: var(--font-base);
   background-color: #f5f5f5;
 }
 
 .code {
-  font-family: 'Playfair Display', serif;
+  font-family: var(--font-base);
   font-size: 6rem;
   margin-bottom: 0;
   color: #8b4513;
 }
 
 .heading {
-  font-family: 'Playfair Display', serif;
+  font-family: var(--font-base);
   font-size: 2rem;
   margin-bottom: 1rem;
   color: #333;

@@ -51,8 +51,6 @@ $success: #27ae60;
 $highlight: #b5502c;
 
 /* Typography */
-$font-serif: 'Playfair Display', serif;
-$font-sans: system-ui, -apple-system, sans-serif;
 
 /* Spacing */
 $spacing-xs: 4px;
@@ -87,7 +85,7 @@ $search-border: #025951;
   border-top-width: 3px;
   border-radius: 5px 5px 0 0;
   color: $text-primary;
-  font-family: 'Thrifted Attire', $font-serif;
+  font-family: var(--font-heading-secondary);
   font-style: italic;
   transition: $transition-normal;
 

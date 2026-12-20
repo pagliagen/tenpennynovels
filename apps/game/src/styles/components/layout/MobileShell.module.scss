@@ -103,7 +103,7 @@ $z-tabbar: 1920;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-family: 'Les Mysteres de Paris', 'Playfair Display', serif;
+  font-family: var(--font-heading-primary);
   font-size: clamp(20px, 5.2vw, 30px);
   // Il font decorativo ha ascendenti alti: con line-height 1 e overflow nascosto
   // (per l'ellissi) il bordo superiore delle lettere veniva tagliato
@@ -159,7 +159,7 @@ $z-tabbar: 1920;
   background: none;
   border: none;
   color: $text-secondary;
-  font-family: $font-serif;
+  font-family: var(--font-base);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
@@ -190,7 +190,7 @@ $z-tabbar: 1920;
   border-radius: 9px;
   background: #a13925;
   color: #fff;
-  font-family: $font-serif;
+  font-family: var(--font-base);
   font-size: 10px;
   font-weight: 700;
   line-height: 17px;
@@ -283,7 +283,7 @@ $z-tabbar: 1920;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-family: 'Les Mysteres de Paris', 'Playfair Display', serif;
+  font-family: var(--font-heading-primary);
   font-size: 22px;
   line-height: 1.1;
   color: $gold;
@@ -305,7 +305,7 @@ $z-tabbar: 1920;
 }
 
 .envDate {
-  font-family: 'Les Mysteres de Paris', 'Playfair Display', serif;
+  font-family: var(--font-heading-primary);
   font-size: 18px;
   color: $parchment;
 }
@@ -328,7 +328,7 @@ $z-tabbar: 1920;
 
 .groupTitle {
   margin: 0 0 4px 4px;
-  font-family: $font-serif;
+  font-family: var(--font-base);
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.12em;
@@ -357,7 +357,7 @@ $z-tabbar: 1920;
   border: none;
   border-radius: 8px;
   color: $parchment;
-  font-family: $font-serif;
+  font-family: var(--font-base);
   font-size: 16px;
   text-align: left;
   text-decoration: none;

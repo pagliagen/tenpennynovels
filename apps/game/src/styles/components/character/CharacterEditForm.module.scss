@@ -17,7 +17,7 @@
 }
 
 .label {
-  font-family: 'Georgia', serif;
+  font-family: var(--font-base);
   font-size: 0.95rem;
   color: #ff9500;
   font-weight: 600;
@@ -47,7 +47,7 @@
   border-radius: 6px;
   padding: 0.75rem;
   color: #e8e0d5;
-  font-family: 'Georgia', serif;
+  font-family: var(--font-base);
   font-size: 0.95rem;
 
   &:hover {
@@ -93,7 +93,7 @@
 .submitButton {
   padding: 0.75rem 1.5rem;
   border-radius: 6px;
-  font-family: 'Georgia', serif;
+  font-family: var(--font-base);
   font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;

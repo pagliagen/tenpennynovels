@@ -191,7 +191,7 @@
   font-size: 14px;
   font-weight: 600;
   color: $color-text-primary;
-  font-family: monospace;
+  font-family: var(--font-base);
 }
 
 .configDesc {
@@ -210,7 +210,7 @@
 .configValuePreview {
   font-size: 13px;
   color: $color-text-secondary;
-  font-family: monospace;
+  font-family: var(--font-base);
   max-width: 280px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -263,7 +263,7 @@
     border-radius: $radius-sm;
     color: $color-text-primary;
     font-size: 13px;
-    font-family: monospace;
+    font-family: var(--font-base);
     resize: vertical;
     min-height: 120px;
 
@@ -478,7 +478,7 @@
   border: 1px solid rgba($color-primary, 0.25);
   border-radius: $radius-sm;
   color: $color-primary;
-  font-family: monospace;
+  font-family: var(--font-base);
   flex-shrink: 0;
 }
 
