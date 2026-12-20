@@ -1,6 +1,6 @@
 import mongoose, { Document, Schema } from 'mongoose';
 
-export const TRANSACTION_KINDS = ['transfer_in', 'transfer_out', 'purchase'] as const;
+export const TRANSACTION_KINDS = ['transfer_in', 'transfer_out', 'purchase', 'deposit', 'withdrawal'] as const;
 export type TransactionKind = (typeof TRANSACTION_KINDS)[number];
 
 /**

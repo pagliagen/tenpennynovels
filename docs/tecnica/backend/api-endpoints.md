@@ -179,6 +179,7 @@ Core gameplay: characters, locations, housing, sessions, messaging, economy, and
 |--------|------|-------------|
 | GET | `/game/economy/bank` | Banca: saldo (contanti, deposito, classe sociale, rendita) |
 | POST | `/game/economy/bank/transfer` | Banca: bonifico `{toCharacterId, amount, note?}` dal deposito al deposito (10/min) |
+| POST | `/game/economy/bank/deposit` · `/withdraw` | Banca: versa (contanti → deposito) o preleva (deposito → contanti) `{amount}` sul proprio conto, senza limiti oltre al saldo (10/min) |
 | GET | `/game/economy/bank/transactions` | Banca: registro delle transazioni (`page`, `limit`) |
 | GET | `/game/economy/general-store` | Get general store |
 | GET | `/game/economy/shops/:locationSlug` | Get shop items |
