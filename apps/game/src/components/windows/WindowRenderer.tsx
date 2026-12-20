@@ -12,6 +12,7 @@
 
 import { MessagesWindow } from '@/components/messages/MessagesWindow';
 import { QuickMapWindow } from '@/components/quickMap/QuickMapWindow';
+import { TicketsWindow } from '@/components/tickets/TicketsWindow';
 import { useWindowManagerStore } from '@/store/windowManagerStore';
 
 import { CharacterSheetContent } from './contents/CharacterSheetContent';
@@ -39,8 +40,8 @@ export function WindowRenderer(): JSX.Element | null {
   const { windows } = useWindowManagerStore();
 
   // Le finestre ridotte a icona si smontano; la scheda personaggio resta montata (nascosta)
-  // per non perdere pagina aperta e testi non salvati.
-  const visibleWindows = windows.filter((w) => !w.isMinimized || w.type === 'characterSheet' || w.type === 'messages');
+  // per non perdere pagina aperta e testi non salvati (come Messaggi e Ticket: bozze di risposta).
+  const visibleWindows = windows.filter((w) => !w.isMinimized || w.type === 'characterSheet' || w.type === 'messages' || w.type === 'tickets');
 
   if (visibleWindows.length === 0) {
     return null;
@@ -54,6 +55,8 @@ export function WindowRenderer(): JSX.Element | null {
         </SheetWindow>
       ) : window.type === 'messages' ? (
         <MessagesWindow key={window.id} windowState={window} />
+      ) : window.type === 'tickets' ? (
+        <TicketsWindow key={window.id} windowState={window} />
       ) : window.type === 'quickMap' ? (
         <QuickMapWindow key={window.id} windowState={window} />
       ) : (

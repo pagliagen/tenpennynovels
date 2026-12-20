@@ -57,6 +57,15 @@ import { NewspaperTicker } from '../sidebar/NewspaperTicker';
 import { TopBar } from './TopBar';
 import { logger } from '@/lib/logger';
 
+/** Nome della pagina corrente su `mainContent` (`data-page`), per stili specifici di una pagina. Chiave = `router.pathname`. */
+const PAGE_NAMES: Record<string, string> = {
+  '/': 'home',
+  '/locations': 'map',
+  '/locations/[slug]/chat': 'chat',
+  '/character/wizard': 'wizard',
+  '/presenti-online': 'presenti-online',
+};
+
 /**
  * Game Layout Props
  *
@@ -401,12 +410,10 @@ export function GameLayout({ children }: GameLayoutProps): JSX.Element {
   }, []);
 
   /**
-   * Open Ticket utility window
+   * Open Ticket window (singleton, stessa cornice dei Messaggi)
    */
   const handleTicketClick = () => {
-    openWindow('utility', {
-      utilityName: 'tickets',
-    });
+    openWindow('tickets', { openedAt: Date.now() });
   };
 
   /**
@@ -763,7 +770,10 @@ export function GameLayout({ children }: GameLayoutProps): JSX.Element {
         {/* ========================================
           MAIN CONTENT - Right side with top bar + content
           ======================================== */}
-        <div className={`${styles.mainContent} ${router.pathname === '/locations' ? styles.locations : ''}`.trim()}>
+        <div
+          className={`${styles.mainContent} ${router.pathname === '/locations' ? styles.locations : ''}`.trim()}
+          data-page={PAGE_NAMES[router.pathname] ?? 'other'}
+        >
           {/* Top Bar - Quick actions and notifications */}
           <TopBar
             onQuickMapClick={handleQuickMapClick}

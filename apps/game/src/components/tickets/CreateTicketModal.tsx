@@ -6,7 +6,7 @@
  *   qualsiasi della UI (es. BackgroundTab/DiarioTab) senza un pannello
  *   ticket sotto a cui tornare.
  * - 'inline': nessun overlay/scrim, pensato per essere incorporato in un
- *   pannello che gestisce già la propria navigazione (TicketPanelContent),
+ *   pannello che gestisce già la propria navigazione (oggi non usata: il popup Ticket ha il suo form in TicketsApp),
  *   con un header "← Torna alla lista" al posto della card fluttuante.
  *
  * @module components/tickets/CreateTicketModal
@@ -39,7 +39,7 @@ const DEPARTMENT_LABELS: ReadonlyArray<readonly [string, string]> = [
 ];
 
 /** Categorie raggruppate per reparto che le gestisce; un reparto sconosciuto finisce in «Altro». */
-function groupCategories(list: TicketCategory[]): { department: string; label: string; items: TicketCategory[] }[] {
+export function groupCategories(list: TicketCategory[]): { department: string; label: string; items: TicketCategory[] }[] {
   const known = new Set(DEPARTMENT_LABELS.map(([d]) => d));
   const groups = DEPARTMENT_LABELS.map(([department, label]) => ({ department, label, items: list.filter((c) => c.department === department) }));
   groups.push({ department: 'other', label: 'Altro', items: list.filter((c) => !c.department || !known.has(c.department)) });

@@ -16,7 +16,7 @@
  * @enum {string}
  * @since 2.0.0
  */
-export type WindowType = 'characterSheet' | 'messages' | 'utility' | 'quickMap';
+export type WindowType = 'characterSheet' | 'messages' | 'utility' | 'quickMap' | 'tickets';
 
 /**
  * Window Data (Discriminated Union)
@@ -51,6 +51,12 @@ export type WindowData =
       openedAt?: number;
       /** Con un destinatario precompilato: crea (o riapre) subito la chat 1 a 1 e vai al thread */
       autoStart?: boolean;
+    }
+  | {
+      /** Ticket: singleton, stessa cornice dei Messaggi. */
+      type: 'tickets';
+      /** Cambia a ogni richiesta di apertura (la finestra è un singleton) */
+      openedAt?: number;
     }
   | {
       /** Mappa rapida: singleton, si sposta ma non si riduce a icona. */
