@@ -44,6 +44,12 @@ export interface UseMaskedFieldReturn {
   maskValue: string;
   /** Whether masks are active (false during SSR) */
   isMaskActive: boolean;
+  /**
+   * Real caret position inside the input (character index), or null when the
+   * field is not focused. Used to draw the caret in masks whose glyphs differ
+   * from what the browser renders (password ✦).
+   */
+  caretIndex: number | null;
 }
 
 /**
@@ -175,6 +181,7 @@ export function useMaskedField(
 ): UseMaskedFieldReturn {
   const [maskValue, setMaskValue] = useState<string>('');
   const [isMaskActive, setIsMaskActive] = useState<boolean>(false);
+  const [caretIndex, setCaretIndex] = useState<number | null>(null);
 
   // Activate masks only after client-side mount (SSR safety)
   useEffect(() => {
@@ -223,8 +230,40 @@ export function useMaskedField(
     };
   }, [isMaskActive, inputRef]);
 
+  // Real caret position: follows typing, arrows, clicks, selection and focus.
+  // Read on the next frame so the browser has already moved the selection.
+  useEffect(() => {
+    const el = inputRef?.current;
+    if (!el || !isMaskActive) return;
+
+    let frame = 0;
+    const read = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        if (document.activeElement !== el) {
+          setCaretIndex(null);
+          return;
+        }
+        const pos = el.selectionDirection === 'backward' ? el.selectionStart : el.selectionEnd;
+        setCaretIndex(pos ?? el.value.length);
+      });
+    };
+
+    const events = ['focus', 'blur', 'input', 'keydown', 'keyup', 'mousedown', 'mouseup', 'select'];
+    events.forEach((name) => el.addEventListener(name, read));
+    document.addEventListener('selectionchange', read);
+    read();
+
+    return () => {
+      cancelAnimationFrame(frame);
+      events.forEach((name) => el.removeEventListener(name, read));
+      document.removeEventListener('selectionchange', read);
+    };
+  }, [isMaskActive, inputRef]);
+
   return {
     maskValue,
     isMaskActive,
+    caretIndex,
   };
 }
