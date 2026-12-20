@@ -160,7 +160,7 @@ export const MaskedInput: React.FC<MaskedInputProps> = ({
   register,
 }) => {
   const inputRef = React.useRef<HTMLInputElement | null>(null);
-  const { maskValue, isMaskActive } = useMaskedField(value, maskType, inputRef);
+  const { maskValue, isMaskActive, caretIndex } = useMaskedField(value, maskType, inputRef);
 
   // Determine input type (password for password mask, text otherwise)
   const inputType = maskType === 'password' ? 'password' : 'text';
@@ -217,7 +217,17 @@ export const MaskedInput: React.FC<MaskedInputProps> = ({
         {/* Decorative Victorian mask overlay */}
         {isMaskActive && (
           <div className="masked-field__mask" aria-hidden="true">
-            {maskValue || placeholder}
+            {maskType === 'password' && caretIndex !== null ? (
+              // The browser's caret is hidden with the input: draw it between
+              // the ✦ glyphs, at the real position (they are all the same width).
+              <>
+                <span>{maskValue.slice(0, caretIndex)}</span>
+                <span className="masked-field__caret" />
+                <span>{maskValue ? maskValue.slice(caretIndex) : placeholder}</span>
+              </>
+            ) : (
+              maskValue || placeholder
+            )}
           </div>
         )}
       </div>

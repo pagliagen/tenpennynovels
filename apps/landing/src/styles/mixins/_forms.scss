@@ -52,6 +52,11 @@
   to {}
 }
 
+@keyframes maskedFieldCaretBlink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
 @mixin masked-field {
   .masked-field {
     position: relative;
@@ -77,10 +82,10 @@
       color: var(--color-text-primary);
       transition: var(--transition-focus);
 
+      /* The real input is invisible: the active state is drawn on the
+         visible mask (see below), never on the input itself. */
       &:focus {
         outline: none;
-        border-color: var(--color-border-focus);
-        box-shadow: 0 0 0 3px rgba(6, 115, 104, 0.2);
       }
 
       &--error {
@@ -143,6 +148,60 @@
       opacity: 0.5;
       cursor: not-allowed;
       background: var(--color-bg-secondary);
+    }
+
+    /**
+     * Active (focus) state on the VISIBLE mask. Generic bordered fields get
+     * the yellow border; the login pills (artwork, no border) are handled in
+     * _form-page.scss.
+     */
+    &__input:focus + &__mask {
+      border-color: var(--color-homepage-yellow);
+    }
+
+    /**
+     * Text fields (nickname, email): the REAL input is shown - transparent
+     * background, the same text colour the mask had - and the mask keeps only
+     * the artwork. So caret, selection and horizontal scroll are the
+     * browser's own, always at the true position.
+     */
+    &:not(.masked-field--password) &__input {
+      opacity: 1;
+      background: transparent;
+      border-color: transparent;
+      color: var(--color-text-primary);
+      -webkit-text-fill-color: var(--color-text-primary);
+      caret-color: var(--color-text-primary);
+      text-transform: none;
+
+      &::placeholder {
+        color: var(--color-text-primary);
+        opacity: 1;
+      }
+
+      /* Autofill paints its own background on the input: keep it transparent. */
+      &:-webkit-autofill {
+        -webkit-text-fill-color: var(--color-text-primary);
+        transition: background-color 600000s 0s;
+      }
+    }
+
+    &:not(.masked-field--password) &__mask {
+      color: transparent;
+    }
+
+    /**
+     * Password: the browser would draw dots, the design wants ✦, so the input
+     * stays invisible and the caret is a real element placed by MaskedInput
+     * at the true caret index (see useMaskedField).
+     */
+    &__caret {
+      flex: none;
+      width: 2px;
+      height: 1.15em;
+      margin: 0 1px;
+      background: var(--color-text-primary);
+      animation: maskedFieldCaretBlink 1s steps(1) infinite;
     }
   }
 

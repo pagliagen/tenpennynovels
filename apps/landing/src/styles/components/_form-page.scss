@@ -81,6 +81,24 @@
     .masked-field--error .masked-field__mask {
       box-shadow: 0 0 0 2px var(--color-error-border) inset;
     }
+
+    /* Active field: same pill, only brighter, with a thicker brush line
+       underneath (a change of shape, not only of colour). */
+    .masked-field__input:focus + .masked-field__mask {
+      border: none;
+      filter: brightness(1.5);
+    }
+
+    .masked-field__input:focus + .masked-field__mask::before {
+      content: '';
+      position: absolute;
+      left: 3%;
+      right: 3%;
+      bottom: -2px;
+      height: 3px;
+      border-radius: 2px;
+      background: var(--color-homepage-yellow);
+    }
   }
 
   .login-actions {
