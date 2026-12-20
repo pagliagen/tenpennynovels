@@ -82,8 +82,8 @@ export function ImageUploader({
       const result = await uploadImage(file, entityType, entityId, setProgress);
       onChange(result.url);
       setPreviewError(false);
-    } catch (err: any) {
-      setError(err.message || 'Errore durante il caricamento');
+    } catch (err) {
+      setError(err instanceof Error && err.message ? err.message : 'Errore durante il caricamento');
     } finally {
       setUploading(false);
       setProgress(0);
@@ -105,8 +105,8 @@ export function ImageUploader({
       const result = await uploadImage(croppedFile, entityType, entityId!, setProgress);
       onChange(result.url);
       setPreviewError(false);
-    } catch (err: any) {
-      setError(err.message || 'Errore durante il caricamento');
+    } catch (err) {
+      setError(err instanceof Error && err.message ? err.message : 'Errore durante il caricamento');
     } finally {
       setUploading(false);
       setProgress(0);
@@ -238,7 +238,7 @@ export function ImageUploader({
 
       {hasImage && previewError && (
         <div className={styles.previewError}>
-          Impossibile caricare l'anteprima. L'URL potrebbe non essere valido.
+          Impossibile caricare l&apos;anteprima. L&apos;URL potrebbe non essere valido.
           <button type="button" className={styles.clearErrorBtn} onClick={handleRemove}>
             Rimuovi
           </button>
