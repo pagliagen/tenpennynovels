@@ -166,7 +166,7 @@
       > div[data-layout-col]:nth-child(3)::before { content: 'Luogo e data'; }
 
       > div[data-layout-col]:nth-child(1) {
-        font-family: 'Special Elite';
+        font-family: var(--font-base);
         font-size: 0.9em;
         > p:first-of-type { padding-right: 36px; }
       }
