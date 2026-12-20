@@ -14,6 +14,18 @@ export const CATEGORY_DEPARTMENTS = [
   { value: 'general', label: 'Generale' },
 ] as const;
 
+/** Ordine con cui si mostrano i reparti (amministrazione per prima: sono le richieste più frequenti). */
+export const DEPARTMENT_ORDER = ['administration', 'master', 'moderation', 'technical', 'general'] as const;
+
+/** Categorie raggruppate per reparto, nell'ordine di `DEPARTMENT_ORDER`; i reparti vuoti non compaiono. */
+export function groupByDepartment<T extends { department: string; label: string }>(list: readonly T[]): { department: string; items: T[] }[] {
+  const known: readonly string[] = DEPARTMENT_ORDER;
+  const departments = [...DEPARTMENT_ORDER, ...[...new Set(list.map((c) => c.department))].filter((d) => !known.includes(d))];
+  return departments
+    .map((department) => ({ department, items: list.filter((c) => c.department === department).sort((a, b) => a.label.localeCompare(b.label, 'it')) }))
+    .filter((g) => g.items.length > 0);
+}
+
 export const CATEGORY_PRIORITIES = [
   { value: 'low', label: 'Bassa' },
   { value: 'medium', label: 'Media' },
