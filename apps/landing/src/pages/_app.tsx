@@ -17,7 +17,7 @@ import Head from 'next/head';
 import React from 'react';
 import dynamic from 'next/dynamic';
 import { useReportWebVitals } from 'next/web-vitals';
-import localFont from 'next/font/local';
+import '@/lib/fonts';
 
 // Import global Victorian theme styles
 import '@/styles/main.scss';
@@ -27,32 +27,6 @@ import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { AnalyticsGate } from '@/components/AnalyticsGate';
 import { readAnalyticsConsent } from '@/lib/cookieConsent';
 import { logger } from '@/lib/logger';
-
-// Victorian fonts optimization with next/font
-const thriftedAttire = localFont({
-  src: [
-    {
-      path: '../../public/fonts/thrifted-attire-regular.otf',
-      weight: '400',
-      style: 'normal',
-    },
-    {
-      path: '../../public/fonts/thrifted-attire-italic.otf',
-      weight: '400',
-      style: 'italic',
-    },
-  ],
-  variable: '--font-thrifted',
-  display: 'swap',
-  preload: true,
-});
-
-const lesMysteres = localFont({
-  src: '../../public/fonts/les-mysteres-de-paris.ttf',
-  variable: '--font-mysteres',
-  display: 'swap',
-  preload: true,
-});
 
 // Dynamic import of CookieBanner to avoid SSR issues
 const CookieBanner = dynamic(() => import('@/components/CookieBanner').then(mod => ({ default: mod.CookieBanner })), {
@@ -99,7 +73,7 @@ export default function App({ Component, pageProps }: AppProps) {
 
       {GA_ID && process.env.NODE_ENV === 'production' && <AnalyticsGate />}
 
-      <div className={`${thriftedAttire.variable} ${lesMysteres.variable}`}>
+      <div>
         <Component {...pageProps} />
         <CookieBanner />
       </div>
