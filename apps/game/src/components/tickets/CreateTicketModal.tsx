@@ -67,13 +67,15 @@ export function CreateTicketModal({ onClose, initialTitle = '', initialContent =
     <form onSubmit={handleSubmit}>
       {/* Category */}
       <div className={styles.field}>
-        <label className={styles.label}>
+        <label className={styles.label} htmlFor="ticket-category">
           Categoria *
         </label>
         {loadingCategories ? (
           <p className={styles.loadingText}>Caricamento categorie...</p>
         ) : (
           <select
+            id="ticket-category"
+            aria-describedby={selectedCategory?.description ? 'ticket-category-hint' : undefined}
             className={styles.select}
             value={category}
             onChange={(e) => setCategory(e.target.value)}
@@ -88,16 +90,17 @@ export function CreateTicketModal({ onClose, initialTitle = '', initialContent =
           </select>
         )}
         {selectedCategory?.description && (
-          <RichDescription className={styles.hint} text={selectedCategory.description} html={selectedCategory.descriptionHtml} />
+          <RichDescription id="ticket-category-hint" className={styles.hint} text={selectedCategory.description} html={selectedCategory.descriptionHtml} />
         )}
       </div>
 
       {/* Title */}
       <div className={styles.field}>
-        <label className={styles.label}>
+        <label className={styles.label} htmlFor="ticket-title">
           Titolo *
         </label>
         <input
+          id="ticket-title"
           className={styles.input}
           type="text"
           value={title}
@@ -113,10 +116,11 @@ export function CreateTicketModal({ onClose, initialTitle = '', initialContent =
 
       {/* Content */}
       <div className={styles.fieldLarge}>
-        <label className={styles.label}>
+        <label className={styles.label} htmlFor="ticket-content">
           Descrizione *
         </label>
         <textarea
+          id="ticket-content"
           className={styles.textarea}
           value={content}
           onChange={(e) => setContent(e.target.value)}
