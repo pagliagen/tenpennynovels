@@ -2,7 +2,9 @@ import { Request, Response } from 'express';
 import { successResponse, errorResponse, createResponse, updateResponse, deleteResponse, getRequestId } from '@shared/utils/apiResponse';
 import { logger } from '@shared/utils/logger';
 import { TicketCategoryService } from '../services/TicketCategoryService';
+import { appConfig } from '@config/runtime';
 import { createCategorySchema, updateCategorySchema } from '../utils/categoryRules';
+import { withSanitizedDescription } from '../utils/categoryDescription';
 
 const fail = (req: Request, res: Response, status: number, message: string, code: string, details?: unknown) =>
   res.status(status).json(errorResponse(message, code, details as Record<string, unknown> | undefined, status, getRequestId(req)));
@@ -23,7 +25,9 @@ export class TicketCategoryController {
   }
 
   static async create(req: Request, res: Response): Promise<void> {
-    const parsed = createCategorySchema.safeParse(req.body);
+    const desc = withSanitizedDescription(req.body, appConfig.cdn.baseUrl);
+    if (!desc.ok) return void fail(req, res, 400, desc.error, 'INVALID_DESCRIPTION');
+    const parsed = createCategorySchema.safeParse(desc.body);
     if (!parsed.success) return void fail(req, res, 400, 'Dati categoria non validi', 'VALIDATION_ERROR', zodDetails(parsed.error.issues));
     try {
       const created = await TicketCategoryService.create(parsed.data, req.user?.userId);
@@ -36,7 +40,9 @@ export class TicketCategoryController {
   }
 
   static async update(req: Request<{ value: string }>, res: Response): Promise<void> {
-    const parsed = updateCategorySchema.safeParse(req.body);
+    const desc = withSanitizedDescription(req.body, appConfig.cdn.baseUrl);
+    if (!desc.ok) return void fail(req, res, 400, desc.error, 'INVALID_DESCRIPTION');
+    const parsed = updateCategorySchema.safeParse(desc.body);
     if (!parsed.success) return void fail(req, res, 400, 'Dati categoria non validi', 'VALIDATION_ERROR', zodDetails(parsed.error.issues));
     try {
       const updated = await TicketCategoryService.update(req.params.value, parsed.data, req.user?.userId);

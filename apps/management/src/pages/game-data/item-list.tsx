@@ -295,7 +295,7 @@ export default function ItemList() {
                       value={formData.marketSection || ''}
                       onChange={(e: FormFieldChangeEvent) => handleChange('marketSection', e.target.value)}
                       options={MARKET_SECTION_OPTIONS} />
-                    <RichDescriptionField label="Descrizione" required maxChars={2000}
+                    <RichDescriptionField label="Descrizione" required maxChars={2000} imagesSupported={false}
                       description={formData.description}
                       descriptionHtml={formData.descriptionHtml}
                       onChange={({ description, descriptionHtml }) => setFormData(prev => ({ ...prev, description, descriptionHtml }))} />

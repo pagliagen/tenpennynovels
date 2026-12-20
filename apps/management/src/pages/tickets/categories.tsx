@@ -9,6 +9,7 @@ import Head from 'next/head';
 import React, { useState } from 'react';
 import { ManagementLayout } from '@/components/layout/ManagementLayout';
 import { LoadingSpinner } from '@/components/shared/LoadingSpinner';
+import { RichDescriptionField } from '@/components/locations/RichDescriptionField';
 import { Modal } from '@/components/shared/Modal';
 import { useCreateTicketCategory, useDeleteTicketCategory, useTicketCategories, useUpdateTicketCategory } from '@/hooks/api/useTicketCategories';
 import { useConfirm } from '@/hooks/useConfirm';
@@ -20,7 +21,7 @@ const labelOf = (list: readonly { value: string; label: string }[], value: strin
   list.find((x) => x.value === value)?.label ?? value;
 
 const EMPTY: TicketCategoryInput = {
-  value: '', label: '', description: '', department: 'general', defaultPriority: 'low',
+  value: '', label: '', description: '', descriptionHtml: '', department: 'general', defaultPriority: 'low',
   active: true, autoClose: false, autoCloseMessage: null, autoCloseDelaySeconds: 0,
 };
 
@@ -59,7 +60,7 @@ function CategoryModal({ category, onClose }: { category: TicketCategory | null;
   const save = async (): Promise<void> => {
     if (!validate()) return;
     const { value, ...rest } = form;
-    const body = { ...rest, label: form.label.trim(), description: form.description.trim(), autoCloseMessage: form.autoClose ? form.autoCloseMessage?.trim() ?? null : null };
+    const body = { ...rest, label: form.label.trim(), description: form.description.trim(), descriptionHtml: form.descriptionHtml, autoCloseMessage: form.autoClose ? form.autoCloseMessage?.trim() ?? null : null };
     try {
       if (category) await update.mutateAsync({ value: category.value, patch: body });
       else await create.mutateAsync({ value, ...body });
@@ -94,10 +95,14 @@ function CategoryModal({ category, onClose }: { category: TicketCategory | null;
           <input value={form.label} maxLength={80} onChange={(e) => set('label', e.target.value)} />
           {errors.label && <span className={styles.error}>{errors.label}</span>}
         </label>
-        <label className={styles.field}>
-          Descrizione
-          <textarea rows={2} maxLength={300} value={form.description} onChange={(e) => set('description', e.target.value)} />
-        </label>
+        <RichDescriptionField
+          label="Descrizione (la vede il giocatore scegliendo la categoria)"
+          description={form.description}
+          descriptionHtml={form.descriptionHtml}
+          maxChars={600}
+          imagesSupported={false}
+          onChange={({ description, descriptionHtml }) => setForm((f) => ({ ...f, description, descriptionHtml }))}
+        />
         <div className={styles.row}>
           <Select label="Reparto che la gestisce" value={form.department} options={CATEGORY_DEPARTMENTS} onChange={(v) => set('department', v)} />
           <Select label="Priorità iniziale" value={form.defaultPriority} options={CATEGORY_PRIORITIES} onChange={(v) => set('defaultPriority', v)} />

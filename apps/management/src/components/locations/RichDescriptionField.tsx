@@ -17,10 +17,12 @@ interface RichDescriptionFieldProps {
   description: string;
   descriptionHtml?: string | undefined;
   maxChars: number;
+  /** `false` per testi senza immagini (default `true`: location e posizioni). */
+  imagesSupported?: boolean;
   onChange: (value: { description: string; descriptionHtml: string }) => void;
 }
 
-export function RichDescriptionField({ label, required, locationId, description, descriptionHtml, maxChars, onChange }: RichDescriptionFieldProps): React.ReactElement {
+export function RichDescriptionField({ label, required, locationId, description, descriptionHtml, maxChars, imagesSupported = true, onChange }: RichDescriptionFieldProps): React.ReactElement {
   return (
     <div className={formStyles.formField}>
       <span className={formStyles.label}>
@@ -32,6 +34,7 @@ export function RichDescriptionField({ label, required, locationId, description,
         html={descriptionHtml || plainToHtml(description)}
         maxChars={maxChars}
         allowColor={false}
+        imagesSupported={imagesSupported}
         blockSeparator={'\n'}
         ariaLabel={label}
         onChange={({ text, html }) => onChange({ description: text, descriptionHtml: html })}

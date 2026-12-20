@@ -41,6 +41,8 @@ interface LocationRichTextEditorProps {
   onChange: (value: RichTextValue) => void;
   maxChars: number;
   allowColor?: boolean;
+  /** `false` = questo testo non ha immagini (oggetti, occupazioni, categorie): niente suggerimento sulle immagini. */
+  imagesSupported?: boolean;
   /** Fra un paragrafo e l'altro nel testo semplice: `' '` per una riga sola, `'\n'` per conservare i paragrafi. */
   blockSeparator?: ' ' | '\n';
   ariaLabel?: string;
@@ -169,7 +171,7 @@ const isHttps = (value: string): boolean => {
   }
 };
 
-export function LocationRichTextEditor({ locationId, html, onChange, maxChars, allowColor = true, blockSeparator = ' ', ariaLabel }: LocationRichTextEditorProps): React.ReactElement {
+export function LocationRichTextEditor({ locationId, html, onChange, maxChars, allowColor = true, imagesSupported = true, blockSeparator = ' ', ariaLabel }: LocationRichTextEditorProps): React.ReactElement {
   const addNotification = useNotificationStore((s) => s.addNotification);
   const fileInput = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
@@ -332,7 +334,7 @@ export function LocationRichTextEditor({ locationId, html, onChange, maxChars, a
         <span className={tooLong ? styles.quoteTooLong : undefined}>
           {length}/{maxChars} caratteri di testo{tooLong ? ' — troppo lunga, accorciala' : ''}
         </span>
-        <span>{locationId ? 'Clicca un\u2019immagine per ridimensionarla o eliminarla.' : 'Le immagini si aggiungono dopo aver salvato la location.'}</span>
+        <span>{!imagesSupported ? '' : locationId ? 'Clicca un\u2019immagine per ridimensionarla o eliminarla.' : 'Le immagini si aggiungono dopo aver salvato la location.'}</span>
       </div>
     </div>
   );

@@ -16,6 +16,7 @@
 
 import { useState } from 'react';
 
+import { RichDescription } from '@/components/shared/RichDescription';
 import { useTicketCategories, useCreateTicket } from '@/hooks/useTickets';
 import styles from '@/styles/components/tickets/CreateTicketModal.module.scss';
 
@@ -35,6 +36,7 @@ export function CreateTicketModal({ onClose, initialTitle = '', initialContent =
   const [content, setContent] = useState(initialContent);
 
   const { data: categories = [], isLoading: loadingCategories } = useTicketCategories();
+  const selectedCategory = categories.find((c) => c.value === category);
   const createTicket = useCreateTicket();
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -85,10 +87,8 @@ export function CreateTicketModal({ onClose, initialTitle = '', initialContent =
             ))}
           </select>
         )}
-        {category && categories.find(c => c.value === category)?.description && (
-          <p className={styles.hint}>
-            {categories.find(c => c.value === category)?.description}
-          </p>
+        {selectedCategory?.description && (
+          <RichDescription className={styles.hint} text={selectedCategory.description} html={selectedCategory.descriptionHtml} />
         )}
       </div>
 

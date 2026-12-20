@@ -4,6 +4,9 @@ import { z } from 'zod';
 export const CATEGORY_DEPARTMENTS = ['master', 'technical', 'moderation', 'administration', 'general'] as const;
 export const CATEGORY_PRIORITIES = ['low', 'medium', 'high', 'critical'] as const;
 
+/** Descrizione: testo semplice (lo legge chi non mostra l'HTML) e HTML sanificato dal controller. */
+export const CATEGORY_DESCRIPTION_LIMITS = { text: 600, html: 4000 } as const;
+
 export const CATEGORY_KEY_PREFIX = 'ticket_category_';
 
 /** Valore di una categoria: minuscole, cifre, underscore. Non si cambia dopo la creazione (i ticket lo salvano). */
@@ -14,7 +17,8 @@ export const categoryValueSchema = z
 
 const fields = {
   label: z.string().trim().min(2, 'Etichetta troppo corta').max(80),
-  description: z.string().trim().max(300),
+  description: z.string().trim().max(CATEGORY_DESCRIPTION_LIMITS.text),
+  descriptionHtml: z.string().max(CATEGORY_DESCRIPTION_LIMITS.html),
   department: z.enum(CATEGORY_DEPARTMENTS),
   defaultPriority: z.enum(CATEGORY_PRIORITIES),
   active: z.boolean(),
@@ -27,6 +31,7 @@ const fields = {
 const createFields = {
   ...fields,
   description: fields.description.default(''),
+  descriptionHtml: fields.descriptionHtml.default(''),
   active: fields.active.default(true),
   autoClose: fields.autoClose.default(false),
   autoCloseMessage: fields.autoCloseMessage.default(null),
