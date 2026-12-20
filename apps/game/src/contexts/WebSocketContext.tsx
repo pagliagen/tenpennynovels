@@ -626,6 +626,11 @@ export function WebSocketProvider({ children }: WebSocketProviderProps): JSX.Ele
         message: data?.title || data?.message || 'Nuova notifica ticket',
         duration: 5000,
       });
+
+      // Aggiorna lista e dettaglio dei ticket (assegnato, di nuovo in coda...)
+      messageCallbacksRef.current.forEach((callback) =>
+        callback({ type: 'ticket:notification', data: data?.data ?? {} })
+      );
     });
 
     /**

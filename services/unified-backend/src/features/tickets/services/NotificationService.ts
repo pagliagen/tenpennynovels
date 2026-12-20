@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import { TicketNotification, ITicketNotification } from '../models/TicketNotification';
 import { logger } from '@shared/utils/logger';
+import { characterIdOf, ticketNumberOf } from '../utils/ticketRef';
 
 /**
  * NotificationService
@@ -53,19 +54,21 @@ export class NotificationService {
    * @param notification Notification object
    */
   static async send(notification: Notification): Promise<void> {
-    try {
-      // 1. Save to DB (in-app channel)
-      if (notification.channels.includes('in_app')) {
+    // I due canali sono indipendenti: un salvataggio fallito non deve togliere
+    // la consegna dal vivo (prima l'errore del DB saltava anche l'emit).
+    if (notification.channels.includes('in_app')) {
+      try {
         await NotificationService.saveToDatabase(notification);
+      } catch (error) {
+        logger.error('[NotificationService] Failed to save notification:', error);
       }
-
-      // 2. Emit WebSocket event (real-time channel)
-      if (notification.channels.includes('websocket')) {
+    }
+    if (notification.channels.includes('websocket')) {
+      try {
         await NotificationService.emitWebSocket(notification);
+      } catch (error) {
+        logger.error('[NotificationService] Failed to emit notification:', error);
       }
-    } catch (error) {
-      logger.error('[NotificationService] Failed to send notification:', error);
-      // Don't throw - notifications are best-effort, not critical
     }
   }
 
@@ -142,6 +145,11 @@ export class NotificationService {
       return;
     }
 
+    if (notification.recipientType !== 'role' && !notification.recipientId) {
+      logger.warn(`[NotificationService] ${notification.type}: destinatario mancante, nessun invio dal vivo`);
+      return;
+    }
+
     // Determine target room
     let room: string;
 
@@ -182,11 +190,11 @@ export class NotificationService {
       recipientRole: 'amministratore',  // Notify all admins (or department-specific staff)
       namespace: 'ticket',
       type: 'ticket:new',
-      title: `Nuovo Ticket #${ticket.ticketNumber}`,
+      title: `Nuovo Ticket #${ticketNumberOf(ticket)}`,
       message: `Categoria: ${ticket.category} | Priorità: ${ticket.priority}`,
       data: {
         ticketId: ticket._id,
-        ticketNumber: ticket.ticketNumber,
+        ticketNumber: ticketNumberOf(ticket),
         ticketPriority: ticket.priority,
         ticketCategory: ticket.category,
         triggeredBy: {
@@ -212,16 +220,16 @@ export class NotificationService {
       // Notify character owner
       await NotificationService.send({
         recipientType: 'character',
-        recipientId: ticket.createdBy.characterId,
+        recipientId: characterIdOf(ticket),
         namespace: 'ticket',
         type: 'ticket:replied',
-        title: `Risposta al Ticket #${ticket.ticketNumber}`,
+        title: `Risposta al Ticket #${ticketNumberOf(ticket)}`,
         message: message.isInternal
           ? 'Lo staff ha aggiunto una nota interna'
           : `${message.sender.name}: ${message.content.substring(0, 100)}...`,
         data: {
           ticketId: ticket._id,
-          ticketNumber: ticket.ticketNumber,
+          ticketNumber: ticketNumberOf(ticket),
           ticketPriority: ticket.priority,
           triggeredBy: {
             type: 'staff',
@@ -241,11 +249,11 @@ export class NotificationService {
           recipientId: ticket.assignedTo,
           namespace: 'ticket',
           type: 'ticket:replied',
-          title: `Il personaggio ha risposto al Ticket #${ticket.ticketNumber}`,
+          title: `Il personaggio ha risposto al Ticket #${ticketNumberOf(ticket)}`,
           message: `${message.sender.name}: ${message.content.substring(0, 100)}...`,
           data: {
             ticketId: ticket._id,
-            ticketNumber: ticket.ticketNumber,
+            ticketNumber: ticketNumberOf(ticket),
             ticketPriority: ticket.priority,
             triggeredBy: {
               type: 'character',
@@ -268,14 +276,14 @@ export class NotificationService {
     // Notify character owner
     await NotificationService.send({
       recipientType: 'character',
-      recipientId: ticket.createdBy.characterId,
+      recipientId: characterIdOf(ticket),
       namespace: 'ticket',
       type: 'ticket:assigned',
-      title: `Ticket #${ticket.ticketNumber} Assegnato`,
+      title: `Ticket #${ticketNumberOf(ticket)} Assegnato`,
       message: `Il tuo ticket è stato assegnato a ${assignedStaff.username}`,
       data: {
         ticketId: ticket._id,
-        ticketNumber: ticket.ticketNumber,
+        ticketNumber: ticketNumberOf(ticket),
         ticketPriority: ticket.priority,
         assignedTo: {
           id: assignedStaff.userId || assignedStaff._id,
@@ -293,11 +301,11 @@ export class NotificationService {
       recipientId: assignedStaff.userId || assignedStaff._id,
       namespace: 'ticket',
       type: 'ticket:assigned',
-      title: `Ticket #${ticket.ticketNumber} Assegnato a te`,
+      title: `Ticket #${ticketNumberOf(ticket)} Assegnato a te`,
       message: `Categoria: ${ticket.category} | Priorità: ${ticket.priority}`,
       data: {
         ticketId: ticket._id,
-        ticketNumber: ticket.ticketNumber,
+        ticketNumber: ticketNumberOf(ticket),
         ticketPriority: ticket.priority,
         ticketCategory: ticket.category
       },
@@ -308,19 +316,37 @@ export class NotificationService {
   }
 
   /**
+   * Notify: Ticket released back to the queue (to character, solo dal vivo)
+   */
+  static async notifyTicketReleased(ticket: any): Promise<void> {
+    await NotificationService.send({
+      recipientType: 'character',
+      recipientId: characterIdOf(ticket),
+      namespace: 'ticket',
+      type: 'ticket:released',
+      title: `Ticket #${ticketNumberOf(ticket)} di nuovo in coda`,
+      message: 'Il ticket è tornato in coda e sarà ripreso in carico da un altro membro dello staff',
+      data: { ticketId: ticket._id, ticketNumber: ticketNumberOf(ticket) },
+      channels: ['websocket'],
+      priority: 'low',
+      actionUrl: `/game/tickets/${ticket._id}`
+    });
+  }
+
+  /**
    * Notify: Ticket escalated (to character)
    */
   static async notifyTicketEscalated(ticket: any, newLevel: number): Promise<void> {
     await NotificationService.send({
       recipientType: 'character',
-      recipientId: ticket.createdBy.characterId,
+      recipientId: characterIdOf(ticket),
       namespace: 'ticket',
       type: 'ticket:escalated',
-      title: `Ticket #${ticket.ticketNumber} Escalato`,
+      title: `Ticket #${ticketNumberOf(ticket)} Escalato`,
       message: `Il tuo ticket è stato escalato al livello ${newLevel} per una risoluzione più rapida`,
       data: {
         ticketId: ticket._id,
-        ticketNumber: ticket.ticketNumber,
+        ticketNumber: ticketNumberOf(ticket),
         ticketPriority: ticket.priority,
         escalationLevel: newLevel
       },
@@ -336,14 +362,14 @@ export class NotificationService {
   static async notifyTicketClosed(ticket: any): Promise<void> {
     await NotificationService.send({
       recipientType: 'character',
-      recipientId: ticket.createdBy.characterId,
+      recipientId: characterIdOf(ticket),
       namespace: 'ticket',
       type: 'ticket:closed',
-      title: `Ticket #${ticket.ticketNumber} Chiuso`,
+      title: `Ticket #${ticketNumberOf(ticket)} Chiuso`,
       message: 'Il tuo ticket è stato risolto e chiuso',
       data: {
         ticketId: ticket._id,
-        ticketNumber: ticket.ticketNumber,
+        ticketNumber: ticketNumberOf(ticket),
         ticketPriority: ticket.priority
       },
       channels: ['in_app', 'websocket'],
@@ -363,11 +389,11 @@ export class NotificationService {
         recipientId: ticket.assignedTo,
         namespace: 'ticket',
         type: 'ticket:reopened',
-        title: `Ticket #${ticket.ticketNumber} Riaperto`,
+        title: `Ticket #${ticketNumberOf(ticket)} Riaperto`,
         message: `Il personaggio ha riaperto il proprio ticket`,
         data: {
           ticketId: ticket._id,
-          ticketNumber: ticket.ticketNumber,
+          ticketNumber: ticketNumberOf(ticket),
           ticketPriority: ticket.priority
         },
         channels: ['in_app', 'websocket'],
@@ -381,11 +407,11 @@ export class NotificationService {
         recipientRole: 'amministratore',
         namespace: 'ticket',
         type: 'ticket:reopened',
-        title: `Ticket #${ticket.ticketNumber} Riaperto`,
+        title: `Ticket #${ticketNumberOf(ticket)} Riaperto`,
         message: `Un ticket chiuso è stato riaperto`,
         data: {
           ticketId: ticket._id,
-          ticketNumber: ticket.ticketNumber,
+          ticketNumber: ticketNumberOf(ticket),
           ticketPriority: ticket.priority
         },
         channels: ['in_app', 'websocket'],
