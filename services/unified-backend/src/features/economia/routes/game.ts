@@ -71,6 +71,20 @@ router.post('/economy/bank/transfer',
   BankController.transfer
 );
 
+router.post('/economy/bank/deposit',
+  bankTransferLimiter,
+  AuthMiddleware.requireCharacterAuth,
+  requireGamePermission('game:economy:transfer'),
+  BankController.move('deposit')
+);
+
+router.post('/economy/bank/withdraw',
+  bankTransferLimiter,
+  AuthMiddleware.requireCharacterAuth,
+  requireGamePermission('game:economy:transfer'),
+  BankController.move('withdraw')
+);
+
 // ========================================================================
 // CONTINUATIVE SERVICES (servitù, comunicazioni, trasporti, sicurezza)
 // ========================================================================

@@ -59,6 +59,28 @@ export class BankController {
     }
   }
 
+  /** POST /game/economy/bank/deposit | withdraw  { amount } */
+  static move(direction: 'deposit' | 'withdraw') {
+    return async (req: Request, res: Response): Promise<void> => {
+      try {
+        const me = asId(req.character?.characterId);
+        const amount = (req.body as { amount?: unknown } | undefined)?.amount;
+        if (!me) {
+          res.status(400).json(errorResponse('Selezione del personaggio richiesta', 'CHARACTER_REQUIRED', undefined, 400, getRequestId(req)));
+          return;
+        }
+        if (typeof amount !== 'number') {
+          res.status(400).json(errorResponse('Indica un importo', 'INVALID_AMOUNT', undefined, 400, getRequestId(req)));
+          return;
+        }
+        const wallet = await BankService.moveFunds({ characterId: me, direction, amount });
+        res.json(successResponse(wallet, direction === 'deposit' ? 'Versamento eseguito' : 'Prelievo eseguito', getRequestId(req)));
+      } catch (error) {
+        fail(req, res, error, direction);
+      }
+    };
+  }
+
   /** GET /game/economy/bank/transactions?page=&limit= */
   static async listTransactions(req: Request, res: Response): Promise<void> {
     try {

@@ -225,7 +225,7 @@ export function GameLayout({ children }: GameLayoutProps): JSX.Element {
       if (ev.type === 'character_inventory_updated') invalidateInventory();
       // Bonifico ricevuto: saldo e registro (e i penny del Mercato) si rileggono
       if (ev.type === 'character_finances_updated') {
-        void queryClient.invalidateQueries({ queryKey: queryKeys.bank.all });
+        void queryClient.invalidateQueries({ queryKey: queryKeys.bank.all, refetchType: 'all' });
         void queryClient.invalidateQueries({ queryKey: queryKeys.market.all });
       }
     });

@@ -2,6 +2,7 @@
  * Bank API Service
  *
  * - GET  /game/economy/bank
+ * - POST /game/economy/bank/deposit | withdraw
  * - POST /game/economy/bank/transfer
  * - GET  /game/economy/bank/transactions
  *
@@ -14,10 +15,10 @@ export interface BankWallet {
   cash: number;
   bankDeposit: number;
   socialClass: string;
-  creditLine: { maxWeekly: number; currentAvailable: number };
+  creditLine: { maxWeekly: number; currentAvailable: number; nextResetDate?: string };
 }
 
-export type TransactionKind = 'transfer_in' | 'transfer_out' | 'purchase';
+export type TransactionKind = 'transfer_in' | 'transfer_out' | 'purchase' | 'deposit' | 'withdrawal';
 
 export interface BankTransaction {
   _id: string;
@@ -44,6 +45,11 @@ export const bankApi = {
 
   async transfer(input: { toCharacterId: string; amount: number; note?: string }): Promise<BankWallet> {
     const response = await apiClient.post<{ data: BankWallet }>('/game/economy/bank/transfer', input);
+    return response.data.data;
+  },
+
+  async moveFunds(direction: 'deposit' | 'withdraw', amount: number): Promise<BankWallet> {
+    const response = await apiClient.post<{ data: BankWallet }>(`/game/economy/bank/${direction}`, { amount });
     return response.data.data;
   },
 

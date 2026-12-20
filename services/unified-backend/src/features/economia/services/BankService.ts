@@ -31,7 +31,7 @@ export interface WalletSummary {
   cash: number;
   bankDeposit: number;
   socialClass: string;
-  creditLine: { maxWeekly: number; currentAvailable: number };
+  creditLine: { maxWeekly: number; currentAvailable: number; nextResetDate?: Date };
 }
 
 export class BankService {
@@ -42,7 +42,7 @@ export class BankService {
       cash: f.cash,
       bankDeposit: f.bankDeposit,
       socialClass: f.socialClass,
-      creditLine: { maxWeekly: f.creditLine.maxWeekly, currentAvailable: f.creditLine.currentAvailable }
+      creditLine: { maxWeekly: f.creditLine.maxWeekly, currentAvailable: f.creditLine.currentAvailable, nextResetDate: f.creditLine.nextResetDate }
     };
   }
 
@@ -122,6 +122,45 @@ export class BankService {
       bankDeposit: debited.bankDeposit,
       socialClass: debited.socialClass,
       creditLine: { maxWeekly: debited.creditLine.maxWeekly, currentAvailable: debited.creditLine.currentAvailable }
+    };
+  }
+
+  /**
+   * Versamento (contanti → deposito) o prelievo (deposito → contanti) sul PROPRIO conto. Nessun limite oltre al saldo
+   * (scelta di gioco, 2026-12-20). La rendita settimanale non c'entra: si spende solo al Mercato.
+   * L'addebito è un `findOneAndUpdate` condizionato che sposta i due saldi nello stesso documento, quindi è atomico.
+   */
+  static async moveFunds(params: { characterId: Oid; direction: 'deposit' | 'withdraw'; amount: number }): Promise<WalletSummary> {
+    const { characterId, direction, amount } = params;
+    if (!Number.isInteger(amount) || amount < 1) throw new BankError('Indica un importo intero di almeno 1 penny', 'INVALID_AMOUNT', 400);
+    if (amount > MAX_TRANSFER) throw new BankError(`L'importo massimo per operazione è ${formatPenny(MAX_TRANSFER)}`, 'AMOUNT_TOO_HIGH', 400);
+
+    const character = await Character.findById(characterId).select('playerStatus').lean();
+    if (!character || character.playerStatus !== 'approved') throw new BankError('Solo un personaggio approvato può usare la banca', 'CHARACTER_NOT_APPROVED', 403);
+
+    const from = direction === 'deposit' ? 'cash' : 'bankDeposit';
+    const to = direction === 'deposit' ? 'bankDeposit' : 'cash';
+    const updated = await CharacterFinances.findOneAndUpdate(
+      { characterId, [from]: { $gte: amount } },
+      { $inc: { [from]: -amount, [to]: amount }, $set: { lastCalculated: new Date() } },
+      { new: true }
+    );
+    if (!updated) {
+      if (!(await CharacterFinances.exists({ characterId }))) throw new BankError('Non hai un conto in banca', 'FINANCES_NOT_FOUND', 404);
+      throw new BankError(direction === 'deposit' ? 'Contanti insufficienti' : 'Saldo del deposito insufficiente', 'INSUFFICIENT_FUNDS', 400);
+    }
+
+    try {
+      await FinancialTransaction.create({ characterId, kind: direction === 'deposit' ? 'deposit' : 'withdrawal', amount });
+    } catch (error: unknown) {
+      logger.error('Versamento/prelievo eseguito ma non registrato', { error, characterId: characterId.toString(), amount });
+    }
+
+    return {
+      cash: updated.cash,
+      bankDeposit: updated.bankDeposit,
+      socialClass: updated.socialClass,
+      creditLine: { maxWeekly: updated.creditLine.maxWeekly, currentAvailable: updated.creditLine.currentAvailable }
     };
   }
 
