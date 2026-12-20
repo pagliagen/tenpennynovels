@@ -16,6 +16,7 @@
 
 import { useState } from 'react';
 
+import { RichDescription } from '@/components/shared/RichDescription';
 import { useTicketCategories, useCreateTicket } from '@/hooks/useTickets';
 import styles from '@/styles/components/tickets/CreateTicketModal.module.scss';
 
@@ -35,6 +36,7 @@ export function CreateTicketModal({ onClose, initialTitle = '', initialContent =
   const [content, setContent] = useState(initialContent);
 
   const { data: categories = [], isLoading: loadingCategories } = useTicketCategories();
+  const selectedCategory = categories.find((c) => c.value === category);
   const createTicket = useCreateTicket();
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -65,13 +67,15 @@ export function CreateTicketModal({ onClose, initialTitle = '', initialContent =
     <form onSubmit={handleSubmit}>
       {/* Category */}
       <div className={styles.field}>
-        <label className={styles.label}>
+        <label className={styles.label} htmlFor="ticket-category">
           Categoria *
         </label>
         {loadingCategories ? (
           <p className={styles.loadingText}>Caricamento categorie...</p>
         ) : (
           <select
+            id="ticket-category"
+            aria-describedby={selectedCategory?.description ? 'ticket-category-hint' : undefined}
             className={styles.select}
             value={category}
             onChange={(e) => setCategory(e.target.value)}
@@ -85,19 +89,18 @@ export function CreateTicketModal({ onClose, initialTitle = '', initialContent =
             ))}
           </select>
         )}
-        {category && categories.find(c => c.value === category)?.description && (
-          <p className={styles.hint}>
-            {categories.find(c => c.value === category)?.description}
-          </p>
+        {selectedCategory?.description && (
+          <RichDescription id="ticket-category-hint" className={styles.hint} text={selectedCategory.description} html={selectedCategory.descriptionHtml} />
         )}
       </div>
 
       {/* Title */}
       <div className={styles.field}>
-        <label className={styles.label}>
+        <label className={styles.label} htmlFor="ticket-title">
           Titolo *
         </label>
         <input
+          id="ticket-title"
           className={styles.input}
           type="text"
           value={title}
@@ -113,10 +116,11 @@ export function CreateTicketModal({ onClose, initialTitle = '', initialContent =
 
       {/* Content */}
       <div className={styles.fieldLarge}>
-        <label className={styles.label}>
+        <label className={styles.label} htmlFor="ticket-content">
           Descrizione *
         </label>
         <textarea
+          id="ticket-content"
           className={styles.textarea}
           value={content}
           onChange={(e) => setContent(e.target.value)}

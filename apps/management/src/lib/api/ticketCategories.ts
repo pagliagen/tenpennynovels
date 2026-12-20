@@ -25,6 +25,7 @@ export interface TicketCategory {
   value: string;
   label: string;
   description: string;
+  descriptionHtml: string;
   department: string;
   defaultPriority: string;
   active: boolean;

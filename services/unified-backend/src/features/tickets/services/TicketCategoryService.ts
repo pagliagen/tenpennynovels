@@ -13,6 +13,7 @@ export interface TicketCategoryDto {
   value: string;
   label: string;
   description: string;
+  descriptionHtml: string;
   department: string;
   defaultPriority: string;
   active: boolean;
@@ -24,6 +25,7 @@ export interface TicketCategoryDto {
 interface StoredValue {
   label?: string;
   description?: string;
+  descriptionHtml?: string;
   department?: string;
   defaultPriority?: string;
   autoClose?: boolean;
@@ -39,6 +41,7 @@ const toDto = (doc: { configKey: string; isActive: boolean; value: unknown }): T
     value,
     label: v.label || value,
     description: v.description || '',
+    descriptionHtml: v.descriptionHtml || '',
     department: v.department || 'general',
     defaultPriority: v.defaultPriority || 'low',
     active: doc.isActive,

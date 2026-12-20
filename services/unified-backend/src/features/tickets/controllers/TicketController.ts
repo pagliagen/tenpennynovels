@@ -1086,6 +1086,7 @@ export class TicketController {
         value: c.value,
         label: c.label,
         description: c.description,
+        descriptionHtml: c.descriptionHtml,
         department: c.department,
         priority: c.defaultPriority
       }));

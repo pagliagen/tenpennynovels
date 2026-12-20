@@ -51,6 +51,7 @@ export interface TicketCategory {
   value: string;
   label: string;
   description: string;
+  descriptionHtml?: string;
 }
 
 // Fetch user tickets

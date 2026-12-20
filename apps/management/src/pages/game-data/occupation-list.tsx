@@ -379,7 +379,7 @@ export default function OccupationList() {
                 options={CATEGORY_OPTIONS} />
             </div>
 
-            <RichDescriptionField label="Descrizione" required maxChars={2000}
+            <RichDescriptionField label="Descrizione" required maxChars={2000} imagesSupported={false}
               description={formData.description}
               descriptionHtml={formData.descriptionHtml}
               onChange={({ description, descriptionHtml }) => setFormData(prev => ({ ...prev, description, descriptionHtml }))} />
