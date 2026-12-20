@@ -48,29 +48,49 @@ export function ChangePasswordContent(): JSX.Element {
   };
 
   return (
-    <form className={styles.form} onSubmit={submit}>
-      {FIELDS.map((field) => (
-        <label key={field.name}>
-          {field.label}
-          <input
-            type="password"
-            autoComplete={field.autoComplete}
-            value={values[field.name]}
-            onChange={(event) => {
-              mutation.reset();
-              setValues((current) => ({ ...current, [field.name]: event.target.value }));
-            }}
-          />
-        </label>
-      ))}
+    <div className={styles.root}>
+      <form className={styles.form} onSubmit={submit}>
+        <h2 className={styles.title}>Cambia password</h2>
+        <img src="/images/anagrafe/barra-ouija.png" alt="" aria-hidden="true" className={styles.divider} />
 
-      {mismatch && <p className={styles.error} role="alert">Le due password non coincidono</p>}
-      {mutation.isError && <p className={styles.error} role="alert">{errorMessage(mutation.error)}</p>}
-      {mutation.isSuccess && <p className={styles.success} role="status">Password aggiornata</p>}
+        {FIELDS.map((field) => (
+          <label key={field.name} className={styles.field}>
+            <span className={styles.label}>{field.label}</span>
+            <input
+              type="password"
+              className={styles.input}
+              autoComplete={field.autoComplete}
+              value={values[field.name]}
+              onChange={(event) => {
+                mutation.reset();
+                setValues((current) => ({ ...current, [field.name]: event.target.value }));
+              }}
+            />
+          </label>
+        ))}
 
-      <button type="submit" disabled={incomplete || mismatch || mutation.isPending}>
-        {mutation.isPending ? 'Salvataggio…' : 'Cambia password'}
-      </button>
-    </form>
+        <div className={styles.notes}>
+          {mismatch && (
+            <p className={`${styles.note} ${styles.error}`} role="alert">
+              ✗ Le due password non coincidono
+            </p>
+          )}
+          {mutation.isError && (
+            <p className={`${styles.note} ${styles.error}`} role="alert">
+              ✗ {errorMessage(mutation.error)}
+            </p>
+          )}
+          {mutation.isSuccess && (
+            <p className={`${styles.note} ${styles.success}`} role="status">
+              ✓ Password aggiornata
+            </p>
+          )}
+        </div>
+
+        <button type="submit" className={styles.submit} disabled={incomplete || mismatch || mutation.isPending}>
+          {mutation.isPending ? 'Salvataggio…' : 'Cambia password'}
+        </button>
+      </form>
+    </div>
   );
 }

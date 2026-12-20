@@ -84,6 +84,9 @@ export function CharacterFaceClaimContent(): JSX.Element {
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ['character', selectedCharacter?._id] });
       setHasChanges(false);
+      // L'anagrafe sotto è stato locale (non una query): va riletta, altrimenti il nuovo prestavolto non compare.
+      // Query vuota = elenco completo, senza il confronto «già usato» con se stessi.
+      checkFaceClaim('');
 
       // Show feedback based on approval status
       if (data.requiresApproval) {
@@ -133,157 +136,118 @@ export function CharacterFaceClaimContent(): JSX.Element {
   };
 
   if (isLoading) {
-    return <div className={styles.loading}>Caricamento...</div>;
+    return <div className={`${styles.root} ${styles.loading}`}>Caricamento...</div>;
   }
 
   if (!character) {
-    return <div className={styles.error}>Personaggio non trovato</div>;
+    return <div className={`${styles.root} ${styles.error}`}>Personaggio non trovato</div>;
   }
 
+  const changed = prestavolto !== character.prestavolto;
+  const claims = faceClaimCheck.allFaceClaims || [];
+
   return (
-    <div className={styles.container}>
-      {/* Current Status */}
-      {character.prestavoltoStatus && (
-        <div className={styles.statusBanner}>
+    <div className={styles.root}>
+      <div className={styles.header}>
+        <label htmlFor="prestavolto" className={styles.label}>
+          Il tuo prestavolto
+        </label>
+        <div className={styles.inputRow}>
+          <input
+            type="text"
+            id="prestavolto"
+            value={prestavolto}
+            onChange={(e) => handleChange(e.target.value)}
+            className={styles.input}
+            placeholder="es. Tom Hiddleston, Jane Austen..."
+          />
+          <button type="button" onClick={handleSave} disabled={!hasChanges || updateMutation.isPending} className={styles.saveButton}>
+            {updateMutation.isPending ? 'Salvataggio...' : 'Salva'}
+          </button>
+        </div>
+        <small className={styles.helpText}>Nome del VIP, attore o scrittore che &quot;presta il volto&quot; al tuo personaggio</small>
+
+        <div className={styles.notes} aria-live="polite">
           {character.prestavoltoStatus === 'pending_duplicate' && (
-            <div className={styles.warning}>
-              ⚠️ Il tuo prestavolto è in attesa di approvazione staff (duplicato rilevato)
-            </div>
+            <p className={`${styles.note} ${styles.noteWarn}`}>⚠ Il tuo prestavolto è in attesa di approvazione staff (duplicato rilevato)</p>
           )}
           {character.prestavoltoStatus === 'approved' && (
-            <div className={styles.success}>
-              ✓ Il tuo prestavolto è stato approvato dallo staff
-            </div>
+            <p className={`${styles.note} ${styles.noteOk}`}>✓ Il tuo prestavolto è stato approvato dallo staff</p>
+          )}
+
+          {faceClaimCheck.checking && <p className={styles.note}>Verifica prestavolto...</p>}
+          {!faceClaimCheck.checking && faceClaimCheck.exactMatch && changed && (
+            <p className={`${styles.note} ${styles.noteWarn}`}>
+              ⚠ Prestavolto già usato da <strong>{faceClaimCheck.exactMatch.characterName}</strong>. Richiederà approvazione staff.
+            </p>
+          )}
+          {!faceClaimCheck.checking && !faceClaimCheck.exactMatch && prestavolto.length >= 3 && changed && (
+            <p className={`${styles.note} ${styles.noteOk}`}>✓ Prestavolto disponibile</p>
+          )}
+
+          {updateMutation.isSuccess && updateMutation.data && (
+            <p className={`${styles.note} ${updateMutation.data.requiresApproval ? styles.noteWarn : styles.noteOk}`}>
+              {updateMutation.data.requiresApproval
+                ? '⚠ Prestavolto aggiornato. Richiede approvazione staff per il cambio.'
+                : updateMutation.data.hasDuplicate
+                ? '✓ Prestavolto aggiornato. Duplicato rilevato - potrebbe richiedere approvazione staff.'
+                : '✓ Prestavolto aggiornato con successo!'}
+            </p>
+          )}
+          {updateMutation.isError && (
+            <p className={`${styles.note} ${styles.noteErr}`}>✗ Errore durante il salvataggio: {(updateMutation.error as Error).message}</p>
           )}
         </div>
-      )}
-
-      {/* Prestavolto Input */}
-      <div className={styles.formGroup}>
-        <label htmlFor="prestavolto" className={styles.label}>
-          Prestavolto
-        </label>
-        <input
-          type="text"
-          id="prestavolto"
-          value={prestavolto}
-          onChange={(e) => handleChange(e.target.value)}
-          className={styles.input}
-          placeholder="es. Tom Hiddleston, Jane Austen..."
-        />
-        <small className={styles.helpText}>
-          Nome del VIP, attore o scrittore che "presta il volto" al tuo personaggio
-        </small>
       </div>
 
-      {/* Validation Feedback */}
-      {faceClaimCheck.checking && (
-        <div className={styles.feedback}>
-          <div className={styles.checking}>Verifica prestavolto...</div>
-        </div>
-      )}
+      <div className={styles.divider} aria-hidden="true">
+        <img src="/images/anagrafe/barra-ouija.png" alt="" className={styles.dividerImage} />
+      </div>
 
-      {!faceClaimCheck.checking && faceClaimCheck.exactMatch && prestavolto !== character.prestavolto && (
-        <div className={styles.feedback}>
-          <div className={styles.warning}>
-            ⚠️ Prestavolto già usato da <strong>{faceClaimCheck.exactMatch.characterName}</strong>. Richiederà
-            approvazione staff.
-          </div>
+      {/* Anagrafe Prestavolti - sempre visibile */}
+      <div className={styles.registry}>
+        <div className={styles.registryHead}>
+          <h3 className={styles.registryTitle}>Anagrafe Prestavolti</h3>
         </div>
-      )}
-
-      {!faceClaimCheck.checking && !faceClaimCheck.exactMatch && prestavolto.length >= 3 && prestavolto !== character.prestavolto && (
-        <div className={styles.feedback}>
-          <div className={styles.success}>✓ Prestavolto disponibile</div>
-        </div>
-      )}
-
-      {/* Anagrafe Prestavolti - SEMPRE VISIBILE */}
-      <div className={styles.registrySection}>
-        <h3 className={styles.registryTitle}>Anagrafe Prestavolti</h3>
-        <p className={styles.registrySubtitle}>
-          Tutti i prestavolti assegnati. Clicca su una riga per selezionarlo.
-        </p>
 
         {faceClaimCheck.checking ? (
-          <div className={styles.registryLoading}>Caricamento...</div>
+          <p className={styles.message}>Caricamento...</p>
+        ) : claims.length === 0 ? (
+          <p className={styles.message}>Nessun prestavolto assegnato</p>
         ) : (
-          <>
-            {(faceClaimCheck.allFaceClaims || []).length === 0 ? (
-              <div className={styles.registryEmpty}>Nessun prestavolto assegnato</div>
-            ) : (
-              <>
-                <div className={styles.registryTableContainer}>
-                  <table className={styles.registryTable}>
-                    <thead>
-                      <tr>
-                        <th>Prestavolto</th>
-                        <th>Personaggio</th>
-                        <th>Data Assegnazione</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {(faceClaimCheck.allFaceClaims || []).slice(0, 100).map((claim, idx) => (
-                        <tr
-                          key={idx}
-                          onClick={() => handleChange(claim.prestavolto)}
-                          className={styles.registryRow}
-                        >
-                          <td className={styles.prestavoltoCell}>{claim.prestavolto}</td>
-                          <td>{claim.characterName}</td>
-                          <td className={styles.dateCell}>
-                            {claim.prestavoltoApprovedAt
-                              ? new Date(claim.prestavoltoApprovedAt).toLocaleDateString('it-IT', {
-                                  day: '2-digit',
-                                  month: '2-digit',
-                                  year: 'numeric'
-                                })
-                              : <span className={styles.pendingDate}>In attesa</span>
-                            }
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                  {(faceClaimCheck.allFaceClaims || []).length > 100 && (
-                    <div className={styles.registryFooter}>
-                      Mostrati primi 100 risultati di {faceClaimCheck.allFaceClaims.length} totali
-                    </div>
-                  )}
-                </div>
-              </>
-            )}
-          </>
+          <div className={styles.tableWrap}>
+            <table className={styles.table}>
+              <thead>
+                <tr>
+                  <th>Prestavolto</th>
+                  <th>Personaggio</th>
+                  <th>Assegnato il</th>
+                </tr>
+              </thead>
+              <tbody>
+                {claims.slice(0, 100).map((claim, idx) => (
+                  <tr key={idx}>
+                    <td className={styles.claimCell}>{claim.prestavolto}</td>
+                    <td>{claim.characterName}</td>
+                    <td className={styles.dateCell}>
+                      {claim.prestavoltoApprovedAt ? (
+                        new Date(claim.prestavoltoApprovedAt).toLocaleDateString('it-IT', {
+                          day: '2-digit',
+                          month: '2-digit',
+                          year: 'numeric'
+                        })
+                      ) : (
+                        <span className={styles.pending}>In attesa</span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {claims.length > 100 && <p className={styles.footer}>Mostrati primi 100 risultati di {claims.length} totali</p>}
+          </div>
         )}
       </div>
-
-      {/* Save Button */}
-      <div className={styles.actions}>
-        <button
-          onClick={handleSave}
-          disabled={!hasChanges || updateMutation.isPending}
-          className={styles.saveButton}
-        >
-          {updateMutation.isPending ? 'Salvataggio...' : 'Salva Modifiche'}
-        </button>
-      </div>
-
-      {updateMutation.isSuccess && updateMutation.data && (
-        <div className={updateMutation.data.requiresApproval ? styles.warningMessage : styles.successMessage}>
-          {updateMutation.data.requiresApproval
-            ? '⚠️ Prestavolto aggiornato. Richiede approvazione staff per il cambio.'
-            : updateMutation.data.hasDuplicate
-            ? '✓ Prestavolto aggiornato. Duplicato rilevato - potrebbe richiedere approvazione staff.'
-            : '✓ Prestavolto aggiornato con successo!'
-          }
-        </div>
-      )}
-
-      {updateMutation.isError && (
-        <div className={styles.errorMessage}>
-          ✗ Errore durante il salvataggio: {(updateMutation.error as Error).message}
-        </div>
-      )}
     </div>
   );
 }
