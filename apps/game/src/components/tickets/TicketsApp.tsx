@@ -409,9 +409,6 @@ function StaffThread({
   onBack: () => void;
   onError: (m: string) => void;
 }): JSX.Element {
-  // `assignedTo.id` è l'id UTENTE di chi ha preso in carico: coincide con `userId` del personaggio in uso
-  // (lo `user` dello store non viene mai valorizzato: confrontare con quello non trovava mai il proprietario)
-  const currentUserId = useAuthStore((s) => s.selectedCharacter?.userId);
   const { data, isLoading } = useStaffTicket(ticketId);
   const { reply, take, close, release, setPriority } = useStaffTicketActions(ticketId);
   const [closing, setClosing] = useState(false);
@@ -448,8 +445,8 @@ function StaffThread({
   }
 
   const isUnassigned = !ticket.assignedTo;
-  // Il dettaglio non porta `isMe`: si confronta con l'utente del personaggio in uso
-  const isMine = !!ticket.assignedTo && ticket.assignedTo.id === currentUserId;
+  // Lo calcola il backend: il gioco non tiene l'id utente (né nello store né sul personaggio)
+  const isMine = !!ticket.assignedToMe;
   const isClosed = ticket.status === 'closed';
 
   const run = async (action: () => Promise<unknown>, what: string) => {
@@ -561,12 +558,16 @@ function StaffThread({
         isClosed ? (
           <p className={styles.closedNote}>Ticket chiuso.</p>
         ) : (
-          <>
-            {!isUnassigned && !isMine && (
-              <p className={styles.closedNote}>Assegnato a {ticket.assignedTo?.name}: puoi comunque rispondere.</p>
-            )}
+          // Si risponde solo a un ticket preso in carico: altrimenti più staff scrivono sullo stesso ticket
+          isMine ? (
             <ReplyBox value={draft} onChange={onDraft} onSend={send} busy={reply.isPending} placeholder="Scrivi la risposta (staff)…" />
-          </>
+          ) : (
+            <p className={styles.closedNote}>
+              {isUnassigned
+                ? 'Prendi in carico il ticket per rispondere.'
+                : `Assegnato a ${ticket.assignedTo?.name}: solo chi lo ha in carico può rispondere.`}
+            </p>
+          )
         )
       }
     />
@@ -770,8 +771,15 @@ export function TicketsApp({
 
   const unreadMine = mineEntries.reduce((n, e) => n + e.unread, 0);
   // Il numero su «Gestione» vale anche quando si è su «I miei»: viene dall'elenco completo, sempre attivo per lo staff
-  const staffAll = useStaffTickets('all', isStaff);
-  const unreadStaff = (staffAll.data ?? []).reduce((n, t) => n + (t.status === 'closed' ? 0 : (t.unreadMessages ?? 0)), 0);
+  // e lo stesso vale per i numeri di ogni filtro (Liberi / Miei / Tutti): tre elenchi sempre attivi per lo staff
+  const unreadOf = (list: ReadonlyArray<{ status: Status; unreadMessages?: number | undefined }> | undefined): number =>
+    (list ?? []).reduce((n, t) => n + (t.status === 'closed' ? 0 : (t.unreadMessages ?? 0)), 0);
+  const staffFilterUnread: Record<StaffTicketFilter, number> = {
+    unassigned: unreadOf(useStaffTickets('unassigned', isStaff).data),
+    mine: unreadOf(useStaffTickets('mine', isStaff).data),
+    all: unreadOf(useStaffTickets('all', isStaff).data)
+  };
+  const unreadStaff = staffFilterUnread.all;
 
   const switchTab = (next: Tab) => {
     if (next === activeTab) return;
@@ -893,6 +901,7 @@ export function TicketsApp({
                 onClick={() => pickFilter(f.value)}
               >
                 {f.label}
+                {activeTab === 'staff' && <UnreadBadge count={staffFilterUnread[f.value as StaffTicketFilter] ?? 0} />}
               </button>
             ))}
           </div>
