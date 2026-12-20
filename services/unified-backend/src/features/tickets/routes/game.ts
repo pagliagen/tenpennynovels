@@ -32,7 +32,7 @@ router.get('/tickets',
 /**
  * POST /game/tickets
  * Crea nuovo ticket
- * Body: { title: string, category: TicketCategory, content: string }
+ * Body: { title: string, category: string (valore di una categoria attiva), content: string }
  * Permission: Solo personaggi APPROVED
  */
 router.post('/tickets',

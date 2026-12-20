@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
 import { TicketManagementController } from '../controllers/TicketManagementController';
+import { TicketCategoryController } from '../controllers/TicketCategoryController';
 import { TicketDashboardController } from '../controllers/TicketDashboardController';
 import { AdminAuthMiddleware } from '@modules/admin/middleware/adminAuth';
 import { Ticket } from '../models/Ticket';
@@ -87,6 +88,15 @@ router.get('/staff',
   AdminAuthMiddleware.logAdminAction('view_staff_list', 'ticket_management'),
   TicketManagementController.getStaffList
 );
+
+/**
+ * Categorie dei ticket (CRUD). Prima di '/:id', altrimenti 'categories' verrebbe letto come un id.
+ */
+const manageCategories = AdminAuthMiddleware.requireGranularPermission('tickets.manage_categories');
+router.get('/categories', manageCategories, TicketCategoryController.list);
+router.post('/categories', manageCategories, AdminAuthMiddleware.logAdminAction('create_ticket_category', 'ticket_management'), TicketCategoryController.create);
+router.patch('/categories/:value', manageCategories, AdminAuthMiddleware.logAdminAction('update_ticket_category', 'ticket_management'), TicketCategoryController.update);
+router.delete('/categories/:value', manageCategories, AdminAuthMiddleware.logAdminAction('delete_ticket_category', 'ticket_management'), TicketCategoryController.remove);
 
 /**
  * Individual Ticket Operations

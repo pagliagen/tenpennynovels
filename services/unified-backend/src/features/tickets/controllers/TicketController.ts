@@ -4,7 +4,7 @@ import { Character } from '@core/character/models/Character';
 import { SystemConfiguration } from '@database/models';
 import { Ticket } from '../models/Ticket';
 import { TicketMessage } from '../models/TicketMessage';
-import { TicketCategory, TicketPriority, TicketDepartment, TICKET_CATEGORIES, CATEGORY_DEPARTMENT_MAPPING, CATEGORY_PRIORITY_MAPPING } from '../types';
+import { TicketCategoryService } from '../services/TicketCategoryService';
 import { logger } from '@modules/game/logger';
 import { redis } from '@config/runtime/redis';
 import { NotificationService } from '../services/NotificationService';
@@ -154,11 +154,12 @@ export class TicketController {
       );
 
       // Format response
+      const labels = await TicketCategoryService.labels();
       const formattedTickets = tickets.map(ticket => ({
         _id: ticket._id.toString(),
         title: ticket.title,
         category: ticket.category,
-        categoryLabel: TICKET_CATEGORIES[ticket.category as TicketCategory] || ticket.category,
+        categoryLabel: labels[ticket.category] || ticket.category,
         priority: ticket.priority,
         status: ticket.status,
         department: ticket.department,
@@ -233,8 +234,9 @@ export class TicketController {
         return;
       }
 
-      // Verifica che la categoria sia valida
-      if (!Object.values(TicketCategory).includes(category)) {
+      // La categoria deve esistere ed essere attiva (sta nel database, si gestisce dal gestionale)
+      const categoryDef = await TicketCategoryService.getActive(category);
+      if (!categoryDef) {
         res.status(400).json(errorResponse(
           'Categoria ticket non valida',
           'INVALID_CATEGORY',
@@ -259,8 +261,8 @@ export class TicketController {
       }
 
       // Crea il ticket con routing automatico categoria→dipartimento e priorità
-      const department = CATEGORY_DEPARTMENT_MAPPING[category as TicketCategory] || TicketDepartment.GENERAL;
-      const priority = CATEGORY_PRIORITY_MAPPING[category as TicketCategory] || TicketPriority.LOW;
+      const department = categoryDef.department;
+      const priority = categoryDef.defaultPriority;
 
       const ticket = new Ticket({
         title: title.trim(),
@@ -306,7 +308,7 @@ export class TicketController {
         ticketId: ticket._id.toString(),
         title: ticket.title,
         category: ticket.category,
-        categoryLabel: TICKET_CATEGORIES[ticket.category as TicketCategory],
+        categoryLabel: categoryDef?.label ?? ticket.category,
         priority: ticket.priority,
         department: ticket.department,
         createdBy: {
@@ -342,7 +344,7 @@ export class TicketController {
             _id: ticket._id.toString(),
             title: ticket.title,
             category: ticket.category,
-            categoryLabel: TICKET_CATEGORIES[ticket.category as TicketCategory],
+            categoryLabel: categoryDef?.label ?? ticket.category,
             priority: ticket.priority,
             status: ticket.status,
             department: ticket.department,
@@ -438,11 +440,12 @@ export class TicketController {
       });
 
       // Format ticket details
+      const labels = await TicketCategoryService.labels();
       const ticketDetails = {
         _id: ticket._id.toString(),
         title: ticket.title,
         category: ticket.category,
-        categoryLabel: TICKET_CATEGORIES[ticket.category as TicketCategory] || ticket.category,
+        categoryLabel: labels[ticket.category] || ticket.category,
         priority: ticket.priority,
         status: ticket.status,
         department: ticket.department,
@@ -557,7 +560,7 @@ export class TicketController {
         ticketId: ticket._id.toString(),
         title: ticket.title,
         category: ticket.category,
-        categoryLabel: TICKET_CATEGORIES[ticket.category as TicketCategory],
+        categoryLabel: (await TicketCategoryService.labels())[ticket.category] ?? ticket.category,
         priority: ticket.priority,
         department: ticket.department,
         reopenedBy: {
@@ -692,7 +695,7 @@ export class TicketController {
         ticketId: ticket._id.toString(),
         title: ticket.title,
         category: ticket.category,
-        categoryLabel: TICKET_CATEGORIES[ticket.category as TicketCategory],
+        categoryLabel: (await TicketCategoryService.labels())[ticket.category] ?? ticket.category,
         priority: ticket.priority,
         department: ticket.department,
         closedBy: {
@@ -1079,52 +1082,19 @@ export class TicketController {
    */
   static async getTicketCategories(req: Request, res: Response): Promise<void> {
     try {
-      logger.info('Fetching ticket categories from SystemConfiguration');
+      const categories = (await TicketCategoryService.listActive()).map((c) => ({
+        value: c.value,
+        label: c.label,
+        description: c.description,
+        department: c.department,
+        priority: c.defaultPriority
+      }));
 
-      // Fetch all ticket category configs from DB
-      const categoryConfigs = await SystemConfiguration.find({
-        configSection: 'ticket_system',
-        configKey: { $regex: /^ticket_category_/ },
-        isActive: true
-      }).lean();
-
-      // Map to frontend format
-      const categories = categoryConfigs.map(config => {
-        const categoryValue = config.configKey.replace('ticket_category_', '');
-        const categoryData = (config.value ?? {}) as {
-          label?: string;
-          description?: string;
-          department?: string;
-          defaultPriority?: string;
-        };
-
-        return {
-          value: categoryValue,
-          label: categoryData.label || TICKET_CATEGORIES[categoryValue as TicketCategory] || categoryValue,
-          description: categoryData.description || '',
-          department: categoryData.department || TicketDepartment.GENERAL,
-          priority: categoryData.defaultPriority || TicketPriority.LOW
-        };
-      });
-
-      const seen = new Set(categories.map((c) => c.value));
-      const staticFallback = (Object.values(TicketCategory) as string[])
-        .filter((v) => !seen.has(v))
-        .map((value) => ({
-          value,
-          label: TICKET_CATEGORIES[value as TicketCategory] || value,
-          description: '',
-          department: CATEGORY_DEPARTMENT_MAPPING[value as TicketCategory] || TicketDepartment.GENERAL,
-          priority: CATEGORY_PRIORITY_MAPPING[value as TicketCategory] || TicketPriority.LOW,
-        }));
-
-      const merged = [...categories, ...staticFallback];
-
-      logger.info('Ticket categories fetched from DB', { count: merged.length });
+      logger.info('Ticket categories fetched from DB', { count: categories.length });
 
       res.json(successResponse(
         {
-          categories: merged
+          categories
         },
         undefined,
         getRequestId(req)

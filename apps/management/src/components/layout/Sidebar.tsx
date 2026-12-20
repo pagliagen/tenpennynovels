@@ -145,7 +145,8 @@ const NAV_ITEMS: NavItem[] = [
     children: [
       { key: 'tickets-dashboard', label: 'Panoramica ticket', href: '/tickets/dashboard', permission: 'tickets.view_stats' },
       { key: 'tickets-list', label: 'Tutti i Ticket', href: '/tickets/ticket-list', permission: 'tickets.view_stats' },
-      { key: 'tickets-character-approvals', label: 'Approvazioni Personaggio', href: '/tickets/character-approvals', permission: 'tickets.view_stats' }
+      { key: 'tickets-character-approvals', label: 'Approvazioni Personaggio', href: '/tickets/character-approvals', permission: 'tickets.view_stats' },
+      { key: 'tickets-categories', label: 'Categorie ticket', href: '/tickets/categories', permission: 'tickets.manage_categories' }
     ]
   }
 ];
