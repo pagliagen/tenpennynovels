@@ -1,0 +1,112 @@
+// Dettagli propri dei Ticket dentro il popup che riusa il CSS dei Messaggi.
+// Colori solo in esadecimale; lo stato si legge sempre da simbolo + parola, mai dal solo colore.
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 7px;
+  border: 1px solid #af853e;
+  border-radius: 3px;
+  background: #111111;
+  color: #c0a376;
+  font-size: 11px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.statusClosed {
+  border-color: #6b6a5d;
+  color: #a9aa99;
+}
+
+.statusWaiting {
+  border-style: dashed;
+}
+
+.priority {
+  display: inline-flex;
+  padding: 1px 6px;
+  border: 1px solid #a43f2d;
+  border-radius: 3px;
+  color: #e0a393;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 3px;
+}
+
+.meta {
+  margin-top: 4px;
+  color: #a9aa99;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)); // sempre 3 colonne uguali, su un solo rigo
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.filterBtn {
+  min-width: 0;
+  padding: 7px 4px;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+}
+
+// Attivo: bordo, fondo e sottolineatura (non solo colore); stesso peso, così la larghezza non cambia
+.filterActive {
+  border-color: #c0a376 !important;
+  background: #17362c !important;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.confirmRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #d1c5a8;
+}
+
+.closedNote {
+  padding: 12px 15px;
+  border-top: 1px solid #3d392d;
+  background: #0f0f0f;
+  color: #a9aa99;
+  font-size: 13px;
+  text-align: center;
+}
+
+.hint {
+  margin: 6px 0 0;
+  color: #acaf9d;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.counter {
+  margin-top: 4px;
+  color: #a9aa99;
+  font-size: 11px;
+  text-align: right;
+}
+
+.textarea {
+  min-height: 160px;
+  resize: vertical;
+}

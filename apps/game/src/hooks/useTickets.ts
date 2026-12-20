@@ -156,3 +156,77 @@ export function useCloseTicket() {
     }
   });
 }
+
+// ── Staff (pannello `/admin/tickets`, stesso permesso del ramo master della chat) ──────────────
+
+/** Elenco e dettaglio staff usano `id`, non `_id` (regola 1 non applicata dal backend: vedi 20-backend.md) */
+export interface StaffTicket {
+  id: string;
+  title: string;
+  category: string;
+  categoryLabel: string;
+  priority: Ticket['priority'];
+  status: Ticket['status'];
+  createdAt: string;
+  unreadMessages?: number;
+  createdBy?: { id?: string; name?: string };
+  assignedTo?: { id: string; name: string } | null;
+}
+
+export interface StaffTicketMessage {
+  id?: string;
+  _id?: string;
+  content: string;
+  sender: { type: 'character' | 'staff'; id?: string; name: string };
+  sentAt: string;
+  isInternal?: boolean;
+}
+
+export type StaffTicketFilter = 'all' | 'unassigned' | 'mine';
+
+export function useStaffTickets(filter: StaffTicketFilter, enabled: boolean) {
+  return useQuery({
+    queryKey: ['tickets', 'staff', 'list', filter],
+    enabled,
+    queryFn: async () => {
+      const params = new URLSearchParams();
+      if (filter === 'unassigned') params.append('unassigned', 'true');
+      else if (filter === 'mine') params.append('assignedToMe', 'true');
+      const response = await api.get<{ list?: StaffTicket[] }>(`/admin/tickets?${params.toString()}`);
+      return response.list ?? [];
+    },
+    refetchInterval: 60000
+  });
+}
+
+/**
+ * Dettagli + messaggi in una chiamata: `GET /game/tickets/:id/messages` controlla che il ticket sia
+ * del personaggio loggato e per lo staff fallisce quasi sempre.
+ */
+export function useStaffTicket(ticketId: string | null) {
+  return useQuery({
+    queryKey: ['tickets', 'staff', 'detail', ticketId],
+    enabled: !!ticketId,
+    // successResponse: il payload sta in `data` (la lista invece è `listResponse`, `list` al primo livello)
+    queryFn: async () => {
+      const response = await api.get<{ data: { ticket: StaffTicket; messages: StaffTicketMessage[] } }>(`/admin/tickets/${ticketId}`);
+      return response.data;
+    }
+  });
+}
+
+export function useStaffTicketActions(ticketId: string) {
+  const queryClient = useQueryClient();
+  const refresh = () => queryClient.invalidateQueries({ queryKey: ['tickets', 'staff'] });
+
+  const reply = useMutation({
+    mutationFn: async (content: string) => api.post(`/admin/tickets/${ticketId}/messages`, { content }),
+    onSuccess: refresh
+  });
+  // `assign` vuole assignedTo+assignedToName: l'auto-assegnazione è `take`, senza body
+  const take = useMutation({
+    mutationFn: async () => api.post(`/admin/tickets/${ticketId}/take`, {}),
+    onSuccess: refresh
+  });
+  return { reply, take };
+}

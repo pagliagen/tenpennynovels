@@ -82,6 +82,8 @@ function isSameWindow(
         'conversationId' in data &&
         window.data.conversationId === data.conversationId
       );
+    case 'tickets':
+      return window.data.type === 'tickets';
     case 'quickMap':
       // Una sola mappa: riaprirla porta in primo piano quella già aperta
       return window.data.type === 'quickMap';
@@ -172,7 +174,7 @@ export const useWindowManagerStore = create<WindowManagerStore>()((set) => ({
       const windowSize =
         type === 'characterSheet'
           ? getSheetWindowSize(window.innerWidth, window.innerHeight)
-          : type === 'messages'
+          : type === 'messages' || type === 'tickets'
             ? getMessagesWindowSize(window.innerWidth, window.innerHeight)
             : type === 'quickMap'
               ? getQuickMapWindowSize(window.innerWidth, window.innerHeight)
