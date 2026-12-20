@@ -5,30 +5,6 @@
  * Victorian-inspired typography with Les Mystères de Paris and Thrifted Attire fonts.
  */
 
-@font-face {
-  font-family: 'Les Mystères de Paris';
-  src: url('/fonts/les-mysteres-de-paris.ttf') format('truetype');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Thrifted Attire';
-  src: url('/fonts/thrifted-attire-regular.otf') format('opentype');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Thrifted Attire';
-  src: url('/fonts/thrifted-attire-italic.otf') format('opentype');
-  font-weight: 400;
-  font-style: italic;
-  font-display: swap;
-}
-
 /**
  * Headings
  */

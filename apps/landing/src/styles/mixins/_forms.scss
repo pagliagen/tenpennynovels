@@ -179,15 +179,22 @@
         opacity: 1;
       }
 
-      /* Autofill paints its own background on the input: keep it transparent. */
+      /* Autofill paints its own background on the input: keep it transparent.
+         Chrome also draws the autofilled value (before any interaction) in
+         its own default font, which the page cannot style: hide that text
+         and let the mask show the same value in the right font. */
       &:-webkit-autofill {
-        -webkit-text-fill-color: var(--color-text-primary);
+        -webkit-text-fill-color: transparent;
         transition: background-color 600000s 0s;
       }
     }
 
     &:not(.masked-field--password) &__mask {
       color: transparent;
+    }
+
+    &:not(.masked-field--password) &__input:-webkit-autofill + &__mask {
+      color: var(--color-text-primary);
     }
 
     /**
