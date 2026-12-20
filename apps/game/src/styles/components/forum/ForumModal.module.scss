@@ -33,7 +33,7 @@
   // Sotto i 1600px la sidebar collassa a drawer (vedi GameLayout.tsx
   // isCompactLayout) - stessa soglia qui: il 50vw non ha più senso, la
   // Bacheca prende tutto lo schermo.
-  @media (max-width: 1600px) {
+  @media (max-width: 1599px) {
     width: 100%;
     max-width: none;
   }
