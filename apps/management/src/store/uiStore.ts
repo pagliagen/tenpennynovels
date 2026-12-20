@@ -14,8 +14,6 @@ export type ColumnVisibilityMap = Record<string, boolean>;
  * UI state interface
  */
 interface UIState {
-  sidebarCollapsed: boolean;
-  expandedCategories: string[];
   columnVisibility: Record<string, ColumnVisibilityMap>; // { tableName: { columnKey: boolean } }
 }
 
@@ -23,9 +21,6 @@ interface UIState {
  * UI actions interface
  */
 interface UIActions {
-  toggleSidebar: () => void;
-  setSidebarCollapsed: (collapsed: boolean) => void;
-  toggleCategory: (key: string) => void;
   setColumnVisibility: (tableName: string, columnKey: string, visible: boolean) => void;
   toggleColumnVisibility: (tableName: string, columnKey: string) => void;
   resetColumnVisibility: (tableName: string) => void;
@@ -41,8 +36,6 @@ type UIStore = UIState & UIActions;
  * Initial state
  */
 const initialState: UIState = {
-  sidebarCollapsed: false,
-  expandedCategories: ['users', 'characters', 'locations', 'documents', 'game-data', 'system'],
   columnVisibility: {}
 };
 
@@ -53,31 +46,6 @@ export const useUIStore = create<UIStore>()(
   persist(
     (set, get) => ({
       ...initialState,
-
-      /**
-       * Toggle sidebar collapsed state
-       */
-      toggleSidebar: () =>
-        set(state => ({
-          sidebarCollapsed: !state.sidebarCollapsed
-        })),
-
-      /**
-       * Set sidebar collapsed state
-       */
-      setSidebarCollapsed: (collapsed) =>
-        set({ sidebarCollapsed: collapsed }),
-
-      toggleCategory: (key) =>
-        set(state => {
-          const cats = state.expandedCategories;
-          const expanded = cats.includes(key);
-          return {
-            expandedCategories: expanded
-              ? cats.filter(k => k !== key)
-              : [...cats, key]
-          };
-        }),
 
       /**
        * Set column visibility for a specific table and column
@@ -128,5 +96,4 @@ export const useUIStore = create<UIStore>()(
 /**
  * Selectors
  */
-export const selectSidebarCollapsed = (state: UIStore) => state.sidebarCollapsed;
 export const selectColumnVisibility = (state: UIStore) => state.columnVisibility;
