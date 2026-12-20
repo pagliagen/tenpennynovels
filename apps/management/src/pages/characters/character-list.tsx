@@ -551,7 +551,7 @@ export default function CharacterList() {
             className={`${styles.tab} ${activeTab === 'pg_principale' ? styles.active : ''}`}
             onClick={() => setActiveTab('pg_principale')}
           >
-            PG Principale
+            Personaggi
           </button>
           <button
             className={`${styles.tab} ${activeTab === 'png' ? styles.active : ''}`}
