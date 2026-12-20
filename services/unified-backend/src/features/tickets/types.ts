@@ -18,16 +18,6 @@ export enum TicketDepartment {
   GENERAL = 'general'          // Supporto generale, prima categorizzazione
 }
 
-export enum TicketCategory {
-  // v1 - 5 categorie iniziali
-  CHARACTER_APPROVAL = 'character_approval',
-  CHARACTER_EDIT = 'character_edit',
-  QUEST_PROPOSAL = 'quest_proposal',
-  GAME_BUG_REPORT = 'game_bug_report',
-  IMPROVEMENT_SUGGESTION = 'improvement_suggestion',
-  /** Contestazione / chiarimenti su sanzioni (ban parziale o comunicazione con staff) */
-  SANCTION_APPEAL = 'sanction_appeal',
-}
 
 export enum TicketPriority {
   LOW = 'low',           // 5-7 giorni escalation
@@ -36,33 +26,7 @@ export enum TicketPriority {
   CRITICAL = 'critical'  // 6h escalation (solo admin)
 }
 
-// Mapping Categoria → Label Italiana (v1 - 5 categorie iniziali)
-//
-// ATTENZIONE — divergenza nota, bug preesistente NON corretto in questa migrazione:
-// questo è il set "v1" a 6 voci usato da TicketController.ts per validare la categoria
-// in creazione ticket lato game. TicketManagementController.ts (admin) ha una COPIA
-// LOCALE indipendente di TICKET_CATEGORIES con 23 voci (il set realmente in uso lato
-// admin), non derivata da questa. Risultato: un giocatore non può creare un ticket
-// in 17 delle 23 categorie che l'admin supporta. Comportamento spostato esattamente
-// com'era, deduplicazione fuori scope.
-export const TICKET_CATEGORIES = {
-  [TicketCategory.CHARACTER_APPROVAL]: 'Approvazione Personaggio',
-  [TicketCategory.CHARACTER_EDIT]: 'Modifica Personaggio',
-  [TicketCategory.QUEST_PROPOSAL]: 'Proposta Trama/Quest',
-  [TicketCategory.GAME_BUG_REPORT]: 'Segnalazione Bug',
-  [TicketCategory.IMPROVEMENT_SUGGESTION]: 'Suggerimento Miglioramento',
-  [TicketCategory.SANCTION_APPEAL]: 'Sanzione / contestazione',
-} as const;
-
-// Mapping Categoria → Reparto (routing automatico iniziale) - v1
-export const CATEGORY_DEPARTMENT_MAPPING = {
-  [TicketCategory.CHARACTER_APPROVAL]: TicketDepartment.ADMINISTRATION,
-  [TicketCategory.CHARACTER_EDIT]: TicketDepartment.ADMINISTRATION,
-  [TicketCategory.QUEST_PROPOSAL]: TicketDepartment.MASTER,
-  [TicketCategory.GAME_BUG_REPORT]: TicketDepartment.TECHNICAL,
-  [TicketCategory.IMPROVEMENT_SUGGESTION]: TicketDepartment.GENERAL,
-  [TicketCategory.SANCTION_APPEAL]: TicketDepartment.MODERATION,
-} as const;
+// Categorie, etichette, reparto e priorità automatici: nel database (TicketCategoryService), gestionale «Categorie ticket».
 
 // Mapping Reparto → Ruoli Staff Autorizzati
 //
@@ -74,16 +38,6 @@ export const DEPARTMENT_ROLES_MAPPING = {
   [TicketDepartment.MODERATION]: ['moderatore', 'amministratore'],
   [TicketDepartment.ADMINISTRATION]: ['master', 'moderatore', 'amministratore'],
   [TicketDepartment.GENERAL]: ['master', 'moderatore', 'amministratore'] // Tutti possono gestire
-} as const;
-
-// Mapping Categoria → Priorità Automatica (per sistema escalation) - v1
-export const CATEGORY_PRIORITY_MAPPING = {
-  [TicketCategory.CHARACTER_APPROVAL]: TicketPriority.MEDIUM,
-  [TicketCategory.CHARACTER_EDIT]: TicketPriority.MEDIUM,
-  [TicketCategory.QUEST_PROPOSAL]: TicketPriority.LOW,
-  [TicketCategory.GAME_BUG_REPORT]: TicketPriority.HIGH,
-  [TicketCategory.IMPROVEMENT_SUGGESTION]: TicketPriority.LOW,
-  [TicketCategory.SANCTION_APPEAL]: TicketPriority.HIGH,
 } as const;
 
 // DTO Admin — da modules/admin/types/management.ts (righe 317-452)

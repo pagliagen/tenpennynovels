@@ -81,51 +81,11 @@ const TicketSchema = new Schema<ITicket>({
     maxlength: 200,
     trim: true
   },
+  // Niente enum: le categorie stanno nel database e si gestiscono dal gestionale (TicketCategoryService)
   category: {
     type: String,
     required: true,
-    enum: [
-      // Gestione Personaggi
-      'character_sheet_review',
-      'character_approval',
-      'character_edit', // Modifica personaggio post-approvazione
-      'character_access_problem',
-      'character_status_change',
-
-      // Mondo di Gioco e Location
-      'private_location_access',
-      'location_problem',
-      'location_event_creation',
-      'new_location_request',
-
-      // Sistemi di Comunicazione
-      'location_chat_problem',
-      'offgame_chat_problem',
-      'postal_system_problem',
-      'group_chat_request',
-
-      // Corporazioni e Organizzazioni
-      'corporation_join_request',
-      'corporation_management_problem',
-      'new_corporation_request',
-
-      // Trame e Quest
-      'quest_proposal', // Proposta trama/quest personalizzata
-
-      // Problemi Tecnici
-      'game_bug_report',
-      'performance_problem',
-      'websocket_problem',
-      'general_support',
-
-      // Richieste Administrative
-      'information_request',
-      'user_report',
-      'improvement_suggestion',
-
-      // Moderazione / sanzioni (giocatore apre manualmente se desidera)
-      'sanction_appeal'
-    ]
+    trim: true
   },
   priority: {
     type: String,

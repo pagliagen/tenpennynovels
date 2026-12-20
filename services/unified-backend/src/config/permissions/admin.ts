@@ -114,6 +114,7 @@ export const AdminPermissions = {
 
   // Tickets (1)
   TICKETS_VIEW_STATS: 'tickets.view_stats',
+  TICKETS_MANAGE_CATEGORIES: 'tickets.manage_categories',
 } as const;
 
 export type AdminPermission = typeof AdminPermissions[keyof typeof AdminPermissions];
@@ -249,6 +250,7 @@ export const AdminRolePermissions: Record<string, AdminPermission[]> = {
     AdminPermissions.SYSTEM_VIEW_LOGS,
     AdminPermissions.SYSTEM_DELETED_RECORDS,
     AdminPermissions.TICKETS_VIEW_STATS,
+    AdminPermissions.TICKETS_MANAGE_CATEGORIES,
   ],
 };
 
