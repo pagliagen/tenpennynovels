@@ -101,8 +101,11 @@ class EmbeddingServer:
         }
 
     # Label mapping: normalize model-specific labels to toxic/not-toxic
-    TOXIC_LABELS = {'hateful', 'hate', 'toxic', 'offensive', 'LABEL_1'}
-    NOT_TOXIC_LABELS = {'acceptable', 'not-toxic', 'not_toxic', 'normal', 'LABEL_0'}
+    # Le etichette si confrontano già in minuscolo (raw_label): tutto qui dentro è minuscolo.
+    # hate-ita risponde 'hateful' / 'non-hateful': senza 'non-hateful' finiva nel ripiego
+    # «score > 0.5 → toxic» e ogni messaggio innocuo risultava tossico.
+    TOXIC_LABELS = {'hateful', 'hate', 'toxic', 'offensive', 'label_1'}
+    NOT_TOXIC_LABELS = {'non-hateful', 'acceptable', 'not-toxic', 'not_toxic', 'normal', 'label_0'}
 
     def _handle_moderation(self, request: Dict[str, Any]) -> Dict[str, Any]:
         """Classify text toxicity"""
