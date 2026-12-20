@@ -24,7 +24,7 @@
 }
 
 .title {
-  font-family: $font-secondary;
+  font-family: var(--font-heading-primary);
   font-size: $font-size-2xl;
   color: $color-heading;
   margin: 0 0 $spacing-md;
@@ -39,7 +39,7 @@
 
 .retryButton {
   padding: $spacing-sm $spacing-xl;
-  font-family: $font-secondary;
+  font-family: var(--font-heading-primary);
   font-size: $font-size-sm;
   color: $color-text-light;
   background-color: $color-primary;

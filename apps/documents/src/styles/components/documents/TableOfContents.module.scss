@@ -13,7 +13,7 @@ $toc-indent: 20px;
 }
 
 .tocTitle {
-  font-family: $font-primary;
+  font-family: var(--font-heading-secondary);
   font-size: $font-size-sm;
   font-weight: $font-weight-bold;
   color: #a23925;
@@ -25,7 +25,7 @@ $toc-indent: 20px;
 }
 
 .tocList {
-  font-family: $font-body;
+  font-family: var(--font-base);
   font-size: $font-size-sm;
   color: #daddc4;
   list-style: none;

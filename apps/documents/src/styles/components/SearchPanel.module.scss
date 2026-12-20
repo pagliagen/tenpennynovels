@@ -76,7 +76,7 @@
 
 .body {
   // Testo come nei documenti: il font dei titoli, a corpo piccolo, non si legge.
-  font-family: $font-body;
+  font-family: var(--font-base);
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -109,7 +109,7 @@
 
   h2 {
     margin: 0;
-    font-family: $font-secondary;
+    font-family: var(--font-heading-primary);
     font-size: $font-size-base;
     color: $color-primary;
   }
@@ -172,7 +172,7 @@
   color: $color-text-muted;
 
   kbd {
-    font-family: $font-mono;
+    font-family: var(--font-base);
     margin-right: 2px;
     padding: 1px 5px;
     border: 1px solid $color-border;

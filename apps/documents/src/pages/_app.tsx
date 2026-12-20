@@ -11,7 +11,6 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import type { AppProps } from 'next/app';
 import dynamic from 'next/dynamic';
-import localFont from 'next/font/local';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import Script from 'next/script';
@@ -20,50 +19,10 @@ import { useEffect } from 'react';
 
 import { AuthInitializer } from '@/components/auth/AuthInitializer';
 import { queryClient } from '@/lib/api/queryClient';
+import '@/lib/fonts';
 import { getCharacterSessionId } from '@/lib/characterSession';
 import { readAnalyticsConsent } from '@/lib/cookieConsent';
 import { logger } from '@/lib/logger';
-
-// Victorian fonts optimization with next/font
-const thriftedAttire = localFont({
-  src: [
-    {
-      path: '../../public/fonts/thrifted-attire-regular.otf',
-      weight: '400',
-      style: 'normal',
-    },
-    {
-      path: '../../public/fonts/thrifted-attire-italic.otf',
-      weight: '400',
-      style: 'italic',
-    },
-  ],
-  variable: '--font-thrifted',
-  display: 'swap',
-  preload: true,
-});
-
-const lesMysteres = localFont({
-  src: '../../public/fonts/les-mysteres-de-paris.ttf',
-  variable: '--font-mysteres',
-  display: 'swap',
-  preload: true,
-});
-
-const bahnschrift = localFont({
-  src: '../../public/fonts/bahnschrift.ttf',
-  variable: '--font-bahnschrift',
-  display: 'swap',
-  preload: true,
-});
-
-// Macchina da scrivere del «foglietto» (layout Quote). Apache 2.0, licenza in public/fonts.
-const specialElite = localFont({
-  src: '../../public/fonts/special-elite.ttf',
-  variable: '--font-special-elite',
-  display: 'swap',
-  preload: false,
-});
 
 /** Devtools caricati solo sul client e solo in dev (pacchetto in devDependencies, assente in prod) */
 const ReactQueryDevtools = process.env.NODE_ENV === 'development'
@@ -147,7 +106,7 @@ export default function App({ Component, pageProps }: AppProps) {
         </>
       )}
 
-      <div className={`${thriftedAttire.variable} ${lesMysteres.variable} ${bahnschrift.variable} ${specialElite.variable}`}>
+      <div>
         <AuthInitializer>
           {isEmbedPreview ? (
             <Component {...pageProps} />

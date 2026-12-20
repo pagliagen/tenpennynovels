@@ -12,7 +12,7 @@
 }
 
 .pageTitle {
-  font-family: $font-secondary;
+  font-family: var(--font-heading-primary);
   font-size: $font-size-4xl;
   font-weight: $font-weight-bold;
   color: $color-heading;
@@ -60,7 +60,7 @@
 }
 
 .groupTitle {
-  font-family: $font-secondary;
+  font-family: var(--font-heading-primary);
   font-size: $font-size-2xl;
   font-weight: $font-weight-bold;
   color: $color-heading;
@@ -124,7 +124,7 @@
 }
 
 .documentTitle {
-  font-family: $font-secondary;
+  font-family: var(--font-heading-primary);
   font-size: $font-size-lg;
   font-weight: $font-weight-semibold;
   color: $color-text-primary;

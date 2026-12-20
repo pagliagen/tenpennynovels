@@ -47,7 +47,7 @@
 .sectionLabel {
   position: relative;
   padding: 4px 16px;
-  font-family: $font-primary;
+  font-family: var(--font-heading-secondary);
   font-size: 22px;
   font-weight: $font-weight-bold;
   color: $color-text-light;
