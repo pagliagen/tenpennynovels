@@ -77,6 +77,14 @@ export function useTicketNotifications() {
           }
           break;
 
+        case 'ticket:notification':
+          // Assegnato / rilasciato / escalato: rilegge lista e dettaglio
+          queryClient.invalidateQueries({ queryKey: ['tickets', 'list'] });
+          if (event.data.ticketId) {
+            queryClient.invalidateQueries({ queryKey: ['tickets', String(event.data.ticketId)] });
+          }
+          break;
+
         default:
           logger.info(`[Ticket] Evento ticket sconosciuto: ${event.type}`, { data: event.data });
 

@@ -226,6 +226,12 @@ export class TicketDashboardController {
       // Release using model method
       await ticket.release();
 
+      try {
+        await NotificationService.notifyTicketReleased(ticket);
+      } catch (notifyError) {
+        logger.error('Failed to send ticket released notification:', notifyError);
+      }
+
       logger.info('Ticket released successfully', { ticketId: id });
 
       res.json(updateResponse(
