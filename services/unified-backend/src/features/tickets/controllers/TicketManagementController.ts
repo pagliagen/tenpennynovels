@@ -596,9 +596,16 @@ export class TicketManagementController {
       }));
 
       // Update staff read timestamp
+      const readAt = new Date();
       await Ticket.findByIdAndUpdate(ticketId, {
-        'lastReadBy.staff': new Date()
+        'lastReadBy.staff': readAt
       });
+      // I messaggi del giocatore risultano letti: senza questo `readAt.staff` non veniva mai scritto e il
+      // conteggio dei non letti dello staff non poteva scendere
+      await TicketMessage.updateMany(
+        { ticketId: new mongoose.Types.ObjectId(ticketId), 'sender.type': 'character', 'readAt.staff': { $exists: false } },
+        { $set: { 'readAt.staff': readAt } }
+      );
 
       const auditInfo = AdminAuthMiddleware.getAuditInfo(req);
       logger.info('Admin viewed ticket details', {
@@ -1616,7 +1623,7 @@ export class TicketManagementController {
    * Tre handler + il dettaglio mostravano `'Staff'` hardcoded: era copia-incolla,
    * non una scelta — `closeTicket` popola `closedByName` apposta per mostrarlo.
    */
-  private static toTicketManagement(ticket: any, messageCount: number, labels: Record<string, string>): TicketManagement {
+  private static toTicketManagement(ticket: any, messageCount: number, labels: Record<string, string>, unreadMessages = 0): TicketManagement {
     return {
       id: ticket._id.toString(),
       title: ticket.title,
@@ -1648,7 +1655,8 @@ export class TicketManagementController {
       },
       tags: ticket.tags,
       internalNotes: ticket.internalNotes,
-      messageCount
+      messageCount,
+      unreadMessages
     };
   }
 
@@ -1680,9 +1688,22 @@ export class TicketManagementController {
     const messageCountMap = new Map<string, number>();
     messageCounts.forEach(({ _id, count }: any) => messageCountMap.set(_id.toString(), count));
 
+    // Messaggi del giocatore che nessuno dello staff ha ancora aperto (li segna `getTicketDetails`)
+    const unreadCounts = await TicketMessage.aggregate([
+      { $match: { ticketId: { $in: ticketIds }, 'sender.type': 'character', 'readAt.staff': { $exists: false } } },
+      { $group: { _id: '$ticketId', count: { $sum: 1 } } }
+    ]);
+    const unreadMap = new Map<string, number>();
+    unreadCounts.forEach(({ _id, count }: any) => unreadMap.set(_id.toString(), count));
+
     const labels = await TicketCategoryService.labels();
     const transformed = tickets.map((t: any) =>
-      TicketManagementController.toTicketManagement(t, messageCountMap.get(t._id.toString()) || 0, labels)
+      TicketManagementController.toTicketManagement(
+        t,
+        messageCountMap.get(t._id.toString()) || 0,
+        labels,
+        unreadMap.get(t._id.toString()) || 0
+      )
     );
 
     const totalPages = Math.ceil(totalTickets / pageSize);

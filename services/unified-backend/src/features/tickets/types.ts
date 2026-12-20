@@ -87,6 +87,8 @@ export interface TicketManagement {
   tags?: string[];
   internalNotes?: string;
   messageCount?: number;
+  /** Messaggi del giocatore non ancora aperti dallo staff (solo negli elenchi) */
+  unreadMessages?: number;
 }
 
 export interface TicketAssignment {

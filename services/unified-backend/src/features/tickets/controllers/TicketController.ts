@@ -667,11 +667,13 @@ export class TicketController {
         return;
       }
 
-      // Aggiungi messaggio opzionale per la chiusura
-      if (reason && reason.trim()) {
+      // Messaggio di chiusura SEMPRE (come quando chiude lo staff): resta nella conversazione, il motivo è facoltativo
+      {
         const closeMessage = new TicketMessage({
           ticketId: ticket._id,
-          content: `Ticket chiuso dal personaggio.\n\nMotivo: ${reason.trim()}`,
+          content: reason && reason.trim()
+            ? `Ticket chiuso dal personaggio.\n\nMotivo: ${reason.trim()}`
+            : 'Ticket chiuso dal personaggio.',
           sender: {
             type: 'character',
             id: characterId,
@@ -708,26 +710,14 @@ export class TicketController {
         source: 'game-backend'
       }));
 
-      // Notifica staff (opzionale, solo se assigned)
-      if (ticket.assignedTo) {
-        try {
-          await NotificationService.notifyTicketClosed({
-            _id: ticket._id,
-            ticketNumber: ticket._id.toString().slice(-6).toUpperCase(),
-            category: ticket.category,
-            priority: ticket.priority,
-            department: ticket.department,
-            assignedTo: ticket.assignedTo,
-            createdBy: {
-              characterId,
-              characterName
-            }
-          });
-        } catch (notifyError) {
-          logger.error('Failed to send ticket closed notification:', notifyError);
-          // Non blocca la risposta - notifica è best-effort
-        }
-      }
+      // Avviso dal vivo allo staff, assegnato o no. (Qui c'era `notifyTicketClosed`, che scrive al
+      // CREATORE «il tuo ticket è stato risolto»: è la notifica della chiusura dello staff, non di questa.)
+      NotificationService.broadcastToStaff(
+        'ticket:closed_by_player',
+        `Ticket #${ticket._id.toString().slice(-6).toUpperCase()} chiuso`,
+        `${characterName} ha chiuso il ticket «${ticket.title}»`,
+        { ticketId: ticket._id.toString(), status: 'closed' }
+      );
 
       res.json(updateResponse(
         {
@@ -875,6 +865,12 @@ export class TicketController {
             sentAt: message.sentAt,
             isInternal: false
           }
+        );
+        NotificationService.broadcastToStaff(
+          'ticket:replied_by_player',
+          `Nuova risposta al ticket #${ticket._id.toString().slice(-6).toUpperCase()}`,
+          `${characterName}: ${message.content.substring(0, 100)}`,
+          { ticketId: id }
         );
       } catch (notifyError) {
         logger.error('Failed to send ticket reply notification:', notifyError);

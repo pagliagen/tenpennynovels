@@ -179,6 +179,23 @@ export class NotificationService {
     NotificationService.io.to(room).emit(eventName, payload);
   }
 
+  /**
+   * Avviso dal vivo a TUTTO lo staff (room `staff`), senza salvarlo nel DB.
+   * Serve per le azioni del giocatore (risposta, chiusura): `notifyTicketReplied` scrive verso
+   * `staff_<userId>`, una room a cui nessun socket si iscrive, quindi «Gestione» non si aggiornava.
+   */
+  static broadcastToStaff(type: string, title: string, message: string, data: Record<string, unknown>): void {
+    if (!NotificationService.io) return;
+    NotificationService.io.to('staff').emit('notification:ticket', {
+      type,
+      title,
+      message,
+      data,
+      priority: 'normal',
+      timestamp: new Date().toISOString()
+    });
+  }
+
   // ============ CONVENIENCE METHODS PER TICKET ============
 
   /**

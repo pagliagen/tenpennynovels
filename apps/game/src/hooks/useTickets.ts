@@ -92,7 +92,10 @@ export function useTicketMessages(ticketId: string | null) {
       const response = await api.get<{ data: { messages: TicketMessage[] } }>(`/game/tickets/${ticketId}/messages`);
       return response.data.messages;
     },
-    enabled: !!ticketId
+    enabled: !!ticketId,
+    // L'app ha `refetchOnMount: false`: con il ticket chiuso (nessun osservatore) l'evento «risposta dello
+    // staff» marca la cache come vecchia ma riaprendo si rivedevano i messaggi di prima. Aprire = rileggere.
+    refetchOnMount: 'always'
   });
 }
 
@@ -118,6 +121,8 @@ export function useCreateTicket() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['tickets', 'list'] });
       queryClient.invalidateQueries({ queryKey: ['tickets', 'unreadCount'] });
+      // Lo staff (anche lo stesso personaggio) lo vede in «Gestione»: elenco non osservato se si è su «I miei»
+      queryClient.invalidateQueries({ queryKey: ['tickets', 'staff'], refetchType: 'all' });
     }
   });
 }
@@ -150,7 +155,9 @@ export function useCloseTicket() {
       });
     },
     onSuccess: (_data, variables) => {
+      // Chiudere aggiunge un messaggio alla conversazione: va riletto (prefisso `['tickets', id]` = dettaglio e messaggi)
       queryClient.invalidateQueries({ queryKey: ['tickets', variables.ticketId] });
+      queryClient.invalidateQueries({ queryKey: ['tickets', 'staff'] });
       queryClient.invalidateQueries({ queryKey: ['tickets', 'list'] });
       queryClient.invalidateQueries({ queryKey: ['tickets', 'unreadCount'] });
     }
@@ -188,12 +195,17 @@ export function useStaffTickets(filter: StaffTicketFilter, enabled: boolean) {
   return useQuery({
     queryKey: ['tickets', 'staff', 'list', filter],
     enabled,
+    // Cambiare scheda rimonta la query: con `refetchOnMount: false` globale si vedeva l'elenco di prima
+    refetchOnMount: 'always',
     queryFn: async () => {
-      const params = new URLSearchParams();
-      if (filter === 'unassigned') params.append('unassigned', 'true');
-      else if (filter === 'mine') params.append('assignedToMe', 'true');
-      const response = await api.get<{ list?: StaffTicket[] }>(`/admin/tickets?${params.toString()}`);
-      return response.list ?? [];
+      // `/admin/tickets` filtra con `assignedTo=unassigned|<id>` (i vecchi `unassigned=true` e
+      // `assignedToMe=true` non sono letti da nessuno: i filtri non filtravano nulla).
+      // «Miei» = assegnati a me: lo dice `/admin/tickets/my`.
+      const url = filter === 'mine' ? '/admin/tickets/my' : filter === 'unassigned' ? '/admin/tickets?assignedTo=unassigned' : '/admin/tickets';
+      const response = await api.get<{ list?: StaffTicket[] }>(url);
+      const list = response.list ?? [];
+      // Un ticket chiuso senza essere stato preso in carico non è «libero»: non c'è niente da fare
+      return filter === 'unassigned' ? list.filter((t) => t.status !== 'closed') : list;
     },
     refetchInterval: 60000
   });
@@ -207,6 +219,7 @@ export function useStaffTicket(ticketId: string | null) {
   return useQuery({
     queryKey: ['tickets', 'staff', 'detail', ticketId],
     enabled: !!ticketId,
+    refetchOnMount: 'always', // vedi useTicketMessages
     // successResponse: il payload sta in `data` (la lista invece è `listResponse`, `list` al primo livello)
     queryFn: async () => {
       const response = await api.get<{ data: { ticket: StaffTicket; messages: StaffTicketMessage[] } }>(`/admin/tickets/${ticketId}`);
@@ -217,7 +230,15 @@ export function useStaffTicket(ticketId: string | null) {
 
 export function useStaffTicketActions(ticketId: string) {
   const queryClient = useQueryClient();
-  const refresh = () => queryClient.invalidateQueries({ queryKey: ['tickets', 'staff'] });
+  // Lo staff può rispondere a un ticket suo (stesso personaggio): si rileggono anche i messaggi e l'elenco
+  // lato giocatore, altrimenti «I miei ticket» resta indietro. `refetchType: 'all'`: vedi `refetchOnMount`.
+  const refresh = () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['tickets', 'staff'] }),
+      queryClient.invalidateQueries({ queryKey: ['tickets', 'list'] }),
+      queryClient.invalidateQueries({ queryKey: ['tickets', ticketId, 'messages'], refetchType: 'all' }),
+      queryClient.invalidateQueries({ queryKey: ['tickets', 'unreadCount'] })
+    ]);
 
   const reply = useMutation({
     mutationFn: async (content: string) => api.post(`/admin/tickets/${ticketId}/messages`, { content }),
@@ -228,5 +249,20 @@ export function useStaffTicketActions(ticketId: string) {
     mutationFn: async () => api.post(`/admin/tickets/${ticketId}/take`, {}),
     onSuccess: refresh
   });
-  return { reply, take };
+  // Il gioco chiude con `resolution`: il testo arriva al GIOCATORE come «Ticket chiuso: …»
+  const close = useMutation({
+    mutationFn: async (resolution: string) =>
+      api.put(`/admin/tickets/${ticketId}/close`, { ticketId, resolution: resolution || undefined, notifyUser: true }),
+    onSuccess: refresh
+  });
+  // `release` vale solo per chi ha preso in carico il ticket (403 altrimenti)
+  const release = useMutation({
+    mutationFn: async () => api.post(`/admin/tickets/${ticketId}/release`, {}),
+    onSuccess: refresh
+  });
+  const setPriority = useMutation({
+    mutationFn: async (priority: StaffTicket['priority']) => api.put(`/admin/tickets/${ticketId}/priority`, { ticketId, priority }),
+    onSuccess: refresh
+  });
+  return { reply, take, close, release, setPriority };
 }
