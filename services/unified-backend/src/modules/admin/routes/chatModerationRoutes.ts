@@ -5,8 +5,8 @@ import { requireViewPermission } from '../utils/permissions';
 
 const router = Router();
 
-// Apply admin auth middleware to all routes
-router.use(AdminAuthMiddleware.requireAdminAccess);
+// Montato su `/`: l'autenticazione vale solo per le sue rotte `/chat/*`, non per i router montati dopo.
+router.use('/chat', AdminAuthMiddleware.requireAdminAccess);
 
 // Chat moderation overview and statistics
 router.get('/chat/overview',

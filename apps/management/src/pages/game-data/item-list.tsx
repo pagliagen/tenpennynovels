@@ -4,7 +4,7 @@ import { ManagementLayout } from '@/components/layout/ManagementLayout';
 import { ConfigurableDataTable } from '@/components/shared/ConfigurableDataTable';
 import { Modal } from '@/components/shared/Modal';
 import { TabbedForm } from '@/components/shared/TabbedForm';
-import { FormField } from '@/components/shared/FormField';
+import { FormField, type FormFieldChangeEvent } from '@/components/shared/FormField';
 import { ImageUploader } from '@/components/shared/ImageUploader';
 import { GenerateImageButton } from '@/components/shared/GenerateImageButton';
 import { useConfirm } from '@/hooks/useConfirm';
@@ -63,7 +63,7 @@ const EMPTY_FORM: CreateItemData = {
 };
 
 function itemToFormData(item: Item): CreateItemData {
-  const locations = (item.availableLocations || []).map((loc: any) =>
+  const locations = ((item.availableLocations || []) as Array<string | { _id: string }>).map((loc) =>
     typeof loc === 'string' ? loc : loc._id
   );
   return {
@@ -275,25 +275,25 @@ export default function ItemList() {
                   <>
                     <div className={styles.formRow}>
                       <FormField label="Nome" name="name" required value={formData.name}
-                        onChange={(e: any) => handleChange('name', e.target.value)}
+                        onChange={(e: FormFieldChangeEvent) => handleChange('name', e.target.value)}
                         placeholder="es. Cilindro di Seta" />
                       <FormField label="Categoria" name="category" type="select" required
                         value={formData.category}
-                        onChange={(e: any) => handleChange('category', e.target.value)}
+                        onChange={(e: FormFieldChangeEvent) => handleChange('category', e.target.value)}
                         options={CATEGORY_OPTIONS} />
                     </div>
                     <div className={styles.formRow}>
                       <FormField label="Sottocategoria" name="subcategory"
                         value={formData.subcategory || ''}
-                        onChange={(e: any) => handleChange('subcategory', e.target.value)}
+                        onChange={(e: FormFieldChangeEvent) => handleChange('subcategory', e.target.value)}
                         placeholder="es. Cappelli" />
                       <FormField label="Prezzo Base (pence)" name="basePrice" type="number" required
                         value={formData.basePrice ?? 0}
-                        onChange={(e: any) => handleChange('basePrice', parseInt(e.target.value) || 0)} />
+                        onChange={(e: FormFieldChangeEvent) => handleChange('basePrice', parseInt(e.target.value) || 0)} />
                     </div>
                     <FormField label="Reparto mercato" name="marketSection" type="select"
                       value={formData.marketSection || ''}
-                      onChange={(e: any) => handleChange('marketSection', e.target.value)}
+                      onChange={(e: FormFieldChangeEvent) => handleChange('marketSection', e.target.value)}
                       options={MARKET_SECTION_OPTIONS} />
                     <RichDescriptionField label="Descrizione" required maxChars={2000}
                       description={formData.description}
@@ -306,30 +306,30 @@ export default function ItemList() {
                     <div className={styles.formRow}>
                       <FormField label="Vendita Libera" name="isPublic" type="checkbox"
                         checked={formData.isPublic ?? false}
-                        onChange={(e: any) => handleChange('isPublic', e.target.checked)}
+                        onChange={(e: FormFieldChangeEvent) => handleChange('isPublic', e.target.checked)}
                         helpText="Disponibile nei negozi generali per l'acquisto libero" />
                       <FormField label="Solo Gestionale" name="isAdminOnly" type="checkbox"
                         checked={formData.isAdminOnly ?? false}
-                        onChange={(e: any) => handleChange('isAdminOnly', e.target.checked)}
+                        onChange={(e: FormFieldChangeEvent) => handleChange('isAdminOnly', e.target.checked)}
                         helpText="Assegnabile solo tramite il pannello di gestione, non acquistabile in gioco" />
                     </div>
 
                     <p className={styles.sectionTitle}>Location di Vendita</p>
                     <p className={styles.helpText}>
-                      Seleziona le location dove questo oggetto è disponibile per l'acquisto.
-                      Se nessuna è selezionata, l'oggetto sarà disponibile ovunque (se in vendita libera).
+                      Seleziona le location dove questo oggetto è disponibile per l&apos;acquisto.
+                      Se nessuna è selezionata, l&apos;oggetto sarà disponibile ovunque (se in vendita libera).
                     </p>
                     <div className={styles.locationSelector}>
                       {(() => {
                         const allLocations = locationsData?.data?.locations ?? [];
                         const selectedIds = formData.availableLocations ?? [];
-                        const availableLocs = allLocations.filter((l: any) => !selectedIds.includes(l._id));
+                        const availableLocs = allLocations.filter((l) => !selectedIds.includes(l._id));
                         return (
                           <>
                             {selectedIds.length > 0 && (
                               <div className={styles.selectedLocations}>
                                 {selectedIds.map((locId: string) => {
-                                  const loc = allLocations.find((l: any) => l._id === locId);
+                                  const loc = allLocations.find((l) => l._id === locId);
                                   return (
                                     <span key={locId} className={styles.locationTag}>
                                       {loc?.name || locId}
@@ -352,7 +352,7 @@ export default function ItemList() {
                               }}
                             >
                               <option value="">+ Aggiungi location...</option>
-                              {availableLocs.map((loc: any) => (
+                              {availableLocs.map((loc) => (
                                 <option key={loc._id} value={loc._id}>{loc.name}</option>
                               ))}
                             </select>
@@ -367,25 +367,25 @@ export default function ItemList() {
                     <div className={styles.formRow}>
                       <FormField label="Impilabile" name="isStackable" type="checkbox"
                         checked={formData.properties?.isStackable ?? false}
-                        onChange={(e: any) => handleNestedChange('properties', 'isStackable', e.target.checked)} />
+                        onChange={(e: FormFieldChangeEvent) => handleNestedChange('properties', 'isStackable', e.target.checked)} />
                       <FormField label="Quantità Massima" name="maxQuantity" type="number"
                         value={formData.properties?.maxQuantity ?? ''}
-                        onChange={(e: any) => handleNestedChange('properties', 'maxQuantity', e.target.value ? parseInt(e.target.value) : undefined)}
+                        onChange={(e: FormFieldChangeEvent) => handleNestedChange('properties', 'maxQuantity', e.target.value ? parseInt(e.target.value) : undefined)}
                         placeholder="Illimitata" />
                     </div>
                     <div className={styles.formRow}>
                       <FormField label="Durabilità (1-100)" name="durability" type="number"
                         value={formData.properties?.durability ?? ''}
-                        onChange={(e: any) => handleNestedChange('properties', 'durability', e.target.value ? parseInt(e.target.value) : undefined)}
+                        onChange={(e: FormFieldChangeEvent) => handleNestedChange('properties', 'durability', e.target.value ? parseInt(e.target.value) : undefined)}
                         placeholder="Nessuna" />
                       <FormField label="Consumabile" name="isConsumable" type="checkbox"
                         checked={formData.properties?.isConsumable ?? false}
-                        onChange={(e: any) => handleNestedChange('properties', 'isConsumable', e.target.checked)} />
+                        onChange={(e: FormFieldChangeEvent) => handleNestedChange('properties', 'isConsumable', e.target.checked)} />
                     </div>
                     {formData.properties?.isConsumable && (
                       <FormField label="Tipo Consumo" name="consumptionType" type="select"
                         value={formData.properties?.consumptionType || ''}
-                        onChange={(e: any) => handleNestedChange('properties', 'consumptionType', e.target.value || undefined)}
+                        onChange={(e: FormFieldChangeEvent) => handleNestedChange('properties', 'consumptionType', e.target.value || undefined)}
                         options={CONSUMPTION_TYPE_OPTIONS} />
                     )}
                   </>
@@ -395,40 +395,40 @@ export default function ItemList() {
                     <div className={styles.formRow}>
                       <FormField label="Acquistabile" name="canBePurchased" type="checkbox"
                         checked={formData.shopSettings?.canBePurchased ?? true}
-                        onChange={(e: any) => handleNestedChange('shopSettings', 'canBePurchased', e.target.checked)} />
+                        onChange={(e: FormFieldChangeEvent) => handleNestedChange('shopSettings', 'canBePurchased', e.target.checked)} />
                       <FormField label="Rivendibile" name="canBeSold" type="checkbox"
                         checked={formData.shopSettings?.canBeSold ?? true}
-                        onChange={(e: any) => handleNestedChange('shopSettings', 'canBeSold', e.target.checked)} />
+                        onChange={(e: FormFieldChangeEvent) => handleNestedChange('shopSettings', 'canBeSold', e.target.checked)} />
                     </div>
                     <div className={styles.formRow}>
                       <FormField label="Prezzo Rivendita (pence)" name="sellBackPrice" type="number"
                         value={formData.shopSettings?.sellBackPrice ?? ''}
-                        onChange={(e: any) => handleNestedChange('shopSettings', 'sellBackPrice', e.target.value ? parseInt(e.target.value) : undefined)}
+                        onChange={(e: FormFieldChangeEvent) => handleNestedChange('shopSettings', 'sellBackPrice', e.target.value ? parseInt(e.target.value) : undefined)}
                         placeholder="Automatico" />
                       <FormField label="Scambiabile tra giocatori" name="canBeTradedBetweenPlayers" type="checkbox"
                         checked={formData.shopSettings?.canBeTradedBetweenPlayers ?? true}
-                        onChange={(e: any) => handleNestedChange('shopSettings', 'canBeTradedBetweenPlayers', e.target.checked)} />
+                        onChange={(e: FormFieldChangeEvent) => handleNestedChange('shopSettings', 'canBeTradedBetweenPlayers', e.target.checked)} />
                     </div>
                     <p className={styles.sectionTitle}>Gestione Stock</p>
                     <div className={styles.formRow}>
                       <FormField label="Stock Limitato" name="hasLimitedStock" type="checkbox"
                         checked={formData.shopSettings?.hasLimitedStock ?? false}
-                        onChange={(e: any) => handleNestedChange('shopSettings', 'hasLimitedStock', e.target.checked)} />
+                        onChange={(e: FormFieldChangeEvent) => handleNestedChange('shopSettings', 'hasLimitedStock', e.target.checked)} />
                       {formData.shopSettings?.hasLimitedStock && (
                         <FormField label="Stock Default" name="defaultStock" type="number"
                           value={formData.shopSettings?.defaultStock ?? ''}
-                          onChange={(e: any) => handleNestedChange('shopSettings', 'defaultStock', e.target.value ? parseInt(e.target.value) : undefined)} />
+                          onChange={(e: FormFieldChangeEvent) => handleNestedChange('shopSettings', 'defaultStock', e.target.value ? parseInt(e.target.value) : undefined)} />
                       )}
                     </div>
                     {formData.shopSettings?.hasLimitedStock && (
                       <div className={styles.formRow}>
                         <FormField label="Intervallo Restock" name="restockInterval"
                           value={formData.shopSettings?.restockInterval || ''}
-                          onChange={(e: any) => handleNestedChange('shopSettings', 'restockInterval', e.target.value || undefined)}
+                          onChange={(e: FormFieldChangeEvent) => handleNestedChange('shopSettings', 'restockInterval', e.target.value || undefined)}
                           placeholder="es. daily, weekly" />
                         <FormField label="Quantità Restock" name="restockQuantity" type="number"
                           value={formData.shopSettings?.restockQuantity ?? ''}
-                          onChange={(e: any) => handleNestedChange('shopSettings', 'restockQuantity', e.target.value ? parseInt(e.target.value) : undefined)} />
+                          onChange={(e: FormFieldChangeEvent) => handleNestedChange('shopSettings', 'restockQuantity', e.target.value ? parseInt(e.target.value) : undefined)} />
                       </div>
                     )}
                   </>
@@ -437,7 +437,7 @@ export default function ItemList() {
                   <>
                     <FormField label="Idoneo per Credito" name="eligibleForCredit" type="checkbox"
                       checked={formData.financialSettings?.eligibleForCredit ?? true}
-                      onChange={(e: any) => handleNestedChange('financialSettings', 'eligibleForCredit', e.target.checked)}
+                      onChange={(e: FormFieldChangeEvent) => handleNestedChange('financialSettings', 'eligibleForCredit', e.target.checked)}
                       helpText="L'item può essere acquistato usando la linea di credito" />
                   </>
                 ) },
@@ -462,7 +462,7 @@ export default function ItemList() {
                       </>
                     ) : (
                       <p className={styles.helpText}>
-                        L'immagine potrà essere caricata dopo aver salvato l'item.
+                        L&apos;immagine potrà essere caricata dopo aver salvato l&apos;item.
                       </p>
                     )}
                   </>

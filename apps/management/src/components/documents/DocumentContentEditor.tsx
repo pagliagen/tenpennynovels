@@ -128,15 +128,21 @@ export const DocumentContentEditor: React.FC<DocumentContentEditorProps> = ({
   useEffect(() => {
     if (!editor || !contentDelta) return;
 
+    // Anche fuori dalla cronologia: il caricamento non è una modifica dell'utente, e se
+    // finisse fra i passi annullabili «Annulla» riporterebbe il documento allo stato vuoto.
+    const syncContent = (value: typeof contentDelta) => {
+      editor.chain().setMeta('addToHistory', false).setContent(value, { emitUpdate: false }).run();
+    };
+
     if (htmlMode) {
       const currentHtml = editor.getHTML();
       if (currentHtml !== contentDelta) {
-        editor.commands.setContent(contentDelta, { emitUpdate: false });
+        syncContent(contentDelta);
       }
     } else {
       const currentContent = editor.getJSON();
       if (JSON.stringify(currentContent) !== JSON.stringify(contentDelta)) {
-        editor.commands.setContent(contentDelta, { emitUpdate: false });
+        syncContent(contentDelta);
       }
     }
   }, [contentDelta, editor, htmlMode]);

@@ -28,41 +28,6 @@ export interface CanonReport {
   stats: { documents: number; subtypes: number; locations: number; findings: number };
 }
 
-/** Un controllo deterministico sulla bozza del modello (`POST /admin/editorial/ai/locations/:id/suggest-description`). */
-export interface DraftCheck {
-  code: 'length' | 'year' | 'anachronism' | 'foreign-words' | 'unknown-name' | 'lost-facts' | 'variable-conditions' | 'invented-material' | 'filler' | 'positions' | 'game-meta';
-  ok: boolean;
-  detail?: string;
-}
-
-export interface DescriptionSuggestion {
-  draft: string;
-  /** Tutti i controlli passati. */
-  ok: boolean;
-  checks: DraftCheck[];
-  /** Su cosa si è basata la bozza (titoli degli estratti dell'ambientazione). */
-  sources: string[];
-  ms: number;
-}
-
-export interface TagsSuggestion {
-  tags: string[];
-  ms: number;
-}
-
-
-export interface SuggestedPosition {
-  name: string;
-  description: string;
-}
-
-export interface PositionsSuggestion {
-  positions: SuggestedPosition[];
-  ok: boolean;
-  checks: DraftCheck[];
-  ms: number;
-}
-
 export interface SeoGeneration {
   /** La descrizione salvata. */
   description: string;
