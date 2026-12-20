@@ -26,7 +26,7 @@ import { useOffGameUnreadCount } from '@/hooks/useOffGameChat';
 import { useOnGameUnreadCount } from '@/hooks/useOnGameMessages';
 import { useIsCompactLayout, useIsMobile } from '@/hooks/useIsCompactLayout';
 import { useTicketNotifications } from '@/hooks/useTicketNotifications';
-import { useUnreadTicketsCount } from '@/hooks/useTickets';
+import { countStaffUnread, useStaffTickets, useUnreadTicketsCount } from '@/hooks/useTickets';
 import { api } from '@/lib/api/client';
 import { queryKeys } from '@/lib/api/queryClient';
 import { useAuthStore } from '@/store/authStore';
@@ -162,8 +162,12 @@ export function GameLayout({ children }: GameLayoutProps): JSX.Element {
   // OffGame chat system: Unread count for TopBar badge
   const { data: unreadOffGameChatCount = 0 } = useOffGameUnreadCount();
 
-  // Ticket system: Unread count for player (messages from staff not read yet)
-  const { data: unreadTicketsCount = 0 } = useUnreadTicketsCount();
+  // Ticket system: non letti del giocatore (risposte dello staff) + per lo staff i messaggi dei giocatori
+  // (ticket nuovi compresi): stesso elenco del popup, quindi stessa cache
+  const { data: unreadPlayerTickets = 0 } = useUnreadTicketsCount();
+  const isTicketStaff = useAuthStore((state) => state.hasGamePermission('game:chat:master-action'));
+  const { data: staffTicketList } = useStaffTickets('all', isTicketStaff);
+  const unreadTicketsCount = unreadPlayerTickets + countStaffUnread(staffTicketList);
 
   // Forum system: bacheche with unread content, for TopBar badge
   const { data: forumUnreadSummary } = useForumUnreadSummary();

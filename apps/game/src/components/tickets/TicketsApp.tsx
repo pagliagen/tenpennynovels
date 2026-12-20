@@ -18,6 +18,7 @@ import { Avatar, Icon, UnreadBadge } from '@/components/messages/icons';
 import { MessageText } from '@/components/messages/MessageText';
 import { RichDescription } from '@/components/shared/RichDescription';
 import {
+  countStaffUnread,
   useAddTicketMessage,
   useCloseTicket,
   useCreateTicket,
@@ -772,12 +773,10 @@ export function TicketsApp({
   const unreadMine = mineEntries.reduce((n, e) => n + e.unread, 0);
   // Il numero su «Gestione» vale anche quando si è su «I miei»: viene dall'elenco completo, sempre attivo per lo staff
   // e lo stesso vale per i numeri di ogni filtro (Liberi / Miei / Tutti): tre elenchi sempre attivi per lo staff
-  const unreadOf = (list: ReadonlyArray<{ status: Status; unreadMessages?: number | undefined }> | undefined): number =>
-    (list ?? []).reduce((n, t) => n + (t.status === 'closed' ? 0 : (t.unreadMessages ?? 0)), 0);
   const staffFilterUnread: Record<StaffTicketFilter, number> = {
-    unassigned: unreadOf(useStaffTickets('unassigned', isStaff).data),
-    mine: unreadOf(useStaffTickets('mine', isStaff).data),
-    all: unreadOf(useStaffTickets('all', isStaff).data)
+    unassigned: countStaffUnread(useStaffTickets('unassigned', isStaff).data),
+    mine: countStaffUnread(useStaffTickets('mine', isStaff).data),
+    all: countStaffUnread(useStaffTickets('all', isStaff).data)
   };
   const unreadStaff = staffFilterUnread.all;
 
