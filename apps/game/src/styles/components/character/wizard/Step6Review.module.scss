@@ -21,7 +21,7 @@
   border-radius: 12px;
   background: wz.$paper;
   color: wz.$green;
-  font-family: wz.$body-font;
+  font-family: var(--font-base);
   font-size: 15px;
   text-align: center;
 
@@ -62,7 +62,7 @@
   border-radius: 4px;
   background: transparent;
   color: wz.$green;
-  font-family: wz.$body-font;
+  font-family: var(--font-base);
   font-size: 13px;
   cursor: pointer;
 

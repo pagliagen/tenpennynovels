@@ -15,7 +15,7 @@
   border-radius: 4px;
   background: rgba(wz.$green, 0.07);
   color: wz.$green;
-  font-family: wz.$body-font;
+  font-family: var(--font-base);
   font-size: 12px;
 
   button {
@@ -24,7 +24,7 @@
     border-radius: 3px;
     background: transparent;
     color: wz.$green;
-    font-family: wz.$body-font;
+    font-family: var(--font-base);
     cursor: pointer;
 
     &:disabled {
@@ -117,7 +117,7 @@
   border-radius: 3px;
   background: rgba(#fff, 0.35);
   color: wz.$green;
-  font-family: wz.$body-font;
+  font-family: var(--font-base);
   font-size: 14px;
   font-weight: 700;
   text-align: center;
@@ -141,7 +141,7 @@
   border-radius: 3px;
   background: rgba(#fff, 0.35);
   color: wz.$green;
-  font-family: wz.$body-font;
+  font-family: var(--font-base);
   font-size: 13px;
 }
 

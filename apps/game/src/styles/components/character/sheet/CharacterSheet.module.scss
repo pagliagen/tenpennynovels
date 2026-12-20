@@ -4,7 +4,7 @@
 .canvas {
   position: relative;
   transform-origin: 0 0;
-  font-family: $sheet-body-font;
+  font-family: var(--font-base);
   color: $sheet-text;
 
   button {
@@ -142,7 +142,7 @@
   width: 287px;
   overflow: hidden;
   color: $sheet-gold;
-  font-family: $sheet-title-font;
+  font-family: var(--font-heading-secondary);
   font-size: 26px;
   line-height: 38px;
   text-align: center;

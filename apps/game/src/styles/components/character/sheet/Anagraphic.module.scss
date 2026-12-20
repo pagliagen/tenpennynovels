@@ -38,7 +38,7 @@ $paper-height: 707px;
   height: 100%;
   background: url('/images/character-sheet/anagraphic-paper.png') center / 100% 100%;
   color: #222822;
-  font-family: $sheet-body-font;
+  font-family: var(--font-base);
 
   button {
     position: absolute;
@@ -136,7 +136,7 @@ $paper-height: 707px;
   dt {
     flex-shrink: 0;
     color: $sheet-green;
-    font-family: $sheet-title-font;
+    font-family: var(--font-heading-secondary);
     font-size: 25px;
   }
 
@@ -156,7 +156,7 @@ $paper-height: 707px;
   left: 79px;
   top: 456px;
   color: $sheet-green;
-  font-family: $sheet-title-font;
+  font-family: var(--font-heading-secondary);
   font-size: 25px;
 }
 

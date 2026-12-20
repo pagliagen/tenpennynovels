@@ -111,6 +111,9 @@
 
       .button {
         padding: unset;
+        white-space: unset;
+        text-align: left; 
+        font-size: 15px;
       }
 
       .login-actions__error-actions {
@@ -119,6 +122,10 @@
         align-items: flex-start;
         gap: 4px;
         text-align: left;
+        margin-right: 10px;
+        flex-grow: 1;
+        flex-shrink: 1;
+        overflow: hidden; 
       }
     }
   }

@@ -2,12 +2,19 @@
  * Typography Design Tokens
  *
  * Font families, sizes, weights, and line heights.
- * Victorian-inspired typography with IM Fell English as primary font.
  *
- * **Font Stack**:
- * - Primary: 'IM Fell English' (Victorian serif)
- * - Secondary: 'Georgia' (fallback serif)
- * - Monospace: 'Courier New' (for code/passwords)
+ * **Unico punto di definizione dei font del gioco**: gli `@font-face` e le
+ * variabili stanno solo qui. Nel resto del codice non si scrive mai il nome
+ * di un font né un ripiego (Georgia, serif, Arial...): si usa la variabile.
+ *
+ * **Font** (file in `public/fonts/`):
+ * - `--font-base`: 'Bahnschrift SemiLight', il testo di tutto il gioco
+ *   (variabile, pesi 300-700)
+ * - `--font-heading-primary`: 'Les Mystères de Paris', titoli
+ * - `--font-heading-secondary`: 'Thrifted Attire', titoli e intestazioni
+ * - `--font-display-rye`: 'Rye', solo le lettere dell'Anagrafe
+ *
+ * Un font nuovo: aggiungi qui `@font-face` e variabile, poi usa la variabile.
  *
  * **Type Scale** (Major Third - 1.250):
  * - xs: 12px

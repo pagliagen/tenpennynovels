@@ -19,7 +19,7 @@
   color: rgba(wz.$paper, 0.65);
   font-size: var(--font-size-sm);
   font-style: normal;
-  font-family: wz.$body-font;
+  font-family: var(--font-base);
 }
 
 .actions {
@@ -32,7 +32,7 @@
   padding: var(--spacing-button-y) var(--spacing-button-x);
   font-size: var(--font-size-base);
   cursor: pointer;
-  font-family: wz.$body-font;
+  font-family: var(--font-base);
   color: wz.$orange;
   background: none;
   border: none;

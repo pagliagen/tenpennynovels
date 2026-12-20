@@ -79,7 +79,7 @@
 }
 
 .description {
-  font-family: wz.$body-font;
+  font-family: var(--font-base);
   font-size: var(--font-size-xs);
   color: var(--color-text-tertiary);
   line-height: 1.3;

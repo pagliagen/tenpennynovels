@@ -11,7 +11,7 @@
   background: $sheet-well;
   color: $sheet-paper;
   box-shadow: 0 12px 40px #0008;
-  font: 15px/1.5 $sheet-body-font;
+  font: 15px/1.5 var(--font-base);
 
   &::backdrop {
     background: #0007;
@@ -28,7 +28,7 @@
   h2 {
     margin: 0;
     color: $sheet-gold;
-    font: 18px/1.3 $sheet-body-font;
+    font: 18px/1.3 var(--font-base);
     letter-spacing: 1px;
     text-transform: uppercase;
   }
@@ -45,7 +45,7 @@
     border-radius: 2px;
     background: transparent;
     color: $sheet-gold;
-    font: 14px $sheet-body-font;
+    font: 14px var(--font-base);
     cursor: pointer;
 
     &:hover:not(:disabled),
@@ -94,7 +94,7 @@
     border: 1px solid #77705d;
     background: #151515;
     color: $sheet-paper;
-    font: 15px $sheet-body-font;
+    font: 15px var(--font-base);
   }
 
   textarea {

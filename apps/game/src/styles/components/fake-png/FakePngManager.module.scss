@@ -32,7 +32,7 @@
 .sectionTitle {
   margin: 0 0 $spacing-md;
   color: $text-primary;
-  font-family: $font-heading;
+  font-family: var(--font-heading-secondary);
   font-size: 18px;
 }
 
