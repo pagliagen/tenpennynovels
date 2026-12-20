@@ -58,6 +58,7 @@
 }
 
 .filterBtn {
+  position: relative; // il numero dei non letti sta in un angolo e non occupa spazio
   min-width: 0;
   padding: 7px 4px;
   font-size: 12px;
@@ -65,6 +66,13 @@
   overflow: hidden;
   text-overflow: ellipsis;
   text-align: center;
+}
+
+.filters .filterBtn :global(.unread-badge) {
+  position: absolute;
+  top: 0;
+  right: 0;
+  margin: 0;
 }
 
 // Attivo: bordo, fondo e sottolineatura (non solo colore); stesso peso, così la larghezza non cambia

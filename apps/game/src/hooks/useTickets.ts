@@ -178,6 +178,8 @@ export interface StaffTicket {
   unreadMessages?: number;
   createdBy?: { id?: string; name?: string };
   assignedTo?: { id: string; name: string } | null;
+  /** Solo nel dettaglio: assegnato a chi lo guarda (lo calcola il backend) */
+  assignedToMe?: boolean;
 }
 
 export interface StaffTicketMessage {
@@ -231,12 +233,14 @@ export function useStaffTicket(ticketId: string | null) {
 export function useStaffTicketActions(ticketId: string) {
   const queryClient = useQueryClient();
   // Lo staff può rispondere a un ticket suo (stesso personaggio): si rileggono anche i messaggi e l'elenco
-  // lato giocatore, altrimenti «I miei ticket» resta indietro. `refetchType: 'all'`: vedi `refetchOnMount`.
+  // lato giocatore, altrimenti «I miei ticket» resta indietro (si rileggono all'apertura: `refetchOnMount`).
   const refresh = () =>
     Promise.all([
       queryClient.invalidateQueries({ queryKey: ['tickets', 'staff'] }),
       queryClient.invalidateQueries({ queryKey: ['tickets', 'list'] }),
-      queryClient.invalidateQueries({ queryKey: ['tickets', ticketId, 'messages'], refetchType: 'all' }),
+      // Solo marcata come vecchia (non riletta in background): leggere i messaggi lato giocatore li segna
+      // «letti» dal giocatore, e il numero su «I miei ticket» spariva prima di essere visto. Si rilegge all'apertura.
+      queryClient.invalidateQueries({ queryKey: ['tickets', ticketId, 'messages'] }),
       queryClient.invalidateQueries({ queryKey: ['tickets', 'unreadCount'] })
     ]);
 

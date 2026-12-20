@@ -87,6 +87,8 @@ export interface TicketManagement {
   tags?: string[];
   internalNotes?: string;
   messageCount?: number;
+  /** Solo nel dettaglio: il ticket è assegnato a chi lo sta guardando */
+  assignedToMe?: boolean;
   /** Messaggi del giocatore non ancora aperti dallo staff (solo negli elenchi) */
   unreadMessages?: number;
 }

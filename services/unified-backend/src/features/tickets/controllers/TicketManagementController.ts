@@ -616,7 +616,8 @@ export class TicketManagementController {
 
       res.json(successResponse(
         {
-          ticket: ticketDetails,
+          // `assignedToMe`: lo dice il backend (il gioco non conosce l'id UTENTE di chi guarda: la sessione lo manda ma non lo tiene)
+          ticket: { ...ticketDetails, assignedToMe: !!ticketData.assignedTo && ticketData.assignedTo.toString() === req.user?.userId },
           messages: transformedMessages
         },
         undefined,
@@ -1111,11 +1112,12 @@ export class TicketManagementController {
 
       await ticket!.save();
 
-      // Send closure message to user if requested
-      if (closureData.resolution && closureData.notifyUser !== false) {
+      // Messaggio di chiusura al giocatore se richiesto: sempre, anche senza motivo (come la chiusura del
+      // giocatore): senza, il giocatore non aveva nessun «non letto» e non si accorgeva della chiusura
+      if (closureData.notifyUser !== false) {
         await TicketMessage.create({
           ticketId: ticket!._id,
-          content: `Ticket chiuso: ${closureData.resolution}`,
+          content: closureData.resolution ? `Ticket chiuso: ${closureData.resolution}` : 'Ticket chiuso dallo staff.',
           sender: {
             type: 'staff',
             id: new mongoose.Types.ObjectId(req.user?.userId!),
