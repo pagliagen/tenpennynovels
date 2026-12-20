@@ -122,6 +122,15 @@
   );
 }
 
+// Pagina chat (`data-page` su mainContent, vedi GameLayout.tsx): barre laterali più basse
+:global([data-page='chat']) .topBarContent {
+  &::after,
+  &::before {
+    height: 130px;
+    transform: unset;
+  }
+}
+
 /* ========================================
    ICON CONTAINERS (Left & Right)
    ======================================== */
