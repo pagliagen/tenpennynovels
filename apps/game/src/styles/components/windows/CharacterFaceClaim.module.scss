@@ -1,372 +1,273 @@
 @use '../../variables' as *;
+@use '../../tokens/mobile' as *;
 
 /**
- * Character Face Claim Styles
- *
- * Base scura, coerente con il resto delle finestre (Window.module.scss) e
- * con i popup della mappa (Modal.module.scss).
+ * Popup «Prestavolti»: stesso linguaggio dell'Anagrafe (CharacterDirectory.module.scss):
+ * pannello nero con bordo arancio, titoli in font heading arancio, testi chiari,
+ * campo chiaro con testo scuro, barra Ouija come separatore, scrollbar oro.
+ * Gli esiti si leggono sempre da simbolo + parola (⚠ ✓ ✗), mai dal solo colore.
  */
 
-.container {
-  padding: 6px 10px;
-  font-family: var(--font-base);
-  color: $text-primary;
-  background: transparent;
+.root {
+  display: flex;
+  flex-direction: column;
   height: 100%;
-  overflow-y: auto;
+  min-height: 0;
+  padding: 12px 0 10px;
+  background: #0e0e0e;
+  border: 1px solid #d98a2b;
+  font-family: var(--font-base);
+  color: #cfccbd;
 }
 
-.statusBanner {
-  margin-bottom: 12px;
-
-  .warning {
-    padding: 16px;
-    background: rgba(255, 193, 7, 0.12);
-    border: 1px solid rgba(255, 193, 7, 0.4);
-    border-radius: 4px;
-    color: #ffd966;
-    font-size: 15px;
-  }
-
-  .success {
-    padding: 16px;
-    background: rgba(40, 167, 69, 0.12);
-    border: 1px solid rgba(40, 167, 69, 0.4);
-    border-radius: 4px;
-    color: #6fcf7c;
-    font-size: 15px;
-  }
+.loading,
+.error {
+  margin: 40px 0;
+  text-align: center;
+  font-size: 13px;
+  color: #a8a495;
 }
 
-.formGroup {
-  margin-bottom: 12px;
+.error {
+  color: #e08a7a;
+}
+
+.header,
+.divider {
+  margin-right: 40px;
+  margin-left: 40px;
+}
+
+.header {
+  flex-shrink: 0;
 }
 
 .label {
   display: block;
-  font-size: 15px;
-  font-weight: 600;
-  color: $text-primary;
-  margin-bottom: 8px;
+  margin-bottom: 4px;
+  font-family: var(--font-heading-secondary);
+  font-size: 17px;
+  line-height: 1.1;
+  color: #e08f2b;
+}
+
+.inputRow {
+  display: flex;
+  gap: 8px;
 }
 
 .input {
-  width: 100%;
-  padding: 7px 10px;
-  border: 1px solid $gold-30;
-  border-radius: 4px;
+  flex: 1;
+  min-width: 0;
+  height: 25px;
+  padding: 0 10px;
+  background: #b4b19b;
+  border: none;
+  border-radius: 3px;
   font-family: var(--font-base);
-  font-size: 15px;
-  background: $brown-20;
-  color: $text-primary;
+  font-size: 12px;
+  color: #161616;
 
-  &:focus {
-    outline: none;
-    border-color: $gold-50;
-    box-shadow: 0 0 0 2px $gold-10;
+  &::placeholder {
+    color: #161616;
+    opacity: 0.5;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $presenti-gold;
+    outline-offset: 1px;
+  }
+}
+
+.saveButton {
+  flex-shrink: 0;
+  height: 25px;
+  padding: 0 14px;
+  background: #0e0e0e;
+  border: 1px solid #d98a2b;
+  border-radius: 3px;
+  font-family: var(--font-heading-secondary);
+  font-size: 14px;
+  color: #e08f2b;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+
+  &:hover:not(:disabled),
+  &:focus-visible {
+    color: #f0c27a;
+    border-color: #f0c27a;
+  }
+
+  &:focus-visible {
+    outline: 1px solid $presenti-gold;
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
   }
 }
 
 .helpText {
   display: block;
-  margin-top: 8px;
-  font-size: 13px;
-  color: $text-tertiary;
+  margin-top: 4px;
+  font-size: 11px;
   font-style: italic;
+  color: #a8a495;
 }
 
-.feedback {
-  margin-bottom: 16px;
-
-  .checking {
-    padding: 12px;
-    background: rgba(49, 112, 143, 0.15);
-    border: 1px solid rgba(49, 112, 143, 0.4);
-    border-radius: 4px;
-    color: #7ec8e3;
-    font-size: 15px;
-  }
-
-  .warning {
-    padding: 12px;
-    background: rgba(255, 193, 7, 0.12);
-    border: 1px solid rgba(255, 193, 7, 0.4);
-    border-radius: 4px;
-    color: #ffd966;
-    font-size: 15px;
-  }
-
-  .success {
-    padding: 12px;
-    background: rgba(40, 167, 69, 0.12);
-    border: 1px solid rgba(40, 167, 69, 0.4);
-    border-radius: 4px;
-    color: #6fcf7c;
-    font-size: 15px;
-  }
-}
-
-.wikiSection {
-  margin-bottom: 12px;
-
-  small {
-    font-size: 13px;
-    color: $text-tertiary;
-    font-style: italic;
-  }
-}
-
-.wikiResults {
+/* Stato, controlli e esito del salvataggio: righe di testo con simbolo, non riquadri colorati */
+.notes {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  max-height: 300px;
-  overflow-y: auto;
-  margin-top: 12px;
+  gap: 2px;
+  margin-top: 6px;
+  min-height: 15px;
 }
 
-.wikiCard {
-  display: flex;
-  align-items: flex-start;
-  gap: 16px;
-  padding: 16px;
-  border: 1px solid $gold-30;
-  background: $brown-20;
-  border-radius: 4px;
-  cursor: pointer;
-  text-align: left;
-  font-family: var(--font-base);
-  transition: background 0.2s ease;
-
-  &:hover {
-    background: $brown-30;
-  }
+.note {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.3;
+  color: #cfccbd;
 }
 
-.wikiCardContent {
-  flex: 1;
-  min-width: 0; // Allow text truncation
+.noteOk {
+  color: #9fc49a;
 }
 
-.wikiThumbnail {
+.noteWarn {
+  color: #e6bd72;
+}
+
+.noteErr {
+  color: #e08a7a;
+}
+
+.divider {
   flex-shrink: 0;
-  width: 100px;
-  height: 100px;
-  object-fit: cover;
-  border-radius: 4px;
-  border: 1px solid $gold-30;
+  margin-top: 4px;
 }
 
-.wikiTitle {
-  font-weight: bold;
-  margin-bottom: 8px;
-  font-size: 15px;
-  color: $text-primary;
+.dividerImage {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 2px 0 6px;
 }
 
-.wikiDates {
-  font-weight: normal;
-  margin-left: 8px;
-  font-size: 13px;
-  color: $text-secondary;
-}
-
-.wikiOccupation {
-  font-size: 13px;
-  color: #fb8500;
-  font-style: italic;
-  margin-bottom: 4px;
-  font-weight: 600;
-}
-
-.wikiExtract {
-  font-size: 13px;
-  color: $text-secondary;
-  line-height: 1.4;
-}
-
-.actions {
-  margin-top: 24px;
-  padding-top: 24px;
-  border-top: 1px solid $gold-20;
-}
-
-.saveButton {
-  padding: 12px 32px;
-  background: $gold-70;
-  color: #1a1612;
-  border: none;
-  border-radius: 4px;
-  font-family: var(--font-base);
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.2s ease;
-
-  &:hover:not(:disabled) {
-    background: $gold-80;
-  }
-
-  &:disabled {
-    background: $gold-20;
-    color: $text-secondary;
-    cursor: not-allowed;
-    opacity: 0.6;
-  }
-}
-
-.successMessage {
-  margin-top: 16px;
-  padding: 12px;
-  background: rgba(40, 167, 69, 0.12);
-  border: 1px solid rgba(40, 167, 69, 0.4);
-  border-radius: 4px;
-  color: #6fcf7c;
-  font-size: 15px;
-}
-
-.warningMessage {
-  margin-top: 16px;
-  padding: 12px;
-  background: rgba(255, 193, 7, 0.12);
-  border: 1px solid rgba(255, 193, 7, 0.4);
-  border-radius: 4px;
-  color: #ffd966;
-  font-size: 15px;
-}
-
-.errorMessage {
-  margin-top: 16px;
-  padding: 12px;
-  background: rgba(220, 53, 69, 0.12);
-  border: 1px solid rgba(220, 53, 69, 0.4);
-  border-radius: 4px;
-  color: #ff8a95;
-  font-size: 15px;
-}
-
-.loading,
-.error {
+.registry {
+  flex: 1;
+  min-height: 0;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 48px;
-  font-style: italic;
-  color: $text-secondary;
+  flex-direction: column;
+  margin: 0 36px 0 0;
+  padding: 0 18px 6px 20px;
 }
 
-.error {
-  color: $color-error;
-}
-
-// Anagrafe Prestavolti
-.registrySection {
-  margin-top: 12px;
-  padding-top: 10px;
-  border-top: 2px solid $gold-30;
+.registryHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 4px;
 }
 
 .registryTitle {
-  font-size: 16px;
-  font-weight: bold;
-  color: $text-primary;
-  margin-bottom: 8px;
+  margin: 0;
+  font-family: var(--font-heading-secondary);
+  font-size: 17px;
+  font-weight: 400;
+  color: #e08f2b;
 }
 
-.registrySubtitle {
-  font-size: 13px;
-  color: $text-tertiary;
-  font-style: italic;
-  margin-bottom: 16px;
-}
-
-.registryLoading,
-.registryEmpty {
-  padding: 24px;
+.message {
+  margin: 20px 0;
   text-align: center;
-  color: $text-tertiary;
-  font-style: italic;
-  background: $brown-20;
-  border: 1px dashed $gold-30;
-  border-radius: 4px;
+  font-size: 13px;
+  color: #a8a495;
 }
 
-.registryTableContainer {
-  max-height: 400px;
+.tableWrap {
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
-  border: 1px solid $gold-30;
-  border-radius: 4px;
-  background: $brown-10;
+  scrollbar-width: thin;
+  scrollbar-color: #bf8436 #000;
+
+  &::-webkit-scrollbar {
+    width: 7px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: #000;
+    border-radius: 4px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: #bf8436;
+    border-radius: 4px;
+  }
 }
 
-.registryTable {
+.table {
   width: 100%;
   border-collapse: collapse;
-  font-family: var(--font-base);
+  font-size: 12px;
 
-  thead {
+  th {
     position: sticky;
     top: 0;
-    background: $brown-30;
-    z-index: 10;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
-
-    th {
-      padding: 6px 10px;
-      text-align: left;
-      font-weight: 600;
-      font-size: 14px;
-      color: $text-primary;
-      border-bottom: 2px solid $gold-30;
-
-      &:first-child { width: 35%; }
-      &:nth-child(2) { width: 40%; }
-      &:last-child { width: 25%; text-align: center; }
-    }
+    padding: 4px 8px;
+    background: #0e0e0e;
+    border-bottom: 1px solid #d98a2b;
+    font-family: var(--font-heading-secondary);
+    font-size: 14px;
+    font-weight: 400;
+    text-align: left;
+    color: #e08f2b;
   }
 
-  tbody {
-    tr {
-      border-bottom: 1px solid $gold-10;
-      transition: background 0.15s ease;
-
-      &:nth-child(even) { background: $brown-20; }
-      &:hover {
-        background: $brown-30;
-        cursor: pointer;
-      }
-    }
-
-    td {
-      padding: 6px 10px;
-      font-size: 14px;
-      color: $text-primary;
-    }
+  td {
+    padding: 5px 8px;
+    border-bottom: 1px solid rgba(217, 138, 43, 0.22);
+    color: #cfccbd;
   }
 }
 
-.prestavoltoCell {
-  font-weight: 600;
-  color: $text-primary;
+.claimCell {
+  font-family: var(--font-heading-secondary);
+  font-size: 15px;
+  color: #e08f2b;
 }
 
 .dateCell {
-  text-align: center;
-  color: $text-secondary;
-  font-size: 13px;
+  white-space: nowrap;
+  color: #a8a495;
 }
 
-.pendingDate {
-  color: #fb8500;
+.pending {
   font-style: italic;
-  font-weight: 500;
 }
 
-.registryFooter {
-  padding: 8px;
+.footer {
+  margin: 6px 0 0;
   text-align: center;
-  font-size: 12px;
-  color: $text-tertiary;
-  background: $brown-20;
-  border-top: 1px solid $gold-30;
+  font-size: 11px;
+  font-style: italic;
+  color: #a8a495;
+}
+
+@include mobile {
+  .header,
+  .divider {
+    margin-right: 16px;
+    margin-left: 16px;
+  }
+
+  .registry {
+    margin-right: 0;
+    padding: 0 16px 6px;
+  }
 }
