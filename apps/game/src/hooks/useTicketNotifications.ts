@@ -78,8 +78,10 @@ export function useTicketNotifications() {
           break;
 
         case 'ticket:notification':
-          // Assegnato / rilasciato / escalato: rilegge lista e dettaglio
+          // Assegnato / rilasciato / escalato / nuovo / chiuso o risposto dal giocatore: rilegge lista e dettaglio,
+          // e per lo staff anche «Gestione» (elenco, dettaglio e numero dei non letti)
           queryClient.invalidateQueries({ queryKey: ['tickets', 'list'] });
+          queryClient.invalidateQueries({ queryKey: ['tickets', 'staff'] });
           if (event.data.ticketId) {
             queryClient.invalidateQueries({ queryKey: ['tickets', String(event.data.ticketId)] });
           }

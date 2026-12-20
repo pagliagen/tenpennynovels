@@ -110,3 +110,23 @@
   min-height: 160px;
   resize: vertical;
 }
+
+.closeForm {
+  display: grid;
+  gap: 6px;
+  min-width: 240px;
+  font-size: 12px;
+  color: #d1c5a8;
+}
+
+.priorityPick {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: #d1c5a8;
+
+  select {
+    padding: 5px 6px;
+  }
+}

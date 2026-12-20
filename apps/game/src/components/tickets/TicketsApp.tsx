@@ -90,6 +90,13 @@ const STAFF_FILTERS: ReadonlyArray<{ value: StaffTicketFilter; label: string; hi
   { value: 'all', label: 'Tutti', hint: 'Tutti i ticket' }
 ];
 
+const PRIORITIES: ReadonlyArray<{ value: Ticket['priority']; label: string }> = [
+  { value: 'low', label: 'Bassa' },
+  { value: 'medium', label: 'Media' },
+  { value: 'high', label: 'Alta' },
+  { value: 'critical', label: 'Critica' }
+];
+
 const when = (iso: string): number => new Date(iso).getTime();
 
 const matches = (e: Entry, q: string): boolean => {
@@ -267,6 +274,7 @@ function MineThread({
   const add = useAddTicketMessage();
   const close = useCloseTicket();
   const [confirmClose, setConfirmClose] = useState(false);
+  const [closeReason, setCloseReason] = useState('');
 
   // Aprire il ticket segna letti i messaggi dello staff: si riallineano elenco e badge
   const loaded = !!data;
@@ -311,8 +319,9 @@ function MineThread({
 
   const doClose = async () => {
     try {
-      await close.mutateAsync({ ticketId: ticket._id });
+      await close.mutateAsync({ ticketId: ticket._id, reason: closeReason.trim() || undefined });
       setConfirmClose(false);
+      setCloseReason('');
     } catch (error) {
       logger.error('Chiusura ticket fallita:', { error });
       onError(parseError(error).getUserMessage());
@@ -339,14 +348,25 @@ function MineThread({
       onBack={onBack}
       actions={
         isClosed ? undefined : confirmClose ? (
-          <div className={styles.confirmRow} role="group" aria-label="Conferma chiusura">
-            <span>Chiudere il ticket?</span>
-            <button type="button" className="btn danger" onClick={() => void doClose()} disabled={close.isPending}>
-              {close.isPending ? 'Chiusura…' : 'Sì, chiudi'}
-            </button>
-            <button type="button" className="btn" onClick={() => setConfirmClose(false)}>
-              Annulla
-            </button>
+          <div className={styles.closeForm} role="group" aria-label="Conferma chiusura">
+            <label htmlFor="ticket-close-reason">Motivo (facoltativo, lo legge lo staff)</label>
+            <input
+              id="ticket-close-reason"
+              className="field"
+              value={closeReason}
+              maxLength={500}
+              autoFocus
+              placeholder="Es. Risolto da solo, grazie"
+              onChange={(e) => setCloseReason(e.target.value)}
+            />
+            <div className={styles.confirmRow}>
+              <button type="button" className="btn danger" onClick={() => void doClose()} disabled={close.isPending}>
+                {close.isPending ? 'Chiusura…' : 'Chiudi ticket'}
+              </button>
+              <button type="button" className="btn" onClick={() => setConfirmClose(false)}>
+                Annulla
+              </button>
+            </div>
           </div>
         ) : (
           <button type="button" className="btn" onClick={() => setConfirmClose(true)}>
@@ -389,10 +409,22 @@ function StaffThread({
   onBack: () => void;
   onError: (m: string) => void;
 }): JSX.Element {
-  const currentUserId = useAuthStore((s) => s.user?._id);
+  // `assignedTo.id` è l'id UTENTE di chi ha preso in carico: coincide con `userId` del personaggio in uso
+  // (lo `user` dello store non viene mai valorizzato: confrontare con quello non trovava mai il proprietario)
+  const currentUserId = useAuthStore((s) => s.selectedCharacter?.userId);
   const { data, isLoading } = useStaffTicket(ticketId);
-  const { reply, take } = useStaffTicketActions(ticketId);
+  const { reply, take, close, release, setPriority } = useStaffTicketActions(ticketId);
+  const [closing, setClosing] = useState(false);
+  const [resolution, setResolution] = useState('');
   const ticket = data?.ticket;
+  const queryClient = useQueryClient();
+
+  // Aprire il ticket segna letti i messaggi del giocatore: si riallinea il numero su «Gestione»
+  const loaded = !!data;
+  useEffect(() => {
+    if (!loaded) return;
+    void queryClient.invalidateQueries({ queryKey: ['tickets', 'staff', 'list'] });
+  }, [loaded, ticketId, queryClient]);
 
   const messages = useMemo<ViewMessage[]>(
     () =>
@@ -416,7 +448,7 @@ function StaffThread({
   }
 
   const isUnassigned = !ticket.assignedTo;
-  // Il dettaglio non porta `isMe`: si confronta con l'utente loggato
+  // Il dettaglio non porta `isMe`: si confronta con l'utente del personaggio in uso
   const isMine = !!ticket.assignedTo && ticket.assignedTo.id === currentUserId;
   const isClosed = ticket.status === 'closed';
 
@@ -455,34 +487,86 @@ function StaffThread({
       loading={isLoading}
       onBack={onBack}
       actions={
-        <>
-          {isUnassigned && !isClosed && (
-            <button type="button" className="btn primary" disabled={take.isPending} onClick={() => void run(() => take.mutateAsync(), 'Presa in carico')}>
-              {take.isPending ? 'Assegnazione…' : 'Prendi in carico'}
+        isClosed ? undefined : closing ? (
+          <div className={styles.closeForm} role="group" aria-label="Chiusura del ticket">
+            <label htmlFor="ticket-resolution">Motivo (lo legge il giocatore)</label>
+            <input
+              id="ticket-resolution"
+              className="field"
+              value={resolution}
+              maxLength={500}
+              autoFocus
+              placeholder="Es. Problema risolto, grazie della segnalazione"
+              onChange={(e) => setResolution(e.target.value)}
+            />
+            <div className={styles.confirmRow}>
+              <button
+                type="button"
+                className="btn danger"
+                disabled={close.isPending}
+                onClick={() =>
+                  void run(async () => {
+                    await close.mutateAsync(resolution.trim());
+                    setClosing(false);
+                    setResolution('');
+                  }, 'Chiusura del ticket')
+                }
+              >
+                {close.isPending ? 'Chiusura…' : 'Chiudi ticket'}
+              </button>
+              <button type="button" className="btn" onClick={() => setClosing(false)}>
+                Annulla
+              </button>
+            </div>
+          </div>
+        ) : (
+          <>
+            {isUnassigned && (
+              <button type="button" className="btn primary" disabled={take.isPending} onClick={() => void run(() => take.mutateAsync(), 'Presa in carico')}>
+                {take.isPending ? 'Assegnazione…' : 'Prendi in carico'}
+              </button>
+            )}
+            {isMine && (
+              <button type="button" className="btn" disabled={release.isPending} onClick={() => void run(() => release.mutateAsync(), 'Rilascio')}>
+                {release.isPending ? 'Rilascio…' : 'Rilascia'}
+              </button>
+            )}
+            <label className={styles.priorityPick}>
+              <span>Priorità</span>
+              <select
+                className="field"
+                value={ticket.priority}
+                disabled={setPriority.isPending}
+                onChange={(e) => void run(() => setPriority.mutateAsync(e.target.value as Ticket['priority']), 'Cambio priorità')}
+              >
+                {PRIORITIES.map((p) => (
+                  <option key={p.value} value={p.value}>
+                    {p.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button type="button" className="btn" onClick={() => setClosing(true)}>
+              Chiudi ticket
             </button>
-          )}
-          {ticket.category === 'character_approval' && (
-            <button
-              type="button"
-              className="btn"
-              onClick={openCharacterPending}
-            >
-              Approvazione personaggi
-            </button>
-          )}
-        </>
+            {ticket.category === 'character_approval' && (
+              <button type="button" className="btn" onClick={openCharacterPending}>
+                Approvazione personaggi
+              </button>
+            )}
+          </>
+        )
       }
       footer={
         isClosed ? (
           <p className={styles.closedNote}>Ticket chiuso.</p>
-        ) : isMine ? (
-          <ReplyBox value={draft} onChange={onDraft} onSend={send} busy={reply.isPending} placeholder="Scrivi la risposta (staff)…" />
         ) : (
-          <p className={styles.closedNote}>
-            {isUnassigned
-              ? 'Prendi in carico il ticket per rispondere.'
-              : `Assegnato a ${ticket.assignedTo?.name}: per riassegnarlo o rispondere usa il gestionale.`}
-          </p>
+          <>
+            {!isUnassigned && !isMine && (
+              <p className={styles.closedNote}>Assegnato a {ticket.assignedTo?.name}: puoi comunque rispondere.</p>
+            )}
+            <ReplyBox value={draft} onChange={onDraft} onSend={send} busy={reply.isPending} placeholder="Scrivi la risposta (staff)…" />
+          </>
         )
       }
     />
@@ -685,7 +769,9 @@ export function TicketsApp({
   }, [mobileView, onViewChange]);
 
   const unreadMine = mineEntries.reduce((n, e) => n + e.unread, 0);
-  const unreadStaff = staffEntries.reduce((n, e) => n + e.unread, 0);
+  // Il numero su «Gestione» vale anche quando si è su «I miei»: viene dall'elenco completo, sempre attivo per lo staff
+  const staffAll = useStaffTickets('all', isStaff);
+  const unreadStaff = (staffAll.data ?? []).reduce((n, t) => n + (t.status === 'closed' ? 0 : (t.unreadMessages ?? 0)), 0);
 
   const switchTab = (next: Tab) => {
     if (next === activeTab) return;
