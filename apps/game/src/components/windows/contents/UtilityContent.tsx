@@ -10,7 +10,7 @@
 
 'use client';
 
-import { StaffTicketPanel } from '@/components/tickets/StaffTicketPanel';
+import { StaffTicketsSwitcher } from '@/components/tickets/StaffTicketsSwitcher';
 import { TicketPanelContent } from '@/components/tickets/TicketPanelContent';
 import { useAuthStore } from '@/store/authStore';
 import styles from '@/styles/components/windows/UtilityContent.module.scss';
@@ -60,7 +60,7 @@ export function UtilityContent({ utilityName, data }: UtilityContentProps): JSX.
       return <CharacterFaceClaimContent />;
 
     case 'tickets':
-      return isStaff ? <StaffTicketPanel /> : <TicketPanelContent />;
+      return isStaff ? <StaffTicketsSwitcher /> : <TicketPanelContent />;
 
     case 'change-password':
       return <ChangePasswordContent />;
