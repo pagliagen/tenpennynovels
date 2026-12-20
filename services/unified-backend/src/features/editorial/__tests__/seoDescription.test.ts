@@ -1,8 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { AiGatewayError } from '../../../core/ai/AiGatewayClient';
-import { InsufficientInputError } from '../services/LocationSuggestionService';
-import { DocumentNotFoundError, generateSeoDescription, MAX_SEO_ATTEMPTS, SeoChecksFailedError, type SeoDeps } from '../services/SeoDescriptionService';
+import { DocumentNotFoundError, generateSeoDescription, InsufficientInputError, MAX_SEO_ATTEMPTS, SeoChecksFailedError, type SeoDeps } from '../services/SeoDescriptionService';
 import { SEO_MAX_CHARS, SEO_MIN_CHARS, validateSeoDescription } from '../utils/validators';
 import { buildSeoPrompt } from '../utils/prompts';
 

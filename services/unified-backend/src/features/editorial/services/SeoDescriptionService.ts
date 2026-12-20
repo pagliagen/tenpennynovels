@@ -3,7 +3,9 @@ import { readDocumentForSeo, saveSeoDescription, type SeoSource } from '@feature
 import { buildSeoPrompt, SEO_SCHEMA } from '../utils/prompts';
 import { clipToSentence } from '../utils/text';
 import { validateSeoDescription, type DraftCheck } from '../utils/validators';
-import { InsufficientInputError } from './LocationSuggestionService';
+
+/** Il documento non ha abbastanza testo da cui ricavare una descrizione. */
+export class InsufficientInputError extends Error {}
 
 /** Quanto testo del documento entra nel prompt: il prefill è il collo di bottiglia, e l'inizio di una pagina dice di cosa parla. */
 const MAX_SOURCE_CHARS = 2500;

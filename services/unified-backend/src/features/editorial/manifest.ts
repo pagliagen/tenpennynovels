@@ -20,12 +20,11 @@ export const editorial: FeatureManifest = {
 };
 
 /**
- * Funzioni editoriali che usano il modello (descrizioni SEO, suggerimenti per le location). Sono attive SOLO se
+ * Funzioni editoriali che usano il modello (oggi la descrizione SEO dei documenti). Sono attive SOLO se
  * `ENABLE_IA_EDITORIAL=true` **e** il modello è disponibile (chiave e credito, `core/ai` → embeddings-worker):
  * la variabile dice «l'AI è abilitata», il controllo dice «c'è davvero». Altrimenti le route AI rispondono 404,
  * `GET /admin/system/feature-flags` dà `editorialAiEnabled: false` e nel gestionale restano i soli campi manuali.
- * I suggerimenti per le location non salvano mai da soli; la descrizione SEO si genera su richiesta e si salva
- * solo se supera tutti i controlli. Stesso schema di `fineSessione`.
+ * La descrizione SEO si genera su richiesta e si salva solo se supera tutti i controlli. Stesso schema di `fineSessione`.
  */
 export const editorialAi: FeatureManifest = {
   key: 'editorialAi',
