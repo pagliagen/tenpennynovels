@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/router';
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 
 import { useOptionalSearchContext } from '@/contexts/SearchContext';
 import { useIsDesktop } from '@/hooks/useIsDesktop';
@@ -12,6 +12,9 @@ import type { DocumentDetail as DocumentDetailType } from '@/types/document';
 
 import { TableOfContents, tocSections } from './TableOfContents';
 
+
+// useLayoutEffect avvisa nel render lato server (Pages Router, React 18).
+const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 interface DocumentDetailProps {
   data: DocumentDetailType;
@@ -39,6 +42,15 @@ export function DocumentDetail({ data }: DocumentDetailProps): JSX.Element {
     if (!content || !terms) return;
     return highlightElement(content, terms.split(' '));
   }, [document._id, document.content, terms]);
+
+  // Cambiando documento si riparte dall'alto PRIMA degli effect dell'indice
+  // (quelli dei figli girano prima di quelli del padre e leggerebbero lo
+  // scrollTop della pagina precedente). Solo al cambio di documento: un
+  // cambio di hash sulla stessa pagina non deve far saltare in cima.
+  useIsomorphicLayoutEffect(() => {
+    const article = articleRef.current;
+    if (article) article.scrollTop = 0;
+  }, [document._id]);
 
   useEffect(() => {
     const hash = window.location.hash;

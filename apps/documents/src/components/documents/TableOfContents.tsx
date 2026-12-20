@@ -12,7 +12,7 @@
 'use client';
 
 import Link from 'next/link';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 
 import styles from '@/styles/components/documents/TableOfContents.module.scss';
 import type { DocumentSection, HierarchicalChild } from '@/types/document';
@@ -49,6 +49,10 @@ export function tocSections(sections: DocumentSection[]): DocumentSection[] {
 
 export function TableOfContents({ mode, items, sections, childDocuments, currentPath, baseUrl, scrollContainerRef }: TableOfContentsProps): JSX.Element {
   const [activeSection, setActiveSection] = useState<string | null>(null);
+  // Dopo un clic sull'indice la voce scelta resta attiva finché l'utente non
+  // riprende a scorrere: a fine pagina più titoli sono già in vista e la soglia
+  // da sola sceglierebbe l'ultimo, non quello cliccato.
+  const clickLockRef = useRef(false);
 
   useEffect(() => {
     if (mode !== 'anchors' || !sections) return;
@@ -57,8 +61,19 @@ export function TableOfContents({ mode, items, sections, childDocuments, current
     const container = scrollContainerRef?.current;
     if (!container) return;
 
+    // Nuove sezioni = altra pagina: niente voce né blocco della precedente.
+    clickLockRef.current = false;
+    setActiveSection(null);
+
     const handleScroll = () => {
-      const scrollTop = container.scrollTop + SCROLL_OFFSET;
+      if (clickLockRef.current) return;
+      // Soglia mobile: in cima è l'offset fisso, in fondo copre tutta la
+      // viewport. Senza, una sezione finale più corta dello schermo non
+      // potrebbe mai portare il proprio titolo fino alla soglia e la sua
+      // voce non si evidenzierebbe mai (idem per più sezioni corte in coda).
+      const maxScroll = container.scrollHeight - container.clientHeight;
+      const progress = maxScroll > 0 ? Math.min(1, Math.max(0, container.scrollTop / maxScroll)) : 0;
+      const scrollTop = container.scrollTop + SCROLL_OFFSET + progress * container.clientHeight;
 
       for (let i = entries.length - 1; i >= 0; i--) {
         const section = entries[i];
@@ -73,16 +88,27 @@ export function TableOfContents({ mode, items, sections, childDocuments, current
       }
     };
 
+    const releaseLock = () => {
+      clickLockRef.current = false;
+    };
+    const userEvents = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
+
     container.addEventListener('scroll', handleScroll);
+    userEvents.forEach((ev) => container.addEventListener(ev, releaseLock, { passive: true }));
     handleScroll();
 
-    return () => container.removeEventListener('scroll', handleScroll);
+    return () => {
+      container.removeEventListener('scroll', handleScroll);
+      userEvents.forEach((ev) => container.removeEventListener(ev, releaseLock));
+    };
   }, [mode, sections, scrollContainerRef]);
 
   const scrollToSection = (slug: string) => {
     const element = document.getElementById(slug);
     const container = scrollContainerRef?.current;
     if (element && container) {
+      clickLockRef.current = true;
+      setActiveSection(slug);
       container.scrollTo({ top: element.offsetTop - SCROLL_OFFSET, behavior: 'smooth' });
       window.history.pushState(null, '', `#${slug}`);
     }
