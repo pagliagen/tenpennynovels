@@ -26,7 +26,7 @@
     color: $text-secondary;
     cursor: pointer;
     font-size: 13px;
-    font-family: $font-serif;
+    font-family: var(--font-base);
 
     &:hover:not(:disabled) {
       background: $dark-elevated;
@@ -93,7 +93,7 @@
   padding: $spacing-md;
   min-height: 100px;
   color: $text-primary;
-  font-family: $font-sans;
+  font-family: var(--font-base);
   outline: none;
 
   p {
@@ -126,7 +126,7 @@
   background: $dark-bg;
   border: none;
   color: $text-primary;
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-base);
   font-size: 13px;
   line-height: 1.5;
   resize: vertical;

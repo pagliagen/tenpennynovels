@@ -71,7 +71,7 @@
 
 .nodeName {
   color: #e8d4a0;
-  font-family: 'Playfair Display', serif;
+  font-family: var(--font-base);
   font-size: 14px; /* Reduced from 16px */
   flex: 1;
   white-space: nowrap;
@@ -81,7 +81,7 @@
 
 .nodeOccupants {
   color: #ff6b35;
-  font-family: 'Playfair Display', serif;
+  font-family: var(--font-base);
   font-size: 13px; /* Reduced from 14px */
   font-weight: 600;
   flex-shrink: 0;
@@ -146,7 +146,7 @@
 
 .treeHeader {
   color: #b8860b;
-  font-family: 'Thrifted Attire', serif;
+  font-family: var(--font-heading-secondary);
   font-size: 21px;
   font-weight: 600;
   margin-bottom: 24px;
@@ -168,7 +168,7 @@
   gap: 16px;
   padding: 32px;
   color: rgba(232, 212, 160, 0.6);
-  font-family: 'Playfair Display', serif;
+  font-family: var(--font-base);
   font-size: 16px;
   font-style: italic;
   text-align: center;

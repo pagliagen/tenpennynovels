@@ -12,13 +12,13 @@
 
 .root {
   padding: 2rem;
-  font-family: Merriweather, serif;
+  font-family: var(--font-base);
   background: #000000;
   height: 100%;
 }
 
 .title {
-  font-family: 'Playfair Display', serif;
+  font-family: var(--font-base);
   font-size: 2.5rem;
   margin-bottom: 1rem;
   color: #8b4513;

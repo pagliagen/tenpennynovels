@@ -271,7 +271,7 @@
   flex-shrink: 0;
   font-size: 13px;
   color: $color-text-muted;
-  font-family: monospace;
+  font-family: var(--font-base);
 }
 
 .subtypeTitle {
@@ -286,7 +286,7 @@
   flex-shrink: 0;
   font-size: 13px;
   color: $color-text-secondary;
-  font-family: monospace;
+  font-family: var(--font-base);
 }
 
 .expandToggle {

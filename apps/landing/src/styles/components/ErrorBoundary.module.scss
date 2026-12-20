@@ -7,7 +7,7 @@
   padding: 2rem;
   background-color: #1a0f0a;
   color: #f5f5dc;
-  font-family: 'IM Fell English', serif;
+  font-family: var(--font-base);
 }
 
 .card {
@@ -41,7 +41,7 @@
   border: 1px solid rgba(220, 53, 69, 0.3);
   border-radius: 4px;
   text-align: left;
-  font-family: monospace;
+  font-family: var(--font-base);
   font-size: 0.9rem;
   color: #dc3545;
   word-break: break-word;
@@ -56,7 +56,7 @@
 .primaryButton {
   padding: 0.75rem 2rem;
   font-size: 1.1rem;
-  font-family: 'IM Fell English', serif;
+  font-family: var(--font-base);
   background-color: #ffa748;
   color: #1a0f0a;
   border: none;
@@ -73,7 +73,7 @@
 .secondaryButton {
   padding: 0.75rem 2rem;
   font-size: 1.1rem;
-  font-family: 'IM Fell English', serif;
+  font-family: var(--font-base);
   background-color: rgba(212, 175, 55, 0.2);
   color: #ffa748;
   border: 1px solid #ffa748;

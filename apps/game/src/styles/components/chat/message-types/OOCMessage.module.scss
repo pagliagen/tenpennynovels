@@ -9,7 +9,7 @@
 /* OOC prefix - gray italic */
 .oocPrefix {
   color: rgba(128, 128, 128, 0.7);
-  font-family: 'Playfair Display', serif;
+  font-family: var(--font-base);
   font-size: 12px;
   font-style: italic;
   text-align: center;

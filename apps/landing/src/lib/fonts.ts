@@ -1,6 +1,6 @@
 /**
- * Victorian fonts (next/font). The variable classes go on <html> (see
- * _document.tsx), so `--font-primary` in :root resolves to the preloaded
+ * Font del sito (next/font). The variable classes go on <html> (see
+ * _document.tsx), so `--font-base` e i `--font-heading-*` in :root si risolvono to the preloaded
  * files and no global @font-face is needed.
  */
 import localFont from 'next/font/local';
@@ -26,6 +26,14 @@ export const thriftedAttire = localFont({
 export const lesMysteres = localFont({
   src: '../../public/fonts/les-mysteres-de-paris.ttf',
   variable: '--font-mysteres',
+  display: 'swap',
+  preload: true,
+});
+
+export const bahnschrift = localFont({
+  src: '../../public/fonts/bahnschrift.ttf',
+  weight: '300 700',
+  variable: '--font-bahnschrift',
   display: 'swap',
   preload: true,
 });

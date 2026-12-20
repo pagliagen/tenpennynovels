@@ -16,9 +16,6 @@
  * Un solo breakpoint: sotto 1280 si usa il mixin `mobile`, con misure fluide.
  */
 
-$myst: var(--font-heading-primary);
-$thrift: var(--font-heading-secondary);
-$body: 'Bahnschrift SemiLight', Bahnschrift, Arial, sans-serif;
 
 .overlay,
 .windowRoot {
@@ -39,7 +36,7 @@ $body: 'Bahnschrift SemiLight', Bahnschrift, Arial, sans-serif;
   justify-content: center;
   background: rgba(0, 0, 0, 0.45);
   color: var(--qm-ink);
-  font: 400 13px/1.35 $body;
+  font: 400 13px/1.35 var(--font-base);
 
   // :where() azzera la specificità: il reset non deve vincere su font e colore delle classi
   // dei singoli bottoni (.district, .place, .enter...).
@@ -162,7 +159,7 @@ $body: 'Bahnschrift SemiLight', Bahnschrift, Arial, sans-serif;
 }
 
 .mapTitle {
-  font: 400 19.2px/1.5 $myst;
+  font: 400 19.2px/1.5 var(--font-heading-primary);
   text-transform: lowercase;
 
   &::before {
@@ -177,7 +174,7 @@ $body: 'Bahnschrift SemiLight', Bahnschrift, Arial, sans-serif;
 .year {
   height: 32px;
   margin-top: 5px;
-  font: 400 22px/1.35 $thrift;
+  font: 400 22px/1.35 var(--font-heading-secondary);
 
   &::before {
     background-image: url('/images/quick-map/year-ornament.webp');
@@ -284,7 +281,7 @@ $body: 'Bahnschrift SemiLight', Bahnschrift, Arial, sans-serif;
   margin: 0 0 1px;
   text-align: left;
   color: var(--qm-rust);
-  font: 400 18px/1.25 $thrift;
+  font: 400 18px/1.25 var(--font-heading-secondary);
   overflow-wrap: anywhere;
 
   &:hover {
@@ -301,7 +298,7 @@ $body: 'Bahnschrift SemiLight', Bahnschrift, Arial, sans-serif;
   display: block;
   max-width: 100%;
   text-align: left;
-  font: 500 12.7px/1.24 $body;
+  font: 500 12.7px/1.24 var(--font-base);
   overflow-wrap: break-word;
 
   &:hover {
@@ -431,7 +428,7 @@ $body: 'Bahnschrift SemiLight', Bahnschrift, Arial, sans-serif;
   overflow: hidden;
   white-space: nowrap;
   color: var(--qm-muted);
-  font: 500 11.7px/1.3 $body;
+  font: 500 11.7px/1.3 var(--font-base);
 
   button {
     max-width: 100%;
@@ -524,7 +521,7 @@ $body: 'Bahnschrift SemiLight', Bahnschrift, Arial, sans-serif;
   margin: 0 0 9px;
   padding: 2px 2px 4px;
   color: var(--qm-rust);
-  font: 400 20px/1.3 $myst;
+  font: 400 20px/1.3 var(--font-heading-primary);
   text-transform: lowercase;
   overflow-wrap: break-word;
 
@@ -541,7 +538,7 @@ $body: 'Bahnschrift SemiLight', Bahnschrift, Arial, sans-serif;
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: #a4a996 transparent;
-  font: 400 13.2px/1.34 $body;
+  font: 400 13.2px/1.34 var(--font-base);
 
   p {
     margin: 0 0 8px;
@@ -560,7 +557,7 @@ $body: 'Bahnschrift SemiLight', Bahnschrift, Arial, sans-serif;
 
   h3 {
     margin: 0 0 2px;
-    font: 700 12.4px/1.25 $body;
+    font: 700 12.4px/1.25 var(--font-base);
     text-transform: uppercase;
   }
 }
@@ -596,7 +593,7 @@ $body: 'Bahnschrift SemiLight', Bahnschrift, Arial, sans-serif;
   right: 76px;
   margin: 0;
   text-align: center;
-  font: 400 17px/1.55 $myst;
+  font: 400 17px/1.55 var(--font-heading-primary);
   text-transform: lowercase;
 }
 
@@ -624,7 +621,7 @@ $body: 'Bahnschrift SemiLight', Bahnschrift, Arial, sans-serif;
   scrollbar-width: thin;
   scrollbar-color: #9ca28e transparent;
   // 12px: come «Normale (12px)» nell'editor del gestionale, per le citazioni semplici e per quelle formattate.
-  font: 400 12px/1.34 $body;
+  font: 400 12px/1.34 var(--font-base);
 }
 
 .factRich {
@@ -671,7 +668,7 @@ $body: 'Bahnschrift SemiLight', Bahnschrift, Arial, sans-serif;
 .refresh {
   flex: none;
   width: 24px;
-  font: 22px/1 Arial, sans-serif;
+  font: 22px/1 var(--font-base);
   color: var(--qm-ink);
 
   &:active {
@@ -688,7 +685,7 @@ $body: 'Bahnschrift SemiLight', Bahnschrift, Arial, sans-serif;
   position: absolute;
   right: 9px;
   bottom: -6px;
-  font: 400 18px/1.2 $thrift;
+  font: 400 18px/1.2 var(--font-heading-secondary);
 }
 
 /* ---------- vista location ---------- */
@@ -716,13 +713,13 @@ $body: 'Bahnschrift SemiLight', Bahnschrift, Arial, sans-serif;
 }
 
 .dangerLabel {
-  font: 400 18px/1.15 $thrift;
+  font: 400 18px/1.15 var(--font-heading-secondary);
 }
 
 .dangerLevel {
   display: block;
   margin-top: 1px;
-  font: 600 13px/1.1 $body;
+  font: 600 13px/1.1 var(--font-base);
 }
 
 .enter {
@@ -731,7 +728,7 @@ $body: 'Bahnschrift SemiLight', Bahnschrift, Arial, sans-serif;
   border-radius: 4px;
   background: var(--qm-ink);
   color: #e1b863;
-  font: 700 12px/1 $body;
+  font: 700 12px/1 var(--font-base);
   letter-spacing: 0.8px;
   white-space: nowrap;
 
@@ -777,7 +774,7 @@ $body: 'Bahnschrift SemiLight', Bahnschrift, Arial, sans-serif;
   align-items: center;
   gap: 4px;
   color: var(--qm-ink);
-  font: 400 11.7px/1.3 $body;
+  font: 400 11.7px/1.3 var(--font-base);
   text-align: center;
   overflow-wrap: break-word;
 
@@ -795,7 +792,7 @@ $body: 'Bahnschrift SemiLight', Bahnschrift, Arial, sans-serif;
   flex: none;
   margin: 0;
   color: var(--qm-rust);
-  font: 400 12.5px/1.45 $myst;
+  font: 400 12.5px/1.45 var(--font-heading-primary);
   text-transform: lowercase;
   white-space: nowrap;
 

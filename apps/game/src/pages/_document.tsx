@@ -46,22 +46,6 @@ export default function Document(): JSX.Element {
         {/* IE Compatibility Mode */}
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
 
-        {/* Preconnect to Google Fonts for Performance */}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-
-        {/* Google Fonts: Playfair Display (Victorian Headings) */}
-        <link
-          href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap"
-          rel="stylesheet"
-        />
-
-        {/* Google Fonts: Merriweather (Victorian Body Text) */}
-        <link
-          href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,400;0,700;1,400&display=swap"
-          rel="stylesheet"
-        />
-
         {/* Favicon */}
         <link rel="icon" href="/favicon.ico" />
 

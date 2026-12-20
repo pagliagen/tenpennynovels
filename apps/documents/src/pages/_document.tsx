@@ -9,9 +9,15 @@
 
 import { Html, Head, Main, NextScript } from 'next/document';
 
+import { thriftedAttire, lesMysteres, bahnschrift, specialElite } from '@/lib/fonts';
+
 export default function Document() {
   return (
-    <Html lang="it" data-scroll-behavior="smooth">
+    <Html
+      lang="it"
+      data-scroll-behavior="smooth"
+      className={`${bahnschrift.variable} ${thriftedAttire.variable} ${lesMysteres.variable} ${specialElite.variable}`}
+    >
       <Head>
         {/* Favicon */}
         <link rel="icon" href="/favicon.ico" /> 

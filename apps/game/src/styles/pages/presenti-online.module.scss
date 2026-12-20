@@ -32,7 +32,7 @@
 }
 
 .pageTitle {
-  font-family: 'Playfair Display', serif;
+  font-family: var(--font-base);
   font-size: 32px;
   color: #b8860b;
   text-shadow: 0 0 10px rgba(184, 134, 11, 0.5);
@@ -57,7 +57,7 @@
   background: rgba(245, 245, 245, 0.9);
   border: 2px solid #8b4513;
   border-radius: $radius-md;
-  font-family: 'Thrifted Attire', serif;
+  font-family: var(--font-heading-secondary);
   font-size: 15px;
   color: #1a1a1a;
   transition: all 0.3s ease;
@@ -92,7 +92,7 @@
 }
 
 .groupHeader {
-  font-family: 'Playfair Display', serif;
+  font-family: var(--font-base);
   font-size: 14px;
   font-weight: 700;
   color: #8b4513;
@@ -173,7 +173,7 @@
 }
 
 .playerName {
-  font-family: 'Thrifted Attire', serif;
+  font-family: var(--font-heading-secondary);
   font-size: 16px;
   font-weight: 600;
   color: #b8860b;
@@ -181,7 +181,7 @@
 }
 
 .playerLocation {
-  font-family: 'Merriweather', serif;
+  font-family: var(--font-base);
   font-size: 14px;
   color: #8b6914;
   font-style: italic;
@@ -200,7 +200,7 @@
 .emptyState {
   text-align: center;
   padding: 48px;
-  font-family: 'Thrifted Attire', serif;
+  font-family: var(--font-heading-secondary);
   font-size: 18px;
   color: #888;
   font-style: italic;

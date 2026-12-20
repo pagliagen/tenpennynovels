@@ -46,7 +46,7 @@
   }
 
   .path {
-    font-family: 'Monaco', 'Courier New', monospace;
+    font-family: var(--font-base);
     font-size: 14px;
     color: $color-primary;
     background-color: rgba($color-primary, 0.1);
@@ -187,7 +187,7 @@
   .order {
     font-size: 14px;
     color: $color-text-secondary;
-    font-family: 'Monaco', 'Courier New', monospace; 
+    font-family: var(--font-base); 
     width: 40px;
     text-align: right;
   }
@@ -387,7 +387,7 @@
   color: $color-primary;
   cursor: pointer;
   font-size: 12px;
-  font-family: 'Monaco', 'Courier New', monospace;
+  font-family: var(--font-base);
   
   max-width: 30vw;
   width: 500px;

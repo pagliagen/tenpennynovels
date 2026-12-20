@@ -17,7 +17,7 @@
 
 .characterPosition {
   color: #a13925;
-  font-family: 'Thrifted Attire', serif;
+  font-family: var(--font-heading-secondary);
   font-size: 12px;  
 
   &:hover {
@@ -28,7 +28,7 @@
 
 .messageEdited {
   color: rgba(232, 212, 160, 0.4);
-  font-family: $font-serif;
+  font-family: var(--font-base);
   font-size: 12px;
   font-style: italic;
 }

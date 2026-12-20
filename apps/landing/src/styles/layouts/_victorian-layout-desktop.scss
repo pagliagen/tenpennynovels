@@ -56,7 +56,7 @@
     width: 100%;
     justify-content: left;
     text-align: left;
-    font-family: var(--font-primary);
+    font-family: var(--font-base);
     font-size: clamp(24px, calc(24px + (100vw - 1024px) * 24 / var(--nav-fluid-range)), 48px);
     transition: var(--transition-button);
     color: var(--color-homepage-red);
@@ -68,7 +68,7 @@
     padding: unset;
     justify-content: left;
     text-align: left;
-    font-family: var(--font-primary);
+    font-family: var(--font-heading-secondary);
     font-size: clamp(20px, calc(20px + (100vw - 1024px) * 20 / var(--nav-fluid-range)), 24px);
     transition: var(--transition-button);
     color: var(--color-homepage-green);

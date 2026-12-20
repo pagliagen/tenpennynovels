@@ -22,7 +22,7 @@
   gap: var(--spacing-md);
   padding: var(--spacing-sm) var(--spacing-md);
   background: wz.$petrol;
-  font-family: wz.$body-font;
+  font-family: var(--font-base);
 }
 
 // Stessa resa di «RIEPILOGO PUNTI» in Caratteristiche
@@ -46,7 +46,7 @@
   border-radius: 4px;
   background: #17302c;
   color: wz.$paper;
-  font-family: wz.$body-font;
+  font-family: var(--font-base);
   font-size: 14px;
 }
 
@@ -74,7 +74,7 @@
 
   small {
     order: 2;
-    font-family: wz.$body-font;
+    font-family: var(--font-base);
     font-size: 12px;
   }
 }
@@ -90,7 +90,7 @@
 .count {
   margin: var(--spacing-md);
   color: wz.$green;
-  font-family: wz.$body-font;
+  font-family: var(--font-base);
   font-size: 12px;
 }
 

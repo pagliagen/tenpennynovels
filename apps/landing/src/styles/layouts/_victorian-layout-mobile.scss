@@ -127,7 +127,7 @@
     padding: unset;
     justify-content: left;
     text-align: left;
-    font-family: var(--font-primary);
+    font-family: var(--font-heading-secondary);
     font-size: var(--font-size-xl);
     transition: var(--transition-button);
     color: var(--color-homepage-green);
@@ -181,7 +181,7 @@
   }
 
   &__title {
-    font-family: var(--font-primary);
+    font-family: var(--font-base);
     font-size: var(--font-size-2xl);
     color: var(--color-homepage-red);
     text-transform: capitalize;

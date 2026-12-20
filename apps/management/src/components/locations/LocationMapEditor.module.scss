@@ -65,7 +65,7 @@
 .districtMarker,
 .subMarker {
   border-radius: 999px;
-  font-family: 'Playfair Display', serif;
+  font-family: var(--font-base);
   white-space: nowrap;
   cursor: grab;
   touch-action: none;

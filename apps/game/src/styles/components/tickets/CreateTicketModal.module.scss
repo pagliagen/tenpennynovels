@@ -33,7 +33,7 @@ $field-border: rgba(139, 69, 19, 0.6);
   max-height: 90vh;
   overflow-y: auto;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6), 0 0 20px rgba(255, 149, 0, 0.3);
-  font-family: 'Georgia', 'Times New Roman', serif;
+  font-family: var(--font-base);
   color: #e8e0d5;
 
   &::-webkit-scrollbar {
@@ -64,7 +64,7 @@ $field-border: rgba(139, 69, 19, 0.6);
   height: 100%;
   display: flex;
   flex-direction: column;
-  font-family: 'Georgia', 'Times New Roman', serif;
+  font-family: var(--font-base);
   color: #e8e0d5;
   background: rgba(20, 20, 20, 0.98);
 }

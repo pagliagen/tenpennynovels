@@ -34,7 +34,7 @@
   max-height: 85vh;
   display: flex;
   flex-direction: column;
-  font-family: 'Georgia', serif;
+  font-family: var(--font-base);
   color: #e8d7c3;
 }
 
@@ -116,7 +116,7 @@
   border-radius: $radius-md;
   cursor: pointer;
   transition: all 0.2s ease;
-  font-family: 'Georgia', serif;
+  font-family: var(--font-base);
 
   &:hover {
     background: rgba(139, 111, 71, 0.2);
@@ -163,7 +163,7 @@
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
-  font-family: 'Georgia', serif;
+  font-family: var(--font-base);
 
   &:hover:not(:disabled) {
     background: rgba(139, 111, 71, 0.3);
@@ -185,7 +185,7 @@
   color: #f4e4d7;
   font-size: 16px;
   font-weight: 600;
-  font-family: 'Georgia', serif;
+  font-family: var(--font-base);
   text-align: center;
   transition: all 0.2s ease;
 
@@ -239,7 +239,7 @@
   font-weight: 700;
   color: #f4e4d7;
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-  font-family: 'Georgia', serif;
+  font-family: var(--font-base);
   letter-spacing: 2px;
 }
 
@@ -258,7 +258,7 @@
   border: none;
   border-radius: $radius-md;
   font-size: 15px;
-  font-family: 'Georgia', serif;
+  font-family: var(--font-base);
   font-weight: 500;
   cursor: pointer;
   transition: all 0.2s ease;

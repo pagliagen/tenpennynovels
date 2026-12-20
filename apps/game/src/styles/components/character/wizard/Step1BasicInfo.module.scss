@@ -101,7 +101,7 @@
   text-transform: uppercase;
   letter-spacing: 0.3px;
   color: wz.$green !important;
-  font-family: 'Thrifted Attire', var(--font-primary);
+  font-family: var(--font-heading-secondary);
   padding-left: 16px; // Space for eye icon or empty space for alignment
  
   // Eye icon in label
@@ -117,7 +117,7 @@
 
 .unit {
   font-size: 12px;
-  font-family: wz.$body-font;
+  font-family: var(--font-base);
   color: #8b7355;
   font-style: normal;
 }
@@ -126,7 +126,7 @@
 .select {
   padding: 2px 6px;
   font-size: 14px;
-  font-family: wz.$body-font;
+  font-family: var(--font-base);
   background: transparent !important;
   color: #2c2416 !important;
   border: none !important;
@@ -162,7 +162,7 @@
   padding: 6px 8px;
   margin-left: 16px;
   font-size: 14px;
-  font-family: wz.$body-font;
+  font-family: var(--font-base);
   resize: vertical;
   height: 78px;
   min-height: 78px;
@@ -185,7 +185,7 @@
 }
 
 .helpText {
-  font-family: wz.$body-font;
+  font-family: var(--font-base);
   font-size: 12px;
   color: #8b7355;
   font-style: normal;

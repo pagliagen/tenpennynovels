@@ -28,7 +28,7 @@
   background: none;
   border: none;
   color: $parchment;
-  font-family: $font-serif;
+  font-family: var(--font-base);
   font-size: 14px;
   text-align: left;
   padding: $spacing-sm $spacing-md;

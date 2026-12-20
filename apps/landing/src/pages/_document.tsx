@@ -12,7 +12,7 @@
  */
 
 import { Html, Head, Main, NextScript } from 'next/document';
-import { thriftedAttire, lesMysteres } from '@/lib/fonts';
+import { thriftedAttire, lesMysteres, bahnschrift } from '@/lib/fonts';
 
 /**
  * Document Component
@@ -23,7 +23,7 @@ import { thriftedAttire, lesMysteres } from '@/lib/fonts';
  */
 export default function Document() {
   return (
-    <Html lang="it" className={`${thriftedAttire.variable} ${lesMysteres.variable}`}>
+    <Html lang="it" className={`${bahnschrift.variable} ${thriftedAttire.variable} ${lesMysteres.variable}`}>
       <Head>
         {/* Global meta tags - charset handled by Next.js */}
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />

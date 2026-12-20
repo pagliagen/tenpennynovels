@@ -48,7 +48,7 @@
 
 .groupName {
   flex: 1;
-  font-family: $font-secondary;
+  font-family: var(--font-heading-primary);
   font-size: $font-size-sm;
   font-weight: $font-weight-semibold;
   color: $color-text-light;

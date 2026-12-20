@@ -71,7 +71,7 @@
 }
 
 .characterName {
-  font-family: 'Thrifted Attire', 'Merriweather', serif;
+  font-family: var(--font-heading-secondary);
   color: #b8860b; /* Victorian gold */
   font-size: 14px;
   text-align: center;

@@ -7,7 +7,7 @@
 }
 
 .header {
-  font-family: 'Playfair Display', serif;
+  font-family: var(--font-base);
   font-size: 16px;
   font-weight: 700;
   margin-bottom: var(--spacing-md);

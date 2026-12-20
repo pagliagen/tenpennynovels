@@ -51,7 +51,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-family: 'Thrifted Attire', serif;
+  font-family: var(--font-heading-secondary);
   font-size: 25px;
   letter-spacing: 0.02em;
   text-transform: uppercase;
@@ -95,7 +95,7 @@
   background: var(--popup-panel-bg);
   border: 1px solid var(--popup-panel-border);
   color: #e8e0d5;
-  font-family: 'Georgia', 'Times New Roman', serif;
+  font-family: var(--font-base);
 
   @include victorian-scrollbar;
 }

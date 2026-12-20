@@ -34,7 +34,7 @@
   max-height: 80vh;
   display: flex;
   flex-direction: column;
-  font-family: 'Georgia', serif;
+  font-family: var(--font-base);
   color: #e8d7c3;
 }
 
@@ -85,7 +85,7 @@
   border: none;
   color: #b8a896;
   font-size: 14px;
-  font-family: 'Georgia', serif;
+  font-family: var(--font-base);
   cursor: pointer;
   transition: all 0.2s ease;
   position: relative;
@@ -130,7 +130,7 @@
   border-radius: $radius-md;
   color: #f4e4d7;
   font-size: 14px;
-  font-family: 'Georgia', serif;
+  font-family: var(--font-base);
   transition: all 0.2s ease;
 
   &::placeholder {
@@ -245,7 +245,7 @@
   border: none;
   border-radius: $radius-md;
   font-size: 15px;
-  font-family: 'Georgia', serif;
+  font-family: var(--font-base);
   font-weight: 500;
   cursor: pointer;
   transition: all 0.2s ease;

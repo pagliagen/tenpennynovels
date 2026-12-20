@@ -7,7 +7,7 @@
  */
 
 .dialogue {
-  font-family: 'Bahnschrift SemiLight', serif;
+  font-family: var(--font-base);
   font-size: 14px;
   color: #ffa748;
 
@@ -28,7 +28,7 @@
   border: none;
   padding: 0;
   margin: 0;
-  font-family: 'Bahnschrift SemiLight', serif;
+  font-family: var(--font-base);
   font-size: 14px;
   color: #ffa748;
   cursor: pointer;

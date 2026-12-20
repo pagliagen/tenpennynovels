@@ -48,7 +48,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: 'Playfair Display', serif;
+  font-family: var(--font-base);
   font-size: 14px;
   font-weight: 600;
   color: #b8860b;
@@ -79,7 +79,7 @@
 }
 
 .buttonTitle {
-  font-family: 'Playfair Display', serif;
+  font-family: var(--font-base);
   font-size: 14px;
   font-weight: 700;
   color: #b8860b;
@@ -98,7 +98,7 @@
   background: radial-gradient(circle, #b8860b, #8b6914);
   border: 2px solid #654321;
   border-radius: 50%;
-  font-family: 'Playfair Display', serif;
+  font-family: var(--font-base);
   font-size: 18px;
   font-weight: 700;
   color: #1a1a1a;
@@ -107,7 +107,7 @@
 }
 
 .locationIndicator {
-  font-family: 'Thrifted Attire', serif;
+  font-family: var(--font-heading-secondary);
   font-size: 12px;
   color: #8b6914;
   font-style: italic;
@@ -128,7 +128,7 @@
 }
 
 .listHeader {
-  font-family: 'Playfair Display', serif;
+  font-family: var(--font-base);
   font-size: 14px;
   font-weight: 600;
   color: #8b4513;
@@ -177,7 +177,7 @@
   border-radius: 4px;
   cursor: pointer;
   transition: all 0.2s ease;
-  font-family: 'Thrifted Attire', serif;
+  font-family: var(--font-heading-secondary);
   font-size: 13px;
   font-weight: 600;
   color: #ebe9e5; 
@@ -213,7 +213,7 @@
 
 .miniName {
   flex: 1;
-  font-family: 'Thrifted Attire', serif;
+  font-family: var(--font-heading-secondary);
   font-size: 14px;
   color: #b8860b;
   text-shadow: 0 0 5px rgba(184, 134, 11, 0.3);
@@ -224,7 +224,7 @@
 }
 
 .emptyState {
-  font-family: 'Thrifted Attire', serif;
+  font-family: var(--font-heading-secondary);
   font-size: 14px;
   color: #888;
   font-style: italic;

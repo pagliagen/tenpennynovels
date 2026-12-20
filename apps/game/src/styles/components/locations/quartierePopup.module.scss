@@ -14,7 +14,7 @@
   margin: 0 0 20px;
   white-space: pre-line;
   color: rgba(232, 212, 160, 0.85);
-  font-family: 'Playfair Display', serif;
+  font-family: var(--font-base);
   font-size: 15px;
   font-style: italic;
   line-height: 1.5;
@@ -23,7 +23,7 @@
 .emptyHint {
   margin: 0;
   color: rgba(232, 212, 160, 0.6);
-  font-family: 'Playfair Display', serif;
+  font-family: var(--font-base);
   font-style: italic;
 }
 
@@ -82,7 +82,7 @@
 .cardName {
   margin: 0;
   color: #e8d4a0;
-  font-family: 'Playfair Display', serif;
+  font-family: var(--font-base);
   font-size: 16px;
   font-weight: 700;
 }
@@ -108,7 +108,7 @@
   border: 1px solid rgba(184, 134, 11, 0.6);
   background: rgba(184, 134, 11, 0.15);
   color: #f4e4a6;
-  font-family: 'Playfair Display', serif;
+  font-family: var(--font-base);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;

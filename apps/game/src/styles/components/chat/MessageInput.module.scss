@@ -83,7 +83,7 @@
   border: 1px solid $gold-30;
   border-radius: $radius-md;
   color: $parchment;
-  font-family: $font-serif;
+  font-family: var(--font-base);
   font-size: 16px;
   line-height: 1.5;
   resize: vertical;
@@ -117,7 +117,7 @@
   border: 1px solid $gold-80;
   border-radius: $radius-md;
   color: #fff;
-  font-family: $font-serif;
+  font-family: var(--font-base);
   font-size: 16px;
   font-weight: 600;
   cursor: pointer;
@@ -147,7 +147,7 @@
   border: 1px solid $gold-30;
   border-radius: $radius-md;
   color: $parchment;
-  font-family: $font-serif;
+  font-family: var(--font-base);
   font-size: 14px;
   cursor: pointer;
   transition: all $transition-normal;
@@ -221,7 +221,7 @@
   font-size: 12px;
   font-weight: 700;
   color: rgba(138, 43, 226, 0.85);
-  font-family: $font-serif;
+  font-family: var(--font-base);
 }
 
 @keyframes flashButton {
@@ -237,7 +237,7 @@
 
 .characterCounter {
   color: $parchment-60;
-  font-family: $font-serif;
+  font-family: var(--font-base);
   font-size: 14px;
   white-space: nowrap;
 }
@@ -248,7 +248,7 @@
   border: 1px solid $gold-30;
   border-radius: $radius-md;
   color: $parchment;
-  font-family: $font-serif;
+  font-family: var(--font-base);
   font-size: 16px;
   cursor: pointer;
   transition: all $transition-normal;

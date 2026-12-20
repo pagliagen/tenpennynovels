@@ -90,7 +90,7 @@
 }
 
 .sectionLabel {
-  font-family: $font-primary;
+  font-family: var(--font-heading-secondary);
   font-size: $font-size-base;
   font-weight: $font-weight-bold;
   color: $color-text-light;

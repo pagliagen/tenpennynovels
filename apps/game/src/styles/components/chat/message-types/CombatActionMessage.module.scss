@@ -29,7 +29,7 @@
   border-radius: $radius-md;
   border: 2px solid rgba(106, 27, 154, 0.35);
   color: #d8bfe0;
-  font-family: 'Georgia Pro', Georgia, serif;
+  font-family: var(--font-base);
   font-style: italic;
   font-size: 14px;
 }
@@ -59,7 +59,7 @@
 
 .skillName {
   color: #e8d4a0;
-  font-family: 'Georgia Pro', Georgia, serif;
+  font-family: var(--font-base);
   font-size: 14px;
   font-weight: 600;
   margin-bottom: 8px;
@@ -69,7 +69,7 @@
 
 .rollValue {
   color: #b8860b;
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-base);
   font-size: 32px;
   font-weight: 700;
   line-height: 1;
@@ -78,14 +78,14 @@
 
 .degree {
   color: rgba(232, 212, 160, 0.7);
-  font-family: 'Georgia Pro', Georgia, serif;
+  font-family: var(--font-base);
   font-size: 12px;
   font-style: italic;
 }
 
 .versus {
   color: rgba(232, 212, 160, 0.5);
-  font-family: 'Georgia Pro', Georgia, serif;
+  font-family: var(--font-base);
   font-size: 18px;
   font-weight: 700;
   flex-shrink: 0;
@@ -95,7 +95,7 @@
 .outcome {
   padding: 12px 20px;
   border-radius: $radius-md;
-  font-family: 'Georgia Pro', Georgia, serif;
+  font-family: var(--font-base);
   font-size: 18px;
   font-weight: 700;
   text-align: center;
@@ -161,7 +161,7 @@
 
 .damageLabel {
   color: #e8d4a0;
-  font-family: 'Georgia Pro', Georgia, serif;
+  font-family: var(--font-base);
   font-size: 14px;
   font-weight: 600;
   text-transform: uppercase;
@@ -170,7 +170,7 @@
 
 .damageValue {
   color: #ff6b6b;
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-base);
   font-size: 24px;
   font-weight: 700;
   display: flex;
@@ -180,7 +180,7 @@
 
 .damageFormula {
   color: rgba(232, 212, 160, 0.6);
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-base);
   font-size: 12px;
   font-style: italic;
 }

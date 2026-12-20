@@ -9,7 +9,7 @@
 .stepContent {
   @include forms.stepContent;
   overflow: visible; // altrimenti i filtri non restano agganciati
-  font-family: wz.$body-font;
+  font-family: var(--font-base);
 }
 
 .stepTitle {
@@ -125,7 +125,7 @@
   border-radius: 4px;
   background: transparent;
   color: wz.$paper;
-  font-family: wz.$body-font;
+  font-family: var(--font-base);
   font-size: 13px;
 }
 
@@ -242,7 +242,7 @@
   border-radius: 3px;
   background: rgba(#fff, 0.35);
   color: wz.$green;
-  font-family: wz.$body-font;
+  font-family: var(--font-base);
   font-size: 14px;
   font-weight: 700;
   text-align: center;

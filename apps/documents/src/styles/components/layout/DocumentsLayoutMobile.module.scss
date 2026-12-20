@@ -67,7 +67,7 @@
 .searchInput {
   width: 100%;
   height: 46px;
-  font-family: $font-body-secondary;
+  font-family: var(--font-base);
   font-size: $font-size-base;
   color: #595a50; 
   text-align: center;
@@ -113,7 +113,7 @@
   justify-content: center;
   padding: $spacing-sm 0;
   text-decoration: none;
-  font-family: $font-primary;
+  font-family: var(--font-heading-secondary);
   font-size: $font-size-sm;
   color: $color-text-light-muted;
   text-transform: uppercase;
