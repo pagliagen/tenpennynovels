@@ -24,36 +24,11 @@ import { escapeRegex } from '@shared/utils/validation';
 import { User } from '@core/auth/models/User';
 import { Ticket } from '../models/Ticket';
 import { TicketMessage } from '../models/TicketMessage';
+import { TicketCategoryService } from '../services/TicketCategoryService';
 
 // Department role mapping for access control
 // Mappa reparto→ruoli: vive in utils/departmentAccess.ts (una sola regola, fail-closed)
 
-// Category labels mapping
-const TICKET_CATEGORIES = {
-  'character_sheet_review': 'Revisione Scheda Personaggio',
-  'character_approval': 'Approvazione Personaggio',
-  'character_access_problem': 'Problema Accesso Personaggio',
-  'character_status_change': 'Cambio Status Personaggio',
-  'private_location_access': 'Accesso Location Private',
-  'location_problem': 'Problema Location',
-  'location_event_creation': 'Creazione Evento Location',
-  'new_location_request': 'Richiesta Nuova Location',
-  'location_chat_problem': 'Problema Chat Location',
-  'offgame_chat_problem': 'Problema Chat Off-Game',
-  'postal_system_problem': 'Problema Sistema Postale',
-  'group_chat_request': 'Richiesta Chat Gruppo',
-  'corporation_join_request': 'Richiesta Adesione Corporazione',
-  'corporation_management_problem': 'Problema Gestione Corporazione',
-  'new_corporation_request': 'Creazione Nuova Corporazione',
-  'game_bug_report': 'Bug Sistema di Gioco',
-  'performance_problem': 'Problema Performance',
-  'websocket_problem': 'Problema WebSocket',
-  'general_support': 'Supporto Generale',
-  'information_request': 'Richiesta Informazioni',
-  'user_report': 'Segnalazione Utente',
-  'improvement_suggestion': 'Proposta Miglioramento',
-  'sanction_appeal': 'Sanzione / contestazione'
-} as const;
 
 export class TicketManagementController {
   /**
@@ -501,13 +476,7 @@ export class TicketManagementController {
       ]);
 
       // Category labels mapping
-      const categoryLabels: Record<string, string> = {
-        character_approval: 'Approvazione Personaggio',
-        character_edit: 'Modifica Personaggio',
-        quest_proposal: 'Proposta Trama',
-        game_bug_report: 'Segnalazione Bug',
-        improvement_suggestion: 'Suggerimento'
-      };
+      const categoryLabels = await TicketCategoryService.labels();
 
       // Transform category stats for dashboard
       const categoryStats = categoryStatsRaw.map((stat: any) => ({
@@ -608,7 +577,8 @@ export class TicketManagementController {
       // Transform ticket to API format (sorgente unica: toTicketManagement)
       const ticketDetails: TicketManagement = TicketManagementController.toTicketManagement(
         ticketData,
-        messages.length
+        messages.length,
+        await TicketCategoryService.labels()
       );
 
       // Transform messages
@@ -1646,12 +1616,12 @@ export class TicketManagementController {
    * Tre handler + il dettaglio mostravano `'Staff'` hardcoded: era copia-incolla,
    * non una scelta — `closeTicket` popola `closedByName` apposta per mostrarlo.
    */
-  private static toTicketManagement(ticket: any, messageCount: number): TicketManagement {
+  private static toTicketManagement(ticket: any, messageCount: number, labels: Record<string, string>): TicketManagement {
     return {
       id: ticket._id.toString(),
       title: ticket.title,
       category: ticket.category,
-      categoryLabel: TICKET_CATEGORIES[ticket.category as keyof typeof TICKET_CATEGORIES] || ticket.category,
+      categoryLabel: labels[ticket.category] || ticket.category,
       priority: ticket.priority,
       status: ticket.status,
       department: ticket.department,
@@ -1710,8 +1680,9 @@ export class TicketManagementController {
     const messageCountMap = new Map<string, number>();
     messageCounts.forEach(({ _id, count }: any) => messageCountMap.set(_id.toString(), count));
 
+    const labels = await TicketCategoryService.labels();
     const transformed = tickets.map((t: any) =>
-      TicketManagementController.toTicketManagement(t, messageCountMap.get(t._id.toString()) || 0)
+      TicketManagementController.toTicketManagement(t, messageCountMap.get(t._id.toString()) || 0, labels)
     );
 
     const totalPages = Math.ceil(totalTickets / pageSize);

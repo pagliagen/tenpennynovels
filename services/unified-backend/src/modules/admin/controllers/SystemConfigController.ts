@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import { managedElsewhere, EXCLUDE_MANAGED_ELSEWHERE } from '../utils/systemConfigRules';
 import {
   PaginationInfo
 } from '../types/management';
@@ -812,7 +813,7 @@ export class SystemConfigController {
       const { section } = req.query;
       const { SystemConfiguration } = await import('@database/models');
 
-      let query: any = {};
+      const query: Record<string, unknown> = { ...EXCLUDE_MANAGED_ELSEWHERE };
       if (section && typeof section === 'string') {
         query.configSection = section;
       }
@@ -907,6 +908,18 @@ export class SystemConfigController {
     try {
       const { configKey } = req.params;
       const { value, updateReason } = req.body;
+
+      const elsewhere = managedElsewhere(configKey);
+      if (elsewhere) {
+        res.status(400).json(errorResponse(
+          `Questa voce si modifica ${elsewhere.where}`,
+          'MANAGED_ELSEWHERE',
+          undefined,
+          400,
+          getRequestId(req)
+        ));
+        return;
+      }
 
       if (value === undefined) {
         res.status(400).json(errorResponse(
