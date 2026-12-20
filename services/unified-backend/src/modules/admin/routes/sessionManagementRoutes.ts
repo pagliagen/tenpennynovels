@@ -5,10 +5,14 @@ import { requireViewPermission } from '../utils/permissions';
 
 const router = Router();
 
-// Apply admin auth middleware to all routes
-router.use(AdminAuthMiddleware.requireAdminAccess);
+// Questo router è montato su `/` (index.ts): un `use` senza percorso girerebbe per OGNI richiesta admin che
+// lo attraversa, comprese quelle dei router montati dopo (chat-logs, cdn, mail, moderation…), e le negherebbe
+// a chi non ha `system.view_logs`. Per questo i middleware sono limitati ai prefissi delle sue rotte.
+const OWN_PATHS = ['/sessions', '/session-templates'];
+
+router.use(OWN_PATHS, AdminAuthMiddleware.requireAdminAccess);
 // Nessuna pagina del gestionale le usa e non esiste un permesso dedicato: riservate a chi ha `system.view_logs`.
-router.use(requireViewPermission('system.view_logs'));
+router.use(OWN_PATHS, requireViewPermission('system.view_logs'));
 
 // Session management overview and statistics
 router.get('/sessions/overview',
