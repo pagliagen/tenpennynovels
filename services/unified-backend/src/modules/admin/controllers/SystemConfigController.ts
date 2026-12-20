@@ -28,17 +28,9 @@ export class SystemConfigController {
       // Editoriale CON IL MODELLO: flag d'ambiente (ENABLE_IA_EDITORIAL), spenta se la variabile non c'è.
       // La revisione di canone (deterministica) non passa da qui: è sempre attiva.
       const editorialAiEnabled = await FeatureFlagService.isEnabled('editorialAi');
-      // Tab «Bot» (strumento da sviluppo): ENABLE_BOT_CHARACTERS + character-bot raggiungibile. Spento in produzione.
-      const botAdminEnabled = await FeatureFlagService.isEnabled('botAdmin');
-      // Chat dei bot con servizio AI esterno: configurazione completa E servizio raggiungibile. `missing` elenca i NOMI
-      // delle variabili che mancano (mai i valori), per dire all'admin perché non parte.
-      const { botChatConfigStatus } = await import('@features/botChat/api');
-      const { aiGateway } = await import('@core/ai');
-      const chat = botChatConfigStatus();
-      const botChatEnabled = chat.complete && (await aiGateway.isAvailable('character-bot'));
 
       res.json(successResponse(
-        { keeperQaEnabled, editorialAiEnabled, botAdminEnabled, botChatEnabled, botChatMissing: chat.missing },
+        { keeperQaEnabled, editorialAiEnabled },
         undefined,
         getRequestId(req)
       ));
@@ -48,7 +40,7 @@ export class SystemConfigController {
       });
       // Fail-closed: se qualcosa va storto, le feature restano nascoste
       res.json(successResponse(
-        { keeperQaEnabled: false, editorialAiEnabled: false, botAdminEnabled: false, botChatEnabled: false, botChatMissing: [] },
+        { keeperQaEnabled: false, editorialAiEnabled: false },
         undefined,
         getRequestId(req)
       ));

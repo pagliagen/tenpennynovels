@@ -665,16 +665,6 @@ const ALL_CONFIGS: ConfigRecord[] = [
 
   // ── ai_features ─────────────────────────────────────────────────
   {
-    configKey: 'bot_management_enabled',
-    configSection: 'ai_features',
-    configType: 'boolean',
-    value: false,
-    defaultValue: false,
-    description: 'Abilita la sezione Gestione Bot nel pannello di amministrazione (generazione personaggi AI). Il servizio AI non è gestito dal server al momento: di default disattivato.',
-    isActive: true,
-    metadata: { version: 1 },
-  },
-  {
     configKey: 'keeper_qa_enabled',
     configSection: 'ai_features',
     configType: 'boolean',

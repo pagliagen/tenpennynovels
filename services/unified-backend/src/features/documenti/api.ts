@@ -10,10 +10,6 @@
  */
 export { EmbeddingService } from './services/EmbeddingService';
 
-/** Ambientazione pubblica per chi non è un giocatore (bot dei PNG): default-deny sul tipo e sulla pubblicazione. */
-export { searchPublicLore } from './services/PublicLoreSearch';
-export type { LorePassage } from './services/PublicLoreSearch';
-
 /** Sezioni pubbliche scelte a mano (archivio delle domande del Bibliotecario): risoluzione e ricerca, default-deny. */
 export { resolvePublicSections, searchPublicSections } from './services/PublicSections';
 export type { PublicSection, SectionChoice, SectionRef } from './services/PublicSections';

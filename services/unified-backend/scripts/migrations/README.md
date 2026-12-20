@@ -180,3 +180,6 @@ redis-cli TTL session:abc123-uuid
 
 ### 004 — Posta ON con tipologie (2026-12-17)
 `npx tsx scripts/migrations/004-ongame-mail-categories.ts [--dry-run]`: **droppa** `ongame_threads` e `ongame_messages` (il modello è cambiato e nessuno usava la Posta ON) e cancella le config `postal_message_type_*`. Distruttiva: se ci fossero messaggi veri, backup prima. Gli indici nuovi li crea Mongoose all'avvio. Da eseguire in produzione dopo il deploy.
+
+### 007 — toglie la flag `bot_management_enabled` (2026-12-20)
+`npx tsx -r dotenv/config scripts/migrations/007-remove-bot-management-flag.ts [--dry-run]`: elimina la configurazione `bot_management_enabled` (il bot non è nel rilascio e il codice che la leggeva non esiste più). Idempotente. **Non** cancella l'utente `system-bot` né i suoi personaggi (li elenca soltanto). Dopo l'esecuzione: `DEL system_config:bot_management_enabled` in Redis (TTL 1h). In produzione dopo il deploy, con backup.

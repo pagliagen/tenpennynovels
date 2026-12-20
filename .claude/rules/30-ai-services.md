@@ -2,7 +2,7 @@
 
 Banco di prova **locale e indipendente** per bot di chat con un LLM (Ollama). Sito su `http://127.0.0.1:8790` (tab Chat, Bot, Storico, Luoghi, Personaggi, Giornale, Lore, Agenti, Stato). Descrizione, avvio e sicurezza: `bot-service/README.md`.
 
-**Il bot online non esiste.** Il vecchio disegno (ai-gateway, push dal backend, token per evento, `/bot-api`) è stato abbandonato il 2026-12-19 e `ai-gateway/` cancellato. In produzione `ENABLE_BOT_CHAT=false` e `ENABLE_BOT_CHARACTERS=false` (verificato il 2026-12-19; la vecchia nota «attiva dal 2026-10-25» era falsa), 0 personaggi bot nel DB. Restano nel `.env.production` `AI_GATEWAY_URL/SECRET`, `BOT_SERVICE_SECRET`, `BOT_REPLY_BASE_URL`: inerti, da togliere.
+**Il bot online non esiste.** Il vecchio disegno (ai-gateway, push dal backend, token per evento, `/bot-api`) è stato abbandonato il 2026-12-19 e `ai-gateway/` cancellato. In produzione `ENABLE_BOT_CHAT=false` e `ENABLE_BOT_CHARACTERS=false` (verificato il 2026-12-19; la vecchia nota «attiva dal 2026-10-25» era falsa), 0 personaggi bot nel DB. Il 2026-12-20 il codice del gioco legato al bot (feature `botAdmin` e `botChat`, `AiGatewayClient`, proxy `/bot-api` del gateway, tab «Bot» del gestionale, flag `bot_management_enabled`, utente `system-bot` e `BotCharacterSeeder`) è stato **rimosso**: il bot non è nel pacchetto di rilascio. Restano solo `bot-service/` e il bottone di sync. Eventuali `AI_GATEWAY_*`, `BOT_*`, `ENABLE_BOT_*` nel `.env.production` del server sono inerti: da togliere a mano.
 
 ## Regole
 
@@ -20,10 +20,6 @@ Banco di prova **locale e indipendente** per bot di chat con un LLM (Ollama). Si
 - **Luoghi e notizie entrano nel prompt solo su richiesta** (`needsLore` / tag): un 12B li ripeterebbe a ogni battuta. Il meteo idem.
 - **Ollama:** modelli a ragionamento con `think: false`, il client riprova senza il parametro se rifiutato. Il tempo per risposta non è un vincolo (misurato: 20-30 s a battuta con gemma4:12b).
 - **Test:** `cd bot-service && npm test` (112, senza Ollama né Mongo). Prova reale: tab Chat.
-
-## Codice del gioco ora inerte (NON toccare senza richiesta)
-
-`unified-backend`: `core/ai/AiGatewayClient`, `features/botChat` (forwarder, `/bot-api`), `features/botAdmin` e relativi flag. Senza gateway sono fail-closed (503 + avviso). Rimuoverli è una decisione dell'utente.
 
 ## Incidenti reali
 

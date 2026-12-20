@@ -1546,22 +1546,16 @@ L'enum (`services/unified-backend/src/shared/utils/errorCodes.ts`) ha **54 codic
 | `COMMENT_NOT_FOUND` | Commento non trovato |
 | `TRANSACTION_FAILED` | Transazione fallita |
 
-## Codici usati come stringhe fuori dall'enum (AI, bot, SEO)
+## Codici usati come stringhe fuori dall'enum (AI, SEO)
 
-Le feature editoriali e dei bot rispondono con codici letterali (non sono nell'enum). Il messaggio è sempre in italiano e senza dettagli tecnici.
+Le feature editoriali rispondono con codici letterali (non sono nell'enum). Il messaggio è sempre in italiano e senza dettagli tecnici.
 
 | Codice | HTTP | Dove | Significato |
 |---|---|---|---|
-| `INSUFFICIENT_INPUT` | 422 | `POST /admin/editorial/ai/*`, `POST /admin/bots/design` | poco testo da cui partire (descrizione, tag o testo del documento): l'AI espande ciò che scrivi, non inventa |
+| `INSUFFICIENT_INPUT` | 422 | `POST /admin/editorial/ai/*` | poco testo da cui partire (descrizione, tag o testo del documento): l'AI espande ciò che scrivi, non inventa |
 | `AI_UNAVAILABLE` | 429, 502-504 | tutte le route AI | servizio AI occupato, non raggiungibile o troppo lento (messaggio generico) |
 | `SEO_CHECKS_FAILED` | 422 | `POST /admin/editorial/ai/documents/:id/generate-seo` | nessuna delle bozze ha superato i controlli: **non è stato salvato nulla** |
 | `INVALID_DOCUMENT_ID`, `UPDATE_SEO_DESCRIPTION_ERROR` | 400, 500 | `PATCH /admin/documents/:id/seo-description` | id non valido / salvataggio non riuscito |
-| `LOCATION_TAKEN` | 409 | `/admin/bots` | la location ha già un bot (per ambiente) |
-| `NAME_TAKEN` | 409 | `POST /admin/bots` | nome già di un personaggio |
-| `NO_SYSTEM_USER` | 409 | `POST /admin/bots` | manca l'utente di sistema dei bot in questo database |
-| `INVALID_LOCATION` | 422 | `/admin/bots` | serve una location specifica (con chat), non un quartiere o un distretto |
-| `BAD_RESPONSE` | 502 | `/admin/bots` | risposta del servizio AI non valida |
-| `location-taken`, `character-taken`, `file-exists`, `invalid`, `reply-not-allowed` | 400, 409 | bot-service (`register`, `event`) | errori del servizio, passati al gestionale con il loro messaggio |
 
 ---
 

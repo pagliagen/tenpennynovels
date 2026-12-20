@@ -114,8 +114,6 @@ export interface Character {
   rejectedReason?: string;
   /** Character type (pg_principale, pg_master, png) */
   characterType?: 'pg_principale' | 'pg_master' | 'png';
-  /** Whether this character is an AI bot */
-  isBot?: boolean;
   /** ISO timestamp of character creation */
   createdAt: string;
   /** ISO timestamp of last update */

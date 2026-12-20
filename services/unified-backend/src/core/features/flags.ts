@@ -16,7 +16,7 @@ import { logger } from '@shared/utils/logger';
 import { ConfigurationService } from '@shared/services/ConfigurationService';
 import { featureRegistry } from './registry';
 import { isEnvFlagActive } from './envFlag';
-import { aiGateway, llm, LLM_SERVICE } from '../ai';
+import { llm } from '../ai';
 import type { FeatureKey } from './types';
 
 function toBoolean(value: unknown, fallback: boolean): boolean {
@@ -30,7 +30,7 @@ export class FeatureFlagService {
     if (!manifest.flag) return true;
     // Flag da ambiente: niente Redis né runtime config. Se dietro c'è un servizio AI, conta anche che sia
     // davvero disponibile (la sonda parte solo se la variabile è 'true').
-    if (manifest.flag.source === 'env') return isEnvFlagActive(manifest.flag, (service) => (service === LLM_SERVICE ? llm.isAvailable() : aiGateway.isAvailable(service)));
+    if (manifest.flag.source === 'env') return isEnvFlagActive(manifest.flag, () => llm.isAvailable());
 
     try {
       const configService = new ConfigurationService(redis.getClient(), logger);
