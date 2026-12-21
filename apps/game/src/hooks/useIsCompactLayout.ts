@@ -13,7 +13,7 @@ import { useCallback, useSyncExternalStore } from 'react';
  *   soglia nella sua media query).
  */
 export const MOBILE_MAX_WIDTH = 1279;
-export const COMPACT_LAYOUT_BREAKPOINT = 1600;
+export const COMPACT_LAYOUT_BREAKPOINT = 1512;
 
 function useMediaQuery(query: string): boolean {
   // matchMedia al posto di resize + innerWidth: un solo listener per query, e il
