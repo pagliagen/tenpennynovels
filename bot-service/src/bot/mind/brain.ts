@@ -16,11 +16,11 @@ export function mindBrain(llm: Llm): Brain {
       // Le fonti sono le frasi della persona e ciò che il bot sa oltre; ciò che l'altro ha detto lo aggiunge il giudice.
       const reading = await readMessage(llm, { botName: 'Barnaby Finch', otherName: 'chi ti parla', playerText: c.said, open: [] });
       const sources: Source[] = [...splitSentences(persona).map((x) => ({ text: x.text })), ...c.known.map((text) => ({ text })), ...factsAboutOther(reading).map((text) => ({ text: `[dell'altro] ${text}` }))];
-      const { flags } = await judgeReply(llm, { botName: 'Barnaby Finch', sources, personaCount: splitSentences(persona).length, address: 'Lei' }, c.text);
+      const { flags } = await judgeReply(llm, { botName: 'Barnaby Finch', sources, address: 'Lei' }, c.text);
       return flags.filter((f) => f.reason === 'invenzione' || f.reason === 'racconto-altrui').map((f) => f.text);
     },
     async style(c) {
-      const { flags } = await judgeReply(llm, { botName: 'Barnaby Finch', sources: [], personaCount: 0, address: c.address, ...(c.gender ? { gender: c.gender } : {}) }, c.text);
+      const { flags } = await judgeReply(llm, { botName: 'Barnaby Finch', sources: [], address: c.address, ...(c.gender ? { gender: c.gender } : {}) }, c.text);
       return { register: flags.some((f) => f.reason === 'registro') ? 'bad' : 'ok', gender: flags.some((f) => f.reason === 'genere') ? 'bad' : 'ok' };
     },
     async read(c, persona): Promise<ReadOut> {

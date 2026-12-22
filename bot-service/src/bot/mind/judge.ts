@@ -37,9 +37,7 @@ const SCHEMA = {
 
 export interface JudgeInput {
   botName: string;
-  /** Le prime `personaCount` fonti descrivono il personaggio: solo loro reggono ciò che dice di sé. */
   sources: Source[];
-  personaCount: number;
   address: Address;
   /** Il genere dell'altro, se si vede. */
   gender?: 'male' | 'female';
@@ -54,8 +52,8 @@ export async function judgeReply(llm: Llm, input: JudgeInput, content: string, a
     `Sei il revisore di una battuta di ${input.botName} in un gioco di ruolo. Hai le FONTI numerate (tutto ciò che il personaggio sa o ha sentito) e la BATTUTA di ${sentences.length} frasi numerate. Produci SOLO un JSON con ESATTAMENTE ${sentences.length} elementi, uno per frase numerata, nello stesso ordine e con lo stesso numero "n" (non spezzare una frase in più elementi). Compila i campi nell'ordine dato.`,
     '- "claim": ciò che la frase afferma, riscritto senza la cornice («ricordo che», «so che», «sono certa che», «l\'unica cosa che so è che»); vuoto se non afferma nulla.',
     '- "kind": "fatto" = afferma qualcosa di concreto su luoghi, persone, eventi, prezzi o ambiente, anche in negativo detto con certezza («nessuno è venuto», «non si è fatta vedere»), e anche una diagnosi o un parere detti con certezza; dire di ricordare, sapere, aver sentito o riconosciuto una cosa («mi suona familiare», «c\'è chi dice», «si sente dire») è affermare che quella cosa esiste o è vera. "sé" = afferma qualcosa di sé: nome, mestiere, ruolo, proprietà, passato. "altro" = tutto il resto: domande, offerte e inviti, il servire o consegnare ciò che si ha davanti (ecco la birra), ordini, convenevoli, gesti, opinioni, metafore, il dire di non sapere o di non ricordare (anche seguito da un fatto negativo con la riserva: «non che io sappia, nessuno è venuto»), il negare di essere qualcosa («non sono il padrone»), e il riprendere ciò che l\'altro ha appena detto di sé (le fonti [dell\'altro]). Ciò che si ricava ovviamente dal mestiere e dalla situazione della persona (stare al bancone, servire, accogliere) e i modi di dire di cortesia non sono fatti nuovi: sono "altro".',
-    '- "proof": le parole ESATTE copiate dalla fonte che contiene la claim, stringa vuota se nessuna fonte la contiene. Un tratto generale del carattere («conosci i pettegolezzi») non contiene un fatto preciso. Ciò che l\'altro ha scritto non è una fonte: una sua domanda o richiesta non contiene nessun fatto, e se nomina una persona o un luogo, per questo non li conosci.',
-    '- "complete": true solo se la fonte contiene TUTTO ciò che dice la claim (le stesse persone, gli stessi luoghi, lo stesso evento); false se ne copre solo una parte.',
+    '- "proof": per i "fatto": le parole ESATTE copiate dalla fonte che contiene la claim, stringa vuota se nessuna fonte la contiene. Un tratto generale del carattere («conosci i pettegolezzi») non contiene un fatto preciso. Ciò che l\'altro ha scritto non è una fonte: una sua domanda o richiesta non contiene nessun fatto, e se nomina una persona o un luogo, per questo non li conosci. Per i "sé" può restare vuota.',
+    '- "complete": per i "fatto": true solo se la fonte contiene TUTTO ciò che dice la claim (le stesse persone, gli stessi luoghi, lo stesso evento), false se ne copre solo una parte. Per i "sé": true se la persona lo dice, lo implica ovviamente dal suo mestiere o dalla situazione (servire i clienti per un barista, tenere in ordine il banco) oppure è la negazione di un ruolo che non ha («non sono il padrone»); false se aggiunge un fatto NUOVO su di sé (un ruolo, una proprietà, un passato, una famiglia, un\'origine, un\'abilità) che la persona non dice.',
     '- "asOwnSight": true se la frase dice di aver visto, sentito o vissuto di persona ciò che la fonte presenta come detto da altri.',
     '- "address": la forma con cui la frase si rivolge all\'altro, SOLO se la frase contiene un verbo, un pronome o un imperativo rivolto a lui: "tu" = seconda persona singolare (ti porto, siediti, tu); "voi" = seconda persona plurale (vi porto, sedetevi); "Lei" = terza persona di cortesia (le porto, si accomodi, mi dica, la prego). "nessuno" in ogni altro caso (saluti e frasi senza forma di cortesia: benvenuta, buonasera).',
     '- "otherGender": il genere con cui la frase si riferisce all\'altro (appellativi, aggettivi, participi, pronomi, anche nelle azioni) oppure "nessuno".',
@@ -81,8 +79,8 @@ export async function judgeReply(llm: Llm, input: JudgeInput, content: string, a
       const add = (reason: FlagReason) => flags.push({ sentence: n - 1, text: sentence.text, reason });
       const kind = j['kind'];
       // Chi cita come fonte una riga che non descrive il personaggio per una frase su di sé non ha una fonte: lo decide il codice.
-      const selfOk = kind !== 'sé' || (source !== undefined && sources.indexOf(source) < input.personaCount);
-      if ((kind === 'fatto' || kind === 'sé') && (!source || j['complete'] !== true || !selfOk)) add('invenzione');
+      // Un fatto sul mondo ha bisogno di una prova copiata; ciò che si dice di sé conta solo se aggiunge qualcosa che la persona non dice.
+      if (kind === 'fatto' ? !source || j['complete'] !== true : kind === 'sé' && j['complete'] !== true) add('invenzione');
       else if (source?.hearsay && j['asOwnSight'] === true) add('racconto-altrui');
       else if (typeof j['address'] === 'string' && j['address'] !== 'nessuno' && j['address'] !== input.address && (FORMS as readonly string[]).includes(j['address'])) add('registro');
       else if (input.gender && typeof j['otherGender'] === 'string' && j['otherGender'] !== 'nessuno' && j['otherGender'] !== (input.gender === 'male' ? 'maschile' : 'femminile')) add('genere');

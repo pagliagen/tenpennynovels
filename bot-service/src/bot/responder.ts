@@ -167,7 +167,7 @@ export async function respond(bot: BotConfig, fullHistory: HistoryLine[], deps: 
   const facts = [...world.lines, ...weatherFor(bot, history, state, environment), ...describeAppearance(state.appearance), ...(state.relation?.facts ?? [])].map((text): Source => ({ text }));
   const hearsay = [...heard.map((h) => h.quote), ...open.flatMap((p) => p.clues.map((c) => c.quote))].map((text): Source => ({ text, hearsay: true }));
   const theirs = factsAboutOther(reading).map((text): Source => ({ text: `[dell'altro] ${text}` }));
-  const judged = { botName: bot.name, sources: [...persona, ...facts, ...theirs, ...hearsay], personaCount: persona.length, address, ...(gender ? { gender } : {}) };
+  const judged = { botName: bot.name, sources: [...persona, ...facts, ...theirs, ...hearsay], address, ...(gender ? { gender } : {}) };
   const checked = await timed('judge', () => refine(deps.llm, judged, first, async (feedback) => write(feedback), deps.pipeline?.maxRewrites ?? DEFAULT_PIPELINE.maxRewrites));
   const content = checked.content || '*Scuote appena il capo.*';
   const ctx = { ...base, psycheLines: [...base.psycheLines, ...promised], knownText: [base.knownText, ...promised].join(' ') };

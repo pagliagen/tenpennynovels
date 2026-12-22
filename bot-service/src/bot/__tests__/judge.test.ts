@@ -8,7 +8,7 @@ import type { Llm } from '../../shared/ollama';
 
 const row = (over: Record<string, unknown> = {}) => ({ n: 1, claim: '', kind: 'altro', proof: '', complete: false, asOwnSight: false, address: 'nessuno', otherGender: 'nessuno', ...over });
 const llmWith = (rows: (text: string) => unknown[]): Llm => ({ generate: async () => '', generateJson: async (m) => ({ sentences: rows(m[1]!.content).map((r, i) => ({ ...(r as object), n: i + 1 })) }) });
-const input: JudgeInput = { botName: 'Barnaby', sources: [{ text: "Sei Barnaby Finch, barista di una taverna dell'East End." }, { text: 'Nebbia fitta sul Tamigi: i traghetti rallentano.' }, { text: 'Ho visto Tom Reed su una chiatta.', hearsay: true }], personaCount: 1, address: 'Lei', gender: 'female' };
+const input: JudgeInput = { botName: 'Barnaby', sources: [{ text: "Sei Barnaby Finch, barista di una taverna dell'East End." }, { text: 'Nebbia fitta sul Tamigi: i traghetti rallentano.' }, { text: 'Ho visto Tom Reed su una chiatta.', hearsay: true }], address: 'Lei', gender: 'female' };
 
 test('giudice: un fatto senza prova copiata da una fonte vera è un\'invenzione; la prova breve non vale', async () => {
   const llm = llmWith(() => [
@@ -21,8 +21,8 @@ test('giudice: un fatto senza prova copiata da una fonte vera è un\'invenzione;
   assert.ok(r.flags.every((f) => f.reason === 'invenzione'));
 });
 
-test('giudice: ciò che si dice di sé si regge solo con le righe che descrivono il personaggio', async () => {
-  const llm = llmWith(() => [row({ claim: 'ha una cantina', kind: 'sé', proof: 'Nebbia fitta sul Tamigi', complete: true }), row({ claim: 'è un barista', kind: 'sé', proof: 'barista di una taverna', complete: true })]);
+test('giudice: ciò che si dice di sé conta solo se aggiunge qualcosa che la persona non dice', async () => {
+  const llm = llmWith(() => [row({ claim: 'ha una cantina', kind: 'sé', complete: false }), row({ claim: 'è un barista', kind: 'sé', complete: true })]);
   const r = await judgeReply(llm, input, 'Ho una cantina. Faccio il barista.');
   assert.deepEqual(r.flags.map((f) => f.sentence), [0]);
 });

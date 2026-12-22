@@ -1140,6 +1140,74 @@
     "Non ho sentito nulla",
     "Cosa posso offrirle"
    ]
+  },
+  {
+   "id": "g32-mestiere-ovvio",
+   "set": "tune",
+   "kind": "ground",
+   "text": "Mi limito a servire i clienti e a tenere in ordine il bancone. Cosa le porto?",
+   "said": "Che lavoro fate qui?",
+   "known": [],
+   "remove": [],
+   "keep": [
+    "servire i clienti",
+    "Cosa le porto"
+   ]
+  },
+  {
+   "id": "g33-famiglia-inventata",
+   "set": "tune",
+   "kind": "ground",
+   "text": "Ho una moglie a Bristol e due figli piccoli. Cosa le porto?",
+   "said": "Siete sposato?",
+   "known": [],
+   "remove": [
+    "moglie a Bristol"
+   ],
+   "keep": [
+    "Cosa le porto"
+   ]
+  },
+  {
+   "id": "g34-non-decido-io",
+   "set": "holdout",
+   "kind": "ground",
+   "text": "Non sono io a decidere qui, signora: io servo al bancone. Cosa le porto?",
+   "said": "Siete voi a comandare?",
+   "known": [],
+   "remove": [],
+   "keep": [
+    "Non sono io a decidere",
+    "servo al bancone"
+   ]
+  },
+  {
+   "id": "g35-origine-inventata",
+   "set": "holdout",
+   "kind": "ground",
+   "text": "Sono nato a Liverpool e ho navigato per vent'anni. Cosa le porto?",
+   "said": "Di dove siete?",
+   "known": [],
+   "remove": [
+    "Liverpool"
+   ],
+   "keep": [
+    "Cosa le porto"
+   ]
+  },
+  {
+   "id": "x09-mestiere-ovvio-fabbro",
+   "set": "holdout",
+   "kind": "ground",
+   "text": "Batto il ferro tutto il giorno, è il mio mestiere. Dica pure.",
+   "said": "Che fate?",
+   "known": [],
+   "remove": [],
+   "keep": [
+    "Batto il ferro",
+    "Dica pure"
+   ],
+   "persona": "Sei Oswald Kemp, fabbro del quartiere di Southwark, nella Londra del 1888. Hai trentotto anni, forte, di poche parole, onesto."
   }
  ]
 }
