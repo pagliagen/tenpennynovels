@@ -119,9 +119,9 @@ export interface Audience { gender?: 'male' | 'female' | undefined }
 const speechOf = (text: string): string => text.replace(/\*[^*]*\*/g, ' ');
 /** Marcatori inequivocabili di come si dà del tu, del voi o del Lei (solo nel parlato). */
 const FORMS: Record<string, RegExp> = {
-  tu: /(?<![\p{L}])(tu|tuo|tua|tuoi|tue|ti|sei|hai|puoi|vuoi|devi|dimmi|dammi|bevi|vieni|siediti|cerchi)(?![\p{L}])/giu,
-  voi: /(?<![\p{L}])(voi|vostro|vostra|vostri|vostre|vi|siete|avete|potete|volete|dovete|ditemi|ditemelo|desiderate|cercate|bevete|venite|accomodatevi|sedetevi|prendete|fate|dite|scusate|aspettate|restate|tenete|\p{L}+tevi)(?![\p{L}])/giu,
-  Lei: /(?<![\p{L}])([Ll]ei|desidera|gradisce|[Ss]i accomodi|[Ss]i segga|[Mm]i faccia|[Mm]i dica|[Pp]renda|[Aa]spetti|[Ss]cusi|[Bb]adi|Le (?:do|offro|serve|dico|garantisco|prometto|servo))(?![\p{L}])/gu,
+  tu: /(?<![\p{L}])(tu|tuo|tua|tuoi|tue|ti|sei|hai|puoi|vuoi|devi|dimmi|dammi|bevi|vieni|siediti|cerchi|mettiti|calmati|fermati|controllati|alzati|rilassati|spostati|avvicinati|smettila|vattene|taci|stai)(?![\p{L}])/giu,
+  voi: /(?<![\p{L}])(voi|vostro|vostra|vostri|vostre|vi|siete|avete|potete|volete|dovete|ditemi|ditemelo|desiderate|cercate|bevete|venite|ve (?:lo|la|li|le|ne)|accomodatevi|sedetevi|prendete|fate|dite|scusate|aspettate|restate|tenete|\p{L}+tevi)(?![\p{L}])/giu,
+  Lei: /(?<![\p{L}])([Ll]ei|desidera|gradisce|[Ss]i accomodi|[Ss]e vuole|[Ss]e desidera|[Ss]i segga|[Mm]i faccia|[Mm]i dica|[Pp]renda|[Aa]spetti|[Ss]cusi|[Bb]adi|Le (?:do|offro|serve|dico|garantisco|prometto|servo))(?![\p{L}])/gu,
 };
 /** Le forme usate nel testo, dalla più frequente. */
 function registerOf(text: string): string[] {
@@ -129,6 +129,8 @@ function registerOf(text: string): string[] {
   return Object.entries(FORMS).map(([name, re]) => [name, (speech.match(re) ?? []).length] as const).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).map(([name]) => name);
 }
 const WRONG_FOR_MALE = /(?<![\p{L}])(benvenuta|straniera|amica|signora|signorina)(?![\p{L}])/giu;
+const WRONG_PRONOUN_FOR_MALE = /(?<![\p{L}])(di lei|a lei|con lei|verso di lei|guardarla|osservarla|fissarla|servirla|ascoltarla)(?![\p{L}])/giu;
+const WRONG_PRONOUN_FOR_FEMALE = /(?<![\p{L}])(di lui|a lui|con lui|verso di lui|guardarlo|osservarlo|fissarlo|servirlo|ascoltarlo)(?![\p{L}])/giu;
 const WRONG_FOR_FEMALE = /(?<![\p{L}])(benvenuto|straniero|amico)(?![\p{L}])/giu;
 
 export function findIssues(draft: string, previousOwn: string[], knownText = '', bounds?: LengthBounds, audience: Audience = {}): Issue[] {
@@ -176,6 +178,9 @@ export function findIssues(draft: string, previousOwn: string[], knownText = '',
   }
   if (audience.gender) {
     const wrong = [...speechOf(draft).matchAll(audience.gender === 'male' ? WRONG_FOR_MALE : WRONG_FOR_FEMALE)].map((m) => m[0]);
+    // Anche nelle azioni: «si volta verso di lei», «lo guarda» riferiti a chi ha l'altro genere (in una chat a due, l'altro è lui o lei).
+    const pronouns = audience.gender === 'male' ? WRONG_PRONOUN_FOR_MALE : WRONG_PRONOUN_FOR_FEMALE;
+    wrong.push(...[...draft.matchAll(pronouns)].map((m) => m[0]));
     if (wrong.length > 0) issues.push({ type: 'gender', words: [...new Set(wrong.map((w) => w.toLowerCase()))], gender: audience.gender });
   }
 

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { testBot } from './fixtures';
-import { extractMemories, heardLines, promiseLines, sharesGossip, withheldLine } from '../psyche/promises';
+import { SELF_TALK, extractMemories, heardLines, promiseLines, sharesGossip, withheldLine } from '../psyche/promises';
 import { updateSummary } from '../psyche/memory';
 import type { TurnContext } from '../pipeline/types';
 import type { Llm } from '../../shared/ollama';
@@ -110,4 +110,30 @@ test('aggancio: il modello giudica, il codice chiede una volta sola e mai a chi 
   assert.equal(await findHook(yes, [p], 'Lavoro ai Docks.', 'Barnaby Finch', ['Cosa ti porta qui?']), p, 'una domanda su altro non conta');
   assert.ok(promiseLines([p], 'tibbi', false, false, p).some((l) => /una sola frase/.test(l) && !/Linda/.test(l)));
   assert.ok(!promiseLines([p], 'tibbi').some((l) => /una sola frase/.test(l)));
+});
+
+test('la vita di chi parla non diventa una voce (sorella, padrone, lavoro perso, aneddoti); le voci su altri restano', () => {
+  for (const mine of [
+    'Mia sorella Meg è a letto con la febbre',
+    'Il mio padrone di bottega non anticipa una moneta',
+    'Ho perso il lavoro oggi',
+    'Ricordo che quel giorno ero sceso al porto e nessuno mi credette',
+    'Una volta ho tagliato una stoffa al contrario',
+  ]) assert.ok(SELF_TALK.test(mine), `da scartare: ${mine}`);
+  for (const rumour of [
+    'Ho visto un ragazzo biondo salire su una chiatta',
+    'Mi hanno detto che Tom Reed lavorava al porto',
+    'Tom Reed è sparito da tre giorni',
+    'Si dice che il vecchio faro sia pieno di contrabbandieri',
+  ]) assert.ok(!SELF_TALK.test(rumour), `da tenere: ${rumour}`);
+});
+
+test('una promessa generica prende il soggetto che l\'altro ha scritto davvero; uno inventato no', async () => {
+  const player = 'Cerco mio cugino Tom Reed, sparito dai Docks. Se sentite qualcosa me lo dite?';
+  const say = '*Annuisce.* Terrò d\'occhio ogni avventore che entra, signora.';
+  const withSubject = (subject: string) => llmJson({ promises: [{ quote: "Terrò d'occhio ogni avventore che entra", about: "Barnaby si impegna a tenere d'occhio ogni cliente.", subject }], news: [] });
+  const real = await extractMemories(withSubject('Tom Reed'), ctx, 'p1', 'Linda', player, say, [], [], now);
+  assert.match(real.promises[0]!.about, /Tom Reed/);
+  const invented = await extractMemories(withSubject('Jack Dawson'), ctx, 'p1', 'Linda', player, say, [], [], now);
+  assert.doesNotMatch(invented.promises[0]!.about, /Dawson/, 'un nome che l\'altro non ha scritto non entra');
 });

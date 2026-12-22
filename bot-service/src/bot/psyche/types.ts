@@ -92,6 +92,8 @@ export interface BotPromise {
   /** Il nome con cui il bot lo conosce, se si è presentato. */
   knownAs?: string;
   about: string;
+  /** Le parole con cui l'altro l'ha chiesta: serve solo al giudice dell'aggancio, mai a una battuta (può contenere sue confidenze). */
+  asked?: string;
   /** Cosa hanno detto ALTRI che serve a questa promessa (parole citate). */
   clues: { fromId: string; fromName: string; knownAs?: string; quote: string; at: Date }[];
   createdAt: Date;

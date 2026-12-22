@@ -140,7 +140,7 @@ export async function respond(bot: BotConfig, fullHistory: HistoryLine[], deps: 
   const checked = await checkAndRewrite(deps.llm, {
     botName: bot.name, said: playerText, selfFacts: [bot.persona, bot.name, state.stance.backstory ?? ''],
     hearsay: [...heard.map((h) => h.quote), ...open.flatMap((p) => p.clues.map((c) => c.quote))],
-    known: [bot.persona, ...world.lines, ...weatherFor(bot, history, state, environment), ...promised, state.stance.backstory ?? '', ...describeAppearance(state.appearance)],
+    known: [bot.persona, ...world.lines, ...weatherFor(bot, history, state, environment), ...promised, state.stance.backstory ?? '', ...describeAppearance(state.appearance), ...(state.relation?.facts ?? [])],
   }, result.content, async () => (await generateReply(deps.llm, {
     ...ctx, psycheLines: [...ctx.psycheLines, 'IMPORTANTE: di ciò che ti chiedono sai solo quanto scritto qui sopra. Non dire di conoscere, aver sentito o visto altro: rispondi, fai domande, occupati del tuo lavoro. Di te sai solo ciò che dice la tua persona, mestiere compreso: non attribuirti ruoli o proprietà (se ti chiedono se sei il padrone e non lo sei, dillo).'],
   }, deps.pipeline ?? DEFAULT_PIPELINE))?.content ?? null, timed);

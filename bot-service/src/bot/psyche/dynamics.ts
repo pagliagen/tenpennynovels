@@ -8,7 +8,7 @@ export const MAX_PAD_DELTA = 0.5;
 /** Ad ogni scambio l'umore si riavvicina alla base di questa frazione: senza, la dominanza (sempre un po' positiva) satura. */
 export const PULL_TO_BASELINE = 0.15;
 export const MAX_RELATION_DELTA = 10;
-export const MAX_FACTS = 8;
+export const MAX_FACTS = 12;
 const MAX_FACT_LENGTH = 120;
 const BASE_HALF_LIFE_MS = 30 * 60 * 1000;
 

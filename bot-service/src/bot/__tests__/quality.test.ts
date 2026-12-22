@@ -85,6 +85,9 @@ test('tu, voi e Lei non si mescolano, né nella battuta né rispetto a prima; il
   assert.ok(types('Se cerchi orecchie attente, sei nel posto giusto. Ditemi pure.').includes('register'), 'tu e voi insieme');
   assert.ok(types('Accomodatevi pure. Se ha bisogno di altro, mi faccia un cenno.').includes('register'), 'imperativi voi e Lei');
   assert.ok(!types('Si accomodi pure. Mi dica cosa desidera.').includes('register'), 'tutto Lei');
+  assert.ok(types('*Si volta verso di lei e sospira.* Dimmi.', [], 'male').includes('gender'), 'pronome femminile in un\'azione per un uomo');
+  assert.ok(types('Se sentirò qualcosa, ve lo farò sapere. Prenda pure un altro sorso, signora.').includes('register'), 'voi (ve lo) e Lei insieme');
+  assert.ok(types('Se vuole farmi perdonare, lo accetto. Mettiti in riga, ora.').includes('register'), 'Lei e tu insieme (imperativo riflessivo)');
   assert.ok(!types('*Versa.* Avete sete? Ditemi pure cosa desiderate.').includes('register'));
   assert.ok(types('Hai sete? Dimmi pure.', ['Avete sete, signora? Ditemi pure.']).includes('register'), 'cambia forma rispetto a prima');
   assert.ok(!types('Avete ancora sete? Ditemi.', ['Avete sete, signora? Ditemi pure.']).includes('register'));
