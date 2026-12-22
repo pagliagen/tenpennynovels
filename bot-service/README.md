@@ -34,6 +34,12 @@ Solo colori della landing, in esadecimale nel CSS; mai solo colore: sempre simbo
 
 Le categorie d'aspetto della scheda sono frasi («sembra un agente di polizia»), non parole chiave: `attitudes[].match.appearsLike`. Genere e fascia d'età restano confronti deterministici. Misura dello step: `npm run impression:eval` (5 personaggi reali, 4 negativi ambigui, 3 controlli positivi, 3 prove ciascuno).
 
+Lunghezza delle battute: `minChars`/`maxChars` nella scheda (default 800-1000). Il modello non conta bene i caratteri, quindi il codice controlla (±10%) e rivede: circa un minuto a battuta. Misura: `npm run length:eval`.
+
+Memoria come una giocata umana: ciò che il bot impara con un personaggio lo usa con tutti. Riassunto del rapporto a ogni battuta, promesse e indizi (`bot_promises`), voci sentite (`bot_heard`, con la scheda `shareTrust` come soglia di fiducia per riferirle). Una promessa la accetta il personaggio, non il codice. Se ne ha una fatta ad altri e chi gli parla offre un aggancio (un passo `hook` lo giudica) chiede una volta, senza dire per chi.
+
+Niente informazioni senza riscontro: dopo la battuta un passo classifica ogni frase, il codice controlla che la fonte esista nei dati e toglie il resto; una battuta bocciata si riscrive da capo (max 2 volte). Costa tempo: da 50 s a oltre 200 s a battuta, secondo quante riscritture servono.
+
 Il mondo entra da un'unica interfaccia, `World` (`src/world/world.ts`), implementata da `LocalWorld` sulla copia. Luoghi e notizie entrano nel prompt solo quando l'altro ne chiede.
 
 ## Sicurezza
