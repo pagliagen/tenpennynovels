@@ -1,97 +1,12 @@
-import { randomUUID } from 'node:crypto';
-import type { Llm } from '../../shared/ollama';
-import type { TurnContext } from '../pipeline/types';
 import type { BotPromise, Heard } from './types';
 
-/** I fatti personali di chi parla (nome, lavoro, casa, stato d'animo) non sono voci da riferire ad altri: il prompt non basta a escluderli. */
-export const SELF_TALK = /(?<![\p{L}])(dove lavoro|lavoro (come|per|da|a|in)|cucio|mi chiamo|il mio nome|abito|vivo (a|in)|la mia (camera|casa|stanza)|mi sento|sono (arrivat|stanc|sol)\p{L}*|mio|mia|miei|mie|ero|ricordo|comprai|andai|ebbi|ho (perso|tagliato|finito|comprato|lavorato|speso|suonato))(?![\p{L}])/iu;
-
-/** Un discorso rivolto al bot (richiesta, ordine, offerta) non è una notizia da ripetere ad altri. */
-const ADDRESSED_TO_BOT = /^se (voi |lei )?\p{L}+|(?<![\p{L}])(vi|ti|le) pago|(?<![\p{L}])(venite|vieni|dimmi|ditemi|fatemi|fammi|avvisatemi|avvisami)(?![\p{L}])|(?<![\p{L}])me lo (dite|dici|direte|dirai|fate|farete)/iu;
-
-/** Un impegno si riconosce da un futuro in prima persona (o «prometto», «posso…»): senza, il modello registrava anche i consigli. */
-const COMMITMENT = /(?<![\p{L}])(?!però)\p{L}+(rò|remo)(?![\p{L}])|(?<![\p{L}])(prometto|ti faccio sapere|vi faccio sapere|farei (sapere|un cenno))(?![\p{L}])/iu;
 /** Quante promesse aperte entrano nel prompt (le più recenti) e quanti indizi per ciascuna. */
 export const PROMISES_IN_PROMPT = 8;
 const CLUES_IN_PROMPT = 5;
-const MAX_CLUES = 20;
 const HEARD_RELEVANT = 5;
 const HEARD_RECENT = 2;
 
-const SCHEMA = {
-  type: 'object',
-  properties: {
-    promises: { type: 'array', maxItems: 1, items: { type: 'object', properties: { quote: { type: 'string' }, about: { type: 'string' }, subject: { type: 'string' } }, required: ['quote', 'about', 'subject'] } },
-    news: { type: 'array', maxItems: 3, items: { type: 'object', properties: { quote: { type: 'string' }, secret: { type: 'boolean' }, n: { type: 'integer' } }, required: ['quote', 'secret', 'n'] } },
-  },
-  required: ['promises', 'news'],
-};
-
 const norm = (s: string): string => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-/** Una citazione vale solo se compare davvero nel testo: il modello non può inventare promesse o indizi. */
-const quoted = (quote: unknown, text: string): quote is string => typeof quote === 'string' && norm(quote).length >= 8 && norm(text).includes(norm(quote));
-
-export interface Learned { promises: BotPromise[]; heard: Heard[] }
-
-/**
- * Dopo la battuta: cosa il bot si è impegnato a fare e cosa l'altro ha detto che serve a una promessa fatta a qualcun altro.
- * L'elenco è del bot, non del singolo rapporto. Fallimento = niente di nuovo, mai un errore al giocatore.
- */
-export async function extractMemories(
-  llm: Llm, ctx: TurnContext, playerId: string, playerName: string, playerText: string, reply: string, open: BotPromise[], known: Heard[], now: Date,
-): Promise<Learned> {
-  const listed = open.slice(-PROMISES_IN_PROMPT);
-  const system = [
-    `Analizzi uno scambio di ${ctx.bot.name} in una chat di gioco di ruolo. Produci SOLO un JSON.`,
-    `- "promises": cose NUOVE che ${ctx.bot.name}, nella sua risposta, si impegna o si offre di fare in futuro per l'altro (es. tenere le orecchie aperte, procurare qualcosa). "quote" = le parole esatte della risposta; "subject" = la persona o la cosa precisa su cui l'altro chiede notizie o aiuto, con le parole del SUO messaggio (es. «Tom Reed»), altrimenti stringa vuota. "about" = la promessa in una frase completa, con di chi o di cosa si tratta: se riguarda notizie, nomina la persona o la cosa cercata come l'ha chiesta l'altro nel suo messaggio (es. «tenere le orecchie aperte su Tom Reed, il cugino dell'altra»), mai una formula generica come «tenere d'occhio i clienti». Vale solo un impegno che prende in prima persona verso chi gli sta parlando: gesti immediati (servire da bere), consigli, inviti o ciò che faranno altri non sono promesse. Passare un messaggio per una promessa già in elenco non ne è una nuova. Non ripetere quelle già in elenco.`,
-    '- "news": notizie che L\'ALTRO racconta su persone, luoghi o fatti, che un giorno si potrebbero riferire ad altri. "quote" = le sue parole esatte. Non sono notizie: saluti, ordinazioni, domande, opinioni sul bot, i fatti personali di chi parla (come si chiama, il suo lavoro, dove abita, come sta, cosa sente: contano solo persone, luoghi ed eventi che riguardano altri) e soprattutto richieste, ordini o discorsi rivolti al personaggio («se sapete qualcosa ditemelo», «vi pago per…»). "secret": true se chiede che resti fra loro o è chiaramente una confidenza personale. "n": il numero della promessa in elenco a cui la notizia serve, 0 se a nessuna.',
-    'Nel dubbio le liste restano vuote.',
-  ].join('\n');
-  const user = [
-    '[Promesse già in elenco]',
-    ...(listed.length > 0 ? listed.map((p, i) => `${i + 1}. ${p.about}`) : ['(nessuna)']),
-    '',
-    `[L'altro ha detto] ${playerText}`,
-    `[Risposta di ${ctx.bot.name}] ${reply}`,
-  ].join('\n');
-
-  try {
-    const raw = (await llm.generateJson([{ role: 'system', content: system }, { role: 'user', content: user }], SCHEMA, { temperature: 0.1, numPredict: 600 })) as { promises?: unknown; news?: unknown };
-    const changed = new Map<string, BotPromise>();
-    // Una sola per scambio: chiedendone di più il modello registra due volte la stessa (visto dal vivo).
-    for (const n of Array.isArray(raw.promises) ? (raw.promises as { quote?: unknown; about?: unknown; subject?: unknown }[]).slice(0, 1) : []) {
-      let about = typeof n.about === 'string' ? n.about.trim().slice(0, 300) : '';
-      // Il modello si aggancia alla frase della promessa («terrò d'occhio ogni cliente») e perde chi è cercato: il soggetto,
-      // se l'altro l'ha scritto davvero, lo aggiunge il codice (senza, il passo che chiede agli altri non ha di cosa chiedere).
-      const subject = typeof n.subject === 'string' ? n.subject.trim() : '';
-      if (about.length >= 10 && subject.length >= 3 && subject.length <= 60 && norm(playerText).includes(norm(subject)) && !norm(about).includes(norm(subject))) {
-        about = `${about.replace(/[.\s]+$/, '')}, a proposito di ${subject}.`.slice(0, 300);
-      }
-      if (about.length < 10 || !quoted(n.quote, reply) || !COMMITMENT.test(n.quote) || open.some((p) => p.playerId === playerId && norm(p.about) === norm(about))) continue;
-      const id = randomUUID();
-      changed.set(id, { id, botId: ctx.bot.characterId, playerId, playerName, ...(ctx.otherName ? { knownAs: ctx.otherName } : {}), about, asked: playerText.trim().slice(0, 400), clues: [], createdAt: now });
-    }
-    const heard: Heard[] = [];
-    for (const n of Array.isArray(raw.news) ? (raw.news as { quote?: unknown; secret?: unknown; n?: unknown }[]) : []) {
-      // Una confidenza resta nel riassunto di quel rapporto: non diventa né voce né indizio per altri.
-      if (n.secret !== false || !quoted(n.quote, playerText) || ADDRESSED_TO_BOT.test(n.quote) || SELF_TALK.test(n.quote) || n.quote.trim().split(/\s+/).length < 4) continue;
-      const quote = n.quote.slice(0, 300);
-      // La notizia che serve a una promessa fatta a qualcun altro diventa un suo indizio.
-      const p = listed[Number(n.n) - 1];
-      if (p && p.playerId !== playerId) {
-        const current = changed.get(p.id) ?? p;
-        if (!current.clues.some((k) => norm(k.quote) === norm(quote))) {
-          changed.set(p.id, { ...current, clues: [...current.clues, { fromId: playerId, fromName: playerName, ...(ctx.otherName ? { knownAs: ctx.otherName } : {}), quote, at: now }].slice(-MAX_CLUES) });
-        }
-      }
-      if ([...known, ...heard].some((h) => norm(h.quote) === norm(quote))) continue;
-      heard.push({ id: randomUUID(), botId: ctx.bot.characterId, fromId: playerId, fromName: playerName, ...(ctx.otherName ? { knownAs: ctx.otherName } : {}), quote, at: now });
-    }
-    return { promises: [...changed.values()], heard };
-  } catch {
-    return { promises: [], heard: [] };
-  }
-}
 
 /** Chi ha detto o chiesto non va rivelato ad altri: il divieto nel prompt non basta (visto dal vivo), il nome si toglie. */
 export function withoutNames(text: string, names: (string | undefined)[], replacement: string): string {
@@ -152,29 +67,6 @@ function subjectWords(p: BotPromise, botName: string): string[] {
 export function alreadyAsked(p: BotPromise, ownLines: string[], botName: string): boolean {
   const subject = subjectWords(p, botName);
   return ownLines.some((l) => l.includes('?') && (subject.length === 0 || subject.some((w) => l.includes(w))));
-}
-
-/**
- * «Se si presta»: il modello giudica soltanto se l'altro ha offerto un aggancio naturale (il luogo, il mestiere, le persone
- * di cui parla l'impegno). Chiedere o no lo decide il codice: una volta sola per conversazione.
- */
-export async function findHook(llm: Llm, others: BotPromise[], playerText: string, botName: string, ownLines: string[], heard: Heard[] = []): Promise<BotPromise | undefined> {
-  const candidates = others.filter((p) => !alreadyAsked(p, ownLines, botName));
-  if (candidates.length === 0 || !playerText.trim()) return undefined;
-  const system = [
-    'Giudichi se il discorso di una persona offre un AGGANCIO NATURALE per chiederle notizie su uno degli impegni elencati. Produci SOLO un JSON {"hook": numero}.',
-    'C\'è aggancio se parla del luogo, del mestiere, della gente o dei fatti a cui l\'impegno si riferisce (es. l\'impegno riguarda un uomo sparito dal porto e lei lavora al porto o parla di chi sparisce). Un saluto, un\'ordinazione o un discorso su altro non è un aggancio. Nel dubbio 0.',
-    '"hook" = il numero dell\'impegno, 0 se nessuno.',
-  ].join('\n');
-  // Il contesto dell'impegno: come l'ha chiesto chi l'ha chiesto (senza il suo nome), perché l'aggancio sta nei dettagli (il porto, il mestiere).
-  const context = (p: BotPromise) => p.asked ? `«${withoutNames(p.asked, [p.knownAs, p.playerName], 'quella persona')}»` : heard.filter((h) => h.fromId === p.playerId).slice(-2).map((h) => `«${withoutNames(h.quote, [p.knownAs, p.playerName], 'quella persona')}»`).join(' ');
-  const user = ['[IMPEGNI]', ...candidates.map((p, i) => `${i + 1}. ${withoutNames(p.about, [p.knownAs, p.playerName], 'quella persona')}${context(p) ? ` (come è stato chiesto: ${context(p)})` : ''}`), '', '[DISCORSO DELL\'ALTRO]', playerText.slice(0, 600)].join('\n');
-  try {
-    const raw = (await llm.generateJson([{ role: 'system', content: system }, { role: 'user', content: user }], { type: 'object', properties: { hook: { type: 'integer' } }, required: ['hook'] }, { temperature: 0, numPredict: 40 })) as { hook?: unknown };
-    return typeof raw.hook === 'number' ? candidates[raw.hook - 1] : undefined;
-  } catch {
-    return undefined;
-  }
 }
 
 export function promiseLines(open: BotPromise[], playerId: string, wary = false, hasNews = false, hook?: BotPromise): string[] {

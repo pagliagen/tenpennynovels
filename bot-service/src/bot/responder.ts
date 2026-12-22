@@ -17,6 +17,7 @@ import { learn } from './mind/learn';
 import { factsAboutOther, readMessage } from './mind/read';
 import { commitmentsIn } from './mind/remember';
 import { buildBrief, writeReply } from './mind/write';
+import { repeatedFrom, repeatFeedback } from './mind/repeat';
 import { splitSentences } from './psyche/verify';
 import { applyAppraisal, finishTurn, loadTurnState, playerTextSinceLastReply, type ImpressionLookup, type TurnState } from './psyche/turn';
 import type { Pad, Relation } from './psyche/types';
@@ -25,11 +26,15 @@ import { logger } from '../shared/logger';
 /** Quante battute precedenti del bot si confrontano per rilevare le ripetizioni. */
 const COMPARE_LAST_OWN = 4;
 
+/** Cosa si può regolare dal sito: il riconoscimento dell'aspetto e quante riscritture può chiedere il giudice. */
+export interface PipelineOptions { impression: boolean; maxRewrites: number }
+export const DEFAULT_PIPELINE: PipelineOptions = { impression: true, maxRewrites: 2 };
+
 export interface ReplyDeps {
   llm: Llm;
   store: StateStore;
   world: World;
-  pipeline?: { impression?: boolean };
+  pipeline?: Partial<PipelineOptions>;
   /** Giudizi sull'aspetto già calcolati: se manca, ogni battuta li ricalcola. */
   impressions?: ImpressionCache;
   now?: () => Date;
@@ -145,7 +150,13 @@ export async function respond(bot: BotConfig, fullHistory: HistoryLine[], deps: 
   const gender = state.appearance?.gender;
   const brief = buildBrief({ persona: bot.persona, sections: base.psycheLines, address: addressLine(address, gender), promised });
   const write = (feedback?: string) => writeReply(deps.llm, { bot, history: base.history, brief, ...(feedback ? { feedback } : {}) });
-  const first = await timed('draft', () => write());
+  let first = await timed('draft', () => write());
+  // Se riprende frasi già dette si riscrive una volta; si tiene la bozza con meno riprese.
+  const repeats = repeatedFrom(first, base.previousOwn);
+  if (first && repeats.length > 0) {
+    const again = await timed('draft', () => write(repeatFeedback(repeats)));
+    if (again && repeatedFrom(again, base.previousOwn).length < repeats.length) first = again;
+  }
   if (!first) {
     logger.warn('Il modello ha restituito una risposta vuota', { bot: bot.name });
     return null;
@@ -155,8 +166,9 @@ export async function respond(bot: BotConfig, fullHistory: HistoryLine[], deps: 
   const persona = [...splitSentences(bot.persona), ...splitSentences(state.stance.backstory ?? ''), ...open.map((p) => ({ text: p.about, action: false }))].map((x): Source => ({ text: x.text }));
   const facts = [...world.lines, ...weatherFor(bot, history, state, environment), ...describeAppearance(state.appearance), ...(state.relation?.facts ?? [])].map((text): Source => ({ text }));
   const hearsay = [...heard.map((h) => h.quote), ...open.flatMap((p) => p.clues.map((c) => c.quote))].map((text): Source => ({ text, hearsay: true }));
-  const judged = { botName: bot.name, said: playerText, sources: [...persona, ...facts, ...hearsay], personaCount: persona.length, address, ...(gender ? { gender } : {}) };
-  const checked = await timed('judge', () => refine(deps.llm, judged, first, async (feedback) => write(feedback)));
+  const theirs = factsAboutOther(reading).map((text): Source => ({ text: `[dell'altro] ${text}` }));
+  const judged = { botName: bot.name, sources: [...persona, ...facts, ...theirs, ...hearsay], personaCount: persona.length, address, ...(gender ? { gender } : {}) };
+  const checked = await timed('judge', () => refine(deps.llm, judged, first, async (feedback) => write(feedback), deps.pipeline?.maxRewrites ?? DEFAULT_PIPELINE.maxRewrites));
   const content = checked.content || '*Scuote appena il capo.*';
   const ctx = { ...base, psycheLines: [...base.psycheLines, ...promised], knownText: [base.knownText, ...promised].join(' ') };
   await timed('summary', () => finishTurn(deps.store, deps.llm, ctx, state, content));
@@ -173,7 +185,7 @@ export async function respond(bot: BotConfig, fullHistory: HistoryLine[], deps: 
     debug: {
       totalMs: Date.now() - startedAt,
       steps: extra,
-      issues: checked.flags.map((f) => f.reason),
+      issues: [...checked.flags.map((f) => f.reason), ...(checked.unjudged ? ['non-giudicata'] : [])],
       rewrites: checked.rewrites,
       removed: checked.removed,
       appraisal: appraisal ? { events: appraisal.events, introducedName: typeof appraisal.introducedName === 'string' ? appraisal.introducedName : null, facts: asStrings(appraisal.facts), infoRequest: appraisal.infoRequest } : null,

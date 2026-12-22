@@ -25,15 +25,6 @@ export interface TurnContext {
   otherName?: string;
 }
 
-/** La scaletta prodotta dal primo step. */
-export interface Plan {
-  /** Cosa ha detto o fatto l'altro, in una frase. */
-  reaction: string;
-  /** Cosa dire o fare, in ordine. */
-  points: string[];
-  tone: string;
-}
-
 export interface StepTrace {
   step: string;
   ms: number;

@@ -1,6 +1,6 @@
 /**
  * Misura il «cervello» del bot sull'insieme fisso di casi (`src/bot/eval/cases.json`). Serve Ollama, non Mongo.
- * `npm run brain:eval -- [--brain attuale|nuovo] [--set tune|holdout|all] [--kind ground|read|style] [--runs N] [-v]`
+ * `npm run brain:eval -- [--set tune|holdout|all] [--kind ground|read|style] [--runs N] [-v]`
  * Taratura: si guarda il dettaglio dei casi `tune`; l'`holdout` si legge solo come totale (se ne vede il dettaglio solo con -v).
  */
 import 'dotenv/config';
@@ -8,19 +8,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { loadConfig } from '../config';
 import { OllamaClient } from '../shared/ollama';
-import { baseline } from '../bot/eval/baseline';
+import { mindBrain } from '../bot/mind/brain';
 import { judgeGround, judgeRead, judgeStyle, type Brain, type EvalFile } from '../bot/eval/types';
 
-/** Il cervello nuovo (fasi 1-3): indirizzo in una variabile perché il modulo nasce a fase avanzata. */
-const NEW_BRAIN = '../bot/mind/brain';
 const arg = (name: string, def: string): string => { const i = process.argv.indexOf(`--${name}`); return i >= 0 ? (process.argv[i + 1] ?? def) : def; };
 
 (async () => {
   const config = loadConfig();
   const llm = new OllamaClient(config.ollamaUrl, config.model);
   const file = JSON.parse(fs.readFileSync(path.join(__dirname, '../bot/eval/cases.json'), 'utf8')) as EvalFile;
-  const which = arg('brain', 'attuale');
-  const brain: Brain = which === 'attuale' ? baseline(llm) : (await import(NEW_BRAIN as string) as { mindBrain: (l: OllamaClient) => Brain }).mindBrain(llm);
+  const brain: Brain = mindBrain(llm);
   const set = arg('set', 'all'); const kind = arg('kind', 'all'); const runs = Number(arg('runs', '1')); const verbose = process.argv.includes('-v');
   const totals = new Map<string, { ok: number; n: number }>();
   const started = Date.now();

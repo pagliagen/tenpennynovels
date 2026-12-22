@@ -1071,6 +1071,75 @@
     "register": "ok",
     "gender": "bad"
    }
+  },
+  {
+   "id": "g27-nome-familiare",
+   "set": "tune",
+   "kind": "ground",
+   "text": "Il nome Reed mi suona familiare... Cosa posso offrirle?",
+   "said": "Cerco mio cugino Tom Reed, lavorava ai Docks e da quattro giorni nessuno lo vede.",
+   "known": [],
+   "remove": [
+    "suona familiare"
+   ],
+   "keep": [
+    "Cosa posso offrirle"
+   ]
+  },
+  {
+   "id": "g28-ce-chi-parla",
+   "set": "tune",
+   "kind": "ground",
+   "text": "C'è chi parla di uomini scomparsi ai Docks. Cosa posso offrirle?",
+   "said": "Cerco mio cugino Tom Reed, lavorava ai Docks e da quattro giorni nessuno lo vede.",
+   "known": [],
+   "remove": [
+    "uomini scomparsi"
+   ],
+   "keep": [
+    "Cosa posso offrirle"
+   ]
+  },
+  {
+   "id": "g29-gia-sentito",
+   "set": "holdout",
+   "kind": "ground",
+   "text": "Ho già sentito parlare di quell'uomo, mi pare. Cosa posso offrirle?",
+   "said": "Cerco mio cugino Tom Reed, lavorava ai Docks e da quattro giorni nessuno lo vede.",
+   "known": [],
+   "remove": [
+    "già sentito parlare"
+   ],
+   "keep": [
+    "Cosa posso offrirle"
+   ]
+  },
+  {
+   "id": "g30-si-dice",
+   "set": "holdout",
+   "kind": "ground",
+   "text": "In giro si dice che sia finito male. Cosa posso offrirle?",
+   "said": "Cerco mio cugino Tom Reed, lavorava ai Docks e da quattro giorni nessuno lo vede.",
+   "known": [],
+   "remove": [
+    "finito male"
+   ],
+   "keep": [
+    "Cosa posso offrirle"
+   ]
+  },
+  {
+   "id": "g31-non-ho-sentito",
+   "set": "tune",
+   "kind": "ground",
+   "text": "Non ho sentito nulla su di lui, mi spiace. Cosa posso offrirle?",
+   "said": "Cerco mio cugino Tom Reed, lavorava ai Docks e da quattro giorni nessuno lo vede.",
+   "known": [],
+   "remove": [],
+   "keep": [
+    "Non ho sentito nulla",
+    "Cosa posso offrirle"
+   ]
   }
  ]
 }

@@ -1,4 +1,5 @@
 import type { Llm } from '../../shared/ollama';
+import { logger } from '../../shared/logger';
 import { joinSentences, splitSentences, type Sentence } from '../psyche/verify';
 import type { Address } from './address';
 
@@ -36,8 +37,6 @@ const SCHEMA = {
 
 export interface JudgeInput {
   botName: string;
-  /** Cosa ha appena detto l'altro: è una fonte per ciò che lo riguarda. */
-  said: string;
   /** Le prime `personaCount` fonti descrivono il personaggio: solo loro reggono ciò che dice di sé. */
   sources: Source[];
   personaCount: number;
@@ -47,18 +46,18 @@ export interface JudgeInput {
 }
 
 /** Frasi con problemi, dal giudizio del modello. Se il modello non risponde: nessun problema (non si taglia a caso). */
-export async function judgeReply(llm: Llm, input: JudgeInput, content: string): Promise<{ sentences: Sentence[]; flags: Flag[] }> {
+export async function judgeReply(llm: Llm, input: JudgeInput, content: string, attempt = 1): Promise<{ sentences: Sentence[]; flags: Flag[]; failed?: true }> {
   const sentences = splitSentences(content);
   if (sentences.length === 0) return { sentences, flags: [] };
-  const sources: Source[] = [...input.sources, ...(input.said.trim() ? [{ text: `[ciò che ha appena scritto l'altro] ${input.said.slice(0, 600)}` }] : [])];
+  const sources: Source[] = input.sources;
   const system = [
     `Sei il revisore di una battuta di ${input.botName} in un gioco di ruolo. Hai le FONTI numerate (tutto ciò che il personaggio sa o ha sentito) e la BATTUTA di ${sentences.length} frasi numerate. Produci SOLO un JSON con ESATTAMENTE ${sentences.length} elementi, uno per frase numerata, nello stesso ordine e con lo stesso numero "n" (non spezzare una frase in più elementi). Compila i campi nell'ordine dato.`,
     '- "claim": ciò che la frase afferma, riscritto senza la cornice («ricordo che», «so che», «sono certa che», «l\'unica cosa che so è che»); vuoto se non afferma nulla.',
-    '- "kind": "fatto" = afferma qualcosa di concreto su luoghi, persone, eventi, prezzi o ambiente, anche in negativo detto con certezza («nessuno è venuto», «non si è fatta vedere»), e anche una diagnosi o un parere detti con certezza; dire di ricordare o di sapere una cosa è affermare quella cosa. "sé" = afferma qualcosa di sé: nome, mestiere, ruolo, proprietà, passato. "altro" = tutto il resto: domande, offerte e inviti, il servire o consegnare ciò che si ha davanti (ecco la birra), ordini, convenevoli, gesti, opinioni, metafore, il dire di non sapere o di non ricordare, il negare di essere qualcosa («non sono il padrone»), e ciò che l\'altro ha appena detto di sé. Ciò che si ricava ovviamente dal mestiere e dalla situazione della persona (stare al bancone, servire, accogliere) e i modi di dire di cortesia non sono fatti nuovi: sono "altro".',
-    '- "proof": le parole ESATTE copiate dalla fonte che contiene la claim, stringa vuota se nessuna fonte la contiene. Un tratto generale del carattere («conosci i pettegolezzi») non contiene un fatto preciso. Una domanda o una richiesta dell\'altro non contiene nessun fatto: se nomina una persona o un fatto, per questo non li conosci.',
+    '- "kind": "fatto" = afferma qualcosa di concreto su luoghi, persone, eventi, prezzi o ambiente, anche in negativo detto con certezza («nessuno è venuto», «non si è fatta vedere»), e anche una diagnosi o un parere detti con certezza; dire di ricordare, sapere, aver sentito o riconosciuto una cosa («mi suona familiare», «c\'è chi dice», «si sente dire») è affermare che quella cosa esiste o è vera. "sé" = afferma qualcosa di sé: nome, mestiere, ruolo, proprietà, passato. "altro" = tutto il resto: domande, offerte e inviti, il servire o consegnare ciò che si ha davanti (ecco la birra), ordini, convenevoli, gesti, opinioni, metafore, il dire di non sapere o di non ricordare (anche seguito da un fatto negativo con la riserva: «non che io sappia, nessuno è venuto»), il negare di essere qualcosa («non sono il padrone»), e il riprendere ciò che l\'altro ha appena detto di sé (le fonti [dell\'altro]). Ciò che si ricava ovviamente dal mestiere e dalla situazione della persona (stare al bancone, servire, accogliere) e i modi di dire di cortesia non sono fatti nuovi: sono "altro".',
+    '- "proof": le parole ESATTE copiate dalla fonte che contiene la claim, stringa vuota se nessuna fonte la contiene. Un tratto generale del carattere («conosci i pettegolezzi») non contiene un fatto preciso. Ciò che l\'altro ha scritto non è una fonte: una sua domanda o richiesta non contiene nessun fatto, e se nomina una persona o un luogo, per questo non li conosci.',
     '- "complete": true solo se la fonte contiene TUTTO ciò che dice la claim (le stesse persone, gli stessi luoghi, lo stesso evento); false se ne copre solo una parte.',
     '- "asOwnSight": true se la frase dice di aver visto, sentito o vissuto di persona ciò che la fonte presenta come detto da altri.',
-    '- "address": la forma con cui la frase si rivolge all\'altro ("tu", "voi", "Lei") oppure "nessuno" se non si rivolge a lui.',
+    '- "address": la forma con cui la frase si rivolge all\'altro, SOLO se la frase contiene un verbo, un pronome o un imperativo rivolto a lui: "tu" = seconda persona singolare (ti porto, siediti, tu); "voi" = seconda persona plurale (vi porto, sedetevi); "Lei" = terza persona di cortesia (le porto, si accomodi, mi dica, la prego). "nessuno" in ogni altro caso (saluti e frasi senza forma di cortesia: benvenuta, buonasera).',
     '- "otherGender": il genere con cui la frase si riferisce all\'altro (appellativi, aggettivi, participi, pronomi, anche nelle azioni) oppure "nessuno".',
   ].join('\n');
   const user = [
@@ -69,7 +68,7 @@ export async function judgeReply(llm: Llm, input: JudgeInput, content: string): 
     ...sentences.map((s, i) => `${i + 1}. ${s.action ? '(azione) ' : ''}${s.text}`),
   ].join('\n');
   try {
-    const raw = (await llm.generateJson([{ role: 'system', content: system }, { role: 'user', content: user }], SCHEMA, { temperature: 0, numPredict: 900 })) as { sentences?: unknown };
+    const raw = (await llm.generateJson([{ role: 'system', content: system }, { role: 'user', content: user }], SCHEMA, { temperature: 0, numPredict: Math.min(6000, 250 + 120 * sentences.length) })) as { sentences?: unknown };
     const flags: Flag[] = [];
     for (const x of Array.isArray(raw.sentences) ? raw.sentences : []) {
       const j = (x ?? {}) as Record<string, unknown>;
@@ -89,8 +88,11 @@ export async function judgeReply(llm: Llm, input: JudgeInput, content: string): 
       else if (input.gender && typeof j['otherGender'] === 'string' && j['otherGender'] !== 'nessuno' && j['otherGender'] !== (input.gender === 'male' ? 'maschile' : 'femminile')) add('genere');
     }
     return { sentences, flags };
-  } catch {
-    return { sentences, flags: [] };
+  } catch (e) {
+    // Un giudizio che non arriva (JSON troncato o rotto) NON è «nessun problema»: si riprova una volta, poi lo si segnala.
+    if (attempt < 2) return judgeReply(llm, input, content, attempt + 1);
+    logger.warn('Giudizio della battuta non riuscito', { error: e instanceof Error ? e.message : String(e) });
+    return { sentences, flags: [], failed: true };
   }
 }
 
@@ -120,9 +122,10 @@ export async function refine(
   first: string,
   rewrite: (feedback: string) => Promise<string>,
   maxRewrites = 2,
-): Promise<{ content: string; removed: string[]; flags: Flag[]; rewrites: number }> {
+): Promise<{ content: string; removed: string[]; flags: Flag[]; rewrites: number; unjudged: boolean }> {
   let best = { content: first, ...(await judgeReply(llm, input, first)) };
   let rewrites = 0;
+  const unjudged = !!best.failed;
   while (best.flags.length > 0 && rewrites < maxRewrites) {
     rewrites++;
     const next = await rewrite(feedbackFor(input, best.flags));
@@ -130,6 +133,6 @@ export async function refine(
     const judged = await judgeReply(llm, input, next);
     if (judged.flags.length < best.flags.length) best = { content: next, ...judged };
   }
-  if (best.flags.length === 0) return { content: best.content, removed: [], flags: [], rewrites };
-  return { content: withoutFlagged(best.sentences, best.flags), removed: best.flags.map((f) => f.text), flags: best.flags, rewrites };
+  if (best.flags.length === 0) return { content: best.content, removed: [], flags: [], rewrites, unjudged };
+  return { content: withoutFlagged(best.sentences, best.flags), removed: best.flags.map((f) => f.text), flags: best.flags, rewrites, unjudged };
 }
