@@ -81,3 +81,30 @@ export interface RelationDelta {
   respect: number;
   suspicion: number;
 }
+
+/** Un impegno preso dal bot: l'elenco è suo, condiviso fra tutti i rapporti, così può raccogliere indizi da altri. */
+export interface BotPromise {
+  id: string;
+  botId: string;
+  /** A chi l'ha promesso. */
+  playerId: string;
+  playerName: string;
+  /** Il nome con cui il bot lo conosce, se si è presentato. */
+  knownAs?: string;
+  about: string;
+  /** Cosa hanno detto ALTRI che serve a questa promessa (parole citate). */
+  clues: { fromId: string; fromName: string; knownAs?: string; quote: string; at: Date }[];
+  createdAt: Date;
+}
+
+/** Una cosa sentita dire in una giocata: memoria del bot, usabile con chiunque (come farebbe un giocatore umano). */
+export interface Heard {
+  id: string;
+  botId: string;
+  fromId: string;
+  fromName: string;
+  knownAs?: string;
+  /** Le parole di chi l'ha detta. */
+  quote: string;
+  at: Date;
+}

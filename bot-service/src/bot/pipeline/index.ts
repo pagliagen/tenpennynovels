@@ -1,9 +1,9 @@
 import type { Llm } from '../../shared/ollama';
-import { buildMessages, sanitizeReply } from '../prompt';
-import { findIssues, issueFeedback, type Issue } from '../quality';
+import { buildMessages, sanitizeReply, replyTokens } from '../prompt';
+import { findIssues, lengthGap, issueFeedback, type Issue } from '../quality';
 import { planReply } from './plan';
 import { critiqueReply } from './critique';
-import { rewriteReply } from './rewrite';
+import { rewriteReply, resizeReply } from './rewrite';
 import { formatReply } from './format';
 import type { Plan, StepTrace, TurnContext } from './types';
 
@@ -65,7 +65,7 @@ export async function generateReply(
   const draftRaw = await timed('draft', () =>
     llm.generate(buildMessages(bot, ctx.history, { ...(plan ? { plan } : {}), psycheLines: ctx.psycheLines, genderKnown: ctx.genderKnown }), {
       temperature: bot.temperature,
-      numPredict: Math.max(200, bot.targetWords * 4),
+      numPredict: replyTokens(bot.maxChars),
     }),
   );
   let content = sanitizeReply(draftRaw, bot.name);
@@ -88,16 +88,24 @@ export async function generateReply(
     if (formatted) content = formatted;
   }
 
-  let issues = findIssues(content, ctx.previousOwn, ctx.knownText);
+  const bounds = { minChars: bot.minChars, maxChars: bot.maxChars };
+  const audience = { gender: ctx.otherGender };
+  let issues = findIssues(content, ctx.previousOwn, ctx.knownText, bounds, audience);
   for (let i = 0; i < options.maxRevisions && issues.length > 0; i++) {
+    // La lunghezza non si corregge col passo formato (vieta di aggiungere testo): serve riscrivere il contenuto, poi riformattare.
+    const offLength = issues.some((x) => x.type === 'short' || x.type === 'long');
     const revised = sanitizeReply(
-      await timed(`revise${i + 1}`, () => formatReply(llm, ctx, content, issueFeedback(issues))),
+      await timed(`revise${i + 1}`, async () => {
+        if (!offLength) return formatReply(llm, ctx, content, issueFeedback(issues));
+        const resized = await resizeReply(llm, ctx, content, issueFeedback(issues));
+        return options.format && resized.trim() ? formatReply(llm, ctx, resized) : resized;
+      }),
       bot.name,
     );
     if (!revised) break;
-    const revisedIssues = findIssues(revised, ctx.previousOwn, ctx.knownText);
-    // Si tiene la versione migliore, non necessariamente l'ultima.
-    if (revisedIssues.length <= issues.length) {
+    const revisedIssues = findIssues(revised, ctx.previousOwn, ctx.knownText, bounds, audience);
+    // Si tiene la versione migliore, non necessariamente l'ultima: meno difetti, e a parità la più vicina alla misura.
+    if (revisedIssues.length < issues.length || (revisedIssues.length === issues.length && lengthGap(revised, bounds) <= lengthGap(content, bounds))) {
       content = revised;
       issues = revisedIssues;
     }

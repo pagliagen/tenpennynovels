@@ -6,10 +6,14 @@
  */
 
 export type Issue =
+  | { type: 'short'; chars: number; min: number }
+  | { type: 'long'; chars: number; max: number }
   | { type: 'repeat'; phrases: string[] }
   | { type: 'opener'; words: string }
   | { type: 'person'; word: string }
-  | { type: 'invented'; names: string[] };
+  | { type: 'invented'; names: string[] }
+  | { type: 'register'; forms: string[]; keep: string }
+  | { type: 'gender'; words: string[]; gender: 'male' | 'female' };
 
 const SHINGLE = 3;
 /** Una frase ripetuta di almeno questa lunghezza (in parole) è sempre un problema. */
@@ -100,8 +104,37 @@ function inventedNames(draft: string, knownText: string): string[] {
  *   (persona, nomi e battute della chat): un nome con titolo che non compare
  *   lì è stato inventato dal modello.
  */
-export function findIssues(draft: string, previousOwn: string[], knownText = ''): Issue[] {
+export interface LengthBounds { minChars: number; maxChars: number }
+
+/** Tolleranza del 10%: la misura chiesta è «più o meno», e una revisione costa due chiamate. */
+const LENGTH_TOLERANCE = 0.1;
+
+/** Di quanti caratteri la battuta sta fuori dall'intervallo (0 = dentro). */
+export function lengthGap(text: string, { minChars, maxChars }: LengthBounds): number {
+  return Math.max(0, minChars - text.length, text.length - maxChars);
+}
+
+export interface Audience { gender?: 'male' | 'female' | undefined }
+
+const speechOf = (text: string): string => text.replace(/\*[^*]*\*/g, ' ');
+/** Marcatori inequivocabili di come si dà del tu, del voi o del Lei (solo nel parlato). */
+const FORMS: Record<string, RegExp> = {
+  tu: /(?<![\p{L}])(tu|tuo|tua|tuoi|tue|ti|sei|hai|puoi|vuoi|devi|dimmi|dammi|bevi|vieni|siediti|cerchi)(?![\p{L}])/giu,
+  voi: /(?<![\p{L}])(voi|vostro|vostra|vostri|vostre|vi|siete|avete|potete|volete|dovete|ditemi|ditemelo|desiderate|cercate|bevete|venite|accomodatevi|sedetevi|prendete|fate|dite|scusate|aspettate|restate|tenete|\p{L}+tevi)(?![\p{L}])/giu,
+  Lei: /(?<![\p{L}])([Ll]ei|desidera|gradisce|[Ss]i accomodi|[Ss]i segga|[Mm]i faccia|[Mm]i dica|[Pp]renda|[Aa]spetti|[Ss]cusi|[Bb]adi|Le (?:do|offro|serve|dico|garantisco|prometto|servo))(?![\p{L}])/gu,
+};
+/** Le forme usate nel testo, dalla più frequente. */
+function registerOf(text: string): string[] {
+  const speech = speechOf(text);
+  return Object.entries(FORMS).map(([name, re]) => [name, (speech.match(re) ?? []).length] as const).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1]).map(([name]) => name);
+}
+const WRONG_FOR_MALE = /(?<![\p{L}])(benvenuta|straniera|amica|signora|signorina)(?![\p{L}])/giu;
+const WRONG_FOR_FEMALE = /(?<![\p{L}])(benvenuto|straniero|amico)(?![\p{L}])/giu;
+
+export function findIssues(draft: string, previousOwn: string[], knownText = '', bounds?: LengthBounds, audience: Audience = {}): Issue[] {
   const issues: Issue[] = [];
+  if (bounds && draft.length < bounds.minChars * (1 - LENGTH_TOLERANCE)) issues.push({ type: 'short', chars: draft.length, min: bounds.minChars });
+  if (bounds && draft.length > bounds.maxChars * (1 + LENGTH_TOLERANCE)) issues.push({ type: 'long', chars: draft.length, max: bounds.maxChars });
   const draftWords = words(draft);
 
   const previousShingles = new Set(previousOwn.flatMap((p) => shingles(words(p))));
@@ -127,6 +160,23 @@ export function findIssues(draft: string, previousOwn: string[], knownText = '')
       issues.push({ type: 'person', word: first });
       break;
     }
+    // «abbassando anch'io il volume»: nelle azioni il bot parla di sé in terza persona.
+    const self = /(?<![\p{L}])(io|mio|mia|miei|mie|me stesso)(?![\p{L}])/iu.exec(action ?? '');
+    if (self) {
+      issues.push({ type: 'person', word: self[0] });
+      break;
+    }
+  }
+
+  // Del tu, del voi o del Lei se ne usa uno solo, nella battuta e di battuta in battuta.
+  const forms = registerOf(draft);
+  const before = previousOwn.map(registerOf).find((f) => f.length === 1)?.[0];
+  if (forms.length > 1 || (forms.length === 1 && before && forms[0] !== before)) {
+    issues.push({ type: 'register', forms, keep: before ?? forms[0] ?? 'voi' });
+  }
+  if (audience.gender) {
+    const wrong = [...speechOf(draft).matchAll(audience.gender === 'male' ? WRONG_FOR_MALE : WRONG_FOR_FEMALE)].map((m) => m[0]);
+    if (wrong.length > 0) issues.push({ type: 'gender', words: [...new Set(wrong.map((w) => w.toLowerCase()))], gender: audience.gender });
   }
 
   return issues;
@@ -139,10 +189,18 @@ export function issueFeedback(issues: Issue[]): string {
       switch (issue.type) {
         case 'repeat':
           return `Hai già usato queste espressioni nei messaggi precedenti, NON riusarle né riformularle: ${issue.phrases.map((p) => `«${p}»`).join(', ')}. Cambia gesto, immagine e parole.`;
+        case 'short':
+          return `La battuta è troppo corta (${issue.chars} caratteri): ne servono almeno ${issue.min}.`;
+        case 'long':
+          return `La battuta è troppo lunga (${issue.chars} caratteri): al massimo ${issue.max}.`;
         case 'opener':
           return `Non aprire di nuovo con «${issue.words}»: inizia con un gesto o una frase diversa.`;
         case 'invented':
           return `Hai nominato ${issue.names.map((n) => `«${n}»`).join(', ')}, che nessuno ha menzionato: non esiste. Non introdurre persone o nomi nuovi.`;
+        case 'register':
+          return `Dai del «${issue.keep}» a chi ti parla, sempre: non mescolare «tu», «voi» e «Lei», né nella stessa battuta né rispetto alle battute precedenti.`;
+        case 'gender':
+          return `Chi ti parla è ${issue.gender === 'male' ? 'un uomo' : 'una donna'}: ${issue.words.map((w) => `«${w}»`).join(', ')} è al genere sbagliato. Usa ${issue.gender === 'male' ? 'il maschile' : 'il femminile'}.`;
         case 'person':
           return `Le azioni tra asterischi vanno in TERZA persona (es. «alza», «prende», «porge»), non «${issue.word}».`;
       }

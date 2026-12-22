@@ -1,3 +1,4 @@
+import { replyTokens } from '../prompt';
 import type { Llm } from '../../shared/ollama';
 import type { TurnContext } from './types';
 
@@ -26,7 +27,7 @@ export async function formatReply(llm: Llm, ctx: TurnContext, draft: string, fee
     '3. Le parole dette restano in prima persona, senza virgolette.',
     '4. Le azioni vanno all\'inizio del messaggio e tra una frase parlata e l\'altra, mai in coda a tutto.',
     '5. Correggi parole inesistenti ed errori di italiano.',
-    '6. Resta breve: non allungare il messaggio.',
+    '6. Mantieni la lunghezza del messaggio: non accorciarlo e non riassumerlo.',
     feedback ? `7. Inoltre: ${feedback}` : '',
     '',
     EXAMPLES,
@@ -36,6 +37,6 @@ export async function formatReply(llm: Llm, ctx: TurnContext, draft: string, fee
 
   return llm.generate(
     [{ role: 'system', content: system }, { role: 'user', content: draft }],
-    { temperature: 0.2, numPredict: 420 },
+    { temperature: 0.2, numPredict: replyTokens(ctx.bot.maxChars) },
   );
 }

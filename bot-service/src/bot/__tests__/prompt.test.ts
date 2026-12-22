@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { testBot } from './fixtures';
 import { buildMessages, sanitizeReply, MAX_REPLY_CHARS } from '../prompt';
 
-const bot = testBot({ targetWords: 40 });
+const bot = testBot({ minChars: 200, maxChars: 300 });
 
 test('il prompt contiene persona, lunghezza e trascrizione in ordine', () => {
   const [system, user] = buildMessages(bot, [
@@ -11,7 +11,7 @@ test('il prompt contiene persona, lunghezza e trascrizione in ordine', () => {
     { characterId: 'p2', characterName: 'Mary', content: '*siede*' },
   ]);
   assert.match(system!.content, /locandiera/);
-  assert.match(system!.content, /AL MASSIMO 40 parole/);
+  assert.match(system!.content, /fra 200 e 300 caratteri \(circa 29-43 parole\)/);
   assert.ok(user!.content.indexOf('John: Buonasera') < user!.content.indexOf('Mary: *siede*'));
 });
 

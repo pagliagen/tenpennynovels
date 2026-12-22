@@ -65,3 +65,37 @@ test('un nome proprio a metà frase che nessuno ha nominato è inventato; inizio
   assert.deepEqual(findIssues('Whitechapel è a due passi. *Guarda Annie.* Signore, Londra non dorme.', [], known), []);
   assert.deepEqual(findIssues('Entra pure. Vieni da Londra?', [], known), []);
 });
+
+test('lunghezza: fuori misura oltre il 10% è un difetto; dentro la tolleranza no', async () => {
+  const { findIssues, lengthGap } = await import('../quality');
+  const bounds = { minChars: 800, maxChars: 1000 };
+  const types = (n: number) => findIssues('a'.repeat(n), [], '', bounds).map((i) => i.type);
+  assert.deepEqual(types(300), ['short']);
+  assert.deepEqual(types(730), []);
+  assert.deepEqual(types(1090), []);
+  assert.deepEqual(types(1150), ['long']);
+  assert.equal(lengthGap('a'.repeat(900), bounds), 0);
+  assert.equal(lengthGap('a'.repeat(700), bounds), 100);
+});
+
+test('tu, voi e Lei non si mescolano, né nella battuta né rispetto a prima; il genere sbagliato si segnala', async () => {
+  const { findIssues, issueFeedback } = await import('../quality');
+  const types = (d: string, prev: string[] = [], g?: 'male' | 'female') => findIssues(d, prev, '', undefined, { gender: g }).map((i) => i.type);
+  assert.ok(types('Le do la mia parola, signora. Non vi chiederò nulla.').includes('register'), 'Lei e voi insieme');
+  assert.ok(types('Se cerchi orecchie attente, sei nel posto giusto. Ditemi pure.').includes('register'), 'tu e voi insieme');
+  assert.ok(types('Accomodatevi pure. Se ha bisogno di altro, mi faccia un cenno.').includes('register'), 'imperativi voi e Lei');
+  assert.ok(!types('Si accomodi pure. Mi dica cosa desidera.').includes('register'), 'tutto Lei');
+  assert.ok(!types('*Versa.* Avete sete? Ditemi pure cosa desiderate.').includes('register'));
+  assert.ok(types('Hai sete? Dimmi pure.', ['Avete sete, signora? Ditemi pure.']).includes('register'), 'cambia forma rispetto a prima');
+  assert.ok(!types('Avete ancora sete? Ditemi.', ['Avete sete, signora? Ditemi pure.']).includes('register'));
+  assert.ok(!types('*Benvenuta, dice tra sé.* Benvenuto, straniero.', [], 'male').includes('gender'), 'le azioni non contano');
+  assert.ok(types('Benvenuta, straniera.', [], 'male').includes('gender'));
+  assert.ok(types('Benvenuto, straniero.', [], 'female').includes('gender'));
+  assert.match(issueFeedback(findIssues('Benvenuta.', [], '', undefined, { gender: 'male' })), /un uomo/);
+});
+
+test('nelle azioni, io e mio sono prima persona', async () => {
+  const { findIssues } = await import('../quality');
+  assert.ok(findIssues('*Si avvicina, abbassando anch\'io il volume della voce.* Dica pure.', []).some((i) => i.type === 'person'));
+  assert.ok(!findIssues('*Si avvicina e abbassa il volume della voce.* Dica pure, io ascolto.', []).some((i) => i.type === 'person'));
+});

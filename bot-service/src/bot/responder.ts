@@ -11,7 +11,8 @@ import type { HistoryLine } from './prompt';
 import { appraiseIncoming, type Appraisal } from './psyche/appraise';
 import { buildPsycheLines } from './psyche/blocks';
 import type { StateStore } from './psyche/store';
-import { SUMMARY_EVERY } from './psyche/memory';
+import { distrusted, extractMemories, findHook, heardLines, promiseLines, sharesGossip, withheldLine } from './psyche/promises';
+import { checkAndRewrite } from './psyche/repair';
 import { applyAppraisal, finishTurn, loadTurnState, playerTextSinceLastReply, type ImpressionLookup, type TurnState } from './psyche/turn';
 import type { Pad, Relation } from './psyche/types';
 import { logger } from '../shared/logger';
@@ -37,6 +38,8 @@ export interface ReplyDebug {
   issues: string[];
   plan: Plan | null;
   critique: string[];
+  /** Frasi tolte perché senza riscontro. */
+  removed: string[];
   appraisal: { events: Appraisal['events']; introducedName: string | null; facts: string[]; infoRequest: InfoRequest } | null;
   /** Umore con cui parlava a questa persona, prima e dopo aver reagito a ciò che ha detto. */
   moodBefore: Pad;
@@ -113,26 +116,52 @@ export async function respond(bot: BotConfig, fullHistory: HistoryLine[], deps: 
     : null;
   const world = { lines: knowledgeLines(request, knowledge), vocabulary: knowledgeVocabulary(knowledge) };
 
-  const ctx = contextFor(bot, history, state, environment, world);
+  const open = await deps.store.getPromises(bot.characterId);
+  const heard = await deps.store.getHeard(bot.characterId);
+  const talk = history.filter((h) => h.characterId !== bot.characterId).slice(-3).map((h) => h.content).join(' ');
+  const bond = state.relation ?? { trust: 0, suspicion: 0 };
+  const sharing = sharesGossip(bond, bot.shareTrust);
+  const news = sharing ? heardLines(heard, state.interlocutorId, talk) : withheldLine(heard, state.interlocutorId, talk);
+  const others = open.filter((p) => p.playerId !== state.interlocutorId);
+  const hook = !distrusted(bond) && others.length > 0
+    ? await timed('hook', () => findHook(deps.llm, others, playerText, bot.name, history.filter((h) => h.characterId === bot.characterId).map((h) => h.content), heard))
+    : undefined;
+  const promised = [...promiseLines(open, state.interlocutorId, distrusted(bond), sharing && news.length > 0, hook), ...news];
+  const base = contextFor(bot, history, state, environment, world);
+  // Promesse, indizi e voci sono cose che il bot sa: entrano nel prompt e nel testo da cui un nome può venire.
+  const ctx = { ...base, psycheLines: [...base.psycheLines, ...promised], knownText: [base.knownText, ...promised].join(' ') };
   const result = await generateReply(deps.llm, ctx, deps.pipeline ?? DEFAULT_PIPELINE);
   if (!result) {
     logger.warn('Il modello ha restituito una risposta vuota', { bot: bot.name });
     return null;
   }
-  const closingAt = Date.now();
-  await finishTurn(deps.store, deps.llm, ctx, state, result.content);
+  // Ultimo passo sulla battuta, prima di ricordarla: ciò che non ha riscontro esce. Riassunto e riga del rapporto restano
+  // fuori dai dati: contengono anche le invenzioni passate del bot, che così si confermerebbero da sole.
+  const checked = await checkAndRewrite(deps.llm, {
+    botName: bot.name, said: playerText, selfFacts: [bot.persona, bot.name, state.stance.backstory ?? ''],
+    hearsay: [...heard.map((h) => h.quote), ...open.flatMap((p) => p.clues.map((c) => c.quote))],
+    known: [bot.persona, ...world.lines, ...weatherFor(bot, history, state, environment), ...promised, state.stance.backstory ?? '', ...describeAppearance(state.appearance)],
+  }, result.content, async () => (await generateReply(deps.llm, {
+    ...ctx, psycheLines: [...ctx.psycheLines, 'IMPORTANTE: di ciò che ti chiedono sai solo quanto scritto qui sopra. Non dire di conoscere, aver sentito o visto altro: rispondi, fai domande, occupati del tuo lavoro. Di te sai solo ciò che dice la tua persona, mestiere compreso: non attribuirti ruoli o proprietà (se ti chiedono se sei il padrone e non lo sei, dillo).'],
+  }, deps.pipeline ?? DEFAULT_PIPELINE))?.content ?? null, timed);
+  const content = checked.content || '*Scuote appena il capo.*';
+  await timed('summary', () => finishTurn(deps.store, deps.llm, ctx, state, content));
+  await timed('memories', async () => {
+    const learned = await extractMemories(deps.llm, ctx, state.interlocutorId, state.interlocutorName, playerText, content, open, heard, now);
+    for (const p of learned.promises) await deps.store.savePromise(p);
+    for (const h of learned.heard) await deps.store.saveHeard(h);
+  });
 
   const [relation] = [...(await deps.store.getRelations(bot.characterId, [state.interlocutorId])).values()];
-  // Il riassunto del rapporto si fa solo ogni SUMMARY_EVERY scambi: si registra solo quando c'è stato davvero.
-  if (relation && relation.interactions % SUMMARY_EVERY === 0) extra.push({ step: 'summary', ms: Date.now() - closingAt });
   return {
-    content: result.content,
+    content,
     debug: {
       totalMs: Date.now() - startedAt,
       steps: [...extra.filter((s) => s.step === 'impression' || s.step === 'appraisal'), ...result.trace, ...extra.filter((s) => s.step !== 'impression' && s.step !== 'appraisal')],
       issues: result.issues.map((i) => i.type),
       plan: result.plan,
       critique: result.critique,
+      removed: checked.removed,
       appraisal: appraisal ? { events: appraisal.events, introducedName: typeof appraisal.introducedName === 'string' ? appraisal.introducedName : null, facts: asStrings(appraisal.facts), infoRequest: appraisal.infoRequest } : null,
       moodBefore: initial.effectiveMood,
       moodAfter: state.effectiveMood,
@@ -176,6 +205,7 @@ function contextFor(bot: BotConfig, history: HistoryLine[], state: TurnState, en
     mood: state.effectiveMood,
     relation: state.relation,
     genderKnown: !!state.appearance?.gender,
+    ...(state.appearance?.gender ? { otherGender: state.appearance.gender } : {}),
     psycheLines,
     ...(state.knownName ? { otherName: state.knownName } : {}),
   };

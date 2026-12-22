@@ -9,7 +9,8 @@ import type { HistoryLine } from '../prompt';
 import type { World } from '../../world/world';
 import type { BotKnowledge } from '../knowledge';
 
-const bot = testBot();
+// Le risposte del modello finto sono corte: qui la misura è permissiva, la si prova a parte.
+const bot = { ...testBot(), minChars: 1 };
 const now = new Date('2026-12-19T18:00:00Z');
 const player = (content: string, position?: string): HistoryLine => ({ characterId: 'p1', characterName: 'John', content, ...(position ? { position } : {}) });
 
@@ -24,6 +25,9 @@ function fakeLlm(over: { appraisal?: unknown; text?: string; impression?: unknow
       calls.schemas.push(required);
       if (required.includes('matches')) return over.impression ?? { matches: [] };
       if (required.includes('events')) return over.appraisal ?? { events: [{ type: 'ordinario', intensity: 1 }], introducedName: null, facts: [], infoRequest: { tags: [], placeName: null, needsLore: false } };
+      if (required === 'sentences') return { sentences: Array.from({ length: (schema as { properties: { sentences: { minItems: number } } }).properties.sentences.minItems }, (_, i) => ({ n: i + 1, claim: false, source: '' })) };
+      if (required.includes('hook')) return { hook: 0 };
+      if (required.includes('promises')) return { promises: [], news: [] };
       if (required.includes('summary')) return { summary: 'Un avventore di passaggio.' };
       return { reaction: 'saluta', points: ['saluta'], tone: 'secco' };
     },
@@ -48,7 +52,7 @@ test('una battuta: scaletta, bozza, formato; porta con sé il debug completo', a
   assert.ok(result);
   assert.equal(result.content, '*Alza lo sguardo.* Buonasera, straniero.');
   const steps = result.debug.steps.map((s) => s.step);
-  assert.deepEqual(steps, ['appraisal', 'plan', 'draft', 'format'], 'valutazione, poi la pipeline; nessuna ricerca nel mondo né riassunto al primo scambio');
+  assert.deepEqual(steps, ['appraisal', 'plan', 'draft', 'format', 'verify', 'summary', 'memories'], 'valutazione, pipeline, poi memoria; nessuna ricerca nel mondo');
   assert.deepEqual(result.debug.appraisal?.events, [{ type: 'ordinario', intensity: 1 }]);
   assert.ok(result.debug.psyche.length > 0, 'le righe di prompt su psiche e rapporto sono visibili');
   assert.equal(result.debug.relation?.interactions, 1, 'lo scambio è stato contato');
@@ -121,7 +125,7 @@ test('lo stato resta fra un turno e l\'altro: la seconda volta è «già incontr
   assert.equal(second!.debug.relation!.interactions, 2);
 });
 
-test('traccia: la ricerca nel mondo e il riassunto compaiono solo quando sono davvero avvenuti', async () => {
+test('traccia: la ricerca nel mondo compare solo se avvenuta; il riassunto a ogni scambio', async () => {
   const ask = { events: [], introducedName: null, facts: [], infoRequest: { tags: ['alloggio'], placeName: null, needsLore: false } };
   const withKnowledge = await respond(bot, [player('Dove dormo?')], { llm: fakeLlm({ appraisal: ask }).llm, store: new MemoryStore(), world: fakeWorld({ places: [], lore: { covered: false, passages: [] } }).world, now: () => now });
   assert.ok(withKnowledge!.debug.steps.some((s) => s.step === 'knowledge'));
@@ -131,7 +135,7 @@ test('traccia: la ricerca nel mondo e il riassunto compaiono solo quando sono da
   const seen: string[][] = [];
   const own = { characterId: bot.characterId, characterName: bot.name, content: 'Salve.' };
   for (let i = 1; i <= 3; i++) seen.push((await respond(bot, [player('Ciao'), own, player(`Sono io, volta ${i}`)], deps))!.debug.steps.map((s) => s.step));
-  assert.deepEqual(seen.map((s) => s.includes('summary')), [false, false, true], 'ogni 3 scambi');
+  assert.deepEqual(seen.map((s) => s.includes('summary')), [true, true, true], 'chi se ne va non perde l\'ultimo scambio');
 });
 
 test('aspetto riconosciuto dal modello: sposta il rapporto, si vede nelle tracce e la seconda battuta usa la cache', async () => {
@@ -166,4 +170,15 @@ test('step spento o scheda senza categorie a parole: nessuna chiamata di impress
   const b = fakeLlm();
   await respond(bot, [player('Ciao')], { llm: b.llm, store: new MemoryStore(), world: fakeWorld(null, null, look).world, now: () => now });
   assert.equal(b.calls.schemas.some((x) => x.includes('matches')), false);
+});
+
+test('battuta fuori misura: si riscrive il contenuto e poi si riformatta, e vince la più vicina alla misura', async () => {
+  const long = { ...bot, minChars: 800, maxChars: 1000 };
+  const full = `*Posa il boccale.* ${'Il fiume porta storie di ogni genere fin sotto queste finestre. '.repeat(14)}`.trim();
+  let texts = 0;
+  const llm: Llm = { ...fakeLlm().llm, generate: async () => (++texts <= 2 ? '*Annuisce.* Buonasera.' : full) };
+  const result = await respond(long, [player('Buonasera')], { llm, store: new MemoryStore(), world: fakeWorld().world, now: () => now });
+  assert.equal(texts, 4, 'bozza, formato, riscrittura in lunghezza, formato');
+  assert.equal(result!.content, full);
+  assert.equal(result!.debug.issues.includes('short'), false);
 });

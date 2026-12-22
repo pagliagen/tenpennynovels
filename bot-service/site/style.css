@@ -110,7 +110,7 @@ code { color: var(--text-2); font-size: .85rem; }
 .msg.pending { opacity: .65; }
 .typing { margin: .4rem 0; }
 .composer { margin-top: .6rem; flex: none; }
-.composer textarea { min-height: 3.2rem; max-height: 9rem; }
+.composer textarea { min-height: 3.2rem; max-height: 20rem; }
 .composer textarea { width: 100%; }
 .composer-row { display: flex; gap: .6rem; margin-top: .5rem; }
 .composer-row input { flex: 1; }

@@ -8,7 +8,7 @@ import { labelFor } from './describe';
 import {
   addFacts, applyPadDelta, applyRelationDelta, decayMood, initialMood, initialRelation, recordExchange, validateIntroducedName,
 } from './dynamics';
-import { SUMMARY_EVERY, updateSummary } from './memory';
+import { updateSummary } from './memory';
 import { effectivePad, resolveStance } from './stance';
 import type { StateStore } from './store';
 import type { Appearance, MoodState, Relation, Stance } from './types';
@@ -131,18 +131,10 @@ export async function applyAppraisal(
   await store.saveRelation(rel);
 }
 
-/**
- * Dopo la risposta pubblicata: lo scambio è avvenuto (conteggio, data) e ogni
- * `SUMMARY_EVERY` scambi si aggiorna il riassunto del rapporto. Nello stesso job della coda.
- */
+/** Dopo la risposta: lo scambio è avvenuto (conteggio, data) e il riassunto del rapporto si aggiorna. Nello stesso job della coda. */
 export async function finishTurn(store: StateStore, llm: Llm, ctx: TurnContext, state: TurnState, reply: string): Promise<void> {
   const [stored] = [...(await store.getRelations(ctx.bot.characterId, [state.interlocutorId])).values()];
   const base = stored ?? initialRelation(ctx.bot.characterId, state.interlocutorId, state.interlocutorName, ctx.bot.psyche, state.now, state.stance);
-  let rel = recordExchange(base, state.now);
-
-  if (rel.interactions % SUMMARY_EVERY === 0) {
-    const summary = await updateSummary(llm, ctx, rel.summary, reply);
-    if (summary) rel = { ...rel, summary };
-  }
-  await store.saveRelation(rel);
+  const rel = recordExchange(base, state.now);
+  await store.saveRelation({ ...rel, summary: await updateSummary(llm, ctx, rel.summary, reply) });
 }

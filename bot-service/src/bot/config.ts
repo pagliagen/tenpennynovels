@@ -97,11 +97,16 @@ export const botDefSchema = z.object({
   knows: z.array(z.string().min(2)).default([]),
   historySize: z.number().int().min(1).max(50).default(12),
   /** Lunghezza voluta, chiesta nel prompt (non imposta tagliando l'output). */
-  targetWords: z.number().int().min(10).max(300).default(60),
+  /** Fiducia (0-100) sotto la quale non racconta le voci sentite da altri. */
+  shareTrust: z.number().int().min(0).max(100).default(50),
+  /** Lunghezza della battuta in caratteri: chiesta nel prompt e controllata dopo (il tetto duro è MAX_REPLY_CHARS). */
+  minChars: z.number().int().min(50).max(1100).default(800),
+  maxChars: z.number().int().min(100).max(1200).default(1000),
   temperature: z.number().min(0).max(2).default(0.6),
 });
 
 /** Il bot dove lavora: `locationId` è il luogo in cui si trova. */
-export const botSchema = botDefSchema.extend({ locationId: z.string().min(1) });
+export const botSchema = botDefSchema.extend({ locationId: z.string().min(1) })
+  .refine((b) => b.minChars < b.maxChars, { message: 'deve essere maggiore del minimo', path: ['maxChars'] });
 
 export type BotConfig = z.infer<typeof botSchema>;

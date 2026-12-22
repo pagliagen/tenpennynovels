@@ -55,6 +55,8 @@ export class OllamaClient implements Llm {
           top_p: 0.9,
           repeat_penalty: 1.15,
           num_predict: opts.numPredict,
+          // Esplicito: con storia e battute lunghe il default di Ollama può non bastare, e il taglio è silenzioso.
+          num_ctx: 16384,
         },
       }),
     });

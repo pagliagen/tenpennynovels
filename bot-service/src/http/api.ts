@@ -100,8 +100,10 @@ export async function createApi(config: Config, store: Store): Promise<{ handle:
       const botId = id();
       await bots.get(botId);
       const relations = await state.allRelations(botId);
-      return ok({ mood: await state.getMood(botId), relations });
+      return ok({ mood: await state.getMood(botId), relations, promises: await state.getPromises(botId), heard: await state.getHeard(botId) });
     }
+    if (is('POST', /^\/api\/bots\/([^/]+)\/promises\/[^/]+\/close$/)) { await state.closePromise(id(), path.split('/').at(-2)!); return ok({ ok: true }); }
+    if (is('POST', /^\/api\/bots\/([^/]+)\/heard\/[^/]+\/drop$/)) { await state.dropHeard(id(), path.split('/').at(-2)!); return ok({ ok: true }); }
     if (is('POST', /^\/api\/bots\/([^/]+)\/reset-memory$/)) { await bots.resetMemory(id()); return ok({ ok: true }); }
     if (is('GET', /^\/api\/bots\/([^/]+)$/)) return ok(await bots.get(id()));
     if (is('PUT', /^\/api\/bots\/([^/]+)$/)) return ok(await bots.update(id(), body));
