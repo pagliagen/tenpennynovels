@@ -26,7 +26,9 @@ export interface Relation {
   lastSeenAt: Date;
   /** Il nome che il giocatore ha detto di sé. Assente finché non si è presentato. */
   knownName?: string;
-  /** Cose apprese su di lui, brevi (max 8). */
+  /** Come il bot si rivolge a questa persona: deciso una volta (scheda del bot o aspetto) e poi sempre quello. */
+  address?: 'tu' | 'voi' | 'Lei';
+  /** Cose apprese su di lui, brevi (max 12). */
   facts: string[];
   /** Riassunto breve (2-3 frasi) di cosa è successo tra loro: la memoria oltre la chat recente. */
   summary?: string;

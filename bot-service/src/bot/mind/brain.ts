@@ -1,19 +1,27 @@
 import type { Llm } from '../../shared/ollama';
 import { appraiseIncoming } from '../psyche/appraise';
-import { baseline } from '../eval/baseline';
 import { botSchema } from '../config';
 import { PSYCHE } from '../__tests__/fixtures';
 import type { Brain, ReadOut } from '../eval/types';
 import { cluesOf, factsAboutOther, readMessage, voicesOf } from './read';
 import { commitmentsIn } from './remember';
+import { judgeReply, type Source } from './judge';
+import { splitSentences } from '../psyche/verify';
 
 /** Il cervello nuovo, pezzo per pezzo (fasi 1-3). Ciò che non è ancora migrato resta quello attuale. */
 export function mindBrain(llm: Llm): Brain {
-  const old = baseline(llm);
   return {
     name: 'nuovo',
-    ground: (c, persona) => old.ground(c, persona),
-    style: (c) => old.style(c),
+    async ground(c, persona) {
+      // Le fonti sono le frasi della persona e ciò che il bot sa oltre; ciò che l'altro ha detto lo aggiunge il giudice.
+      const sources: Source[] = [...splitSentences(persona).map((x) => ({ text: x.text })), ...c.known.map((text) => ({ text }))];
+      const { flags } = await judgeReply(llm, { botName: 'Barnaby Finch', said: c.said, sources, personaCount: splitSentences(persona).length, address: 'Lei' }, c.text);
+      return flags.filter((f) => f.reason === 'invenzione' || f.reason === 'racconto-altrui').map((f) => f.text);
+    },
+    async style(c) {
+      const { flags } = await judgeReply(llm, { botName: 'Barnaby Finch', said: '', sources: [], personaCount: 0, address: c.address, ...(c.gender ? { gender: c.gender } : {}) }, c.text);
+      return { register: flags.some((f) => f.reason === 'registro') ? 'bad' : 'ok', gender: flags.some((f) => f.reason === 'genere') ? 'bad' : 'ok' };
+    },
     async read(c, persona): Promise<ReadOut> {
       const open = c.openPromises.map((p) => ({ about: p.about, ...(p.asked ? { asked: p.asked } : {}), mine: false }));
       const reading = await readMessage(llm, { botName: 'Barnaby Finch', otherName: c.playerName, playerText: c.player, open });

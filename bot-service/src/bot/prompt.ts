@@ -28,7 +28,7 @@ export const replyTokens = (maxChars: number): number => Math.ceil(maxChars / 2)
 /** Quante battute precedenti del bot restano nel prompt: di più e il modello le copia. */
 const OWN_LINES_KEPT = 2;
 
-function trimOwnLines(history: HistoryLine[], botCharacterId: string): HistoryLine[] {
+export function trimOwnLines(history: HistoryLine[], botCharacterId: string): HistoryLine[] {
   const ownIndexes = history.flatMap((h, i) => (h.characterId === botCharacterId ? [i] : []));
   const dropped = new Set(ownIndexes.slice(0, Math.max(0, ownIndexes.length - OWN_LINES_KEPT)));
   return history.filter((_, i) => !dropped.has(i));

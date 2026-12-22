@@ -94,7 +94,7 @@ export async function extractMemories(
 }
 
 /** Chi ha detto o chiesto non va rivelato ad altri: il divieto nel prompt non basta (visto dal vivo), il nome si toglie. */
-function withoutNames(text: string, names: (string | undefined)[], replacement: string): string {
+export function withoutNames(text: string, names: (string | undefined)[], replacement: string): string {
   const full = names.filter((n): n is string => !!n);
   return [...full, ...full.map((n) => n.split(' ')[0]!)]
     .filter((n) => n.length >= 3)
@@ -149,7 +149,7 @@ function subjectWords(p: BotPromise, botName: string): string[] {
 }
 
 /** Il bot ha già chiesto di questo in questa conversazione (una domanda con il soggetto): non lo ripete a ogni battuta. */
-function alreadyAsked(p: BotPromise, ownLines: string[], botName: string): boolean {
+export function alreadyAsked(p: BotPromise, ownLines: string[], botName: string): boolean {
   const subject = subjectWords(p, botName);
   return ownLines.some((l) => l.includes('?') && (subject.length === 0 || subject.some((w) => l.includes(w))));
 }

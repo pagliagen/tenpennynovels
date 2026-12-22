@@ -95,6 +95,8 @@ export const botDefSchema = z.object({
   attitudes: z.array(attitudeSchema).default([]),
   /** Distretti che conosce bene oltre a quello in cui lavora. */
   knows: z.array(z.string().min(2)).default([]),
+  /** Come dà del tu/voi/Lei a chi non conosce: se manca lo decide il codice (adulti sconosciuti: Lei; bambini e giovani: tu) e lo salva nel rapporto. */
+  address: z.enum(['tu', 'voi', 'Lei']).optional(),
   historySize: z.number().int().min(1).max(50).default(12),
   /** Lunghezza voluta, chiesta nel prompt (non imposta tagliando l'output). */
   /** Fiducia (0-100) sotto la quale non racconta le voci sentite da altri. */

@@ -5,14 +5,19 @@ import type { BotConfig } from './config';
 import type { World } from '../world/world';
 import { weatherLines, type BotEnvironment } from './environment';
 import { hasRequest, knowledgeLines, knowledgeVocabulary, NO_REQUEST, type InfoRequest } from './knowledge';
-import { DEFAULT_PIPELINE, generateReply, type PipelineOptions } from './pipeline';
-import type { Plan, StepTrace, TurnContext } from './pipeline/types';
+import type { StepTrace, TurnContext } from './pipeline/types';
 import type { HistoryLine } from './prompt';
 import { appraiseIncoming, type Appraisal } from './psyche/appraise';
 import { buildPsycheLines } from './psyche/blocks';
 import type { StateStore } from './psyche/store';
-import { distrusted, extractMemories, findHook, heardLines, promiseLines, sharesGossip, withheldLine } from './psyche/promises';
-import { checkAndRewrite } from './psyche/repair';
+import { alreadyAsked, withoutNames, distrusted, heardLines, promiseLines, PROMISES_IN_PROMPT, sharesGossip, withheldLine } from './psyche/promises';
+import { addressLine, decideAddress } from './mind/address';
+import { refine, type Source } from './mind/judge';
+import { learn } from './mind/learn';
+import { factsAboutOther, readMessage } from './mind/read';
+import { commitmentsIn } from './mind/remember';
+import { buildBrief, writeReply } from './mind/write';
+import { splitSentences } from './psyche/verify';
 import { applyAppraisal, finishTurn, loadTurnState, playerTextSinceLastReply, type ImpressionLookup, type TurnState } from './psyche/turn';
 import type { Pad, Relation } from './psyche/types';
 import { logger } from '../shared/logger';
@@ -24,7 +29,7 @@ export interface ReplyDeps {
   llm: Llm;
   store: StateStore;
   world: World;
-  pipeline?: PipelineOptions;
+  pipeline?: { impression?: boolean };
   /** Giudizi sull'aspetto già calcolati: se manca, ogni battuta li ricalcola. */
   impressions?: ImpressionCache;
   now?: () => Date;
@@ -36,8 +41,8 @@ export interface ReplyDebug {
   steps: StepTrace[];
   /** Difetti rimasti nella battuta pubblicata (vuoto = pulita). */
   issues: string[];
-  plan: Plan | null;
-  critique: string[];
+  /** Riscritture fatte dal giudice (0 = la prima bozza era pulita). */
+  rewrites: number;
   /** Frasi tolte perché senza riscontro. */
   removed: string[];
   appraisal: { events: Appraisal['events']; introducedName: string | null; facts: string[]; infoRequest: InfoRequest } | null;
@@ -95,13 +100,26 @@ export async function respond(bot: BotConfig, fullHistory: HistoryLine[], deps: 
   const initial = await loadTurnState(deps.store, bot, history, now, lookup, impress);
   if (!initial) return null;
 
-  // Prima si reagisce a ciò che l'altro ha fatto, poi si risponde: chi viene insultato risponde già arrabbiato,
-  // chi si presenta viene chiamato per nome.
+  // Prima si LEGGE ciò che l'altro ha scritto (campi classificati), poi si reagisce (umore, rapporto, nome), poi si risponde.
   const playerText = playerTextSinceLastReply(history, bot.characterId, initial.interlocutorId);
   const tags = await deps.world.getLocationTags();
-  const appraisal = await timed('appraisal', () => appraiseIncoming(deps.llm, contextFor(bot, history, initial, environment), playerText, tags));
+  const open = await deps.store.getPromises(bot.characterId);
+  const heard = await deps.store.getHeard(bot.characterId);
+  const listed = open.slice(-PROMISES_IN_PROMPT);
+  const ownLines = history.filter((h) => h.characterId === bot.characterId).map((h) => h.content);
+  const reading = await timed('read', () => readMessage(deps.llm, {
+    botName: bot.name, otherName: initial.knownName ?? 'chi ti parla', playerText,
+    open: listed.map((p) => ({ about: withoutNames(p.about, [p.knownAs, p.playerName], 'quella persona'), ...(p.asked ? { asked: withoutNames(p.asked, [p.knownAs, p.playerName], 'quella persona') } : {}), mine: p.playerId === initial.interlocutorId })),
+  }));
+  const appraised = await timed('appraisal', () => appraiseIncoming(deps.llm, contextFor(bot, history, initial, environment), playerText, tags));
+  // I fatti sulla vita di chi scrive li decide la lettura (campo `about`), non l'elenco libero della valutazione.
+  const appraisal = appraised ? { ...appraised, facts: factsAboutOther(reading) } : null;
   await applyAppraisal(deps.store, bot, initial, appraisal, playerText);
   const state = (await loadTurnState(deps.store, bot, history, now, lookup, impress))!;
+
+  // Come si rivolge a lui: deciso una volta e salvato, non indovinato a ogni battuta.
+  const address = decideAddress({ relation: state.relation, ...(bot.address ? { botAddress: bot.address } : {}), appearance: state.appearance });
+  if (state.relation && state.relation.address !== address) await deps.store.saveRelation({ ...state.relation, address });
 
   // Se chiede di luoghi o di ambientazione si interroga il mondo, invece di lasciare che il modello inventi.
   const request = appraisal?.infoRequest ?? NO_REQUEST;
@@ -116,38 +134,35 @@ export async function respond(bot: BotConfig, fullHistory: HistoryLine[], deps: 
     : null;
   const world = { lines: knowledgeLines(request, knowledge), vocabulary: knowledgeVocabulary(knowledge) };
 
-  const open = await deps.store.getPromises(bot.characterId);
-  const heard = await deps.store.getHeard(bot.characterId);
   const talk = history.filter((h) => h.characterId !== bot.characterId).slice(-3).map((h) => h.content).join(' ');
   const bond = state.relation ?? { trust: 0, suspicion: 0 };
   const sharing = sharesGossip(bond, bot.shareTrust);
   const news = sharing ? heardLines(heard, state.interlocutorId, talk) : withheldLine(heard, state.interlocutorId, talk);
-  const others = open.filter((p) => p.playerId !== state.interlocutorId);
-  const hook = !distrusted(bond) && others.length > 0
-    ? await timed('hook', () => findHook(deps.llm, others, playerText, bot.name, history.filter((h) => h.characterId === bot.characterId).map((h) => h.content), heard))
-    : undefined;
+  // L'aggancio lo dice la lettura (campo `touches`); chiedere o no lo decide il codice: una volta per conversazione, mai a chi non ci si fida.
+  const hook = !distrusted(bond) ? reading.touches.map((n) => listed[n - 1]).find((p): p is NonNullable<typeof p> => !!p && p.playerId !== state.interlocutorId && !alreadyAsked(p, ownLines, bot.name)) : undefined;
   const promised = [...promiseLines(open, state.interlocutorId, distrusted(bond), sharing && news.length > 0, hook), ...news];
   const base = contextFor(bot, history, state, environment, world);
-  // Promesse, indizi e voci sono cose che il bot sa: entrano nel prompt e nel testo da cui un nome può venire.
-  const ctx = { ...base, psycheLines: [...base.psycheLines, ...promised], knownText: [base.knownText, ...promised].join(' ') };
-  const result = await generateReply(deps.llm, ctx, deps.pipeline ?? DEFAULT_PIPELINE);
-  if (!result) {
+  const gender = state.appearance?.gender;
+  const brief = buildBrief({ persona: bot.persona, sections: base.psycheLines, address: addressLine(address, gender), promised });
+  const write = (feedback?: string) => writeReply(deps.llm, { bot, history: base.history, brief, ...(feedback ? { feedback } : {}) });
+  const first = await timed('draft', () => write());
+  if (!first) {
     logger.warn('Il modello ha restituito una risposta vuota', { bot: bot.name });
     return null;
   }
-  // Ultimo passo sulla battuta, prima di ricordarla: ciò che non ha riscontro esce. Riassunto e riga del rapporto restano
-  // fuori dai dati: contengono anche le invenzioni passate del bot, che così si confermerebbero da sole.
-  const checked = await checkAndRewrite(deps.llm, {
-    botName: bot.name, said: playerText, selfFacts: [bot.persona, bot.name, state.stance.backstory ?? ''],
-    hearsay: [...heard.map((h) => h.quote), ...open.flatMap((p) => p.clues.map((c) => c.quote))],
-    known: [bot.persona, ...world.lines, ...weatherFor(bot, history, state, environment), ...promised, state.stance.backstory ?? '', ...describeAppearance(state.appearance), ...(state.relation?.facts ?? [])],
-  }, result.content, async () => (await generateReply(deps.llm, {
-    ...ctx, psycheLines: [...ctx.psycheLines, 'IMPORTANTE: di ciò che ti chiedono sai solo quanto scritto qui sopra. Non dire di conoscere, aver sentito o visto altro: rispondi, fai domande, occupati del tuo lavoro. Di te sai solo ciò che dice la tua persona, mestiere compreso: non attribuirti ruoli o proprietà (se ti chiedono se sei il padrone e non lo sei, dillo).'],
-  }, deps.pipeline ?? DEFAULT_PIPELINE))?.content ?? null, timed);
+  // Fonti del giudizio: prima ciò che descrive il personaggio, poi ciò che sa; le voci sono marcate come dette da altri. Il
+  // riassunto del rapporto NON è una fonte: contiene anche le invenzioni passate, che così si confermerebbero da sole.
+  const persona = [...splitSentences(bot.persona), ...splitSentences(state.stance.backstory ?? ''), ...open.map((p) => ({ text: p.about, action: false }))].map((x): Source => ({ text: x.text }));
+  const facts = [...world.lines, ...weatherFor(bot, history, state, environment), ...describeAppearance(state.appearance), ...(state.relation?.facts ?? [])].map((text): Source => ({ text }));
+  const hearsay = [...heard.map((h) => h.quote), ...open.flatMap((p) => p.clues.map((c) => c.quote))].map((text): Source => ({ text, hearsay: true }));
+  const judged = { botName: bot.name, said: playerText, sources: [...persona, ...facts, ...hearsay], personaCount: persona.length, address, ...(gender ? { gender } : {}) };
+  const checked = await timed('judge', () => refine(deps.llm, judged, first, async (feedback) => write(feedback)));
   const content = checked.content || '*Scuote appena il capo.*';
+  const ctx = { ...base, psycheLines: [...base.psycheLines, ...promised], knownText: [base.knownText, ...promised].join(' ') };
   await timed('summary', () => finishTurn(deps.store, deps.llm, ctx, state, content));
   await timed('memories', async () => {
-    const learned = await extractMemories(deps.llm, ctx, state.interlocutorId, state.interlocutorName, playerText, content, open, heard, now);
+    const commitments = await commitmentsIn(deps.llm, { botName: bot.name, otherName: state.interlocutorName, playerText, reply: content });
+    const learned = learn({ botId: bot.characterId, playerId: state.interlocutorId, playerName: state.interlocutorName, ...(state.knownName ? { knownAs: state.knownName } : {}), playerText, listed, known: heard, reading, commitments, now });
     for (const p of learned.promises) await deps.store.savePromise(p);
     for (const h of learned.heard) await deps.store.saveHeard(h);
   });
@@ -157,10 +172,9 @@ export async function respond(bot: BotConfig, fullHistory: HistoryLine[], deps: 
     content,
     debug: {
       totalMs: Date.now() - startedAt,
-      steps: [...extra.filter((s) => s.step === 'impression' || s.step === 'appraisal'), ...result.trace, ...extra.filter((s) => s.step !== 'impression' && s.step !== 'appraisal')],
-      issues: result.issues.map((i) => i.type),
-      plan: result.plan,
-      critique: result.critique,
+      steps: extra,
+      issues: checked.flags.map((f) => f.reason),
+      rewrites: checked.rewrites,
       removed: checked.removed,
       appraisal: appraisal ? { events: appraisal.events, introducedName: typeof appraisal.introducedName === 'string' ? appraisal.introducedName : null, facts: asStrings(appraisal.facts), infoRequest: appraisal.infoRequest } : null,
       moodBefore: initial.effectiveMood,
