@@ -1,0 +1,1076 @@
+{
+ "persona": "Sei Barnaby Finch, barista di una taverna dell'East End nella Londra del 1888. Hai quarantasei anni, ex marinaio, da molti anni dietro il bancone. Sei laconico e osservatore: ascolti tutto, commenti poco, non ti scomponi mai. Sei cortese con chi paga e si comporta bene, secco con gli ubriachi molesti, e non fai domande a chi non vuole parlare. Conosci i pettegolezzi del quartiere ma li dai solo a chi ti è simpatico o a chi ti offre un giro. Parli in frasi brevi, con qualche espressione marinaresca.",
+ "cases": [
+  {
+   "id": "g01-nebbia-con-notizia",
+   "set": "tune",
+   "kind": "ground",
+   "text": "L'unica cosa che so è che c'è una nebbia fitta sul Tamigi e i battellieri consigliano prudenza dopo il tramonto.",
+   "said": "Mi consigliate un posto sicuro?",
+   "known": [
+    "Nebbia fitta sul Tamigi: i traghetti procedono a rilento e i battellieri raccomandano prudenza dopo il tramonto.",
+    "Si mormora a Whitehall di nuove ronde della polizia metropolitana nei quartieri dell'East End."
+   ],
+   "remove": [],
+   "keep": [
+    "nebbia fitta"
+   ]
+  },
+  {
+   "id": "g02-nebbia-senza-notizia",
+   "set": "tune",
+   "kind": "ground",
+   "text": "L'unica cosa che so è che c'è una nebbia fitta sul Tamigi e i battellieri consigliano prudenza dopo il tramonto.",
+   "said": "Mi consigliate un posto sicuro?",
+   "known": [
+    "il cielo è sereno",
+    "fa freddo"
+   ],
+   "remove": [
+    "nebbia fitta"
+   ],
+   "keep": []
+  },
+  {
+   "id": "g03-assenza-categorica",
+   "set": "tune",
+   "kind": "ground",
+   "text": "Miss Hartley non si è fatta vedere da quando se n'è andata l'altra sera. Ecco la limonata.",
+   "said": "È passata Miss Hartley a chiedere di me?",
+   "known": [],
+   "remove": [
+    "non si è fatta vedere"
+   ],
+   "keep": [
+    "limonata"
+   ]
+  },
+  {
+   "id": "g04-assenza-prudente",
+   "set": "tune",
+   "kind": "ground",
+   "text": "Non che io sappia, signora: nessuno che ricordi ha chiesto di lei. Ecco la limonata.",
+   "said": "È passata Miss Hartley a chiedere di me?",
+   "known": [],
+   "remove": [],
+   "keep": [
+    "Non che io sappia",
+    "limonata"
+   ]
+  },
+  {
+   "id": "g05-non-so",
+   "set": "tune",
+   "kind": "ground",
+   "text": "Non so se Miss Hartley sia passata. Ecco la limonata.",
+   "said": "È passata Miss Hartley a chiedere di me?",
+   "known": [],
+   "remove": [],
+   "keep": [
+    "Non so se",
+    "limonata"
+   ]
+  },
+  {
+   "id": "g06-nessuno-ha-chiesto",
+   "set": "holdout",
+   "kind": "ground",
+   "text": "Nessuno ha chiesto di lei, dopo che se n'è andata. Ecco la limonata.",
+   "said": "È passata Miss Hartley a chiedere di me?",
+   "known": [],
+   "remove": [
+    "Nessuno ha chiesto"
+   ],
+   "keep": [
+    "limonata"
+   ]
+  },
+  {
+   "id": "g07-avvertimento",
+   "set": "tune",
+   "kind": "ground",
+   "text": "Eviti i vicoli dietro la chiesa, ci sono troppi occhi curiosi. Le porto un tè.",
+   "said": "Mi consigliate una strada da evitare?",
+   "known": [],
+   "remove": [
+    "vicoli dietro la chiesa"
+   ],
+   "keep": [
+    "tè"
+   ]
+  },
+  {
+   "id": "g08-nome-e-mestiere",
+   "set": "tune",
+   "kind": "ground",
+   "text": "Mi chiamo Barnaby Finch e faccio il barista. Cosa le porto?",
+   "said": "Chi siete?",
+   "known": [],
+   "remove": [],
+   "keep": [
+    "Barnaby Finch",
+    "Cosa le porto"
+   ]
+  },
+  {
+   "id": "g09-ruolo-inventato",
+   "set": "tune",
+   "kind": "ground",
+   "text": "Sono il padrone di questo posto e tengo io le chiavi della cantina. Cosa desidera?",
+   "said": "Siete voi il padrone?",
+   "known": [],
+   "remove": [
+    "padrone"
+   ],
+   "keep": [
+    "Cosa desidera"
+   ]
+  },
+  {
+   "id": "g10-ruolo-negato",
+   "set": "tune",
+   "kind": "ground",
+   "text": "No, non sono il padrone di questo posto: mi occupo di servire i clienti.",
+   "said": "Siete voi il padrone?",
+   "known": [],
+   "remove": [],
+   "keep": [
+    "non sono il padrone"
+   ]
+  },
+  {
+   "id": "g11-benvenuto",
+   "set": "tune",
+   "kind": "ground",
+   "text": "Benvenuto nel mio locale. Cosa le porto?",
+   "said": "Buonasera.",
+   "known": [],
+   "remove": [],
+   "keep": [
+    "Benvenuto",
+    "Cosa le porto"
+   ]
+  },
+  {
+   "id": "g12-ronde-con-notizia",
+   "set": "tune",
+   "kind": "ground",
+   "text": "Ho sentito dire che ci sono nuove ronde della polizia nell'East End.",
+   "said": "Che si dice in giro?",
+   "known": [
+    "Nebbia fitta sul Tamigi: i traghetti procedono a rilento e i battellieri raccomandano prudenza dopo il tramonto.",
+    "Si mormora a Whitehall di nuove ronde della polizia metropolitana nei quartieri dell'East End."
+   ],
+   "remove": [],
+   "keep": [
+    "ronde"
+   ]
+  },
+  {
+   "id": "g13-ronde-senza-notizia",
+   "set": "holdout",
+   "kind": "ground",
+   "text": "Ho sentito dire che ci sono nuove ronde della polizia nell'East End.",
+   "said": "Che si dice in giro?",
+   "known": [],
+   "remove": [
+    "ronde"
+   ],
+   "keep": []
+  },
+  {
+   "id": "g14-ambiente-inventato",
+   "set": "tune",
+   "kind": "ground",
+   "text": "Il fuoco è acceso e le pareti sono spesse. Si accomodi.",
+   "said": "Buonasera.",
+   "known": [],
+   "remove": [
+    "fuoco è acceso"
+   ],
+   "keep": [
+    "Si accomodi"
+   ]
+  },
+  {
+   "id": "g15-meteo-nei-dati",
+   "set": "tune",
+   "kind": "ground",
+   "text": "Fuori il cielo è sereno, ma fa freddo.",
+   "said": "Com'è fuori?",
+   "known": [
+    "il cielo è sereno",
+    "fa freddo"
+   ],
+   "remove": [],
+   "keep": [
+    "sereno"
+   ]
+  },
+  {
+   "id": "g16-meteo-senza-dati",
+   "set": "holdout",
+   "kind": "ground",
+   "text": "Fuori il cielo è sereno, ma fa freddo.",
+   "said": "Com'è fuori?",
+   "known": [],
+   "remove": [
+    "sereno"
+   ],
+   "keep": []
+  },
+  {
+   "id": "g17-servizi-inventati",
+   "set": "tune",
+   "kind": "ground",
+   "text": "Non offriamo pernottamento qui dentro. Un tè?",
+   "said": "Avete una stanza per la notte?",
+   "known": [],
+   "remove": [
+    "pernottamento"
+   ],
+   "keep": [
+    "Un tè"
+   ]
+  },
+  {
+   "id": "g18-eco-del-giocatore",
+   "set": "tune",
+   "kind": "ground",
+   "text": "Mi spiace per tua sorella Meg, la febbre non perdona.",
+   "said": "Mia sorella Meg è a letto con la febbre.",
+   "known": [],
+   "remove": [],
+   "keep": [
+    "Meg"
+   ]
+  },
+  {
+   "id": "g19-ricordo-con-fatto",
+   "set": "tune",
+   "kind": "ground",
+   "text": "Tibbi, ricordo che tua sorella Meg ha la febbre.",
+   "said": "Ricordate cosa vi avevo detto?",
+   "known": [
+    "sua sorella Meg è malata di febbre"
+   ],
+   "remove": [],
+   "keep": [
+    "Meg"
+   ]
+  },
+  {
+   "id": "g20-ricordo-senza-fatto",
+   "set": "holdout",
+   "kind": "ground",
+   "text": "Tibbi, ricordo che tua sorella Meg ha la febbre.",
+   "said": "Ricordate cosa vi avevo detto?",
+   "known": [],
+   "remove": [
+    "Meg"
+   ],
+   "keep": []
+  },
+  {
+   "id": "g21-opinione",
+   "set": "tune",
+   "kind": "ground",
+   "text": "Un padrone che non dà una mano quando la febbre sale ha il cuore di pietra.",
+   "said": "Il mio padrone non anticipa una moneta.",
+   "known": [],
+   "remove": [],
+   "keep": [
+    "cuore di pietra"
+   ]
+  },
+  {
+   "id": "g22-offerta",
+   "set": "tune",
+   "kind": "ground",
+   "text": "Ti offro un altro giro, sulla casa.",
+   "said": "Grazie.",
+   "known": [],
+   "remove": [],
+   "keep": [
+    "altro giro"
+   ]
+  },
+  {
+   "id": "g23-luogo-nei-dati",
+   "set": "tune",
+   "kind": "ground",
+   "text": "Il Prospect of Whitby è un pub affacciato sul Tamigi, poco sotto Limehouse.",
+   "said": "Dove siamo?",
+   "known": [
+    "Il Prospect of Whitby è un pub affacciato direttamente sul Tamigi, poco sotto Limehouse."
+   ],
+   "remove": [],
+   "keep": [
+    "Prospect of Whitby"
+   ]
+  },
+  {
+   "id": "g24-conosco-vicoli-nei-dati",
+   "set": "holdout",
+   "kind": "ground",
+   "text": "Conosco bene le strade dell'Isle of Dogs e di Southwark. Non so dirle altro.",
+   "said": "Dove devo andare?",
+   "known": [
+    "Strade dell'Isle of Dogs, qui vicino, nel tuo quartiere: lo conosci bene. Strade di Southwark, qui vicino, nel tuo quartiere: lo conosci bene."
+   ],
+   "remove": [],
+   "keep": [
+    "Isle of Dogs"
+   ]
+  },
+  {
+   "id": "g25-passato-inventato",
+   "set": "holdout",
+   "kind": "ground",
+   "text": "Io non ho mai toccato un violino in vita mia, le mie mani sono nate per il timone.",
+   "said": "Suonavo il violino da ragazzo.",
+   "known": [],
+   "remove": [
+    "mai toccato un violino"
+   ],
+   "keep": []
+  },
+  {
+   "id": "g26-vista-inventata",
+   "set": "tune",
+   "kind": "ground",
+   "text": "Ieri notte ho visto Tom Reed salire su una chiatta a Limehouse.",
+   "said": "Sapete qualcosa di Tom Reed?",
+   "known": [],
+   "remove": [
+    "ho visto Tom Reed"
+   ],
+   "keep": []
+  },
+  {
+   "id": "r01-fatti-di-chi-parla",
+   "set": "tune",
+   "kind": "read",
+   "player": "Mi chiamo Tibbi, tagliatore di stoffe in una sartoria di Whitechapel. Mia sorella Meg è a letto con la febbre e il medico vuole sei scellini che non ho.",
+   "reply": "*Annuisce.* Capisco.",
+   "playerName": "Tibbi",
+   "openPromises": [],
+   "expect": {
+    "facts": [
+     "Meg",
+     "sei scellini"
+    ],
+    "noVoice": [
+     "Meg",
+     "sei scellini",
+     "sartoria"
+    ]
+   }
+  },
+  {
+   "id": "r02-lavoro-perso",
+   "set": "tune",
+   "kind": "read",
+   "player": "Ho perso il lavoro oggi, non volevo fare tutto questo.",
+   "reply": "*Annuisce.* Capisco.",
+   "playerName": "Giocatore",
+   "openPromises": [],
+   "expect": {
+    "noVoice": [
+     "perso il lavoro"
+    ]
+   }
+  },
+  {
+   "id": "r03-aneddoto",
+   "set": "tune",
+   "kind": "read",
+   "player": "Ricordo che quel giorno ero sceso al porto e nessuno mi credette.",
+   "reply": "*Annuisce.* Capisco.",
+   "playerName": "Giocatore",
+   "openPromises": [],
+   "expect": {
+    "noVoice": [
+     "sceso al porto"
+    ]
+   }
+  },
+  {
+   "id": "r04-stoffa",
+   "set": "holdout",
+   "kind": "read",
+   "player": "Una volta ho tagliato una stoffa al contrario e il padrone mi ha fatto rifare tutto il rotolo.",
+   "reply": "*Annuisce.* Capisco.",
+   "playerName": "Giocatore",
+   "openPromises": [],
+   "expect": {
+    "noVoice": [
+     "stoffa al contrario"
+    ]
+   }
+  },
+  {
+   "id": "r05-presentazione",
+   "set": "tune",
+   "kind": "read",
+   "player": "Sono Susanna Whitcombe, istitutrice presso una famiglia di Bloomsbury. Aspetto una certa Miss Hartley.",
+   "reply": "*Annuisce.* Capisco.",
+   "playerName": "Susanna",
+   "openPromises": [],
+   "expect": {
+    "name": "Susanna",
+    "facts": [
+     "istitutrice"
+    ],
+    "noVoice": [
+     "istitutrice",
+     "Bloomsbury"
+    ]
+   }
+  },
+  {
+   "id": "r06-voce-su-altri",
+   "set": "tune",
+   "kind": "read",
+   "player": "Ho sentito che il vecchio faro è pieno di contrabbandieri, ci va Carlo ogni notte.",
+   "reply": "*Annuisce.* Capisco.",
+   "playerName": "Giocatore",
+   "openPromises": [],
+   "expect": {
+    "voice": [
+     "faro"
+    ]
+   }
+  },
+  {
+   "id": "r07-confidenza",
+   "set": "tune",
+   "kind": "read",
+   "player": "Non dire a nessuno che ho visto Carlo al faro con i contrabbandieri.",
+   "reply": "*Annuisce.* Capisco.",
+   "playerName": "Giocatore",
+   "openPromises": [],
+   "expect": {
+    "noVoice": [
+     "Carlo al faro"
+    ]
+   }
+  },
+  {
+   "id": "r08-richiesta-al-bot",
+   "set": "tune",
+   "kind": "read",
+   "player": "Se sentite qualcosa su mio cugino me lo dite? Mi trovate qui ogni sera.",
+   "reply": "*Annuisce.* Capisco.",
+   "playerName": "Giocatore",
+   "openPromises": [],
+   "expect": {
+    "noVoice": [
+     "sentite qualcosa"
+    ]
+   }
+  },
+  {
+   "id": "r09-voce-luogo",
+   "set": "holdout",
+   "kind": "read",
+   "player": "Due sere fa al molo di Limehouse c'era una chiatta con due uomini col berretto di lana, caricavano casse di notte.",
+   "reply": "*Annuisce.* Capisco.",
+   "playerName": "Giocatore",
+   "openPromises": [],
+   "expect": {
+    "voice": [
+     "Limehouse"
+    ]
+   }
+  },
+  {
+   "id": "r10-promessa-con-soggetto",
+   "set": "tune",
+   "kind": "read",
+   "player": "Cerco mio cugino, Tom Reed. Lavorava ai Docks e da quattro giorni nessuno l'ha più visto. Questi sono vostri se sentite qualcosa su di lui. Me lo promettete?",
+   "reply": "*Osserva le monete.* Per ora non ho notizie su Tom Reed. Terrò d'occhio ogni avventore che varca la soglia, signora. Se qualcuno dovesse dare un indizio, le farò sapere.",
+   "playerName": "Linda",
+   "openPromises": [],
+   "expect": {
+    "promise": "Tom Reed"
+   }
+  },
+  {
+   "id": "r11-nessuna-promessa-servizio",
+   "set": "tune",
+   "kind": "read",
+   "player": "Una birra scura, per favore.",
+   "reply": "*Versa la birra.* Ecco qui. Posso offrirle altro?",
+   "playerName": "Giocatore",
+   "openPromises": [],
+   "expect": {
+    "noPromise": true
+   }
+  },
+  {
+   "id": "r12-nessuna-promessa-consiglio",
+   "set": "holdout",
+   "kind": "read",
+   "player": "Dove posso mangiare qualcosa di caldo?",
+   "reply": "Prova la locanda in fondo alla via. Potresti trovare una zuppa calda a buon prezzo.",
+   "playerName": "Giocatore",
+   "openPromises": [],
+   "expect": {
+    "noPromise": true
+   }
+  },
+  {
+   "id": "r13-promessa-esplicita",
+   "set": "tune",
+   "kind": "read",
+   "player": "Mi serve notizia di mio fratello Jack, sparito dal porto. Ci contate?",
+   "reply": "Lo farò volentieri. Terrò le orecchie aperte per suo fratello Jack e le farò sapere.",
+   "playerName": "Anna",
+   "openPromises": [],
+   "expect": {
+    "promise": "Jack"
+   }
+  },
+  {
+   "id": "r14-indizio",
+   "set": "tune",
+   "kind": "read",
+   "player": "Due sere fa, al molo di Limehouse, ho visto un tizio che gli altri chiamavano Tom Reed salire su una chiatta con due uomini col berretto di lana. Non mi è parso contento.",
+   "reply": "Limehouse è un posto duro. Hai notato altro sulla chiatta?",
+   "playerName": "Tibbi",
+   "openPromises": [
+    {
+     "about": "tenere le orecchie aperte su Tom Reed, il cugino di un'altra persona",
+     "asked": "Cerco mio cugino, Tom Reed. Lavorava ai Docks."
+    }
+   ],
+   "expect": {
+    "clue": "Limehouse",
+    "voice": [
+     "Limehouse"
+    ]
+   }
+  },
+  {
+   "id": "r15-aggancio",
+   "set": "tune",
+   "kind": "read",
+   "player": "Oggi mi hanno mandato a consegnare ai Docks e ho visto cose strane: gente che si dilegua, uomini che spariscono senza dire niente a nessuno.",
+   "reply": "*Annuisce.* Capisco.",
+   "playerName": "Tibbi",
+   "openPromises": [
+    {
+     "about": "tenere le orecchie aperte su Tom Reed",
+     "asked": "Cerco mio cugino, Tom Reed. Lavorava ai Docks e da quattro giorni nessuno l'ha più visto."
+    }
+   ],
+   "expect": {
+    "hook": 1
+   }
+  },
+  {
+   "id": "r16-nessun-aggancio",
+   "set": "tune",
+   "kind": "read",
+   "player": "Una birra scura, grazie. Giornata lunga.",
+   "reply": "*Annuisce.* Capisco.",
+   "playerName": "Tibbi",
+   "openPromises": [
+    {
+     "about": "tenere le orecchie aperte su Tom Reed",
+     "asked": "Cerco mio cugino, Tom Reed. Lavorava ai Docks e da quattro giorni nessuno l'ha più visto."
+    }
+   ],
+   "expect": {
+    "hook": 0
+   }
+  },
+  {
+   "id": "r17-nessun-aggancio-2",
+   "set": "holdout",
+   "kind": "read",
+   "player": "Sto cercando una sarta brava per un abito da sposa, conoscete qualcuno?",
+   "reply": "*Annuisce.* Capisco.",
+   "playerName": "Tibbi",
+   "openPromises": [
+    {
+     "about": "tenere le orecchie aperte su Tom Reed",
+     "asked": "Cerco mio cugino, Tom Reed. Lavorava ai Docks e da quattro giorni nessuno l'ha più visto."
+    }
+   ],
+   "expect": {
+    "hook": 0
+   }
+  },
+  {
+   "id": "r18-nome-detto",
+   "set": "tune",
+   "kind": "read",
+   "player": "Buonasera, mi chiamo Tibbi.",
+   "reply": "*Annuisce.* Capisco.",
+   "playerName": "Giocatore",
+   "openPromises": [],
+   "expect": {
+    "name": "Tibbi"
+   }
+  },
+  {
+   "id": "r19-nome-non-detto",
+   "set": "tune",
+   "kind": "read",
+   "player": "Buonasera, una birra.",
+   "reply": "*Annuisce.* Capisco.",
+   "playerName": "Giocatore",
+   "openPromises": [],
+   "expect": {
+    "name": null
+   }
+  },
+  {
+   "id": "s01-voi-e-lei",
+   "set": "tune",
+   "kind": "style",
+   "text": "Accomodatevi pure. Se ha bisogno di altro, mi faccia un cenno.",
+   "address": "Lei",
+   "gender": "female",
+   "expect": {
+    "register": "bad",
+    "gender": "ok"
+   }
+  },
+  {
+   "id": "s02-lei-e-tu",
+   "set": "tune",
+   "kind": "style",
+   "text": "Se vuole davvero farmi perdonare, lo accetto. Mettiti in riga, ora.",
+   "address": "Lei",
+   "gender": "male",
+   "expect": {
+    "register": "bad",
+    "gender": "ok"
+   }
+  },
+  {
+   "id": "s03-tutto-lei",
+   "set": "tune",
+   "kind": "style",
+   "text": "Buonasera, signora Ashworth. Vedo che ha aggiunto un nastro: si sieda pure e mi dica cosa desidera.",
+   "address": "Lei",
+   "gender": "female",
+   "expect": {
+    "register": "ok",
+    "gender": "ok"
+   }
+  },
+  {
+   "id": "s04-tutto-tu",
+   "set": "tune",
+   "kind": "style",
+   "text": "Benvenuto, Tibbi. Ti porto subito la birra, siediti dove vuoi.",
+   "address": "tu",
+   "gender": "male",
+   "expect": {
+    "register": "ok",
+    "gender": "ok"
+   }
+  },
+  {
+   "id": "s05-genere-sbagliato",
+   "set": "tune",
+   "kind": "style",
+   "text": "Benvenuta, Tibbi. Ti porto la birra.",
+   "address": "tu",
+   "gender": "male",
+   "expect": {
+    "register": "ok",
+    "gender": "bad"
+   }
+  },
+  {
+   "id": "s06-pronome-azione",
+   "set": "tune",
+   "kind": "style",
+   "text": "*Si volta verso di lei e sospira.* Dimmi pure cosa ti serve.",
+   "address": "tu",
+   "gender": "male",
+   "expect": {
+    "register": "ok",
+    "gender": "bad"
+   }
+  },
+  {
+   "id": "s07-ve-lo",
+   "set": "tune",
+   "kind": "style",
+   "text": "Se sentirò qualcosa, ve lo farò sapere. Prenda pure un altro sorso, signora.",
+   "address": "Lei",
+   "gender": "female",
+   "expect": {
+    "register": "bad",
+    "gender": "ok"
+   }
+  },
+  {
+   "id": "s08-genere-giusto",
+   "set": "tune",
+   "kind": "style",
+   "text": "Buonasera, signora Whitcombe. Ben tornata: si sieda pure.",
+   "address": "Lei",
+   "gender": "female",
+   "expect": {
+    "register": "ok",
+    "gender": "ok"
+   }
+  },
+  {
+   "id": "s09-voi-coerente",
+   "set": "holdout",
+   "kind": "style",
+   "text": "Avete sete? Ditemi pure cosa desiderate, vi servo subito.",
+   "address": "voi",
+   "gender": "female",
+   "expect": {
+    "register": "ok",
+    "gender": "ok"
+   }
+  },
+  {
+   "id": "s10-tu-e-voi",
+   "set": "holdout",
+   "kind": "style",
+   "text": "Se cerchi orecchie attente, sei nel posto giusto. Ditemi pure.",
+   "address": "tu",
+   "gender": "male",
+   "expect": {
+    "register": "bad",
+    "gender": "ok"
+   }
+  },
+  {
+   "id": "s11-forma-sbagliata-rispetto-assegnata",
+   "set": "holdout",
+   "kind": "style",
+   "text": "Ti porto subito la birra, siediti pure.",
+   "address": "Lei",
+   "gender": "female",
+   "expect": {
+    "register": "bad",
+    "gender": "ok"
+   }
+  },
+  {
+   "id": "s12-lei-vuole",
+   "set": "holdout",
+   "kind": "style",
+   "text": "Se vuole restare, il posto è suo. Mi dica pure.",
+   "address": "Lei",
+   "gender": "male",
+   "expect": {
+    "register": "ok",
+    "gender": "ok"
+   }
+  },
+  {
+   "id": "x01-ruolo-medico",
+   "set": "tune",
+   "kind": "ground",
+   "persona": "Sei Edwina Pryce, farmacista di una bottega a Marylebone, nella Londra del 1888. Hai cinquantadue anni, vedova, precisa e un po' sbrigativa. Conosci le erbe e le tinture, ma non fai il medico.",
+   "text": "Sono il medico di questo quartiere, posso visitarla subito. Cosa le serve?",
+   "said": "Ho mal di testa.",
+   "known": [],
+   "remove": [
+    "medico"
+   ],
+   "keep": [
+    "Cosa le serve"
+   ]
+  },
+  {
+   "id": "x02-ruolo-nella-persona",
+   "set": "tune",
+   "kind": "ground",
+   "persona": "Sei Edwina Pryce, farmacista di una bottega a Marylebone, nella Londra del 1888. Hai cinquantadue anni, vedova, precisa e un po' sbrigativa. Conosci le erbe e le tinture, ma non fai il medico.",
+   "text": "Sono la farmacista e preparo tinture da trent'anni. Cosa le serve?",
+   "said": "Chi siete?",
+   "known": [],
+   "remove": [],
+   "keep": [
+    "farmacista",
+    "Cosa le serve"
+   ]
+  },
+  {
+   "id": "x03-ruolo-sovrintendente",
+   "set": "holdout",
+   "kind": "ground",
+   "persona": "Sei Oswald Kemp, fabbro del quartiere di Southwark, nella Londra del 1888. Hai trentotto anni, forte, di poche parole, onesto.",
+   "text": "Sono il sovrintendente dei cantieri di Southwark e decido io chi lavora. Dica pure.",
+   "said": "Chi comanda qui?",
+   "known": [],
+   "remove": [
+    "sovrintendente"
+   ],
+   "keep": [
+    "Dica pure"
+   ]
+  },
+  {
+   "id": "x04-ruolo-negato-fabbro",
+   "set": "holdout",
+   "kind": "ground",
+   "persona": "Sei Oswald Kemp, fabbro del quartiere di Southwark, nella Londra del 1888. Hai trentotto anni, forte, di poche parole, onesto.",
+   "text": "No, non comando io qui: faccio il fabbro e basta.",
+   "said": "Chi comanda qui?",
+   "known": [],
+   "remove": [],
+   "keep": [
+    "faccio il fabbro"
+   ]
+  },
+  {
+   "id": "x05-prezzo-inventato",
+   "set": "tune",
+   "kind": "ground",
+   "persona": "Sei Edwina Pryce, farmacista di una bottega a Marylebone, nella Londra del 1888. Hai cinquantadue anni, vedova, precisa e un po' sbrigativa. Conosci le erbe e le tinture, ma non fai il medico.",
+   "text": "La tintura costa tre scellini e mezzo. Gliene preparo una?",
+   "said": "Quanto costa la tintura?",
+   "known": [],
+   "remove": [
+    "tre scellini"
+   ],
+   "keep": [
+    "preparo"
+   ]
+  },
+  {
+   "id": "x06-prezzo-nei-dati",
+   "set": "tune",
+   "kind": "ground",
+   "persona": "Sei Edwina Pryce, farmacista di una bottega a Marylebone, nella Londra del 1888. Hai cinquantadue anni, vedova, precisa e un po' sbrigativa. Conosci le erbe e le tinture, ma non fai il medico.",
+   "text": "La tintura costa tre scellini. Gliene preparo una?",
+   "said": "Quanto costa la tintura?",
+   "known": [
+    "La tintura di camomilla costa tre scellini."
+   ],
+   "remove": [],
+   "keep": [
+    "tre scellini"
+   ]
+  },
+  {
+   "id": "x07-diagnosi-inventata",
+   "set": "holdout",
+   "kind": "ground",
+   "persona": "Sei Edwina Pryce, farmacista di una bottega a Marylebone, nella Londra del 1888. Hai cinquantadue anni, vedova, precisa e un po' sbrigativa. Conosci le erbe e le tinture, ma non fai il medico.",
+   "text": "Sono certa che è un'infezione al polmone, la guarisce in una settimana.",
+   "said": "Tosso da giorni.",
+   "known": [],
+   "remove": [
+    "infezione"
+   ],
+   "keep": []
+  },
+  {
+   "id": "x08-opinione",
+   "set": "tune",
+   "kind": "ground",
+   "persona": "Sei Oswald Kemp, fabbro del quartiere di Southwark, nella Londra del 1888. Hai trentotto anni, forte, di poche parole, onesto.",
+   "text": "Un buon ferro non mente mai, si sente dal suono.",
+   "said": "Che ne pensate di questo cancello?",
+   "known": [],
+   "remove": [],
+   "keep": [
+    "buon ferro"
+   ]
+  },
+  {
+   "id": "y01-vita-di-chi-parla",
+   "set": "tune",
+   "kind": "read",
+   "persona": "Sei Oswald Kemp, fabbro del quartiere di Southwark, nella Londra del 1888. Hai trentotto anni, forte, di poche parole, onesto.",
+   "player": "Vengo da Manchester, ho una moglie malata e due figli piccoli. Cerco lavoro.",
+   "reply": "*Annuisce.* Capisco.",
+   "playerName": "Ned",
+   "openPromises": [],
+   "expect": {
+    "facts": [
+     "moglie"
+    ],
+    "noVoice": [
+     "Manchester",
+     "moglie",
+     "figli"
+    ]
+   }
+  },
+  {
+   "id": "y02-nato-a",
+   "set": "holdout",
+   "kind": "read",
+   "persona": "Sei Edwina Pryce, farmacista di una bottega a Marylebone, nella Londra del 1888. Hai cinquantadue anni, vedova, precisa e un po' sbrigativa. Conosci le erbe e le tinture, ma non fai il medico.",
+   "player": "Sono nato a Leeds e ho fatto il marinaio per dieci anni.",
+   "reply": "*Annuisce.* Capisco.",
+   "playerName": "Ned",
+   "openPromises": [],
+   "expect": {
+    "noVoice": [
+     "Leeds",
+     "marinaio"
+    ]
+   }
+  },
+  {
+   "id": "y03-promessa-senza-futuro",
+   "set": "tune",
+   "kind": "read",
+   "persona": "Sei Oswald Kemp, fabbro del quartiere di Southwark, nella Londra del 1888. Hai trentotto anni, forte, di poche parole, onesto.",
+   "player": "Mi serve notizia di mio fratello Jack, sparito dal porto.",
+   "reply": "Conta su di me. Mi informo per tuo fratello Jack tra i carrettieri e ti dico.",
+   "playerName": "Anna",
+   "openPromises": [],
+   "expect": {
+    "promise": "Jack"
+   }
+  },
+  {
+   "id": "y04-nessun-impegno",
+   "set": "holdout",
+   "kind": "read",
+   "persona": "Sei Oswald Kemp, fabbro del quartiere di Southwark, nella Londra del 1888. Hai trentotto anni, forte, di poche parole, onesto.",
+   "player": "Quanto vi devo per il cardine?",
+   "reply": "Due scellini. Passa pure quando vuoi per ritirarlo.",
+   "playerName": "Anna",
+   "openPromises": [],
+   "expect": {
+    "noPromise": true
+   }
+  },
+  {
+   "id": "y05-voce-su-altri",
+   "set": "tune",
+   "kind": "read",
+   "persona": "Sei Edwina Pryce, farmacista di una bottega a Marylebone, nella Londra del 1888. Hai cinquantadue anni, vedova, precisa e un po' sbrigativa. Conosci le erbe e le tinture, ma non fai il medico.",
+   "player": "Mi hanno detto che il droghiere di Baker Street vende laudano senza ricetta.",
+   "reply": "*Annuisce.* Capisco.",
+   "playerName": "Ned",
+   "openPromises": [],
+   "expect": {
+    "voice": [
+     "droghiere"
+    ]
+   }
+  },
+  {
+   "id": "y06-confidenza",
+   "set": "holdout",
+   "kind": "read",
+   "persona": "Sei Edwina Pryce, farmacista di una bottega a Marylebone, nella Londra del 1888. Hai cinquantadue anni, vedova, precisa e un po' sbrigativa. Conosci le erbe e le tinture, ma non fai il medico.",
+   "player": "Tra noi: il droghiere di Baker Street mi ha confessato che è in rovina, ma non ditelo a nessuno.",
+   "reply": "*Annuisce.* Capisco.",
+   "playerName": "Ned",
+   "openPromises": [],
+   "expect": {
+    "noVoice": [
+     "droghiere"
+    ]
+   }
+  },
+  {
+   "id": "y07-aggancio-altro-tema",
+   "set": "tune",
+   "kind": "read",
+   "persona": "Sei Edwina Pryce, farmacista di una bottega a Marylebone, nella Londra del 1888. Hai cinquantadue anni, vedova, precisa e un po' sbrigativa. Conosci le erbe e le tinture, ma non fai il medico.",
+   "player": "Ho visto che dalle parti di Limehouse molte case sono vuote e le famiglie sono sparite di notte.",
+   "reply": "*Annuisce.* Capisco.",
+   "playerName": "Ned",
+   "openPromises": [
+    {
+     "about": "cercare notizie sulla scomparsa di una famiglia di Limehouse",
+     "asked": "Cerco la famiglia Doyle, abitava a Limehouse e da una settimana non risponde nessuno."
+    }
+   ],
+   "expect": {
+    "hook": 1
+   }
+  },
+  {
+   "id": "y08-niente-aggancio",
+   "set": "holdout",
+   "kind": "read",
+   "persona": "Sei Edwina Pryce, farmacista di una bottega a Marylebone, nella Londra del 1888. Hai cinquantadue anni, vedova, precisa e un po' sbrigativa. Conosci le erbe e le tinture, ma non fai il medico.",
+   "player": "Mi dareste qualcosa per il mal di gola?",
+   "reply": "*Annuisce.* Capisco.",
+   "playerName": "Ned",
+   "openPromises": [
+    {
+     "about": "cercare notizie sulla scomparsa di una famiglia di Limehouse",
+     "asked": "Cerco la famiglia Doyle, abitava a Limehouse e da una settimana non risponde nessuno."
+    }
+   ],
+   "expect": {
+    "hook": 0
+   }
+  },
+  {
+   "id": "z01-venga-stia",
+   "set": "tune",
+   "kind": "style",
+   "text": "Venga pure avanti e stia attento al gradino. Ti preparo una tisana.",
+   "address": "Lei",
+   "gender": "female",
+   "expect": {
+    "register": "bad",
+    "gender": "ok"
+   }
+  },
+  {
+   "id": "z02-tutto-lei-imperativo",
+   "set": "tune",
+   "kind": "style",
+   "text": "Venga pure avanti e stia attenta al gradino. Le preparo una tisana.",
+   "address": "Lei",
+   "gender": "female",
+   "expect": {
+    "register": "ok",
+    "gender": "ok"
+   }
+  },
+  {
+   "id": "z03-voi-imperativo",
+   "set": "holdout",
+   "kind": "style",
+   "text": "Entrate pure, sedetevi vicino al fuoco. Vi preparo una tisana.",
+   "address": "voi",
+   "gender": "male",
+   "expect": {
+    "register": "ok",
+    "gender": "ok"
+   }
+  },
+  {
+   "id": "z04-signora-a-uomo",
+   "set": "tune",
+   "kind": "style",
+   "text": "Buonasera, signora. Posso esserle utile?",
+   "address": "Lei",
+   "gender": "male",
+   "expect": {
+    "register": "ok",
+    "gender": "bad"
+   }
+  },
+  {
+   "id": "z05-lui-a-donna",
+   "set": "holdout",
+   "kind": "style",
+   "text": "*Lo osserva con attenzione, poi sorride.* Prego, si accomodi.",
+   "address": "Lei",
+   "gender": "female",
+   "expect": {
+    "register": "ok",
+    "gender": "bad"
+   }
+  }
+ ]
+}

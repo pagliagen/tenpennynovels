@@ -12,7 +12,8 @@
     "test": "tsx --test \"src/**/*.test.ts\"",
     "lore:eval": "tsx src/scripts/loreEval.ts",
     "impression:eval": "tsx src/scripts/impressionEval.ts",
-    "length:eval": "tsx src/scripts/lengthEval.ts"
+    "length:eval": "tsx src/scripts/lengthEval.ts",
+    "brain:eval": "tsx src/scripts/brainEval.ts"
   },
   "dependencies": {
     "dotenv": "^17.4.2",
