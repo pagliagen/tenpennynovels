@@ -1,4 +1,5 @@
 import type { Llm } from '../../shared/ollama';
+import { splitSentences } from '../psyche/verify';
 import { isQuoted } from './read';
 
 /**
@@ -27,7 +28,10 @@ const norm = (s: string): string => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, 
 export interface RememberInput { botName: string; otherName: string; playerText: string; reply: string }
 
 export async function commitmentsIn(llm: Llm, input: RememberInput): Promise<Commitment[]> {
-  const { botName, otherName, playerText, reply } = input;
+  const { botName, otherName, playerText } = input;
+  // Un impegno si prende a parole: le azioni tra asterischi («prende nota») sono racconto, non promesse.
+  const reply = splitSentences(input.reply).filter((x) => !x.action).map((x) => x.text).join(' ');
+  if (!reply) return [];
   const system = [
     `Leggi la risposta di ${botName} a ${otherName} in un gioco di ruolo e trova le frasi in cui ${botName} promette o si offre di fare qualcosa. Produci SOLO un JSON.`,
     '- "quote": le parole ESATTE della risposta.',

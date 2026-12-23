@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { BotPromise, Heard } from '../psyche/types';
 import { cluesOf, voicesOf, type Reading } from './read';
 import type { Commitment } from './remember';
+import { withoutNames } from '../psyche/promises';
 
 const MAX_CLUES = 20;
 const norm = (s: string): string => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
@@ -30,7 +31,8 @@ export function learn(input: LearnInput): { promises: BotPromise[]; heard: Heard
   for (const c of commitments.slice(0, 1)) {
     if (listed.some((p) => p.playerId === playerId && norm(p.about) === norm(c.about))) continue;
     const id = randomUUID();
-    changed.set(id, { id, botId, playerId, playerName, ...(knownAs ? { knownAs } : {}), about: c.about, asked: playerText.trim().slice(0, 400), clues: [], createdAt: now });
+    // Il nome di chi ha chiesto non entra mai nel testo dell'impegno: da lì finirebbe in una battuta rivolta a un altro.
+    changed.set(id, { id, botId, playerId, playerName, ...(knownAs ? { knownAs } : {}), about: withoutNames(c.about, [knownAs, playerName], 'quella persona'), asked: playerText.trim().slice(0, 400), clues: [], createdAt: now });
   }
   const heard: Heard[] = [];
   const voices = voicesOf(reading);

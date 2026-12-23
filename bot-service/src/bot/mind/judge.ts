@@ -26,9 +26,9 @@ const SCHEMA = {
         type: 'object',
         properties: {
           n: { type: 'integer' }, claim: { type: 'string' }, kind: { type: 'string', enum: [...KINDS] }, proof: { type: 'string' }, complete: { type: 'boolean' },
-          asOwnSight: { type: 'boolean' }, address: { type: 'string', enum: [...FORMS] }, otherGender: { type: 'string', enum: [...GENDERS] },
+          asOwnSight: { type: 'boolean' },
         },
-        required: ['n', 'claim', 'kind', 'proof', 'complete', 'asOwnSight', 'address', 'otherGender'],
+        required: ['n', 'claim', 'kind', 'proof', 'complete', 'asOwnSight'],
       },
     },
   },
@@ -54,9 +54,7 @@ export async function judgeReply(llm: Llm, input: JudgeInput, content: string, a
     '- "kind": "fatto" = afferma qualcosa di concreto su luoghi, persone, eventi, prezzi o ambiente, anche in negativo detto con certezza («nessuno è venuto», «non si è fatta vedere»), e anche una diagnosi o un parere detti con certezza; dire di ricordare, sapere, aver sentito o riconosciuto una cosa («mi suona familiare», «c\'è chi dice», «si sente dire») è affermare che quella cosa esiste o è vera. "sé" = afferma qualcosa di sé: nome, mestiere, ruolo, proprietà, passato. "altro" = tutto il resto: domande, offerte e inviti, il servire o consegnare ciò che si ha davanti (ecco la birra), ordini, convenevoli, gesti, opinioni, metafore, il dire di non sapere o di non ricordare (anche seguito da un fatto negativo con la riserva: «non che io sappia, nessuno è venuto»), il negare di essere qualcosa («non sono il padrone»), e il riprendere ciò che l\'altro ha appena detto di sé (le fonti [dell\'altro]). Ciò che si ricava ovviamente dal mestiere e dalla situazione della persona (stare al bancone, servire, accogliere) e i modi di dire di cortesia non sono fatti nuovi: sono "altro".',
     '- "proof": per i "fatto": le parole ESATTE copiate dalla fonte che contiene la claim, stringa vuota se nessuna fonte la contiene. Un tratto generale del carattere («conosci i pettegolezzi») non contiene un fatto preciso. Ciò che l\'altro ha scritto non è una fonte: una sua domanda o richiesta non contiene nessun fatto, e se nomina una persona o un luogo, per questo non li conosci. Per i "sé" può restare vuota.',
     '- "complete": per i "fatto": true solo se la fonte contiene TUTTO ciò che dice la claim (le stesse persone, gli stessi luoghi, lo stesso evento), false se ne copre solo una parte. Per i "sé": true se la persona lo dice, lo implica ovviamente dal suo mestiere o dalla situazione (servire i clienti per un barista, tenere in ordine il banco) oppure è la negazione di un ruolo che non ha («non sono il padrone»); false se aggiunge un fatto NUOVO su di sé (un ruolo, una proprietà, un passato, una famiglia, un\'origine, un\'abilità) che la persona non dice.',
-    '- "asOwnSight": true se la frase dice di aver visto, sentito o vissuto di persona ciò che la fonte presenta come detto da altri.',
-    '- "address": la forma con cui la frase si rivolge all\'altro, SOLO se la frase contiene un verbo, un pronome o un imperativo rivolto a lui: "tu" = seconda persona singolare (ti porto, siediti, tu); "voi" = seconda persona plurale (vi porto, sedetevi); "Lei" = terza persona di cortesia (le porto, si accomodi, mi dica, la prego). "nessuno" in ogni altro caso (saluti e frasi senza forma di cortesia: benvenuta, buonasera).',
-    '- "otherGender": il genere con cui la frase si riferisce all\'altro (appellativi, aggettivi, participi, pronomi, anche nelle azioni) oppure "nessuno".',
+    '- "asOwnSight": true SOLO se chi parla (io) è il soggetto dell\'esperienza e la presenta come sua («ho visto…», «ho sentito con le mie orecchie…») mentre la fonte la presenta come detta da altri; false se la frase attribuisce l\'esperienza ad altri («un avventore ha visto…», «mi hanno riferito…», «si dice…», «uno dice che…»).',
   ].join('\n');
   const user = [
     '[FONTI]',
@@ -82,15 +80,51 @@ export async function judgeReply(llm: Llm, input: JudgeInput, content: string, a
       // Un fatto sul mondo ha bisogno di una prova copiata; ciò che si dice di sé conta solo se aggiunge qualcosa che la persona non dice.
       if (kind === 'fatto' ? !source || j['complete'] !== true : kind === 'sé' && j['complete'] !== true) add('invenzione');
       else if (source?.hearsay && j['asOwnSight'] === true) add('racconto-altrui');
-      else if (typeof j['address'] === 'string' && j['address'] !== 'nessuno' && j['address'] !== input.address && (FORMS as readonly string[]).includes(j['address'])) add('registro');
-      else if (input.gender && typeof j['otherGender'] === 'string' && j['otherGender'] !== 'nessuno' && j['otherGender'] !== (input.gender === 'male' ? 'maschile' : 'femminile')) add('genere');
     }
-    return { sentences, flags };
+    // Forma e genere solo se ci sono (con più forme possibili, per un ospite senza aspetto il genere non si controlla).
+    const form = await judgeForm(llm, input, sentences);
+    return { sentences, flags: [...flags, ...form.filter((f) => !flags.some((x) => x.sentence === f.sentence))].sort((a, b) => a.sentence - b.sentence) };
   } catch (e) {
     // Un giudizio che non arriva (JSON troncato o rotto) NON è «nessun problema»: si riprova una volta, poi lo si segnala.
     if (attempt < 2) return judgeReply(llm, input, content, attempt + 1);
     logger.warn('Giudizio della battuta non riuscito', { error: e instanceof Error ? e.message : String(e) });
     return { sentences, flags: [], failed: true };
+  }
+}
+
+const FORM_SCHEMA = {
+  type: 'object',
+  properties: { sentences: { type: 'array', items: { type: 'object', properties: { n: { type: 'integer' }, address: { type: 'string', enum: [...FORMS] }, otherGender: { type: 'string', enum: [...GENDERS] } }, required: ['n', 'address', 'otherGender'] } } },
+  required: ['sentences'],
+};
+
+/**
+ * Forma di cortesia e genere, in una chiamata a parte: dentro il giudizio sui fatti, con il resto da fare, il modello sbagliava
+ * l'una e l'altro (un «si accomodi» letto come tu, un «benvenuto» per una donna non visto).
+ */
+export async function judgeForm(llm: Llm, input: JudgeInput, sentences: Sentence[]): Promise<Flag[]> {
+  if (sentences.length === 0) return [];
+  const system = [
+    `Per ogni frase numerata di una battuta di ${input.botName}, che parla con un\'altra persona, indica due cose. Produci SOLO un JSON con ESATTAMENTE ${sentences.length} elementi, uno per frase, con lo stesso numero "n".`,
+    '- "address": la forma con cui la frase si rivolge all\'altro, guardando i verbi, i pronomi e gli imperativi rivolti a lui: "tu" = seconda persona singolare (ti porto, siediti, vieni, dimmi, cerca); "voi" = seconda persona plurale (vi porto, sedetevi, venite, ditemi); "Lei" = terza persona di cortesia (le porto, si accomodi, venga, mi dica, cerchi, la prego, \'a Lei\'). "nessuno" se la frase non si rivolge a lui o non ha nessuna di queste forme (saluti semplici, azioni, frasi su di sé o sul mondo).',
+    '- "otherGender": il genere con cui la frase si riferisce all\'altro persona (appellativi come signore/signora, benvenuto/benvenuta, aggettivi, participi e pronomi lui/lei/lo/la, anche nelle azioni in terza persona); il pronome di cortesia «Lei/Le» rivolto a chiunque NON indica il genere, "maschile", "femminile" o "nessuno".',
+  ].join('\n');
+  const user = ['[BATTUTA]', ...sentences.map((s, i) => `${i + 1}. ${s.action ? '(azione) ' : ''}${s.text}`)].join('\n');
+  try {
+    const raw = (await llm.generateJson([{ role: 'system', content: system }, { role: 'user', content: user }], FORM_SCHEMA, { temperature: 0, numPredict: 120 + 40 * sentences.length })) as { sentences?: unknown };
+    const flags: Flag[] = [];
+    for (const x of Array.isArray(raw.sentences) ? raw.sentences : []) {
+      const j = (x ?? {}) as Record<string, unknown>;
+      const n = typeof j['n'] === 'number' ? j['n'] : 0;
+      const sentence = sentences[n - 1];
+      if (!sentence) continue;
+      if (typeof j['address'] === 'string' && j['address'] !== 'nessuno' && j['address'] !== input.address && (FORMS as readonly string[]).includes(j['address'])) flags.push({ sentence: n - 1, text: sentence.text, reason: 'registro' });
+      else if (input.gender && typeof j['otherGender'] === 'string' && j['otherGender'] !== 'nessuno' && j['otherGender'] !== (input.gender === 'male' ? 'maschile' : 'femminile')) flags.push({ sentence: n - 1, text: sentence.text, reason: 'genere' });
+    }
+    return flags;
+  } catch (e) {
+    logger.warn('Controllo di forma e genere non riuscito', { error: e instanceof Error ? e.message : String(e) });
+    return [];
   }
 }
 

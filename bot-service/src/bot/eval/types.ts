@@ -13,6 +13,8 @@ export interface GroundCase extends WithPersona {
   said: string;
   /** Ciò che il bot sa oltre alla sua persona (notizie, meteo, luoghi, fatti dell'altro). */
   known: string[];
+  /** Cose sentite dire da altri (voci e indizi): fonti che non si possono riportare come viste di persona. */
+  heard?: string[];
   /** Frammenti delle frasi che devono sparire / restare. */
   remove: string[]; keep: string[];
 }

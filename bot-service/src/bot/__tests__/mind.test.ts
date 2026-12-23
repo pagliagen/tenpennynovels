@@ -53,3 +53,11 @@ test('ricordare: conta solo l\'impegno, e il soggetto lo rimette il codice se l\
   assert.doesNotMatch((await commitmentsIn(out('impegno', 'Jack Dawson'), input))[0]!.about, /Dawson/);
   assert.deepEqual(await commitmentsIn(out('consiglio', 'Tom Reed'), input), [], 'un consiglio non è un impegno');
 });
+
+test('ricordare: le azioni tra asterischi non sono promesse e il testo mandato al modello è solo parlato', async () => {
+  let seen = '';
+  const llm: Llm = { generate: async () => '', generateJson: async (m) => { seen = m[1]!.content; return { promises: [{ quote: 'Prende nota del nome', about: 'Barnaby prende nota del nome di Tom Reed.', subject: 'Tom Reed', kind: 'impegno' }] }; } };
+  const out = await commitmentsIn(llm, { botName: 'Barnaby', otherName: 'Tibbi', playerText: 'Ho visto Tom Reed su una chiatta.', reply: '*Prende nota del nome.* Mi dica altro.' });
+  assert.deepEqual(out, []);
+  assert.doesNotMatch(seen, /Prende nota/);
+});

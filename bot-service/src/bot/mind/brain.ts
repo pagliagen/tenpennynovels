@@ -15,7 +15,7 @@ export function mindBrain(llm: Llm): Brain {
     async ground(c, persona) {
       // Le fonti sono le frasi della persona e ciò che il bot sa oltre; ciò che l'altro ha detto lo aggiunge il giudice.
       const reading = await readMessage(llm, { botName: 'Barnaby Finch', otherName: 'chi ti parla', playerText: c.said, open: [] });
-      const sources: Source[] = [...splitSentences(persona).map((x) => ({ text: x.text })), ...c.known.map((text) => ({ text })), ...factsAboutOther(reading).map((text) => ({ text: `[dell'altro] ${text}` }))];
+      const sources: Source[] = [...splitSentences(persona).map((x) => ({ text: x.text })), ...c.known.map((text) => ({ text })), ...(c.heard ?? []).map((text) => ({ text, hearsay: true })), ...factsAboutOther(reading).map((text) => ({ text: `[dell'altro] ${text}` }))];
       const { flags } = await judgeReply(llm, { botName: 'Barnaby Finch', sources, address: 'Lei' }, c.text);
       return flags.filter((f) => f.reason === 'invenzione' || f.reason === 'racconto-altrui').map((f) => f.text);
     },

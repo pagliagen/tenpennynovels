@@ -11,8 +11,10 @@ const norm = (s: string): string => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, 
 /** Chi ha detto o chiesto non va rivelato ad altri: il divieto nel prompt non basta (visto dal vivo), il nome si toglie. */
 export function withoutNames(text: string, names: (string | undefined)[], replacement: string): string {
   const full = names.filter((n): n is string => !!n);
-  return [...full, ...full.map((n) => n.split(' ')[0]!)]
+  // I nomi più lunghi per primi: «Linda» prima di «Linda Ashworth» lascerebbe «Ashworth» (visto dal vivo).
+  return [...full, ...full.flatMap((n) => n.split(' '))]
     .filter((n) => n.length >= 3)
+    .sort((a, b) => b.length - a.length)
     .reduce((out, n) => out.replace(new RegExp(`(?<![\\p{L}])${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}])`, 'giu'), replacement), text);
 }
 

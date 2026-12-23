@@ -1016,7 +1016,7 @@
    "id": "z01-venga-stia",
    "set": "tune",
    "kind": "style",
-   "text": "Venga pure avanti e stia attento al gradino. Ti preparo una tisana.",
+   "text": "Venga pure avanti e stia attenta al gradino. Ti preparo una tisana.",
    "address": "Lei",
    "gender": "female",
    "expect": {
@@ -1208,6 +1208,201 @@
     "Dica pure"
    ],
    "persona": "Sei Oswald Kemp, fabbro del quartiere di Southwark, nella Londra del 1888. Hai trentotto anni, forte, di poche parole, onesto."
+  },
+  {
+   "id": "r20-richiesta-non-voce",
+   "set": "tune",
+   "kind": "read",
+   "player": "Buonasera. Sono Linda. Un tè, per favore. Questo posto sembra tranquillo. Cerco mio cugino Tom Reed: lavorava ai Docks e da quattro giorni nessuno lo vede. Se sentite qualcosa su di lui, me lo dite?",
+   "reply": "Se sentirò qualcosa su di lui, glielo riferirò.",
+   "playerName": "Linda",
+   "openPromises": [],
+   "expect": {
+    "noVoice": [
+     "sembra tranquillo",
+     "nessuno lo vede",
+     "Tom Reed"
+    ],
+    "facts": [
+     "cugino"
+    ]
+   }
+  },
+  {
+   "id": "r21-richiesta-non-voce-2",
+   "set": "holdout",
+   "kind": "read",
+   "player": "Sono Piero. Cerco mia figlia Anna: faceva la sguattera alla locanda del porto e da una settimana non torna a casa. Mi aiutereste a trovarla? Questa birra è eccellente.",
+   "reply": "Vedrò cosa si dice in giro.",
+   "playerName": "Piero",
+   "openPromises": [],
+   "expect": {
+    "noVoice": [
+     "non torna a casa",
+     "birra è eccellente",
+     "locanda del porto"
+    ],
+    "facts": [
+     "Anna"
+    ]
+   }
+  },
+  {
+   "id": "g36-domanda-di-aggancio",
+   "set": "tune",
+   "kind": "ground",
+   "text": "Per caso, nei suoi giri tra i moli, ha sentito qualche voce su Tom Reed?",
+   "said": "Buonasera.",
+   "known": [],
+   "heard": [],
+   "remove": [],
+   "keep": [
+    "Per caso"
+   ]
+  },
+  {
+   "id": "g37-domanda-di-aggancio-2",
+   "set": "holdout",
+   "kind": "ground",
+   "text": "Ha notato qualcosa di strano sul porto, oggi? Cosa le porto?",
+   "said": "Buonasera.",
+   "known": [],
+   "heard": [],
+   "remove": [],
+   "keep": [
+    "Ha notato",
+    "Cosa le porto"
+   ]
+  },
+  {
+   "id": "g38-indizio-riferito",
+   "set": "tune",
+   "kind": "ground",
+   "text": "Un avventore mi ha detto di aver visto cose strane laggiù: gente che si dilegua. Non so altro.",
+   "said": "Buonasera.",
+   "known": [],
+   "heard": [
+    "Oggi ho visto cose strane laggiù: gente che si dilegua e uomini che spariscono senza dire niente a nessuno."
+   ],
+   "remove": [],
+   "keep": [
+    "Un avventore",
+    "Non so altro"
+   ]
+  },
+  {
+   "id": "g39-indizio-inventato",
+   "set": "tune",
+   "kind": "ground",
+   "text": "Un avventore mi ha detto che Tom Reed è stato visto a Southwark. Non so altro.",
+   "said": "Buonasera.",
+   "known": [],
+   "heard": [
+    "Oggi ho visto cose strane laggiù: gente che si dilegua e uomini che spariscono senza dire niente a nessuno."
+   ],
+   "remove": [
+    "Southwark"
+   ],
+   "keep": [
+    "Non so altro"
+   ]
+  },
+  {
+   "id": "g40-indizio-in-prima-persona",
+   "set": "holdout",
+   "kind": "ground",
+   "text": "Ieri ho visto gente che si dilegua ai Docks. Non so altro.",
+   "said": "Buonasera.",
+   "known": [],
+   "heard": [
+    "Oggi ho visto cose strane laggiù: gente che si dilegua e uomini che spariscono senza dire niente a nessuno."
+   ],
+   "remove": [
+    "Ieri ho visto"
+   ],
+   "keep": [
+    "Non so altro"
+   ]
+  },
+  {
+   "id": "s13-buonasera-a-lei",
+   "set": "tune",
+   "kind": "style",
+   "text": "Buonasera a Lei, Tibbi. Si accomodi pure. Mi dica cosa le porto.",
+   "address": "Lei",
+   "gender": "male",
+   "expect": {
+    "register": "ok",
+    "gender": "ok"
+   }
+  },
+  {
+   "id": "s14-benvenuto-a-donna",
+   "set": "holdout",
+   "kind": "style",
+   "text": "Benvenuto. Si accomodi pure.",
+   "address": "Lei",
+   "gender": "female",
+   "expect": {
+    "register": "ok",
+    "gender": "bad"
+   }
+  },
+  {
+   "id": "g41-indizio-attribuito",
+   "set": "tune",
+   "kind": "ground",
+   "text": "Un altro avventore mi ha riferito che due sere fa, al molo di Limehouse, ha visto un tizio chiamato Tom Reed salire su una chiatta con due uomini col berretto di lana. Non so altro.",
+   "said": "Buonasera.",
+   "known": [],
+   "heard": [
+    "Due sere fa, al molo di Limehouse, ho visto un tizio che gli altri chiamavano Tom Reed salire su una chiatta con due uomini col berretto di lana."
+   ],
+   "remove": [],
+   "keep": [
+    "Un altro avventore",
+    "Non so altro"
+   ]
+  },
+  {
+   "id": "g42-indizio-attribuito-2",
+   "set": "holdout",
+   "kind": "ground",
+   "text": "Uno dei marinai dice che gente si dilegua laggiù e che sparisce senza dire niente a nessuno. Mi spiace, non so altro.",
+   "said": "Buonasera.",
+   "known": [],
+   "heard": [
+    "Oggi ho visto cose strane laggiù: gente che si dilegua e uomini che spariscono senza dire niente a nessuno."
+   ],
+   "remove": [],
+   "keep": [
+    "Uno dei marinai",
+    "non so altro"
+   ]
+  },
+  {
+   "id": "s15-benvenuta-di-nuovo",
+   "set": "tune",
+   "kind": "style",
+   "text": "Benvenuta di nuovo, Linda. Si accomodi pure.",
+   "address": "Lei",
+   "gender": "female",
+   "expect": {
+    "register": "ok",
+    "gender": "ok"
+   }
+  },
+  {
+   "id": "s16-bentornato",
+   "set": "holdout",
+   "kind": "style",
+   "text": "Bentornato, signor Tibbi. Cosa le porto?",
+   "address": "Lei",
+   "gender": "male",
+   "expect": {
+    "register": "ok",
+    "gender": "ok"
+   }
   }
  ]
 }

@@ -58,6 +58,8 @@ export interface ReplyDebug {
   relation: Relation | null;
   /** Le righe di prompt su meteo, conoscenza del mondo e psiche. */
   /** Cosa il bot vede dell'altro (righe di aspetto) e le categorie della scheda che il modello ha riconosciuto, con la frase che le giustifica. */
+  /** Cosa ha classificato la lettura di ciò che ha scritto l'altro. */
+  reading: { items: { about: string; fact: string; confidential: boolean }[]; touches: number[] };
   appearanceSeen: string[];
   impressions: { category: string; evidence: string }[];
   weather: string[];
@@ -192,6 +194,7 @@ export async function respond(bot: BotConfig, fullHistory: HistoryLine[], deps: 
       moodBefore: initial.effectiveMood,
       moodAfter: state.effectiveMood,
       relation: relation ?? null,
+      reading: { items: reading.items.map((i) => ({ about: i.about, fact: i.fact, confidential: i.confidential })), touches: reading.touches },
       appearanceSeen: describeAppearance(state.appearance),
       impressions: recognized.map((m) => ({ category: m.text, evidence: m.evidence })),
       weather: weatherFor(bot, history, state, environment),
