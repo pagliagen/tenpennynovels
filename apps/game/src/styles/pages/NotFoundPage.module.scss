@@ -1,4 +1,7 @@
+// Stessa veste di components/auth/AuthError.module.scss
 .root {
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -6,48 +9,87 @@
   min-height: 100vh;
   padding: 2rem;
   font-family: var(--font-base);
-  background-color: #f5f5f5;
+  background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+  color: #f5f5f5;
+}
+
+.card {
+  max-width: 600px;
+  text-align: center;
+  padding: 3rem;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(139, 69, 19, 0.3);
 }
 
 .code {
-  font-family: var(--font-base);
-  font-size: 6rem;
-  margin-bottom: 0;
+  margin: 0;
+  font-size: 5rem;
+  line-height: 1;
+  font-weight: bold;
   color: #8b4513;
 }
 
 .heading {
-  font-family: var(--font-base);
+  margin: 0.5rem 0 1rem;
   font-size: 2rem;
-  margin-bottom: 1rem;
-  color: #333;
+  font-weight: bold;
+  color: #d4af37;
 }
 
 .quote {
-  font-size: 1.1rem;
   margin-bottom: 2rem;
-  color: #666;
-  text-align: center;
-  max-width: 500px;
+  font-size: 1.1rem;
+  line-height: 1.6;
   font-style: italic;
+  color: #ccc;
 }
 
 .homeLink {
-  padding: 0.75rem 2rem;
-  background-color: #8b4513;
-  color: white;
-  text-decoration: none;
-  border-radius: 4px;
+  display: inline-block;
+  padding: 1rem 2rem;
   font-size: 1rem;
-  transition: background-color 0.2s;
+  font-weight: bold;
+  text-decoration: none;
+  color: #1a1a1a;
+  background: #d4af37;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(212, 175, 55, 0.3);
+  transition: all 0.3s ease;
 
   &:hover {
-    background-color: #6b3410;
+    background: #b8941e;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(212, 175, 55, 0.4);
   }
 }
 
 .footer {
-  margin-top: 3rem;
-  font-size: 0.85rem;
-  color: #999;
+  margin-top: 2rem;
+  font-size: 0.9rem;
+  color: #888;
+}
+
+// Nebbia sovrapposta: il fondo del video è scuro, con `screen` resta solo il fumo.
+// Sopra tutto ma senza intercettare clic; ferma per chi preferisce meno movimento.
+.fog {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  mix-blend-mode: screen;
+  opacity: 0.45;
+  pointer-events: none;
+
+  @media (prefers-reduced-motion: reduce) {
+    display: none;
+  }
+}
+
+.card {
+  position: relative;
+  z-index: 1;
 }

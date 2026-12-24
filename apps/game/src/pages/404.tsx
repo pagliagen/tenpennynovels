@@ -1,12 +1,9 @@
 /**
  * 404 Error Page
  *
- * Custom error page shown when user navigates to non-existent route.
- *
- * Features:
- * - Victorian-themed error message
- * - Link back to home page
- * - Styled to match app theme
+ * Pagina mostrata quando la rotta non esiste. Stessa veste della schermata
+ * di errore di sessione (`AuthError`): fondo scuro, riquadro, oro, con la
+ * nebbia (`public/videos/nebbia.mp4`, loop continuo, senza audio) sovrapposta.
  *
  * @module pages/404
  * @since 2.0.0
@@ -17,51 +14,44 @@ import Link from 'next/link';
 
 import styles from '@/styles/pages/NotFoundPage.module.scss';
 
-/**
- * 404 Error Page Component
- *
- * Shows Victorian-styled "page not found" message.
- *
- * @component
- * @returns {JSX.Element} 404 error page content
- * @since 2.0.0
- *
- * @example
- * // Automatically rendered by Next.js when route not found
- * // No need to import or use directly
- */
 export default function Custom404(): JSX.Element {
   return (
     <>
       <Head>
-        <title>Ten Penny Novels</title>
-        <meta name="description" content="La pagina che cerchi è svanita nella nebbia londinese. Torna alla tua avventura su Ten Penny Novels." />
+        <title>Pagina non trovata | Ten Penny Novels</title>
+        <meta name="robots" content="noindex" />
       </Head>
       <div className={styles.root}>
-      <h1 className={styles.code}>
-        404
-      </h1>
+        <video
+          className={styles.fog}
+          src="/videos/nebbia.mp4"
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="auto"
+          aria-hidden="true"
+          tabIndex={-1}
+        />
+        <div className={styles.card}>
+          <p className={styles.code} aria-hidden="true">
+            404
+          </p>
 
-      <h2 className={styles.heading}>
-        Page Not Found
-      </h2>
+          <h1 className={styles.heading}>Pagina non trovata</h1>
 
-      <p className={styles.quote}>
-        "I fear the page you seek has vanished into the London fog, much like a certain gentleman
-        of dubious repute..."
-      </p>
+          <p className={styles.quote}>
+            «Temo che la pagina che cercate si sia dissolta nella nebbia di Londra, come un certo
+            gentiluomo di dubbia reputazione…»
+          </p>
 
-      <Link
-        href="/"
-        className={styles.homeLink}
-      >
-        Return to Safety
-      </Link>
+          <Link href="/" className={styles.homeLink}>
+            Torna al sicuro
+          </Link>
 
-      <p className={styles.footer}>
-        Ten Penny Novels - Victorian Gothic Interactive Fiction
-      </p>
-    </div>
+          <p className={styles.footer}>Ten Penny Novels</p>
+        </div>
+      </div>
     </>
   );
 }
