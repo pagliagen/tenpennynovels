@@ -19,6 +19,7 @@ import { statCheck } from './statCheck/manifest';
 import { itemUse } from './itemUse/manifest';
 import { confronti } from './confronti/manifest';
 import { editorial, editorialAi } from './editorial/manifest';
+import { characterReview } from './characterReview/manifest';
 import { giornale } from './giornale/manifest';
 
-export const FEATURES: readonly FeatureManifest[] = [bibliotecario, corporazioni, tickets, occupazioni, economia, oggetti, documenti, forum, fineSessione, offGameMessages, skillCheck, statCheck, itemUse, confronti, editorial, editorialAi, giornale];
+export const FEATURES: readonly FeatureManifest[] = [bibliotecario, corporazioni, tickets, occupazioni, economia, oggetti, documenti, forum, fineSessione, offGameMessages, skillCheck, statCheck, itemUse, confronti, editorial, editorialAi, giornale, characterReview];

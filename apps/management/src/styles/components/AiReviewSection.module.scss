@@ -1,0 +1,79 @@
+@use '../variables' as *;
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-sm;
+  margin: $spacing-lg $spacing-lg 0;
+  padding: $spacing-md;
+  background-color: $color-bg-secondary;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: $radius-md;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-md;
+
+  h3 { margin: 0; font-size: 16px; color: $color-text-primary; }
+}
+
+.run {
+  padding: 6px 14px;
+  font-size: 14px;
+  color: $color-text-primary;
+  background: transparent;
+  border: 1px solid $color-text-secondary;
+  border-radius: $radius-md;
+  cursor: pointer;
+
+  &:disabled { opacity: 0.6; cursor: wait; }
+}
+
+.disclaimer, .muted, .meta { margin: 0; font-size: 13px; color: $color-text-secondary; }
+.error { margin: 0; font-size: 14px; font-weight: 600; color: $color-text-primary; border-left: 4px solid $color-text-primary; padding-left: $spacing-sm; }
+.ok { margin: 0; font-size: 14px; color: $color-text-primary; }
+
+.notes {
+  margin: 0;
+  padding-left: $spacing-lg;
+  font-size: 14px;
+  color: $color-text-primary;
+}
+
+.findings {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-md;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.finding {
+  padding: $spacing-sm $spacing-md;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: $radius-md;
+  font-size: 14px;
+  line-height: 1.5;
+  color: $color-text-primary;
+
+  p { margin: 4px 0 0; }
+}
+
+.findingHead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-sm $spacing-md;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: $color-text-secondary;
+}
+
+.severity { font-weight: 700; color: $color-text-primary; }
+.field { font-style: italic; }
+.quote { margin: 6px 0 0; padding-left: $spacing-sm; border-left: 3px solid $color-text-secondary; font-style: italic; }
+.question { color: $color-text-primary; }

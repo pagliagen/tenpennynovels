@@ -56,6 +56,13 @@ export const config = {
     maxTokens: 120,
   },
 
+  // Analisi AI dei personaggi in attesa (unified-backend `features/characterReview`). Misurato su 15 schede inventate
+  // (`eval/run.ts` della feature): gemini-3.5-flash-lite trova 10/10 difetti con 0 falsi allarmi a ~1 s e ~0,0007 $.
+  characterReview: {
+    model: process.env.CHARACTER_REVIEW_MODEL || 'google/gemini-3.5-flash-lite',
+    maxTokens: 2500,
+  },
+
   // RAG "Bibliotecario" — budget di prompt e risposta (la lunghezza decide anche la spesa).
   qa: {
     maxAnswerTokens: Number.parseInt(process.env.QA_MAX_ANSWER_TOKENS || '250', 10),
