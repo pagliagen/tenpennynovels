@@ -22,6 +22,7 @@ export const BOT_TEMPLATE = {
   ],
   knows: [],
   historySize: 12,
-  targetWords: 60,
+  minChars: 800,
+  maxChars: 1000,
   temperature: 0.6,
 };

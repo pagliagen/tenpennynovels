@@ -1,4 +1,3 @@
-import { DEFAULT_PIPELINE } from '../pipeline';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { testBot } from './fixtures';
@@ -9,12 +8,13 @@ import type { HistoryLine } from '../prompt';
 import type { World } from '../../world/world';
 import type { BotKnowledge } from '../knowledge';
 
-const bot = testBot();
+// Le risposte del modello finto sono corte: qui la misura è permissiva, la si prova a parte.
+const bot = { ...testBot(), minChars: 1 };
 const now = new Date('2026-12-19T18:00:00Z');
 const player = (content: string, position?: string): HistoryLine => ({ characterId: 'p1', characterName: 'John', content, ...(position ? { position } : {}) });
 
 /** Un LLM finto che risponde per tipo di chiamata (lo schema dice quale step è) e conta le chiamate. */
-function fakeLlm(over: { appraisal?: unknown; text?: string; impression?: unknown } = {}) {
+function fakeLlm(over: { appraisal?: unknown; text?: string; impression?: unknown; judge?: unknown; reading?: unknown } = {}) {
   const calls = { json: 0, text: 0, schemas: [] as string[] };
   const llm: Llm = {
     generate: async () => { calls.text++; return over.text ?? '*Alza lo sguardo.* Buonasera, straniero.'; },
@@ -24,6 +24,9 @@ function fakeLlm(over: { appraisal?: unknown; text?: string; impression?: unknow
       calls.schemas.push(required);
       if (required.includes('matches')) return over.impression ?? { matches: [] };
       if (required.includes('events')) return over.appraisal ?? { events: [{ type: 'ordinario', intensity: 1 }], introducedName: null, facts: [], infoRequest: { tags: [], placeName: null, needsLore: false } };
+      if (required === 'sentences') return over.judge ?? { sentences: [] };
+      if (required.includes('items')) return over.reading ?? { items: [], touches: [] };
+      if (required.includes('promises')) return { promises: [] };
       if (required.includes('summary')) return { summary: 'Un avventore di passaggio.' };
       return { reaction: 'saluta', points: ['saluta'], tone: 'secco' };
     },
@@ -42,13 +45,13 @@ function fakeWorld(knowledge: BotKnowledge | null = null, env = null as Awaited<
   return { world, asked };
 }
 
-test('una battuta: scaletta, bozza, formato; porta con sé il debug completo', async () => {
+test('una battuta: lettura, bozza, giudizio; porta con sé il debug completo', async () => {
   const { llm } = fakeLlm();
   const result = await respond(bot, [player('Buonasera')], { llm, store: new MemoryStore(), world: fakeWorld().world, now: () => now });
   assert.ok(result);
   assert.equal(result.content, '*Alza lo sguardo.* Buonasera, straniero.');
   const steps = result.debug.steps.map((s) => s.step);
-  assert.deepEqual(steps, ['appraisal', 'plan', 'draft', 'format'], 'valutazione, poi la pipeline; nessuna ricerca nel mondo né riassunto al primo scambio');
+  assert.deepEqual(steps, ['read', 'appraisal', 'draft', 'judge', 'summary', 'memories'], 'lettura, valutazione, bozza, giudizio, poi memoria; nessuna ricerca nel mondo');
   assert.deepEqual(result.debug.appraisal?.events, [{ type: 'ordinario', intensity: 1 }]);
   assert.ok(result.debug.psyche.length > 0, 'le righe di prompt su psiche e rapporto sono visibili');
   assert.equal(result.debug.relation?.interactions, 1, 'lo scambio è stato contato');
@@ -121,7 +124,7 @@ test('lo stato resta fra un turno e l\'altro: la seconda volta è «già incontr
   assert.equal(second!.debug.relation!.interactions, 2);
 });
 
-test('traccia: la ricerca nel mondo e il riassunto compaiono solo quando sono davvero avvenuti', async () => {
+test('traccia: la ricerca nel mondo compare solo se avvenuta; il riassunto a ogni scambio', async () => {
   const ask = { events: [], introducedName: null, facts: [], infoRequest: { tags: ['alloggio'], placeName: null, needsLore: false } };
   const withKnowledge = await respond(bot, [player('Dove dormo?')], { llm: fakeLlm({ appraisal: ask }).llm, store: new MemoryStore(), world: fakeWorld({ places: [], lore: { covered: false, passages: [] } }).world, now: () => now });
   assert.ok(withKnowledge!.debug.steps.some((s) => s.step === 'knowledge'));
@@ -131,7 +134,7 @@ test('traccia: la ricerca nel mondo e il riassunto compaiono solo quando sono da
   const seen: string[][] = [];
   const own = { characterId: bot.characterId, characterName: bot.name, content: 'Salve.' };
   for (let i = 1; i <= 3; i++) seen.push((await respond(bot, [player('Ciao'), own, player(`Sono io, volta ${i}`)], deps))!.debug.steps.map((s) => s.step));
-  assert.deepEqual(seen.map((s) => s.includes('summary')), [false, false, true], 'ogni 3 scambi');
+  assert.deepEqual(seen.map((s) => s.includes('summary')), [true, true, true], 'chi se ne va non perde l\'ultimo scambio');
 });
 
 test('aspetto riconosciuto dal modello: sposta il rapporto, si vede nelle tracce e la seconda battuta usa la cache', async () => {
@@ -145,7 +148,7 @@ test('aspetto riconosciuto dal modello: sposta il rapporto, si vede nelle tracce
   const deps = { llm, store, world: fakeWorld(null, null, look).world, impressions, now: () => now };
 
   const first = await respond(withAttitude, [player('Buonasera')], deps);
-  assert.deepEqual(first!.debug.steps.map((x) => x.step).slice(0, 2), ['impression', 'appraisal']);
+  assert.deepEqual(first!.debug.steps.map((x) => x.step).slice(0, 3), ['impression', 'read', 'appraisal']);
   assert.deepEqual(first!.debug.impressions, [{ category: 'sembra un agente di polizia', evidence: 'Indossa una divisa blu' }]);
   assert.ok(first!.debug.appearanceSeen.some((l) => l.includes('divisa blu')));
   assert.ok(first!.debug.relation!.suspicion > 50, 'il sospetto parte più alto di quello di uno sconosciuto qualunque');
@@ -161,9 +164,38 @@ test('step spento o scheda senza categorie a parole: nessuna chiamata di impress
   const look = { gender: 'male' as const, physicalDescription: 'Indossa una divisa blu.' };
   const withAttitude = { ...bot, attitudes: [{ match: { appearsLike: 'sembra un agente di polizia' }, trustShift: 0, respectShift: 0, suspicionShift: 25, moodOffset: { p: 0, a: 0, d: 0 } }] };
   const a = fakeLlm();
-  await respond(withAttitude, [player('Ciao')], { llm: a.llm, store: new MemoryStore(), world: fakeWorld(null, null, look).world, pipeline: { ...DEFAULT_PIPELINE, impression: false }, now: () => now });
+  await respond(withAttitude, [player('Ciao')], { llm: a.llm, store: new MemoryStore(), world: fakeWorld(null, null, look).world, pipeline: { impression: false }, now: () => now });
   assert.equal(a.calls.schemas.some((x) => x.includes('matches')), false);
   const b = fakeLlm();
   await respond(bot, [player('Ciao')], { llm: b.llm, store: new MemoryStore(), world: fakeWorld(null, null, look).world, now: () => now });
   assert.equal(b.calls.schemas.some((x) => x.includes('matches')), false);
+});
+
+test('il giudice segnala una frase inventata: si riscrive con la correzione e si tiene la migliore', async () => {
+  let texts = 0;
+  const feedback: string[] = [];
+  const base = fakeLlm();
+  const llm: Llm = {
+    ...base.llm,
+    generate: async (m) => { texts++; feedback.push(m[1]!.content); return texts === 1 ? '*Annuisce.* Ieri ho visto Tom Reed al molo.' : '*Annuisce.* Non so nulla di Tom Reed.'; },
+    generateJson: async (m, s, o) => {
+      if (((s as { required?: string[] }).required ?? []).join(',') !== 'sentences') return base.llm.generateJson(m, s, o);
+      const said = m[1]!.content.includes('Ieri ho visto');
+      return { sentences: said ? [{ n: 1, claim: '', kind: 'altro', proof: '', complete: false, asOwnSight: false, address: 'nessuno', otherGender: 'nessuno' }, { n: 2, claim: 'ha visto Tom Reed', kind: 'fatto', proof: '', complete: false, asOwnSight: false, address: 'nessuno', otherGender: 'nessuno' }] : [{ n: 1, claim: '', kind: 'altro', proof: '', complete: false, asOwnSight: false, address: 'nessuno', otherGender: 'nessuno' }, { n: 2, claim: '', kind: 'altro', proof: '', complete: false, asOwnSight: false, address: 'nessuno', otherGender: 'nessuno' }] };
+    },
+  };
+  const result = await respond(bot, [player('Sapete di Tom Reed?')], { llm, store: new MemoryStore(), world: fakeWorld().world, now: () => now });
+  assert.equal(texts, 2, 'una sola riscrittura: la seconda bozza è pulita');
+  assert.match(feedback[1]!, /Correzione della bozza precedente/);
+  assert.equal(result!.content, '*Annuisce.* Non so nulla di Tom Reed.');
+  assert.equal(result!.debug.rewrites, 1);
+});
+
+test('registro deciso una volta e salvato nel rapporto: la seconda battuta usa lo stesso', async () => {
+  const store = new MemoryStore();
+  const deps = { llm: fakeLlm().llm, store, world: fakeWorld(null, null, { gender: 'male' as const, apparentAge: 41 }).world, now: () => now };
+  const first = await respond(bot, [player('Buonasera')], deps);
+  assert.equal(first!.debug.relation!.address, 'Lei', 'adulto sconosciuto: Lei');
+  const young = await respond(testBot({ address: 'tu' }), [player('Ciao')], { ...deps, store: new MemoryStore(), world: fakeWorld(null, null, { gender: 'male' as const, apparentAge: 41 }).world });
+  assert.equal(young!.debug.relation!.address, 'tu', 'la scheda del bot vince sull\'aspetto');
 });

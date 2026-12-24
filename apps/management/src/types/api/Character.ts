@@ -214,6 +214,21 @@ export interface CharacterReviewDetail {
   apparentAge?: number;
   gender?: string;
   birthPlace: string;
+  /** Anagrafica del wizard: stringhe vuote se non compilate. */
+  birthDate?: string;
+  height?: string;
+  weight?: string;
+  eyeColor?: string;
+  hairColor?: string;
+  visibleMarks?: string;
+  /** Riservati allo staff. */
+  hiddenMarks?: string;
+  maritalStatus?: string;
+  educationTitle?: string;
+  criminalRecord?: string;
+  illnesses?: string;
+  pathologies?: string;
+  currentOccupation?: string;
   physicalDescription: string;
   publicDescription: string;
   privateDescription: string;

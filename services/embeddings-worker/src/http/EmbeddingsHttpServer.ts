@@ -310,6 +310,25 @@ export class EmbeddingsHttpServer {
       }
     });
 
+    // Analisi AI di un personaggio (prompt già costruito da unified-backend). Loopback come /generate; il modello lo decide la config.
+    this.app.post('/review/character', async (req: Request, res: Response) => {
+      try {
+        const { system, user, schema } = req.body ?? {};
+        const isText = (v: unknown): v is string => typeof v === 'string' && v.trim() !== '' && v.length <= 50_000;
+        if (!isText(system) || !isText(user) || typeof schema !== 'object' || schema === null) {
+          return res.status(400).json({ success: false, error: 'Richiesta non valida' });
+        }
+        const { json, ms, model } = await llm.generateJson({
+          system, user, schema, temperature: 0,
+          maxTokens: config.characterReview.maxTokens,
+          model: config.characterReview.model,
+        });
+        res.json({ success: true, json, ms, model });
+      } catch (error: unknown) {
+        this.sendAiError(res, error, '/review/character');
+      }
+    });
+
     this.app.post('/generate', async (req: Request, res: Response) => {
       try {
         const { system, user, schema, maxTokens } = req.body ?? {};

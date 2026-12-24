@@ -189,6 +189,9 @@ services:
       # embeddings-worker ha una chiave OpenRouter con credito. La revisione di canone non dipende da qui.
       ENABLE_IA_EDITORIAL: ${ENABLE_IA_EDITORIAL:-false}
 
+      # Analisi AI dei personaggi in attesa (azione «Analizza con AI» del gestionale): flag a parte, stessa regola.
+      ENABLE_IA_CHARACTER_REVIEW: ${ENABLE_IA_CHARACTER_REVIEW:-false}
+
       # Frontend URLs
       FRONTEND_URL: ${FRONTEND_URL:-http://localhost:4000}
       LANDING_URL: ${LANDING_URL:-http://localhost:4000}

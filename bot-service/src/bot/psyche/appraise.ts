@@ -18,7 +18,7 @@ function buildSchema(tags: readonly string[]) {
         },
       },
       introducedName: { type: ['string', 'null'] },
-      facts: { type: 'array', items: { type: 'string' }, maxItems: 2 },
+      facts: { type: 'array', items: { type: 'string' }, maxItems: 4 },
       infoRequest: {
         type: 'object',
         properties: {
@@ -75,7 +75,7 @@ export async function appraiseIncoming(llm: Llm, ctx: TurnContext, playerText: s
     ...APPRAISAL_EVENTS.map((e) => `  - ${e}: ${EVENT_HELP[e]}`),
     `  Giudica ciò che fa ${other} verso ${bot.name} (non verso terzi). Un saluto o una domanda normale è "ordinario" con intensity 1.`,
     `- "introducedName": il nome che ${other} ha detto esplicitamente di sé ("mi chiamo...", "sono..."), altrimenti null. Non dedurlo.`,
-    `- "facts": fino a 2 fatti brevi e certi su ${other}, esplicitati in QUESTO messaggio (es. "è un marinaio"). Lista vuota se non c'è nulla.`,
+    `- "facts": fino a 4 fatti brevi e certi su ${other}, esplicitati in QUESTO messaggio (es. "è un marinaio", "sua sorella Meg è malata", "gli servono sei scellini per il medico"). Prima i più importanti: persone care con il nome, bisogni e problemi, mestiere, impegni. Lista vuota se non c'è nulla.`,
     ...(locationTags.length > 0
       ? [
           `- "infoRequest": cosa ${other} CHIEDE di sapere sul mondo, altrimenti {"tags": [], "placeName": null, "needsLore": false}:`,

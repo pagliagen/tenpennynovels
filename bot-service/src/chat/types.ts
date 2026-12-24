@@ -1,5 +1,5 @@
 import type { BotConfig } from '../bot/config';
-import type { PipelineOptions } from '../bot/pipeline';
+import type { PipelineOptions } from '../bot/responder';
 import type { ReplyDebug } from '../bot/responder';
 
 /** Un bot salvato: la scheda e quando è stata toccata. `_id` è anche l'id con cui il bot compare nelle conversazioni. */

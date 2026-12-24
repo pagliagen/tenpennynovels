@@ -510,6 +510,21 @@ export class CharacterApprovalController {
         })
         .sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
 
+      // Le specializzazioni (es. «Lingua straniera (Italiano)») il wizard le manda solo in `dynamicSkills`, non in `skills`.
+      const knownSkillIds = new Set(skillsDetailed.map((skill) => skill._id));
+      const dynamicDetailed = ((character.dynamicSkills || []) as Array<{ skillId?: string; skillName: string; category?: string; value?: number; base?: number; manualPoints?: number; occupationBonus?: number }>)
+        .filter((skill) => !skill.skillId || !knownSkillIds.has(skill.skillId))
+        .map((skill) => ({
+          _id: skill.skillId || skill.skillName,
+          name: skill.skillName,
+          category: skill.category ?? null,
+          total: skill.value ?? 0,
+          base: skill.base ?? null,
+          manualPoints: skill.manualPoints ?? null,
+          occupationBonus: skill.occupationBonus ?? null
+        }));
+      skillsDetailed.push(...dynamicDetailed);
+
       const finances = await CharacterFinances.findOne({ characterId: character._id }).select('socialClass').lean();
       const financesClass: unknown = finances?.socialClass;
       const socialClassValue: SocialClass | null = isSocialClass(financesClass) ? financesClass : null;
@@ -533,7 +548,22 @@ export class CharacterApprovalController {
         publicDescription: character.publicDescription || '',
         privateDescription: character.privateDescription || '',
         gender: character.gender,
-        
+
+        // Anagrafica del wizard (passo 1 e 2): chi approva è staff, quindi vede anche i campi riservati.
+        birthDate: character.birthDate || '',
+        height: character.height || '',
+        weight: character.weight || '',
+        eyeColor: character.eyeColor || '',
+        hairColor: character.hairColor || '',
+        visibleMarks: character.visibleMarks || '',
+        hiddenMarks: character.hiddenMarks || '',
+        maritalStatus: character.maritalStatus || '',
+        educationTitle: character.educationTitle || '',
+        criminalRecord: character.criminalRecord || '',
+        illnesses: character.illnesses || '',
+        pathologies: character.pathologies || '',
+        currentOccupation: character.currentOccupation || '',
+
         // User details
         userId: userIdString,
         username: userData.username || 'Unknown User',

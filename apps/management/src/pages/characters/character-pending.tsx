@@ -11,6 +11,9 @@ import { ManagementLayout } from '@/components/layout/ManagementLayout';
 import { ConfigurableDataTable, FilterState } from '@/components/shared/ConfigurableDataTable';
 import { SidePanel } from '@/components/shared/SidePanel';
 import { CharacterReviewPanel } from '@/components/characters/CharacterReviewPanel';
+import { AiReviewSection } from '@/components/characters/AiReviewSection';
+import { useRunAiReview, useStoredAiReview } from '@/hooks/api/useCharacterAiReview';
+import { useFeatureFlagsStore } from '@/store/featureFlagsStore';
 import { LoadingSpinner } from '@/components/shared/LoadingSpinner';
 import { useConfirm } from '@/hooks/useConfirm';
 import { useTableFilters } from '@/hooks/useTableFilters';
@@ -63,6 +66,14 @@ export default function CharacterPending() {
   const bulkReject = useBulkRejectCharacters();
   const { confirm, confirmWithInput, ConfirmDialogComponent } = useConfirm();
   const addNotification = useNotificationStore(state => state.addNotification);
+
+  // Analisi AI: l'azione esiste solo se la funzione è attiva (ENABLE_IA_CHARACTER_REVIEW + modello disponibile).
+  const aiEnabled = useFeatureFlagsStore((s) => s.characterReviewAiEnabled);
+  const storedAiReview = useStoredAiReview(currentCharacter?._id ?? null, aiEnabled);
+  const runAiReview = useRunAiReview();
+  const aiError = runAiReview.isError && runAiReview.variables === currentCharacter?._id
+    ? (runAiReview.error instanceof Error ? runAiReview.error.message : 'Analisi non riuscita')
+    : null;
 
   // Prepare visible columns
   const visibleColumns = useMemo(() => {
@@ -328,7 +339,18 @@ export default function CharacterPending() {
                   <button onClick={() => reviewDetail.refetch()}>Riprova</button>
                 </div>
               ) : (
-                <CharacterReviewPanel detail={reviewDetail.data} />
+                <>
+                  {aiEnabled && (
+                    <AiReviewSection
+                      review={storedAiReview.data}
+                      isLoading={storedAiReview.isLoading}
+                      isRunning={runAiReview.isPending && runAiReview.variables === currentCharacter._id}
+                      error={aiError}
+                      onRun={() => runAiReview.mutate(currentCharacter._id)}
+                    />
+                  )}
+                  <CharacterReviewPanel detail={reviewDetail.data} />
+                </>
               )
             }
             onAction={(action) => {

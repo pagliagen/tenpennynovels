@@ -1,15 +1,11 @@
 import { z } from 'zod';
 import type { Store } from '../db';
-import { DEFAULT_PIPELINE, type PipelineOptions } from '../bot/pipeline';
+import { DEFAULT_PIPELINE, type PipelineOptions } from '../bot/responder';
 import type { Settings } from './types';
 
 const pipelineSchema = z.object({
-  plan: z.boolean(),
-  critique: z.boolean(),
-  maxRewrites: z.number().int().min(0).max(3),
-  format: z.boolean(),
-  maxRevisions: z.number().int().min(0).max(4),
   impression: z.boolean(),
+  maxRewrites: z.number().int().min(0).max(3),
 });
 
 export const settingsInputSchema = z.object({
@@ -27,7 +23,7 @@ export class SettingsRepo {
   async get(): Promise<Settings> {
     const stored = await this.store.settings.findOne({ _id: 'main' });
     // Un campo aggiunto in futuro non rompe le impostazioni già salvate: si parte dai default.
-    return { ...DEFAULT_SETTINGS, ...(stored ?? {}), pipeline: { ...DEFAULT_PIPELINE, ...(stored?.pipeline ?? {}) }, _id: 'main' };
+    return { ...DEFAULT_SETTINGS, ...(stored ?? {}), pipeline: { impression: stored?.pipeline?.impression ?? DEFAULT_PIPELINE.impression, maxRewrites: stored?.pipeline?.maxRewrites ?? DEFAULT_PIPELINE.maxRewrites }, _id: 'main' };
   }
 
   async update(input: unknown): Promise<Settings> {

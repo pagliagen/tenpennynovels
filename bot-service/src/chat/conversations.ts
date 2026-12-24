@@ -10,7 +10,7 @@ import type { World } from '../world/world';
 import { BotError, toConfig } from './bots';
 import type { ChatMessage, Conversation, Settings } from './types';
 
-const MAX_CONTENT = 1200;
+const MAX_CONTENT = 3000;
 const MAX_POSITION = 50;
 const MAX_GUEST_NAME = 60;
 

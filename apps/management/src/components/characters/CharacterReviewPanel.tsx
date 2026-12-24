@@ -45,6 +45,25 @@ const BACKGROUND_FIELDS: Array<{ key: keyof CharacterReviewDetail['background'];
   { key: 'secrets', label: 'Segreti', restricted: true }
 ];
 
+/** Campi anagrafici del wizard che sono testo semplice sul dettaglio. `restricted`: la scheda pubblica non li mostra. */
+const ANAGRAPHIC_TEXT_FIELDS: Array<{ key: keyof CharacterReviewDetail; label: string; restricted?: boolean }> = [
+  { key: 'birthPlace', label: 'Luogo di nascita', restricted: true },
+  { key: 'birthDate', label: 'Data di nascita', restricted: true },
+  { key: 'educationTitle', label: 'Titolo di studio', restricted: true },
+  { key: 'currentOccupation', label: 'Occupazione attuale' },
+  { key: 'maritalStatus', label: 'Stato civile', restricted: true },
+  { key: 'criminalRecord', label: 'Fedina penale', restricted: true },
+  { key: 'height', label: 'Altezza' },
+  { key: 'weight', label: 'Peso' },
+  { key: 'eyeColor', label: 'Colore degli occhi' },
+  { key: 'hairColor', label: 'Colore dei capelli' },
+  { key: 'visibleMarks', label: 'Segni particolari visibili' },
+  { key: 'hiddenMarks', label: 'Segni particolari non visibili', restricted: true },
+  { key: 'illnesses', label: 'Patologie', restricted: true },
+  { key: 'pathologies', label: 'Patologie psicologiche o fisiche', restricted: true },
+  { key: 'prestavolto', label: 'Prestavolto' }
+];
+
 const ACTION_LABELS: Record<string, string> = {
   approve: 'Approvato',
   reject: 'Rifiutato',
@@ -86,12 +105,6 @@ export function CharacterReviewPanel({ detail }: CharacterReviewPanelProps): Rea
       <dl className={styles.facts}>
         <div><dt>Nome</dt><dd>{detail.characterName} {detail.characterSurname}</dd></div>
         <div><dt>Giocatore</dt><dd>{detail.username}</dd></div>
-        <div><dt>Età</dt><dd>{detail.age ?? '—'}{detail.apparentAge && detail.apparentAge !== detail.age ? ` (ne dimostra ${detail.apparentAge})` : ''}</dd></div>
-        <div><dt>Genere</dt><dd>{detail.gender ? (GENDER_LABELS[detail.gender] ?? detail.gender) : '—'}</dd></div>
-        <div><dt>Luogo di nascita</dt><dd>{detail.birthPlace || '—'}</dd></div>
-        <div><dt>Occupazione</dt><dd>{occupationName ?? '—'}</dd></div>
-        <div><dt>Classe sociale</dt><dd>{detail.socialClass?.name ?? 'Si assegna all’approvazione'}</dd></div>
-        <div><dt>Prestavolto</dt><dd>{detail.prestavolto || '—'}</dd></div>
         <div><dt>Inviato</dt><dd>{formatDateTime(detail.submittedAt)}</dd></div>
       </dl>
 
@@ -102,6 +115,25 @@ export function CharacterReviewPanel({ detail }: CharacterReviewPanelProps): Rea
           {lastRejection.note ? `: «${lastRejection.note}»` : '.'}
         </p>
       )}
+
+      <Section title="Anagrafica">
+        <dl className={styles.facts}>
+          <div><dt>Età</dt><dd>{detail.age ?? '—'}{detail.apparentAge && detail.apparentAge !== detail.age ? ` (ne dimostra ${detail.apparentAge})` : ''}</dd></div>
+          <div><dt>Genere</dt><dd>{detail.gender ? (GENDER_LABELS[detail.gender] ?? detail.gender) : '—'}</dd></div>
+          <div><dt>Occupazione</dt><dd>{occupationName ?? '—'}</dd></div>
+          <div><dt>Classe sociale</dt><dd>{detail.socialClass?.name ?? 'Si assegna all’approvazione'}</dd></div>
+          {ANAGRAPHIC_TEXT_FIELDS.map(field => {
+            const value = detail[field.key];
+            const text = typeof value === 'string' && value.trim() ? value : null;
+            return (
+              <div key={field.key}>
+                <dt>{field.label}{field.restricted && <span className={styles.restricted}>riservato</span>}</dt>
+                <dd>{text ?? <span className={styles.empty}>Non compilato</span>}</dd>
+              </div>
+            );
+          })}
+        </dl>
+      </Section>
 
       <Section title="Aspetto e descrizioni">
         <h4 className={styles.label}>Aspetto fisico</h4>

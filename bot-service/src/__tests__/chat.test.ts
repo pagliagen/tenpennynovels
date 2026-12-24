@@ -4,7 +4,7 @@ import { botInputSchema, toConfig } from '../chat/bots';
 import { settingsInputSchema, DEFAULT_SETTINGS } from '../chat/settings';
 import { BOT_TEMPLATE } from '../chat/template';
 import { AGENTS } from '../bot/agents';
-import { DEFAULT_PIPELINE } from '../bot/pipeline';
+import { DEFAULT_PIPELINE } from '../bot/responder';
 import type { BotDoc } from '../chat/types';
 
 const valid = { ...BOT_TEMPLATE, locationId: 'loc1' };
@@ -40,10 +40,10 @@ test('dal documento salvato alla scheda: l\'id del documento è l\'id del bot', 
 });
 
 test('impostazioni: il modello può essere null (quello del .env); il critico si può accendere ma i limiti restano', () => {
-  const ok = { model: null, pipeline: { ...DEFAULT_PIPELINE, critique: true }, weatherEnabled: true };
+  const ok = { model: null, pipeline: { ...DEFAULT_PIPELINE, impression: false }, weatherEnabled: true };
   assert.equal(settingsInputSchema.safeParse(ok).success, true);
   assert.equal(settingsInputSchema.safeParse({ ...ok, model: '   ' }).success, false);
-  assert.equal(settingsInputSchema.safeParse({ ...ok, pipeline: { ...DEFAULT_PIPELINE, maxRevisions: 99 } }).success, false);
+  assert.equal(settingsInputSchema.safeParse({ ...ok, pipeline: { ...DEFAULT_PIPELINE, maxRewrites: 99 } }).success, false);
   assert.equal(settingsInputSchema.safeParse({ ...ok, weatherEnabled: 'sì' }).success, false);
   assert.deepEqual(DEFAULT_SETTINGS.pipeline, DEFAULT_PIPELINE);
 });
@@ -55,5 +55,5 @@ test('agenti: ogni passo ha un compito e i passi che si spengono corrispondono a
     assert.ok(a.purpose.length > 20, a.id);
     if (a.switch) assert.ok(a.switch in DEFAULT_PIPELINE, `${a.id}: opzione ${a.switch} inesistente`);
   }
-  for (const needed of ['appraisal', 'plan', 'draft', 'format', 'revise', 'summary', 'knowledge']) assert.ok(ids.has(needed), needed);
+  for (const needed of ['read', 'appraisal', 'draft', 'judge', 'summary', 'memories', 'knowledge']) assert.ok(ids.has(needed), needed);
 });

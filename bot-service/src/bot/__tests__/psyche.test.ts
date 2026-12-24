@@ -69,6 +69,15 @@ test('relazione: primo incontro, poi conteggi, tempo e nome', () => {
   assert.match(text, /ieri|giorni/);
 });
 
+test('chi torna dopo del tempo si riconosce, chi è appena uscito no', () => {
+  const rel = recordExchange({ ...initialRelation('b', 'p1', 'x', psyche, t0), knownName: 'John', facts: ['ha una sorella malata'] }, later(1));
+  assert.doesNotMatch(describeRelation(rel, later(30)).join(' '), /tornato dopo del tempo/);
+  const back = describeRelation(rel, later(60 * 24 * 3)).join(' ');
+  assert.match(back, /tornato dopo del tempo: lo riconosci e lo chiami John/);
+  const nothing = describeRelation({ ...rel, facts: [] }, later(60 * 24 * 3)).join(' ');
+  assert.doesNotMatch(nothing, /tornato dopo del tempo/, 'senza ricordi non c\'è nulla da richiamare');
+});
+
 test('i punteggi di relazione restano in 0-100 e le variazioni sono limitate', () => {
   const rel = initialRelation('b', 'p1', 'x', psyche, t0);
   const up = applyRelationDelta({ ...rel, trust: 98 }, { trust: 500, respect: -500, suspicion: 0 });

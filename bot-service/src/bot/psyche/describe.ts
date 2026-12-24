@@ -138,5 +138,11 @@ export function describeRelation(rel: Relation | null, now: Date, stance?: Stanc
   if (rel.summary) lines.push(`Ricordi: ${rel.summary}`);
   if (rel.lastEvent) lines.push(`L'ultima cosa che conta: ${rel.lastEvent}.`);
   if (rel.facts.length > 0) lines.push(`Sai di ${who}: ${rel.facts.join('; ')}.`);
+  // Chi torna dopo ore o giorni si riconosce: il nome e una cosa vera che si ricorda, non un saluto da sconosciuto.
+  // Dà anche materiale vero alla battuta, che altrimenti riempie con dettagli del locale che nessuno ha detto.
+  const away = (now.getTime() - rel.lastSeenAt.getTime()) / 60_000;
+  if (away >= 180 && rel.interactions > 0 && (rel.summary || rel.facts.length > 0)) {
+    lines.push(`È tornato dopo del tempo: lo riconosci${knows ? ` e lo chiami ${knows}` : ''}, e nel salutarlo richiami una cosa che ricordi di ${who} (da ciò che sai sopra), senza aggiungere altro che non sai.`);
+  }
   return lines;
 }

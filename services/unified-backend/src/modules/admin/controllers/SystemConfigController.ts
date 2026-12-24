@@ -29,8 +29,11 @@ export class SystemConfigController {
       // La revisione di canone (deterministica) non passa da qui: è sempre attiva.
       const editorialAiEnabled = await FeatureFlagService.isEnabled('editorialAi');
 
+      // Analisi AI dei personaggi in attesa: flag d'ambiente a parte (ENABLE_IA_CHARACTER_REVIEW).
+      const characterReviewAiEnabled = await FeatureFlagService.isEnabled('characterReview');
+
       res.json(successResponse(
-        { keeperQaEnabled, editorialAiEnabled },
+        { keeperQaEnabled, editorialAiEnabled, characterReviewAiEnabled },
         undefined,
         getRequestId(req)
       ));
@@ -40,7 +43,7 @@ export class SystemConfigController {
       });
       // Fail-closed: se qualcosa va storto, le feature restano nascoste
       res.json(successResponse(
-        { keeperQaEnabled: false, editorialAiEnabled: false },
+        { keeperQaEnabled: false, editorialAiEnabled: false, characterReviewAiEnabled: false },
         undefined,
         getRequestId(req)
       ));

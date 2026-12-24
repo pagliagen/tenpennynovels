@@ -19,17 +19,10 @@ export interface TurnContext {
   psycheLines: string[];
   /** Il genere dell'interlocutore è noto (campo pubblico della scheda): se no, il bot lo evita. */
   genderKnown?: boolean;
+  /** Il genere dell'interlocutore, se noto: serve a controllare gli appellativi. */
+  otherGender?: 'male' | 'female';
   /** Nome dell'interlocutore solo se si è presentato; altrimenti assente. */
   otherName?: string;
-}
-
-/** La scaletta prodotta dal primo step. */
-export interface Plan {
-  /** Cosa ha detto o fatto l'altro, in una frase. */
-  reaction: string;
-  /** Cosa dire o fare, in ordine. */
-  points: string[];
-  tone: string;
 }
 
 export interface StepTrace {

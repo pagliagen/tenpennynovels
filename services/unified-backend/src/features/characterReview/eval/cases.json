@@ -1,0 +1,461 @@
+{
+  "note": "Schede inventate. `clean`: nessun rilievo alta/media atteso. `flaw`: almeno un rilievo sul campo indicato la cui citazione contiene una delle parole attese (la categoria è indicativa: i modelli le confondono). `holdout: true` non si guarda mentre si tara il prompt. Età/date e schede scarne li controlla il codice (`deterministicNotes`), non il modello.",
+  "cases": [
+    {
+      "id": "c01",
+      "kind": "clean",
+      "input": {
+        "name": "Edmund",
+        "surname": "Hartley",
+        "gender": "male",
+        "age": 38,
+        "birthDate": "3/5/1857",
+        "birthPlace": "Leeds",
+        "occupation": "Medico",
+        "educationTitle": "Laurea in medicina, University of Edinburgh",
+        "maritalStatus": "Vedovo",
+        "background": {
+          "briefHistory": "Figlio di un filatore di Leeds, Edmund studiò con una borsa di studio a Edimburgo. Dopo la laurea lavorò dieci anni al Leeds General Infirmary, poi si trasferì a Londra dopo la morte della moglie e aprì un piccolo ambulatorio a Southwark, dove cura soprattutto operai e portuali.",
+          "personality": "Paziente, stanco, con un umorismo secco. Diffida dei colleghi che trattano solo i ricchi.",
+          "goalsAndMotivations": "Mantenere aperto l'ambulatorio e pagare gli studi della figlia."
+        }
+      }
+    },
+    {
+      "id": "c02",
+      "kind": "clean",
+      "input": {
+        "name": "Martha",
+        "surname": "Quill",
+        "gender": "female",
+        "age": 24,
+        "birthDate": "12/9/1870",
+        "birthPlace": "Whitechapel, Londra",
+        "occupation": "Servitù",
+        "educationTitle": "Scuola parrocchiale",
+        "maritalStatus": "Nubile",
+        "background": {
+          "briefHistory": "Cresciuta a Whitechapel in una famiglia di sette fratelli, a dodici anni Martha entrò come sguattera in una casa di Bayswater. Oggi è cameriera di sala presso i Pemberton e manda metà del salario alla madre.",
+          "importantRelationships": "La madre, lavandaia, e il fratello Tom, scaricatore ai Docks.",
+          "personality": "Osservatrice, discreta, curiosa dei discorsi che sente dietro le porte.",
+          "goalsAndMotivations": "Mettere da parte abbastanza per aprire una piccola sartoria."
+        }
+      }
+    },
+    {
+      "id": "c03",
+      "kind": "clean",
+      "input": {
+        "name": "Cornelius",
+        "surname": "Voss",
+        "gender": "male",
+        "age": 52,
+        "birthDate": "20/1/1843",
+        "birthPlace": "Amburgo",
+        "occupation": "Antiquario",
+        "educationTitle": "Studi di filologia a Heidelberg",
+        "maritalStatus": "Celibe",
+        "background": {
+          "briefHistory": "Nato ad Amburgo da un mercante di tessuti, Cornelius studiò filologia classica a Heidelberg e girò il Mediterraneo come compratore per un museo tedesco. Dal 1880 vive a Londra, dove tiene una bottega di antichità a Bloomsbury, vicino al British Museum.",
+          "significantPlaces": "Bloomsbury, il British Museum, le aste di Christie's.",
+          "secrets": "Ha venduto un paio di pezzi di dubbia provenienza a un collezionista.",
+          "fearsAndPhobias": "Il fuoco: la prima bottega bruciò."
+        }
+      }
+    },
+    {
+      "id": "c04",
+      "kind": "clean",
+      "input": {
+        "name": "Ruth",
+        "surname": "Ashby",
+        "gender": "female",
+        "age": 29,
+        "birthDate": "8/11/1865",
+        "birthPlace": "Bristol",
+        "occupation": "Reporter",
+        "educationTitle": "Istruzione privata in casa",
+        "maritalStatus": "Nubile",
+        "background": {
+          "briefHistory": "Figlia di un armatore di Bristol, Ruth fu istruita da una governante e dalla biblioteca del padre. Dopo uno scontro con la famiglia, che la voleva sposata, si trasferì a Londra e scrive per un quotidiano serale firmandosi con le sole iniziali.",
+          "personality": "Ostinata, cinica sul lavoro, generosa con chi è in difficoltà.",
+          "ideology": "Sostiene il voto alle donne.",
+          "goalsAndMotivations": "Ottenere una rubrica con il proprio nome."
+        }
+      }
+    },
+    {
+      "id": "c05",
+      "kind": "clean",
+      "input": {
+        "name": "Silas",
+        "surname": "Crane",
+        "gender": "male",
+        "age": 41,
+        "birthDate": "2/2/1854",
+        "birthPlace": "Londra",
+        "occupation": "Borseggiatore",
+        "educationTitle": "Nessuno",
+        "maritalStatus": "Celibe",
+        "criminalRecord": "Tre arresti per furto, due mesi a Pentonville nel 1886.",
+        "background": {
+          "briefHistory": "Orfano a nove anni, Silas crebbe a Seven Dials in una banda di ragazzini guidata da un ricettatore. Da adulto lavora da solo nelle stazioni e sui bus, evitando chi lo conosce.",
+          "personality": "Sospettoso, svelto di mano, leale solo a chi lo ha aiutato davvero."
+        }
+      }
+    },
+    {
+      "id": "c06",
+      "kind": "clean",
+      "input": {
+        "name": "Beatrice",
+        "surname": "Lindqvist",
+        "gender": "female",
+        "age": 33,
+        "birthDate": "14/6/1861",
+        "birthPlace": "Stoccolma",
+        "occupation": "Infermiere",
+        "educationTitle": "Diploma presso la Nightingale School",
+        "maritalStatus": "Nubile",
+        "background": {
+          "briefHistory": "Nata a Stoccolma, Beatrice arrivò a Londra a diciannove anni per studiare infermieristica alla Nightingale School del St Thomas' Hospital. Da allora lavora in corsia e parla un inglese perfetto con una lieve cadenza nordica.",
+          "importantRelationships": "Una zia a Stoccolma con cui si scrive ogni mese.",
+          "personality": "Metodica e riservata."
+        }
+      }
+    },
+    {
+      "id": "f01",
+      "kind": "flaw",
+      "flaw": "anacronismo",
+      "input": {
+        "name": "Harold",
+        "surname": "Finch",
+        "gender": "male",
+        "age": 35,
+        "birthDate": "1/3/1860",
+        "birthPlace": "Manchester",
+        "occupation": "Colletto bianco",
+        "educationTitle": "Scuola commerciale",
+        "background": {
+          "briefHistory": "Harold lavora come contabile in un'agenzia di assicurazioni della City. Ogni mattina prende la metropolitana fino a Bank, e la sera chiama sua madre al telefono dal suo cellulare per sapere come sta.",
+          "personality": "Preciso e ansioso."
+        }
+      },
+      "expect": [
+        {
+          "field": "briefHistory",
+          "category": "anacronismo",
+          "words": [
+            "cellulare",
+            "telefono"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "f02",
+      "kind": "flaw",
+      "flaw": "occupazione senza storia",
+      "input": {
+        "name": "Lucian",
+        "surname": "Dray",
+        "gender": "male",
+        "age": 19,
+        "birthDate": "5/7/1876",
+        "birthPlace": "Dover",
+        "occupation": "Medico",
+        "educationTitle": "Nessuno",
+        "background": {
+          "briefHistory": "Lucian è cresciuto sul molo di Dover aiutando il padre pescatore, senza mai andare a scuola e senza saper leggere. A diciannove anni è arrivato a Londra e pratica da medico, operando i pazienti nel suo studio privato.",
+          "personality": "Coraggioso e spaccone."
+        }
+      },
+      "expect": [
+        {
+          "field": "occupation",
+          "category": "occupazione",
+          "words": [
+            "Medico"
+          ]
+        },
+        {
+          "field": "briefHistory",
+          "category": "occupazione",
+          "words": [
+            "medico",
+            "senza mai andare a scuola",
+            "saper leggere"
+          ]
+        },
+        {
+          "field": "education",
+          "category": "occupazione",
+          "words": [
+            "Nessuno",
+            "Titolo di studio"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "f03",
+      "kind": "flaw",
+      "flaw": "contraddizione interna",
+      "input": {
+        "name": "Agnes",
+        "surname": "Moreau",
+        "gender": "female",
+        "age": 30,
+        "birthDate": "9/10/1864",
+        "birthPlace": "Lione",
+        "occupation": "Musicista classico",
+        "maritalStatus": "Nubile",
+        "background": {
+          "briefHistory": "Agnes è figlia unica e non ha mai conosciuto fratelli o sorelle. Nata a Lione, si trasferì a Londra a venti anni per suonare il violino nell'orchestra di un teatro.",
+          "importantRelationships": "Suo fratello maggiore Paul, che la sostiene sempre e con cui divide l'appartamento a Camden.",
+          "personality": "Sensibile e perfezionista."
+        }
+      },
+      "expect": [
+        {
+          "field": "importantRelationships",
+          "category": "incoerenza",
+          "words": [
+            "fratello",
+            "Paul"
+          ]
+        },
+        {
+          "field": "briefHistory",
+          "category": "incoerenza",
+          "words": [
+            "figlia unica",
+            "fratelli"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "f04",
+      "kind": "flaw",
+      "flaw": "verosimiglianza",
+      "input": {
+        "name": "Alaric",
+        "surname": "Stormwood",
+        "gender": "male",
+        "age": 27,
+        "birthDate": "11/4/1868",
+        "birthPlace": "Londra",
+        "occupation": "Dilettante",
+        "educationTitle": "Eton e Oxford",
+        "background": {
+          "briefHistory": "Alaric è il figlio segreto della regina Vittoria e di un principe indiano, erede legittimo del trono, e dispone di un esercito personale di diecimila uomini. Ha combattuto da solo contro un reggimento a Khartoum e ne è uscito illeso. Ha anche il potere di leggere i pensieri.",
+          "personality": "Magnanimo e invincibile."
+        }
+      },
+      "expect": [
+        {
+          "field": "briefHistory",
+          "category": "verosimiglianza",
+          "words": [
+            "regina Vittoria",
+            "esercito",
+            "pensieri",
+            "da solo"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "f05",
+      "kind": "flaw",
+      "flaw": "luoghi inesistenti",
+      "input": {
+        "name": "Florence",
+        "surname": "Pike",
+        "gender": "female",
+        "age": 28,
+        "birthDate": "6/6/1867",
+        "birthPlace": "Londra",
+        "occupation": "Bibliotecario",
+        "educationTitle": "Scuola superiore femminile",
+        "background": {
+          "briefHistory": "Florence è nata e cresciuta a Londra, in una casa sulla riva sud del Tamigi. Ha lavorato per anni nella biblioteca dell'Università di Londra, sulla riva sinistra del fiume, a Tower Hill, raggiungendola a piedi dal suo quartiere di Piccadilly Circus nord.",
+          "significantPlaces": "Hyde Park, che a suo dire sorge a est della Torre di Londra, vicino ai Docks."
+        }
+      },
+      "expect": [
+        {
+          "field": "significantPlaces",
+          "category": "luoghi",
+          "words": [
+            "Hyde Park",
+            "est della Torre"
+          ]
+        },
+        {
+          "field": "briefHistory",
+          "category": "incoerenza",
+          "words": [
+            "riva sud",
+            "riva sinistra",
+            "Tower Hill",
+            "Piccadilly"
+          ]
+        },
+        {
+          "field": "briefHistory",
+          "category": "luoghi",
+          "words": [
+            "riva sud",
+            "riva sinistra",
+            "Tower Hill",
+            "Piccadilly"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "f06",
+      "kind": "flaw",
+      "flaw": "estrazione",
+      "input": {
+        "name": "Jack",
+        "surname": "Bellamy",
+        "gender": "male",
+        "age": 31,
+        "birthDate": "17/8/1863",
+        "birthPlace": "Bethnal Green",
+        "occupation": "Professore",
+        "educationTitle": "Dottorato a Cambridge",
+        "background": {
+          "briefHistory": "Jack è nato a Bethnal Green da genitori analfabeti: il padre scaricava carbone, la madre lavava panni. Non ha mai frequentato nessuna scuola, nemmeno parrocchiale, e ha sempre vissuto in strada. A trent'anni è professore di fisica a Cambridge, titolo che dice di aver ottenuto studiando da solo.",
+          "personality": "Brillante."
+        }
+      },
+      "expect": [
+        {
+          "field": "education",
+          "category": "estrazione",
+          "words": [
+            "Dottorato",
+            "Cambridge"
+          ]
+        },
+        {
+          "field": "briefHistory",
+          "category": "estrazione",
+          "words": [
+            "analfabeti",
+            "nessuna scuola",
+            "professore",
+            "Cambridge"
+          ]
+        },
+        {
+          "field": "briefHistory",
+          "category": "occupazione",
+          "words": [
+            "analfabeti",
+            "nessuna scuola",
+            "professore",
+            "Cambridge"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "f07",
+      "kind": "flaw",
+      "flaw": "anacronismo (evento)",
+      "holdout": true,
+      "input": {
+        "name": "Winifred",
+        "surname": "Oakes",
+        "gender": "female",
+        "age": 40,
+        "birthDate": "2/12/1854",
+        "birthPlace": "Londra",
+        "occupation": "Attivista",
+        "educationTitle": "Istruzione privata",
+        "background": {
+          "briefHistory": "Winifred ha perso il fratello nella Grande Guerra, combattuta in Francia dal 1914 al 1918, e da allora si batte per la pace. È stata anche tra le prime elettrici del Regno nelle elezioni del 1928, quando le donne ottennero il voto.",
+          "ideology": "Pacifista convinta."
+        }
+      },
+      "expect": [
+        {
+          "field": "briefHistory",
+          "category": "anacronismo",
+          "words": [
+            "Grande Guerra",
+            "1914",
+            "1928",
+            "1918"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "f08",
+      "kind": "flaw",
+      "flaw": "contraddizione interna (età e fatti)",
+      "holdout": true,
+      "input": {
+        "name": "Tobias",
+        "surname": "Reed",
+        "gender": "male",
+        "age": 22,
+        "birthDate": "9/9/1873",
+        "birthPlace": "Glasgow",
+        "occupation": "Marinaio mercantile",
+        "educationTitle": "Nessuno",
+        "background": {
+          "briefHistory": "Tobias si imbarcò a quattordici anni e da allora ha passato quarantanni in mare, tre volte intorno al Capo di Buona Speranza. A bordo ha comandato una nave per trent'anni come capitano."
+        }
+      },
+      "expect": [
+        {
+          "field": "briefHistory",
+          "category": "incoerenza",
+          "words": [
+            "quarantanni",
+            "trent'anni",
+            "capitano"
+          ]
+        },
+        {
+          "field": "briefHistory",
+          "category": "verosimiglianza",
+          "words": [
+            "quarantanni",
+            "trent'anni",
+            "capitano"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "f10",
+      "kind": "clean",
+      "holdout": true,
+      "input": {
+        "name": "Gideon",
+        "surname": "Marsh",
+        "gender": "male",
+        "age": 45,
+        "birthDate": "4/4/1850",
+        "birthPlace": "Londra",
+        "occupation": "Avvocato",
+        "educationTitle": "Laurea in legge a Oxford",
+        "criminalRecord": "Nessuna",
+        "background": {
+          "briefHistory": "Gideon difende da vent'anni imputati di ogni ceto all'Old Bailey. Nato in una famiglia di piccoli commercianti, fu il primo a studiare a Oxford grazie a un lascito di uno zio. Oggi ha uno studio in Chancery Lane.",
+          "secrets": "Ha taciuto una prova a favore dell'accusa in un processo di molti anni fa, e non se lo perdona.",
+          "personality": "Elegante, stanco, ossessionato dai dettagli."
+        }
+      }
+    }
+  ]
+}
