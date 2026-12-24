@@ -121,7 +121,11 @@ export function CharacterReviewPanel({ detail }: CharacterReviewPanelProps): Rea
           <div><dt>Età</dt><dd>{detail.age ?? '—'}{detail.apparentAge && detail.apparentAge !== detail.age ? ` (ne dimostra ${detail.apparentAge})` : ''}</dd></div>
           <div><dt>Genere</dt><dd>{detail.gender ? (GENDER_LABELS[detail.gender] ?? detail.gender) : '—'}</dd></div>
           <div><dt>Occupazione</dt><dd>{occupationName ?? '—'}</dd></div>
-          <div><dt>Classe sociale</dt><dd>{detail.socialClass?.name ?? 'Si assegna all’approvazione'}</dd></div>
+          <div><dt>Classe sociale</dt><dd>{detail.socialClass
+            ? (detail.socialClass.predicted
+              ? <>{detail.socialClass.name} <span className={styles.empty}>(prevista, da Finanza {detail.socialClass.financeSkill}: si assegna all’approvazione)</span></>
+              : detail.socialClass.name)
+            : 'Nessuna fascia per questa Finanza'}</dd></div>
           {ANAGRAPHIC_TEXT_FIELDS.map(field => {
             const value = detail[field.key];
             const text = typeof value === 'string' && value.trim() ? value : null;

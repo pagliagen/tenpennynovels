@@ -528,6 +528,9 @@ export class CharacterApprovalController {
       const finances = await CharacterFinances.findOne({ characterId: character._id }).select('socialClass').lean();
       const financesClass: unknown = finances?.socialClass;
       const socialClassValue: SocialClass | null = isSocialClass(financesClass) ? financesClass : null;
+      // Senza conto (personaggio non ancora approvato) si mostra la classe che l'approvazione assegnerebbe, segnata come prevista.
+      const finanzaForPrediction = socialClassValue ? null : await CharacterApprovalController.extractFinanzaSkill(character);
+      const predictedClass = finanzaForPrediction !== null ? await CharacterApprovalController.predictSocialClass(finanzaForPrediction) : null;
 
       // Chi ha revisionato: nel DB c'è solo l'id utente, a chi decide serve il nome.
       const { User: ReviewerUser } = await import('@core/auth/models/User');
@@ -571,7 +574,11 @@ export class CharacterApprovalController {
         
         // Occupation details (populated or ID)
         occupation: occupationDetails || character.occupation,
-        socialClass: socialClassValue ? { value: socialClassValue, name: SOCIAL_CLASS_LABELS[socialClassValue] } : null,
+        socialClass: socialClassValue
+          ? { value: socialClassValue, name: SOCIAL_CLASS_LABELS[socialClassValue], predicted: false }
+          : predictedClass && finanzaForPrediction !== null
+            ? { value: predictedClass, name: SOCIAL_CLASS_LABELS[predictedClass], predicted: true, financeSkill: finanzaForPrediction }
+            : null,
         
         // Status and workflow
         playerStatus: character.playerStatus || 'draft',
@@ -960,29 +967,35 @@ export class CharacterApprovalController {
   }
 
   /**
-   * Extract the FINANZA skill value from a character's skills, handling both
-   * Map and plain-object formats and granular SkillBreakdown objects.
+   * Valore dell'abilità FINANZA (1-99) di un personaggio. Le abilità sono salvate con la chiave `_id` della skill
+   * (così le manda il wizard): si cerca per `_id`, con il nome come ripiego per i dati vecchi o di seed.
+   * **Incidente 2026-12-24** (trovato scrivendo la «classe prevista»): la versione che cercava solo `'Finanza'` per nome
+   * restituiva sempre 1, quindi ogni personaggio creato dal wizard sarebbe stato approvato nella classe più bassa
+   * (Tibbi: Finanza 30 per `_id`, estratto 1).
    */
-  private static extractFinanzaSkill(character: any): number {
+  private static async extractFinanzaSkill(character: any): Promise<number> {
+    const { Skill } = await import('@database/models/Skill');
+    const skillDoc = await Skill.findOne({ name: /^finanza$/i }).select('_id').lean<{ _id: unknown } | null>();
+    const keys = [...(skillDoc ? [String(skillDoc._id)] : []), 'Finanza', 'FINANZA', 'finanza'];
+
+    const skills: unknown = character.skills;
+    const read = (key: string): unknown => (skills instanceof Map ? skills.get(key) : skills && typeof skills === 'object' ? (skills as Record<string, unknown>)[key] : undefined);
+
     let finanzaSkill = 1; // Default fallback
-
-    if (character.skills instanceof Map) {
-      const finanzaValue = character.skills.get('Finanza') || character.skills.get('FINANZA') || character.skills.get('finanza');
-      if (typeof finanzaValue === 'object' && finanzaValue !== null && 'total' in finanzaValue) {
-        finanzaSkill = (finanzaValue as { total: number }).total;
-      } else if (typeof finanzaValue === 'number') {
-        finanzaSkill = finanzaValue;
-      }
-    } else if (character.skills && typeof character.skills === 'object') {
-      const finanzaValue = (character.skills as Record<string, unknown>)['Finanza'] || (character.skills as Record<string, unknown>)['FINANZA'] || (character.skills as Record<string, unknown>)['finanza'];
-      if (typeof finanzaValue === 'object' && finanzaValue !== null && 'total' in finanzaValue) {
-        finanzaSkill = (finanzaValue as { total: number }).total;
-      } else if (typeof finanzaValue === 'number') {
-        finanzaSkill = finanzaValue;
-      }
+    for (const key of keys) {
+      const value = read(key);
+      if (typeof value === 'object' && value !== null && 'total' in value) { finanzaSkill = Number((value as { total: unknown }).total) || 1; break; }
+      if (typeof value === 'number') { finanzaSkill = value; break; }
     }
-
     return Math.max(1, Math.min(99, finanzaSkill || 1));
+  }
+
+  /** Classe sociale che l'approvazione assegnerebbe ora (stessa regola di `buildInitialFinances`); `null` se nessuna fascia combacia. */
+  private static async predictSocialClass(finanzaSkill: number): Promise<SocialClass | null> {
+    // boundary-allow: vedi buildInitialFinances (economia espone solo wrapper)
+    const { SocialClassConfig } = await import('@features/economia/models/SocialClassConfig');
+    const config = await SocialClassConfig.findOne({ minFinanceSkill: { $lte: finanzaSkill }, maxFinanceSkill: { $gte: finanzaSkill } }).lean();
+    return config && isSocialClass(config.name) ? config.name : null;
   }
 
   /**
@@ -1119,7 +1132,7 @@ export class CharacterApprovalController {
         }
 
         // Create CharacterFinances record based on FINANZA skill
-        const finanzaSkill = CharacterApprovalController.extractFinanzaSkill(character);
+        const finanzaSkill = await CharacterApprovalController.extractFinanzaSkill(character);
 
         logger.info('Character FINANZA skill value for approval', {
           characterId: character._id.toString(),
@@ -1772,7 +1785,7 @@ export class CharacterApprovalController {
           }
         }
 
-        const finanzaSkill = CharacterApprovalController.extractFinanzaSkill(character);
+        const finanzaSkill = await CharacterApprovalController.extractFinanzaSkill(character);
         await CharacterApprovalController.buildInitialFinances(character._id, finanzaSkill);
 
         character.playerStatus = 'approved';

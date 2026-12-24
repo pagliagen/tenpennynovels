@@ -238,7 +238,8 @@ export interface CharacterReviewDetail {
   approvedAt: string | null;
   rejectedAt: string | null;
   occupation?: { _id?: string; name?: string; description?: string; category?: string } | string | null;
-  socialClass: { value: string; name: string } | null;
+  /** `predicted`: il personaggio non ha ancora un conto, è la classe che l'approvazione assegnerebbe (da `financeSkill`). */
+  socialClass: { value: string; name: string; predicted?: boolean; financeSkill?: number } | null;
   stats: Record<string, number> | null;
   derived: Record<string, number | string> | null;
   skills: Array<{
