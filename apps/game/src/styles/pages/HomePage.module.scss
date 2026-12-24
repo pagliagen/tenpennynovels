@@ -33,7 +33,6 @@
 .statusPanel {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
   padding: 1.5rem;
   background-color: #8b4513;
   border-radius: 8px;
@@ -76,14 +75,13 @@
   margin-top: 2rem;
   padding: 1.5rem;
   background-color: #8b4513;
-  border-radius: 8px;
-  border: 1px solid #ddd;
+  border-radius: 8px; 
 }
 
 .feedTitle {
   font-size: 1.2rem;
   margin-bottom: 1rem;
-  color: #fff;
+  color: gold;
 }
 
 .feedEmpty {
@@ -101,9 +99,8 @@
 
 .eventCard {
   padding: 0.75rem;
-  background-color: #fff;
-  border-radius: 4px;
-  border: 1px solid #e0e0e0;
+  background-color: rgba(255,255,255,0.1);
+  border-radius: 4px; 
   font-size: 0.9rem;
 }
 
@@ -114,7 +111,7 @@
 }
 
 .eventType {
-  color: #2c5282;
+  color: gold;
 }
 
 .eventTime {
@@ -124,13 +121,12 @@
 
 .eventPre {
   margin: 0;
-  font-size: 0.8rem;
-  color: #555;
+  font-size: 0.6rem; 
   white-space: pre-wrap;
-  word-break: break-word;
-  background-color: #f5f5f5;
+  word-break: break-word; 
+  color: white;
   padding: 0.5rem;
   border-radius: 4px;
   max-height: 100px;
-  overflow-y: auto;
+  overflow-y: auto; 
 }
