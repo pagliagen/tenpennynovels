@@ -7,7 +7,7 @@ import 'dotenv/config';
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadConfig } from '../config';
-import { OllamaClient } from '../shared/ollama';
+import { createLlm } from '../shared/llm';
 import { mindBrain } from '../bot/mind/brain';
 import { judgeGround, judgeRead, judgeStyle, type Brain, type EvalFile } from '../bot/eval/types';
 
@@ -15,7 +15,7 @@ const arg = (name: string, def: string): string => { const i = process.argv.inde
 
 (async () => {
   const config = loadConfig();
-  const llm = new OllamaClient(config.ollamaUrl, config.model);
+  const llm = createLlm(config);
   const file = JSON.parse(fs.readFileSync(path.join(__dirname, '../bot/eval/cases.json'), 'utf8')) as EvalFile;
   const brain: Brain = mindBrain(llm);
   const set = arg('set', 'all'); const kind = arg('kind', 'all'); const runs = Number(arg('runs', '1')); const verbose = process.argv.includes('-v');

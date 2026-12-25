@@ -6,7 +6,9 @@ import { MongoStore } from '../bot/psyche/store';
 import { BotError, BotRepo } from '../chat/bots';
 import { ConversationService } from '../chat/conversations';
 import { SettingsRepo } from '../chat/settings';
-import { OllamaClient, checkOllama } from '../shared/ollama';
+import { checkOllama, type Llm } from '../shared/ollama';
+import { createLlm } from '../shared/llm';
+import { checkOpenRouter } from '../shared/openrouter';
 import { OllamaEmbedder } from '../shared/embed';
 import { logger } from '../shared/logger';
 import { runSync } from '../sync/run';
@@ -34,10 +36,11 @@ export async function createApi(config: Config, store: Store): Promise<{ handle:
   let syncing = false;
 
   // Un client per modello: ricorda se il modello rifiuta il parametro `think`, senza riprovare a ogni richiesta.
-  const clients = new Map<string, OllamaClient>();
+  const clients = new Map<string, Llm>();
   const llm = (override: string | null) => {
-    const model = override ?? config.model;
-    if (!clients.has(model)) clients.set(model, new OllamaClient(config.ollamaUrl, model));
+    // Un modello scelto per Ollama («gemma4:12b») non esiste su OpenRouter, che vuole «fornitore/modello»: vale quello di default.
+    const model = override && (config.provider === 'ollama' || override.includes('/')) ? override : config.model;
+    if (!clients.has(model)) clients.set(model, createLlm(config, model));
     return { llm: clients.get(model)!, model };
   };
   const conversations = new ConversationService({ store, state, world, settings: () => settingsRepo.get(), llm, queue });
@@ -50,9 +53,9 @@ export async function createApi(config: Config, store: Store): Promise<{ handle:
     // --- stato e sincronizzazione ------------------------------------------------------------------------------
     if (is('GET', /^\/api\/status$/)) {
       const settings = await settingsRepo.get();
-      const model = settings.model ?? config.model;
+      const model = settings.model && (config.provider === 'ollama' || settings.model.includes('/')) ? settings.model : config.model;
       const [chatModel, embedModel, mongo, lastSync, counts] = await Promise.all([
-        checkOllama(config.ollamaUrl, model),
+        config.provider === 'openrouter' ? checkOpenRouter(config.openrouterKey ?? '') : checkOllama(config.ollamaUrl, model),
         checkOllama(config.ollamaUrl, config.embedModel),
         store.db.command({ ping: 1 }).then(() => true, () => false),
         store.syncRuns.find({}).sort({ startedAt: -1 }).limit(1).next(),
@@ -157,8 +160,8 @@ export async function createApi(config: Config, store: Store): Promise<{ handle:
     const stat = (xs: number[] | undefined) => (xs && xs.length ? { runs: xs.length, avgMs: Math.round(xs.reduce((a, b) => a + b, 0) / xs.length), maxMs: Math.max(...xs) } : null);
     const withIssues = recent.filter((m) => (m.debug?.issues.length ?? 0) > 0).length;
 
-    let installed: string[] = [];
-    try {
+    let installed: string[] = config.provider === 'openrouter' ? [config.model] : [];
+    if (config.provider === 'ollama') try {
       const res = await fetch(new URL('/api/tags', config.ollamaUrl), { signal: AbortSignal.timeout(2000) });
       const data = (await res.json()) as { models?: { name?: string; capabilities?: string[] }[] };
       installed = (data.models ?? []).filter((x) => !x.capabilities || x.capabilities.includes('completion') || x.capabilities.includes('embedding')).flatMap((x) => (x.name ? [x.name] : [])).sort();
@@ -166,7 +169,7 @@ export async function createApi(config: Config, store: Store): Promise<{ handle:
       logger.warn('Elenco modelli non disponibile', { error: error instanceof Error ? error.message : String(error) });
     }
     return {
-      models: { chat: settings.model ?? config.model, chatFromEnv: settings.model === null, embed: config.embedModel, installed },
+      models: { chat: settings.model && (config.provider === 'ollama' || settings.model.includes('/')) ? settings.model : config.model, chatFromEnv: settings.model === null, embed: config.embedModel, installed },
       pipeline: settings.pipeline,
       agents: AGENTS.map((a) => ({ ...a, enabled: a.switch ? !!settings.pipeline[a.switch] : true, stats: stat(byStep.get(a.id)) })),
       sample: { messages: recent.length, withIssues, avgTotalMs: recent.length ? Math.round(recent.reduce((a, m) => a + (m.debug?.totalMs ?? 0), 0) / recent.length) : null },
