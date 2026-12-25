@@ -10,11 +10,11 @@ Banco di prova **locale e indipendente** per bot di chat con un LLM (Ollama in l
 nvm use && cd bot-service && npm install
 cp .env.example .env        # poi compila MONGODB_URI (e, per copiare i dati, SOURCE_MONGODB_URI)
 npm run dev                 # http://127.0.0.1:8790
-npm test                    # 120 test, nessuno richiede Ollama né Mongo
+npm test                    # 126 test, nessuno richiede Ollama né Mongo
 npm run brain:eval          # 95 casi fissi sul «cervello» (serve Ollama, non Mongo)
 ```
 
-Servono Ollama con il modello di ricerca (`bge-m3`, 1024 dimensioni) e, per la chat, o Ollama (`gemma4:12b`) o OpenRouter (`LLM_PROVIDER=openrouter` + `OPENROUTER_API_KEY` in `.env`, modello `google/gemma-4-26b-a4b-it`: i prompt escono verso il fornitore), e un Mongo **locale**: un indirizzo non locale è rifiutato all'avvio, sorgente compresa.
+Servono Ollama con il modello di ricerca (`bge-m3`, 1024 dimensioni) e, per la chat, o Ollama (`gemma4:12b`) o OpenRouter (`LLM_PROVIDER=openrouter` + `OPENROUTER_API_KEY` in `.env`, modello `google/gemma-4-26b-a4b-it`, con un modello per passo in `OPENROUTER_STEP_MODELS`: i prompt escono verso il fornitore), e un Mongo **locale**: un indirizzo non locale è rifiutato all'avvio, sorgente compresa.
 
 ## Il sito
 

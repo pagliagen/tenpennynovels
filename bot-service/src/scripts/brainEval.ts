@@ -15,7 +15,8 @@ const arg = (name: string, def: string): string => { const i = process.argv.inde
 
 (async () => {
   const config = loadConfig();
-  const llm = createLlm(config);
+  // `--model` prova un altro modello su tutti i passi dell'eval (per scegliere quello di un passo).
+  const llm = createLlm(config, arg('model', config.model));
   const file = JSON.parse(fs.readFileSync(path.join(__dirname, '../bot/eval/cases.json'), 'utf8')) as EvalFile;
   const brain: Brain = mindBrain(llm);
   const set = arg('set', 'all'); const kind = arg('kind', 'all'); const runs = Number(arg('runs', '1')); const verbose = process.argv.includes('-v');

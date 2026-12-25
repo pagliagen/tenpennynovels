@@ -8,6 +8,8 @@ const RETRIES = 2;
 interface ChatResponse {
   choices?: { message?: { content?: string | null }; finish_reason?: string }[];
   usage?: { prompt_tokens?: number; completion_tokens?: number };
+  /** Chi ha risposto davvero: fornitori diversi, quantizzazioni diverse. */
+  provider?: string;
   error?: { code?: number; message?: string };
 }
 
@@ -16,6 +18,9 @@ interface ChatResponse {
  * `data_collection: 'deny'` esclude chi conserva i testi. Mai prompt né risposte nei log.
  */
 export class OpenRouterClient implements Llm {
+  /** false dopo il primo 404 «nessun fornitore»: quel modello non ha il parametro `reasoning` (i modelli senza ragionamento lo rifiutano). */
+  private reasoningParam = true;
+
   constructor(private readonly apiKey: string, private readonly model: string, private readonly fetchImpl: typeof fetch = fetch) {}
 
   async generate(messages: ChatMessage[], opts: GenerateOptions): Promise<string> {
@@ -49,12 +54,17 @@ export class OpenRouterClient implements Llm {
             ...(schema ? { response_format: { type: 'json_schema', json_schema: { name: 'risposta', strict: false, schema } } } : { repetition_penalty: 1.1 }),
             // Con lo schema servono fornitori che lo rispettano; per il testo libero i parametri non supportati si ignorano.
             provider: { require_parameters: !!schema, data_collection: 'deny' },
-            reasoning: { exclude: true },
+            ...(this.reasoningParam ? { reasoning: { exclude: true } } : {}),
           }),
         });
       } catch (error: unknown) {
         lastError = error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError') ? 'timeout' : 'rete';
         continue;
+      }
+      if (response.status === 404 && this.reasoningParam) {
+        const detail = await response.text();
+        if (/no endpoints/i.test(detail)) { this.reasoningParam = false; logger.info('Il modello non accetta reasoning: riprovo senza', { model: this.model }); attempt -= 1; continue; }
+        throw new Error(`OpenRouter 404: ${detail.slice(0, 200)}`);
       }
       if (response.status === 402) throw new Error('OpenRouter: credito esaurito (402)');
       if (response.status === 401 || response.status === 403) throw new Error(`OpenRouter: chiave rifiutata (${response.status})`);
@@ -66,7 +76,7 @@ export class OpenRouterClient implements Llm {
       const text = body.choices?.[0]?.message?.content?.trim() ?? '';
       if (!text) { lastError = 'risposta vuota'; continue; }
       logger.info('OpenRouter risposta generata', {
-        model: this.model, ms: Date.now() - startedAt, promptTokens: body.usage?.prompt_tokens, outputTokens: body.usage?.completion_tokens,
+        model: this.model, provider: body.provider, ms: Date.now() - startedAt, promptTokens: body.usage?.prompt_tokens, outputTokens: body.usage?.completion_tokens,
         truncated: body.choices?.[0]?.finish_reason === 'length',
       });
       return text;

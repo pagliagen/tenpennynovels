@@ -34,3 +34,14 @@ test('config: con openrouter la chiave è obbligatoria e il modello è quello di
   assert.equal(c.model, 'google/gemma-4-26b-a4b-it');
   assert.equal(loadConfig(base).provider, 'ollama');
 });
+
+test('openrouter: se nessun fornitore accetta `reasoning`, riprova senza e lo ricorda', async () => {
+  const bodies: Record<string, unknown>[] = [];
+  const llm = new OpenRouterClient('k', 'm', (async (_u: unknown, init?: RequestInit) => {
+    const b = JSON.parse(String(init?.body)) as Record<string, unknown>; bodies.push(b);
+    return 'reasoning' in b ? new Response(JSON.stringify({ error: { message: 'No endpoints found that can handle the requested parameters' } }), { status: 404 }) : ok('ciao');
+  }) as typeof fetch);
+  assert.equal(await llm.generate(msgs, opts), 'ciao');
+  assert.equal(await llm.generate(msgs, opts), 'ciao');
+  assert.deepEqual(bodies.map((b) => 'reasoning' in b), [true, false, false]);
+});

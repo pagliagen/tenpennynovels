@@ -21,6 +21,8 @@ export interface ConversationDeps {
   /** Il modello e le impostazioni valgono al momento della richiesta: si cambiano dal sito senza riavviare. */
   settings: () => Promise<Settings>;
   llm: (model: string | null) => { llm: Llm; model: string };
+  /** Il modello di un singolo passo, se ne ha uno proprio. */
+  llmFor?: (step: string) => Llm | undefined;
   /** Una sola generazione alla volta: Ollama in locale elabora una richiesta per volta. */
   queue: PQueue;
 }
@@ -104,7 +106,7 @@ export class ConversationService {
 
       let result;
       try {
-        result = await this.deps.queue.add(() => respond(bot, history, { llm, store: this.deps.state, world: this.deps.world, pipeline: settings.pipeline, impressions: this.cacheFor(model) }));
+        result = await this.deps.queue.add(() => respond(bot, history, { llm, ...(this.deps.llmFor ? { llmFor: this.deps.llmFor } : {}), store: this.deps.state, world: this.deps.world, pipeline: settings.pipeline, impressions: this.cacheFor(model) }));
       } catch (error: unknown) {
         // Il messaggio del giocatore resta: si può riprovare. Il motivo si dice, senza prompt né risposte.
         return { player, reply: null, error: `Il modello non ha risposto: ${error instanceof Error ? error.message : String(error)}` };

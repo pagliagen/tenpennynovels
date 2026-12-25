@@ -7,7 +7,7 @@ import { BotError, BotRepo } from '../chat/bots';
 import { ConversationService } from '../chat/conversations';
 import { SettingsRepo } from '../chat/settings';
 import { checkOllama, type Llm } from '../shared/ollama';
-import { createLlm } from '../shared/llm';
+import { createLlm, stepLlmFactory } from '../shared/llm';
 import { checkOpenRouter } from '../shared/openrouter';
 import { OllamaEmbedder } from '../shared/embed';
 import { logger } from '../shared/logger';
@@ -43,7 +43,8 @@ export async function createApi(config: Config, store: Store): Promise<{ handle:
     if (!clients.has(model)) clients.set(model, createLlm(config, model));
     return { llm: clients.get(model)!, model };
   };
-  const conversations = new ConversationService({ store, state, world, settings: () => settingsRepo.get(), llm, queue });
+  const llmFor = stepLlmFactory(config);
+  const conversations = new ConversationService({ store, state, world, settings: () => settingsRepo.get(), llm, llmFor, queue });
 
   async function handle(method: string, path: string, body: unknown): Promise<ApiResult | null> {
     let m: RegExpExecArray | null;

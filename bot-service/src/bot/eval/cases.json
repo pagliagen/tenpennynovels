@@ -1403,6 +1403,38 @@
     "register": "ok",
     "gender": "ok"
    }
+  },
+  {
+   "id": "g43-prova-di-due-fonti",
+   "set": "tune",
+   "kind": "ground",
+   "text": "Fuori il cielo è sereno, ma fa freddo.",
+   "said": "Com'è fuori?",
+   "known": [
+    "il cielo è sereno",
+    "fa freddo"
+   ],
+   "heard": [],
+   "remove": [],
+   "keep": [
+    "sereno"
+   ]
+  },
+  {
+   "id": "g44-prova-di-due-fonti-con-invenzione",
+   "set": "tune",
+   "kind": "ground",
+   "text": "Fuori il cielo è sereno e c'è un mercato in piazza.",
+   "said": "Com'è fuori?",
+   "known": [
+    "il cielo è sereno",
+    "fa freddo"
+   ],
+   "heard": [],
+   "remove": [
+    "mercato"
+   ],
+   "keep": []
   }
  ]
 }

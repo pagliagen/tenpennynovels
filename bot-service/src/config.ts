@@ -33,7 +33,12 @@ const publicSchema = z.object({
   /** Chi genera le battute: Ollama (locale) o OpenRouter. Gli embedding restano sempre su Ollama. */
   LLM_PROVIDER: z.enum(['ollama', 'openrouter']).default('ollama'),
   OPENROUTER_MODEL: z.string().default('google/gemma-4-26b-a4b-it'),
+  /** Un modello per passo, JSON: {"read":"qwen/…","judge":"mistralai/…"}. I passi non elencati usano OPENROUTER_MODEL. */
+  OPENROUTER_STEP_MODELS: z.string().optional(),
 });
+
+export const LLM_STEPS = ['impression', 'read', 'appraisal', 'draft', 'judge', 'summary', 'memories'] as const;
+const stepModelsSchema = z.partialRecord(z.enum(LLM_STEPS), z.string().min(3).max(100));
 
 /** Le URI dei database possono contenere utente e password: mai nei log. */
 const secretSchema = z.object({
@@ -50,6 +55,8 @@ export interface Config {
   provider: 'ollama' | 'openrouter';
   /** Modello di chat di default, del fornitore scelto. */
   model: string;
+  /** Modello per passo (solo openrouter); assente = quello predefinito. */
+  stepModels: Partial<Record<(typeof LLM_STEPS)[number], string>>;
   /** Solo con provider openrouter. Mai nei log né nel sito. */
   openrouterKey: string | null;
   embedModel: string;
@@ -58,7 +65,8 @@ export interface Config {
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
-  const pub = publicSchema.parse({ PORT: env['PORT'], HOST: env['HOST'], OLLAMA_URL: env['OLLAMA_URL'], OLLAMA_MODEL: env['OLLAMA_MODEL'], EMBED_MODEL: env['EMBED_MODEL'], LLM_PROVIDER: env['LLM_PROVIDER'], OPENROUTER_MODEL: env['OPENROUTER_MODEL'] });
+  const pub = publicSchema.parse({ PORT: env['PORT'], HOST: env['HOST'], OLLAMA_URL: env['OLLAMA_URL'], OLLAMA_MODEL: env['OLLAMA_MODEL'], EMBED_MODEL: env['EMBED_MODEL'], LLM_PROVIDER: env['LLM_PROVIDER'], OPENROUTER_MODEL: env['OPENROUTER_MODEL'], OPENROUTER_STEP_MODELS: env['OPENROUTER_STEP_MODELS'] });
+  const stepModels = pub.LLM_PROVIDER === 'openrouter' && pub.OPENROUTER_STEP_MODELS?.trim() ? stepModelsSchema.parse(JSON.parse(pub.OPENROUTER_STEP_MODELS)) : {};
   const secret = secretSchema.parse({ MONGODB_URI: env['MONGODB_URI'], SOURCE_MONGODB_URI: env['SOURCE_MONGODB_URI'], OPENROUTER_API_KEY: env['OPENROUTER_API_KEY'] });
   const openrouterKey = secret.OPENROUTER_API_KEY?.trim() || null;
   if (pub.LLM_PROVIDER === 'openrouter' && !openrouterKey) throw new Error('LLM_PROVIDER=openrouter richiede OPENROUTER_API_KEY');
@@ -66,5 +74,5 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   assertLocalMongoUri(secret.MONGODB_URI, 'MONGODB_URI');
   const sourceUri = secret.SOURCE_MONGODB_URI?.trim() || null;
   if (sourceUri) assertLocalMongoUri(sourceUri, 'SOURCE_MONGODB_URI');
-  return { port: pub.PORT, host: pub.HOST, mongoUri: secret.MONGODB_URI, ollamaUrl: pub.OLLAMA_URL, provider: pub.LLM_PROVIDER, model: pub.LLM_PROVIDER === 'openrouter' ? pub.OPENROUTER_MODEL : pub.OLLAMA_MODEL, openrouterKey, embedModel: pub.EMBED_MODEL, sourceUri };
+  return { port: pub.PORT, host: pub.HOST, mongoUri: secret.MONGODB_URI, ollamaUrl: pub.OLLAMA_URL, provider: pub.LLM_PROVIDER, model: pub.LLM_PROVIDER === 'openrouter' ? pub.OPENROUTER_MODEL : pub.OLLAMA_MODEL, stepModels, openrouterKey, embedModel: pub.EMBED_MODEL, sourceUri };
 }
