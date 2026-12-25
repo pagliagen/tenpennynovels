@@ -28,6 +28,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { useGamePermission } from '@/hooks/useGamePermission';
+import { useWindowManagerStore } from '@/store/windowManagerStore';
 import styles from '@/styles/components/TopBar.module.scss';
 import { logger } from '@/lib/logger';
 import { useRouter } from 'next/router';
@@ -184,6 +185,13 @@ export function TopBar({
   const [isFeatureHubOpen, setIsFeatureHubOpen] = useState(false);
   const featureHubRef = useRef<HTMLDivElement>(null);
 
+  // La TopBar sta sotto le finestre (z-index da CSS); con un suo popup aperto si comporta come
+  // una finestra portata in primo piano: stessa formula del windowManagerStore (max + 1).
+  const topWindowZIndex = useWindowManagerStore((state) =>
+    state.windows.reduce((max, w) => Math.max(max, w.zIndex), 1000)
+  );
+  const isPopupOpen = isFeatureHubOpen || isUtilityMenuOpen;
+
   // Personaggi draft/pending non hanno accesso ai negozi (StatusRestrictions lato backend) —
   // mostriamo il bottone Mercato disabilitato con un messaggio invece di farlo fallire silenziosamente.
   const canAccessMarket = useGamePermission('game:shops:list');
@@ -296,7 +304,10 @@ export function TopBar({
 
   return (
 
-    <div className={`${styles.topBarContainer} ${router.pathname === '/locations' ? styles.locations : ''}`.trim()}> 
+    <div
+      className={`${styles.topBarContainer} ${router.pathname === '/locations' ? styles.locations : ''}`.trim()}
+      style={isPopupOpen ? { zIndex: topWindowZIndex + 1 } : undefined}
+    >
       <div className={styles.topBar}>
         {/* ========================================
           LEFT DECORATION

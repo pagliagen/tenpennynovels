@@ -52,7 +52,7 @@ import { MobileShell } from './mobile/MobileShell';
 import { TopBar } from './TopBar';
 import { logger } from '@/lib/logger';
 
-/** Nome della pagina corrente su `mainContent` (`data-page`), per stili specifici di una pagina. Chiave = `router.pathname`. */
+/** Nome della pagina corrente su `gameContainer` (`data-page`), per stili specifici di una pagina. Chiave = `router.pathname`. */
 const PAGE_NAMES: Record<string, string> = {
   '/': 'home',
   '/locations': 'map',
@@ -111,7 +111,7 @@ export function GameLayout({ children }: GameLayoutProps): JSX.Element {
   }, []);
 
   // Sidebar responsive: sotto COMPACT_LAYOUT_BREAKPOINT (1600) non c'è più spazio per la
-  // colonna fissa (325px sidebar + 1024px mainContent = 1349px richiesti) - diventa
+  // colonna fissa (325px sidebar + 1024px di contenuto = 1349px richiesti) - diventa
   // un drawer a comparsa invece di stare sempre nel flusso. Stessa soglia usata da
   // ForumModal per passare a schermo intero - unica fonte di verità condivisa.
   // A ≤1279px (MOBILE_MAX_WIDTH) non c'è più la struttura desktop: vince la MobileShell.
@@ -696,7 +696,10 @@ export function GameLayout({ children }: GameLayoutProps): JSX.Element {
 
   return (
     <>
-      <div className={styles.gameContainer}>
+      <div
+        className={styles.gameContainer}
+        data-page={PAGE_NAMES[router.pathname] ?? 'other'}
+      >
         {/* Sidebar: sotto i 1600px è un drawer, montato solo quando aperto */}
         <Sidebar
           isCompactLayout={isCompactLayout}
@@ -704,46 +707,38 @@ export function GameLayout({ children }: GameLayoutProps): JSX.Element {
           onClose={() => setIsSidebarDrawerOpen(false)}
         />
 
-        {/* ========================================
-          MAIN CONTENT - Right side with top bar + content
-          ======================================== */}
-        <div
-          className={`${styles.mainContent} ${router.pathname === '/locations' ? styles.locations : ''}`.trim()}
-          data-page={PAGE_NAMES[router.pathname] ?? 'other'}
-        >
-        {/* Body Container - Page content */}
-        <main className={styles.bodyContainer}>{children}</main>
+        {/* Top Bar - Quick actions and notifications (colonna 2, riga 1) */}
+        <TopBar
+          onQuickMapClick={handleQuickMapClick}
+          onMessagesClick={() => handleMessagesClick()}
+          onForumClick={handleForumClick}
+          onTicketClick={handleTicketClick}
+          onAudioOptionsClick={handleAudioOptionsClick}
+          onChatOptionsClick={handleChatOptionsClick}
+          onMarketClick={handleMarketClick}
+          onBankClick={handleBankClick}
+          onCharacterDirectoryClick={handleCharacterDirectoryClick}
+          onCharacterFaceClaimClick={handleCharacterFaceClaimClick}
+          onChangePasswordClick={handleChangePasswordClick}
+          onLogoutClick={handleLogout}
+          unreadMessagesCount={unreadMailCount + unreadOffGameChatCount}
+          unreadForumCount={forumUnreadSummary?.count ?? 0}
+          unreadTicketsCount={unreadTicketsCount}
+          canAccessAdmin={
+            adminPanelAccessFromSession || user?.canAccessAdminPanel === true
+          }
+          locationName={topBarLocationProps.locationName}
+          locationImageUrl={topBarLocationProps.locationImageUrl}
+          isInLondon={topBarLocationProps.isInLondon}
+          onLocationDisplayClick={() => setShowLocationInfo(true)}
+          showSidebarToggle={isCompactLayout}
+          isSidebarOpen={isSidebarDrawerOpen}
+          onToggleSidebar={() => setIsSidebarDrawerOpen((v) => !v)}
+          sidebarToggleAvatar={selectedCharacter?.avatar ?? undefined}
+        />
 
-          {/* Top Bar - Quick actions and notifications */}
-          <TopBar
-            onQuickMapClick={handleQuickMapClick}
-            onMessagesClick={() => handleMessagesClick()}
-            onForumClick={handleForumClick}
-            onTicketClick={handleTicketClick}
-            onAudioOptionsClick={handleAudioOptionsClick}
-            onChatOptionsClick={handleChatOptionsClick}
-            onMarketClick={handleMarketClick}
-            onBankClick={handleBankClick}
-            onCharacterDirectoryClick={handleCharacterDirectoryClick}
-            onCharacterFaceClaimClick={handleCharacterFaceClaimClick}
-            onChangePasswordClick={handleChangePasswordClick}
-            onLogoutClick={handleLogout}
-            unreadMessagesCount={unreadMailCount + unreadOffGameChatCount}
-            unreadForumCount={forumUnreadSummary?.count ?? 0}
-            unreadTicketsCount={unreadTicketsCount}
-            canAccessAdmin={
-              adminPanelAccessFromSession || user?.canAccessAdminPanel === true
-            }
-            locationName={topBarLocationProps.locationName}
-            locationImageUrl={topBarLocationProps.locationImageUrl}
-            isInLondon={topBarLocationProps.isInLondon}
-            onLocationDisplayClick={() => setShowLocationInfo(true)}
-            showSidebarToggle={isCompactLayout}
-            isSidebarOpen={isSidebarDrawerOpen}
-            onToggleSidebar={() => setIsSidebarDrawerOpen((v) => !v)}
-            sidebarToggleAvatar={selectedCharacter?.avatar ?? undefined}
-          />
-        </div>
+        {/* Body - Page content (colonna 2, riga 2) */}
+        <main className={styles.bodyContainer}>{children}</main>
 
         {/* ========================================
           OVERLAYS - Character sheets, chat panels, etc.
