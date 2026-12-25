@@ -42,18 +42,13 @@ import type { AuthSessionApiResponse, CharacterBanSessionPayload } from '@/types
 import { CharacterReviewOutcomeModal } from '../character/CharacterReviewOutcomeModal';
 import { ConnectionStatus } from '../connection/ConnectionStatus';
 import { ForumModal } from '../forum/ForumModal';
-import { CharacterProfile } from '../sidebar/CharacterProfile';
-import { CharactersList } from '../sidebar/CharactersList';
-import { DateDisplay } from '../sidebar/DateDisplay';
-import { MoonPhase } from '../sidebar/MoonPhase';
-import { WeatherDisplay } from '../sidebar/WeatherDisplay';
+import { Sidebar } from '../sidebar/Sidebar';
 import { MinimizedWindowsBar } from '../windows/MinimizedWindowsBar';
 import { AudioManagerController } from '../windows/AudioManagerController';
 import { WindowRenderer } from '../windows/WindowRenderer';
 
 import { LocationInfoModal } from './LocationInfoModal';
 import { MobileShell } from './mobile/MobileShell';
-import { NewspaperTicker } from '../sidebar/NewspaperTicker';
 import { TopBar } from './TopBar';
 import { logger } from '@/lib/logger';
 
@@ -702,74 +697,12 @@ export function GameLayout({ children }: GameLayoutProps): JSX.Element {
   return (
     <>
       <div className={styles.gameContainer}>
-        {/* ========================================
-          SIDEBAR - Left side with character info
-          Sotto i 1600px non sta più inline: diventa un drawer, montato solo
-          quando aperto (backdrop + pannello), invece di essere sempre nel
-          flusso flex.
-          ======================================== */}
-        {(!isCompactLayout || isSidebarDrawerOpen) && (
-        <>
-        {isCompactLayout && (
-          <div
-            className={styles.sidebarBackdrop}
-            onClick={() => setIsSidebarDrawerOpen(false)}
-            aria-hidden="true"
-          />
-        )}
-        <aside className={`${styles.sidebar} ${isCompactLayout ? styles.sidebarDrawer : ''}`.trim()}>
-          {isCompactLayout && (
-            <button
-              type="button"
-              className={styles.sidebarDrawerClose}
-              onClick={() => setIsSidebarDrawerOpen(false)}
-              aria-label="Chiudi menu personaggio"
-            >
-              ✕
-            </button>
-          )}
-
-          {/* Clock Upper - Date, Profile, Weather */}
-          <div className={styles.clockUpper}>
-            {/* Date Display */}
-            <div className={styles.dateSection}>
-              <DateDisplay />
-            </div>
-
-            {/* Character Profile */}
-            <div className={styles.profileSection}>
-              <CharacterProfile />
-            </div>
-
-            {/* Moon Phase and Weather */}
-            <div className={styles.moonWeatherSection}>
-              <MoonPhase />
-              <WeatherDisplay />
-            </div>
-          </div>
-
-          {/* Clock Middle - Characters List (Presenze) */}
-          <div className={styles.clockMiddle}>
-            <div className={styles.headerClockMiddle}>
-              <img
-                src="/images/sidebar/clock_middle.png"
-                alt="Clock Pattern"
-                className={styles.clockPattern}
-              />
-            </div>
-            <div className={styles.charactersSection}>
-              <CharactersList />
-            </div>
-          </div>
-
-          {/* Clock Base - Footer */}
-          <div className={styles.clockBase}>
-            <div className={styles.footerText}>THE VOICES OF LONDON</div>
-            <NewspaperTicker />
-          </div>
-        </aside>
-        </>
-        )}
+        {/* Sidebar: sotto i 1600px è un drawer, montato solo quando aperto */}
+        <Sidebar
+          isCompactLayout={isCompactLayout}
+          isDrawerOpen={isSidebarDrawerOpen}
+          onClose={() => setIsSidebarDrawerOpen(false)}
+        />
 
         {/* ========================================
           MAIN CONTENT - Right side with top bar + content
@@ -778,6 +711,9 @@ export function GameLayout({ children }: GameLayoutProps): JSX.Element {
           className={`${styles.mainContent} ${router.pathname === '/locations' ? styles.locations : ''}`.trim()}
           data-page={PAGE_NAMES[router.pathname] ?? 'other'}
         >
+        {/* Body Container - Page content */}
+        <main className={styles.bodyContainer}>{children}</main>
+
           {/* Top Bar - Quick actions and notifications */}
           <TopBar
             onQuickMapClick={handleQuickMapClick}
@@ -807,9 +743,6 @@ export function GameLayout({ children }: GameLayoutProps): JSX.Element {
             onToggleSidebar={() => setIsSidebarDrawerOpen((v) => !v)}
             sidebarToggleAvatar={selectedCharacter?.avatar ?? undefined}
           />
-
-          {/* Body Container - Page content */}
-          <main className={styles.bodyContainer}>{children}</main>
         </div>
 
         {/* ========================================

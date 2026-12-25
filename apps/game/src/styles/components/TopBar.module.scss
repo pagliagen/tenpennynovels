@@ -17,6 +17,7 @@
   margin: 0 auto;
   user-select: none;
   -webkit-user-select: none; 
+  z-index: 10000;
 }
 
 .topBar {
@@ -84,18 +85,7 @@
     background: black;
     z-index: 0;
   } 
-
-  // Black bars on sides
-  &::after {
-    height: 155px;
-  } 
-
-  // Black bars on sides
-  &::before {
-    height: 147px;
-    transform: skewY(-5deg);
-  } 
-
+ 
   &::before {
     left: 5px;
   }
@@ -110,10 +100,10 @@
 }
 
 .topBarContainer.locations .topBarContent::after {
-  height: 165px;
+  height: 180px;
 }
 .topBarContainer.locations .topBarContent::before {
-  height: 145px;
+  height: 149px;
   clip-path: polygon(
     0% 0%,     /* In alto a sinistra */
     100% 0%,   /* In alto a destra */
