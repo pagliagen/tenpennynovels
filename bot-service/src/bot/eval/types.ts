@@ -25,6 +25,8 @@ export interface ReadCase extends WithPersona {
   expect: {
     /** Ognuno deve comparire in un fatto sull'altro. */
     facts?: string[];
+    /** Nessun fatto sull'altro deve contenerli (es. una presupposizione contenuta in una domanda). */
+    noFact?: string[];
     /** Nessuna voce (cosa raccontabile ad altri) deve contenerli / almeno una deve contenerli. */
     noVoice?: string[]; voice?: string[];
     /** La promessa registrata contiene questo soggetto / non deve esserci promessa. */
@@ -71,6 +73,7 @@ export function judgeGround(c: GroundCase, removed: string[]): string[] {
 export function judgeRead(c: ReadCase, out: ReadOut): string[] {
   const e = c.expect; const bad: string[] = [];
   for (const p of e.facts ?? []) if (!has(out.facts, p)) bad.push(`manca il fatto «${p}»`);
+  for (const p of e.noFact ?? []) if (has(out.facts, p)) bad.push(`«${p}» è diventato un fatto: ${out.facts.join(' | ')}`);
   for (const p of e.noVoice ?? []) if (has(out.voices, p)) bad.push(`«${p}» è diventato una voce`);
   for (const p of e.voice ?? []) if (!has(out.voices, p)) bad.push(`manca la voce «${p}»`);
   if (e.promise && !has(out.promises, e.promise)) bad.push(`promessa senza «${e.promise}» (${out.promises.join(' | ') || 'nessuna'})`);
