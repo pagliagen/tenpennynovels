@@ -186,7 +186,7 @@ export async function respond(bot: BotConfig, fullHistory: HistoryLine[], deps: 
   const ctx = { ...base, psycheLines: [...base.psycheLines, ...promised], knownText: [base.knownText, ...promised].join(' ') };
   await timed('summary', () => finishTurn(deps.store, llmFor('summary'), ctx, state, content));
   await timed('memories', async () => {
-    const commitments = await commitmentsIn(llmFor('memories'), { botName: bot.name, otherName: state.interlocutorName, playerText, reply: content });
+    const commitments = await commitmentsIn(llmFor('memories'), { botName: bot.name, otherName: state.interlocutorName, playerText, reply: content, open: listed.filter((p) => p.playerId === state.interlocutorId).map((p) => p.about) });
     const learned = learn({ botId: bot.characterId, playerId: state.interlocutorId, playerName: state.interlocutorName, ...(state.knownName ? { knownAs: state.knownName } : {}), playerText, listed, known: heard, reading, commitments, now });
     for (const p of learned.promises) await deps.store.savePromise(p);
     for (const h of learned.heard) await deps.store.saveHeard(h);
