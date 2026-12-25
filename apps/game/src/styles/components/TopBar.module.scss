@@ -11,13 +11,15 @@
 @use 'sass:color';
 
 .topBarContainer {
+  grid-column: 2; // griglia di GameLayout: colonna del contenuto, riga in alto
+  grid-row: 1;
   width: 100%;
   height: 130px;
   position: relative; 
   margin: 0 auto;
   user-select: none;
   -webkit-user-select: none; 
-  z-index: 10000;
+  z-index: 1000; // sotto le finestre (>= 1001); con un popup aperto TopBar.tsx lo alza inline
 }
 
 .topBar {
@@ -112,7 +114,7 @@
   );
 }
 
-// Pagina chat (`data-page` su mainContent, vedi GameLayout.tsx): barre laterali più basse
+// Pagina chat (`data-page` su gameContainer, vedi GameLayout.tsx): barre laterali più basse
 :global([data-page='chat']) .topBarContent {
   &::after,
   &::before {

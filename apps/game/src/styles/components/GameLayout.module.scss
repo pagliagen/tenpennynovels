@@ -16,40 +16,24 @@
    ======================================== */
 
 .gameContainer {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: row; // Sidebar | Main Content
+  height: 100vh;
+  display: grid;
+  // Colonna 1 = sidebar (`auto`: sotto i 1600px è un drawer `position: fixed`, fuori dalla
+  // griglia, e la colonna resta a 0). Colonna 2 = TopBar sopra, body sotto.
+  grid-template-columns: auto minmax(1024px, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
   color: var(--color-text-primary);
   overflow: hidden;
 }
 
-/* ========================================
-   MAIN CONTENT - Right side
-   ======================================== */
-
-.mainContent {
-  display: flex;
-  flex-direction: column-reverse; // TopBar | Body
-  flex: 0;
-  height: 100vh;
-  overflow: hidden;
-  width: 100%;
-  min-width: 1024px; 
-  flex: 1;  
-}
-
-.locations {
-  position: inherit;  
-}
-
 /* Body Container - Main content area */
 .bodyContainer {
-  flex: 1;
+  grid-column: 2;
+  grid-row: 2;
   overflow-y: auto;
   overflow-x: hidden;
   position: relative;
   min-height: 0;
-  height: 100%;
   margin-right: auto;
   margin-left: auto;
   width: 100%;
