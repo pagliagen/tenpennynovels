@@ -17,7 +17,7 @@ import { learn } from './mind/learn';
 import { factsAboutOther, readMessage } from './mind/read';
 import { commitmentsIn } from './mind/remember';
 import { buildBrief, writeReply } from './mind/write';
-import { repeatedFrom, repeatFeedback } from './mind/repeat';
+import { repeatedFrom, repeatFeedback, hasSpeech, SPEECH_FEEDBACK } from './mind/repeat';
 import { splitSentences } from './psyche/verify';
 import { applyAppraisal, finishTurn, loadTurnState, playerTextSinceLastReply, type ImpressionLookup, type TurnState } from './psyche/turn';
 import type { Pad, Relation } from './psyche/types';
@@ -164,6 +164,11 @@ export async function respond(bot: BotConfig, fullHistory: HistoryLine[], deps: 
   if (first && repeats.length > 0) {
     const again = await timed('draft', () => write(repeatFeedback(repeats)));
     if (again && repeatedFrom(again, base.previousOwn).length < repeats.length) first = again;
+  }
+  // Solo gesti, nessuna parola: si riscrive una volta e si tiene la bozza che parla (se nessuna parla, resta la prima).
+  if (first && !hasSpeech(first)) {
+    const spoken = await timed('draft', () => write(SPEECH_FEEDBACK));
+    if (spoken && hasSpeech(spoken)) first = spoken;
   }
   if (!first) {
     logger.warn('Il modello ha restituito una risposta vuota', { bot: bot.name });

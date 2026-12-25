@@ -41,3 +41,10 @@ export function repeatedFrom(draft: string, previousOwn: string[]): string[] {
 }
 
 export const repeatFeedback = (phrases: string[]): string => `Riprendi frasi o aperture già usate nei tuoi messaggi precedenti («${phrases.slice(0, 3).join('», «')}»): scrivi tutto con parole e gesti diversi.`;
+
+/** C'è almeno una frase parlata fuori dai gesti tra asterischi? Una battuta fatta solo di gesti non risponde a chi ha parlato. */
+export function hasSpeech(text: string): boolean {
+  return (text.replace(/\*[^*]*\*?/g, ' ').match(/\p{L}/gu) ?? []).length >= 8;
+}
+
+export const SPEECH_FEEDBACK = "La battuta ha solo gesti, nessuna frase detta a voce. L'altro ti ha parlato: rispondigli a voce, dopo o fra i gesti.";
