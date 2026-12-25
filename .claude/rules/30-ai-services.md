@@ -31,7 +31,7 @@ Banco di prova **locale e indipendente** per bot di chat con un LLM (Ollama). Si
 - **`reasoning: {exclude: true}` si manda solo ai modelli che lo accettano**: con `require_parameters` i modelli senza ragionamento (qwen instruct, mistral-nemo) davano 404; il client riprova senza e lo ricorda (`OpenRouterClient.reasoningParam`).
 - **Costi e tempi misurati (campagna di 29 battute, 2026-12-25):** ~11 chiamate a battuta (317 totali), 0,046 $ in tutto (~0,0016 $ a battuta), mediana 14,6 s e p90 21,8 s a battuta (locale: 91 s); il giudice è metà del tempo (7,6 s). Gemma sola: 339 chiamate, 0,038 $, mediana 16,9 s.
 - **Ollama:** modelli a ragionamento con `think: false`, il client riprova senza il parametro se rifiutato. Il tempo per risposta non è un vincolo (con battute di 800-1000 caratteri: 45-98 s con gemma4:12b).
-- **Test:** `cd bot-service && npm test` (119, senza Ollama né Mongo) e `npm run brain:eval` (95 casi, serve Ollama). Prova reale: tab Chat.
+- **Test:** `cd bot-service && npm test` (126, senza Ollama né Mongo) e `npm run brain:eval` (97 casi, serve il modello di chat: Ollama o OpenRouter). Prova reale: tab Chat.
 
 ## Incidenti reali
 
