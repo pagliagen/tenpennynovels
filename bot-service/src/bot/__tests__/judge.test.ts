@@ -82,3 +82,12 @@ test('scheda: contiene persona, sezioni, forma di cortesia, promesse e i cinque 
   for (const needle of ['Sei Barnaby.', 'IL TUO CARATTERE', 'Dagli del LEI', 'COSA HAI PROMESSO', '5. Non ripetere']) assert.ok(brief.includes(needle), needle);
   assert.doesNotMatch(brief, /caratteri|parole\)/);
 });
+
+test('proofSource: una prova fatta di pezzi, ciascuno copiato da una fonte, regge; un pezzo inventato no', async () => {
+  const { proofSource } = await import('../mind/judge');
+  const src = [{ text: 'il cielo è sereno' }, { text: 'fa freddo' }];
+  assert.ok(proofSource('il cielo è sereno, ma fa freddo', src));
+  assert.ok(proofSource('il cielo è sereno, fa freddo', src));
+  assert.equal(proofSource('il cielo è sereno, c\'è un mercato in piazza', src), undefined);
+  assert.equal(proofSource('freddo', src), undefined);
+});

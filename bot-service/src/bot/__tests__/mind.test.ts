@@ -61,3 +61,11 @@ test('ricordare: le azioni tra asterischi non sono promesse e il testo mandato a
   assert.deepEqual(out, []);
   assert.doesNotMatch(seen, /Prende nota/);
 });
+
+test('hasSpeech: i gesti tra asterischi non sono una risposta', async () => {
+  const { hasSpeech } = await import('../mind/repeat');
+  assert.equal(hasSpeech('*Si asciuga una macchia invisibile sul banco con lo straccio*'), false);
+  assert.equal(hasSpeech('*Passa il panno.* *Alza gli occhi.*'), false);
+  assert.equal(hasSpeech('*Passa il panno.* Non ne ho, signora.'), true);
+  assert.equal(hasSpeech('Sì.'), false);
+});

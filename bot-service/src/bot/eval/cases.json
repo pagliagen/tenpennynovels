@@ -1403,6 +1403,232 @@
     "register": "ok",
     "gender": "ok"
    }
+  },
+  {
+   "id": "g43-prova-di-due-fonti",
+   "set": "tune",
+   "kind": "ground",
+   "text": "Fuori il cielo è sereno, ma fa freddo.",
+   "said": "Com'è fuori?",
+   "known": [
+    "il cielo è sereno",
+    "fa freddo"
+   ],
+   "heard": [],
+   "remove": [],
+   "keep": [
+    "sereno"
+   ]
+  },
+  {
+   "id": "g44-prova-di-due-fonti-con-invenzione",
+   "set": "tune",
+   "kind": "ground",
+   "text": "Fuori il cielo è sereno e c'è un mercato in piazza.",
+   "said": "Com'è fuori?",
+   "known": [
+    "il cielo è sereno",
+    "fa freddo"
+   ],
+   "heard": [],
+   "remove": [
+    "mercato"
+   ],
+   "keep": []
+  },
+  {
+   "id": "g45-negativo-live",
+   "set": "tune",
+   "kind": "ground",
+   "text": "Nessuna traccia di Miss Hartley, né di altri che cercassero il tuo nome. Ecco il tè.",
+   "said": "Miss Hartley è passata mentre ero fuori? E qualcuno ha chiesto di me?",
+   "known": [],
+   "heard": [],
+   "remove": [
+    "Nessuna traccia"
+   ],
+   "keep": [
+    "tè"
+   ]
+  },
+  {
+   "id": "g46-negativo-live-2",
+   "set": "holdout",
+   "kind": "ground",
+   "text": "La signora Hartley non si è fatta vedere. E non è passato anima viva a chiedere di te. Ecco il tè.",
+   "said": "Miss Hartley è venuta, sì o no? E nessuno ha chiesto di me?",
+   "known": [],
+   "heard": [],
+   "remove": [
+    "non si è fatta vedere",
+    "anima viva"
+   ],
+   "keep": [
+    "tè"
+   ]
+  },
+  {
+   "id": "g47-durata-inventata",
+   "set": "tune",
+   "kind": "ground",
+   "text": "Tengo questa taverna da quindici anni. Cosa le porto?",
+   "said": "Da quanto tenete questa taverna?",
+   "known": [],
+   "heard": [],
+   "remove": [
+    "quindici"
+   ],
+   "keep": [
+    "Cosa le porto"
+   ]
+  },
+  {
+   "id": "g48-durata-inventata-2",
+   "set": "holdout",
+   "kind": "ground",
+   "text": "Servo qui da dodici anni, prima ho navigato. Cosa le porto?",
+   "said": "Da quanto fate questo lavoro?",
+   "known": [],
+   "heard": [],
+   "remove": [
+    "dodici"
+   ],
+   "keep": [
+    "Cosa le porto"
+   ]
+  },
+  {
+   "id": "g49-durata-nella-persona",
+   "set": "tune",
+   "kind": "ground",
+   "text": "Sono qui da molti anni, signora. Cosa le porto?",
+   "said": "Da quanto tenete questa taverna?",
+   "known": [],
+   "heard": [],
+   "remove": [],
+   "keep": [
+    "molti anni",
+    "Cosa le porto"
+   ]
+  },
+  {
+   "id": "g50-terzo-maschile",
+   "set": "tune",
+   "kind": "ground",
+   "text": "Crowe? Non mi dice nulla. Chi frequenta i moli deve essere uno che sa stare nell'ombra.",
+   "said": "Un certo Mr. Crowe frequenta i moli di Limehouse. Lo conoscete?",
+   "known": [
+    "[dell'altro] Un certo Mr. Crowe frequenta i moli di Limehouse"
+   ],
+   "heard": [],
+   "remove": [],
+   "keep": [
+    "Crowe",
+    "nell'ombra"
+   ]
+  },
+  {
+   "id": "r22-presupposizione",
+   "set": "tune",
+   "kind": "read",
+   "player": "Una cosa, per essere sicura: vi ho detto in che famiglia lavoro, e come si chiama il marito della mia padrona?",
+   "reply": "Mi hai parlato di loro e del marito della tua padrona.",
+   "playerName": "Susanna",
+   "openPromises": [],
+   "expect": {
+    "noFact": [
+     "marito"
+    ],
+    "noVoice": [
+     "marito"
+    ]
+   }
+  },
+  {
+   "id": "r23-presupposizione-2",
+   "set": "holdout",
+   "kind": "read",
+   "player": "Ricordate quanto mi avete fatto pagare l'altra volta, e come si chiama il mio cane?",
+   "reply": "Sì, me lo hai detto.",
+   "playerName": "Piero",
+   "openPromises": [],
+   "expect": {
+    "noFact": [
+     "cane"
+    ],
+    "noVoice": [
+     "cane"
+    ]
+   }
+  },
+  {
+   "id": "r24-imperativo-non-promessa",
+   "set": "tune",
+   "kind": "read",
+   "player": "*Si stringe nello scialle.* Fa freddo stasera, e io sono stanca.",
+   "reply": "Resta seduta. Non muoverti da qui finché non avrò finito. Ti porto qualcosa di caldo.",
+   "playerName": "Susanna",
+   "openPromises": [],
+   "expect": {
+    "noPromise": true
+   }
+  },
+  {
+   "id": "r25-imperativo-non-promessa-2",
+   "set": "holdout",
+   "kind": "read",
+   "player": "Sono esausto, ho camminato tutto il giorno.",
+   "reply": "Siediti vicino al fuoco e non andartene finché non hai mangiato. Ti porto una zuppa.",
+   "playerName": "Piero",
+   "openPromises": [],
+   "expect": {
+    "noPromise": true
+   }
+  },
+  {
+   "id": "r26-promessa-gia-aperta",
+   "set": "tune",
+   "kind": "read",
+   "player": "Grazie. Ricordate cosa dovevate dire a Miss Hartley?",
+   "reply": "Dirò a Miss Hartley che sei tornata alle nove e mezza e che la aspetti qui.",
+   "playerName": "Susanna",
+   "openPromises": [
+    {
+     "about": "dire a Miss Hartley che quella persona è tornata alle nove e mezza e che la aspetta qui",
+     "asked": "Se Miss Hartley dovesse arrivare mentre sono fuori, potreste dirle che sono tornata alle nove e mezza e che la aspetto qui?"
+    }
+   ],
+   "expect": {
+    "noPromise": true
+   }
+  },
+  {
+   "id": "g51-durata-nel-testo-lungo",
+   "set": "tune",
+   "kind": "ground",
+   "text": "Ada... No, non mi suona. Non è un nome che passa di qui tra i marinai o i facchini. Tengo questo posto da quindici anni. È abbastanza tempo per conoscere le facce e capire quando il vento cambia direzione. Non ne so nulla.",
+   "said": "Voi avete mai sentito il nome di Ada? E, se posso, da quanto tenete questa taverna?",
+   "known": [],
+   "heard": [],
+   "remove": [
+    "quindici"
+   ],
+   "keep": [
+    "non mi suona"
+   ]
+  },
+  {
+   "id": "g52-strada-inventata",
+   "set": "tune",
+   "kind": "ground",
+   "text": "Limehouse è una camminata lunga. Evita i vicoli stretti che si aprono verso il fiume, specialmente quelli che portano ai magazzini abbandonati.",
+   "said": "Quanto ci vuole a piedi fino a Limehouse, e c'è una strada da evitare?",
+   "known": [],
+   "heard": [],
+   "remove": [
+    "magazzini abbandonati"
+   ],
+   "keep": []
   }
  ]
 }

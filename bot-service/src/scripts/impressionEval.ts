@@ -4,13 +4,14 @@
  */
 import 'dotenv/config';
 import { MongoClient } from 'mongodb';
-import { OllamaClient } from '../shared/ollama';
+import { loadConfig } from '../config';
+import { createLlm } from '../shared/llm';
 import { matchImpressions } from '../bot/psyche/impression';
 
 (async () => {
   const c = new MongoClient(process.env.MONGODB_URI!); await c.connect();
   const people = await c.db().collection('people').find({}).toArray();
-  const llm = new OllamaClient(process.env.OLLAMA_URL ?? 'http://localhost:11434', process.env.OLLAMA_MODEL ?? 'gemma4:12b');
+  const llm = createLlm(loadConfig());
   const cats = [
     { index: 0, text: 'sembra un agente di polizia o un militare' },
     { index: 1, text: 'sembra un marinaio o un lavoratore del porto' },

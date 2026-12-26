@@ -17,7 +17,7 @@ import { learn } from './mind/learn';
 import { factsAboutOther, readMessage } from './mind/read';
 import { commitmentsIn } from './mind/remember';
 import { buildBrief, writeReply } from './mind/write';
-import { repeatedFrom, repeatFeedback } from './mind/repeat';
+import { repeatedFrom, repeatFeedback, hasSpeech, SPEECH_FEEDBACK } from './mind/repeat';
 import { splitSentences } from './psyche/verify';
 import { applyAppraisal, finishTurn, loadTurnState, playerTextSinceLastReply, type ImpressionLookup, type TurnState } from './psyche/turn';
 import type { Pad, Relation } from './psyche/types';
@@ -30,8 +30,13 @@ const COMPARE_LAST_OWN = 4;
 export interface PipelineOptions { impression: boolean; maxRewrites: number }
 export const DEFAULT_PIPELINE: PipelineOptions = { impression: true, maxRewrites: 2 };
 
+/** I passi che chiamano il modello: ognuno può averne uno proprio (`OPENROUTER_STEP_MODELS`). */
+export type LlmStep = 'impression' | 'read' | 'appraisal' | 'draft' | 'judge' | 'summary' | 'memories';
+
 export interface ReplyDeps {
   llm: Llm;
+  /** Il modello di un passo, se diverso dal predefinito. */
+  llmFor?: (step: LlmStep) => Llm | undefined;
   store: StateStore;
   world: World;
   pipeline?: Partial<PipelineOptions>;
@@ -90,6 +95,7 @@ export async function respond(bot: BotConfig, fullHistory: HistoryLine[], deps: 
   };
 
   // Le categorie d'aspetto della scheda («sembra un agente») le riconosce il modello, una volta per persona (cache).
+  const llmFor = (step: LlmStep): Llm => deps.llmFor?.(step) ?? deps.llm;
   const categories = bot.attitudes.flatMap((a, index) => (a.match.appearsLike ? [{ index, text: a.match.appearsLike }] : []));
   const useImpression = (deps.pipeline?.impression ?? true) && categories.length > 0;
   const impressionCache = deps.impressions ?? new ImpressionCache();
@@ -97,7 +103,7 @@ export async function respond(bot: BotConfig, fullHistory: HistoryLine[], deps: 
   let recognized: ImpressionMatch[] = [];
   const impress: ImpressionLookup = async (id, appearance) => {
     if (!useImpression || !appearance) return new Set();
-    const r = await impressionCache.resolve(deps.llm, appearance, categories);
+    const r = await impressionCache.resolve(llmFor('impression'), appearance, categories);
     if (!r) return new Set();
     if (!r.cached) extra.push({ step: 'impression', ms: r.ms });
     if (id === lastSpeaker) recognized = r.matches;
@@ -114,11 +120,11 @@ export async function respond(bot: BotConfig, fullHistory: HistoryLine[], deps: 
   const heard = await deps.store.getHeard(bot.characterId);
   const listed = open.slice(-PROMISES_IN_PROMPT);
   const ownLines = history.filter((h) => h.characterId === bot.characterId).map((h) => h.content);
-  const reading = await timed('read', () => readMessage(deps.llm, {
+  const reading = await timed('read', () => readMessage(llmFor('read'), {
     botName: bot.name, otherName: initial.knownName ?? 'chi ti parla', playerText,
     open: listed.map((p) => ({ about: withoutNames(p.about, [p.knownAs, p.playerName], 'quella persona'), ...(p.asked ? { asked: withoutNames(p.asked, [p.knownAs, p.playerName], 'quella persona') } : {}), mine: p.playerId === initial.interlocutorId })),
   }));
-  const appraised = await timed('appraisal', () => appraiseIncoming(deps.llm, contextFor(bot, history, initial, environment), playerText, tags));
+  const appraised = await timed('appraisal', () => appraiseIncoming(llmFor('appraisal'), contextFor(bot, history, initial, environment), playerText, tags));
   // I fatti sulla vita di chi scrive li decide la lettura (campo `about`), non l'elenco libero della valutazione.
   const appraisal = appraised ? { ...appraised, facts: factsAboutOther(reading) } : null;
   await applyAppraisal(deps.store, bot, initial, appraisal, playerText);
@@ -151,13 +157,18 @@ export async function respond(bot: BotConfig, fullHistory: HistoryLine[], deps: 
   const base = contextFor(bot, history, state, environment, world);
   const gender = state.appearance?.gender;
   const brief = buildBrief({ persona: bot.persona, sections: base.psycheLines, address: addressLine(address, gender), promised });
-  const write = (feedback?: string) => writeReply(deps.llm, { bot, history: base.history, brief, ...(feedback ? { feedback } : {}) });
+  const write = (feedback?: string) => writeReply(llmFor('draft'), { bot, history: base.history, brief, ...(feedback ? { feedback } : {}) });
   let first = await timed('draft', () => write());
   // Se riprende frasi già dette si riscrive una volta; si tiene la bozza con meno riprese.
   const repeats = repeatedFrom(first, base.previousOwn);
   if (first && repeats.length > 0) {
     const again = await timed('draft', () => write(repeatFeedback(repeats)));
     if (again && repeatedFrom(again, base.previousOwn).length < repeats.length) first = again;
+  }
+  // Solo gesti, nessuna parola: si riscrive una volta e si tiene la bozza che parla (se nessuna parla, resta la prima).
+  if (first && !hasSpeech(first)) {
+    const spoken = await timed('draft', () => write(SPEECH_FEEDBACK));
+    if (spoken && hasSpeech(spoken)) first = spoken;
   }
   if (!first) {
     logger.warn('Il modello ha restituito una risposta vuota', { bot: bot.name });
@@ -170,12 +181,12 @@ export async function respond(bot: BotConfig, fullHistory: HistoryLine[], deps: 
   const hearsay = [...heard.map((h) => h.quote), ...open.flatMap((p) => p.clues.map((c) => c.quote))].map((text): Source => ({ text, hearsay: true }));
   const theirs = factsAboutOther(reading).map((text): Source => ({ text: `[dell'altro] ${text}` }));
   const judged = { botName: bot.name, sources: [...persona, ...facts, ...theirs, ...hearsay], address, ...(gender ? { gender } : {}) };
-  const checked = await timed('judge', () => refine(deps.llm, judged, first, async (feedback) => write(feedback), deps.pipeline?.maxRewrites ?? DEFAULT_PIPELINE.maxRewrites));
+  const checked = await timed('judge', () => refine(llmFor('judge'), judged, first, async (feedback) => write(feedback), deps.pipeline?.maxRewrites ?? DEFAULT_PIPELINE.maxRewrites));
   const content = checked.content || '*Scuote appena il capo.*';
   const ctx = { ...base, psycheLines: [...base.psycheLines, ...promised], knownText: [base.knownText, ...promised].join(' ') };
-  await timed('summary', () => finishTurn(deps.store, deps.llm, ctx, state, content));
+  await timed('summary', () => finishTurn(deps.store, llmFor('summary'), ctx, state, content));
   await timed('memories', async () => {
-    const commitments = await commitmentsIn(deps.llm, { botName: bot.name, otherName: state.interlocutorName, playerText, reply: content });
+    const commitments = await commitmentsIn(llmFor('memories'), { botName: bot.name, otherName: state.interlocutorName, playerText, reply: content, open: listed.filter((p) => p.playerId === state.interlocutorId).map((p) => p.about) });
     const learned = learn({ botId: bot.characterId, playerId: state.interlocutorId, playerName: state.interlocutorName, ...(state.knownName ? { knownAs: state.knownName } : {}), playerText, listed, known: heard, reading, commitments, now });
     for (const p of learned.promises) await deps.store.savePromise(p);
     for (const h of learned.heard) await deps.store.saveHeard(h);

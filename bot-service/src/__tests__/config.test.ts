@@ -31,3 +31,10 @@ test('la sorgente è facoltativa e, se c\'è, deve essere locale', () => {
   assert.equal(loadConfig({ ...base, SOURCE_MONGODB_URI: '  ' }).sourceUri, null);
   assert.throws(() => loadConfig({ ...base, SOURCE_MONGODB_URI: 'mongodb://u:p@51.83.47.109:27017/x' }), /SOURCE_MONGODB_URI/);
 });
+
+test('config: un modello per passo, solo con openrouter e solo per passi che esistono', () => {
+  const base = { MONGODB_URI: 'mongodb://localhost:27017/botservice', LLM_PROVIDER: 'openrouter', OPENROUTER_API_KEY: 'k' };
+  assert.deepEqual(loadConfig({ ...base, OPENROUTER_STEP_MODELS: '{"read":"mistralai/x"}' }).stepModels, { read: 'mistralai/x' });
+  assert.throws(() => loadConfig({ ...base, OPENROUTER_STEP_MODELS: '{"inventato":"a/b"}' }));
+  assert.deepEqual(loadConfig({ MONGODB_URI: base.MONGODB_URI, OPENROUTER_STEP_MODELS: '{"read":"mistralai/x"}' }).stepModels, {});
+});

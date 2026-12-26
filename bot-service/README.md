@@ -1,6 +1,6 @@
 # bot-service
 
-Banco di prova **locale e indipendente** per bot di chat con un LLM locale (Ollama). Un sito su `http://127.0.0.1:8790` per creare bot, parlarci, rileggere lo storico e vedere, per ogni battuta, come è stata prodotta.
+Banco di prova **locale e indipendente** per bot di chat con un LLM (Ollama in locale o OpenRouter). Un sito su `http://127.0.0.1:8790` per creare bot, parlarci, rileggere lo storico e vedere, per ogni battuta, come è stata prodotta.
 
 **Non conosce il gioco.** Non ha URL, token né codice del gioco; il gioco non lo chiama e non ne è toccato. L'unico contatto è il bottone **«Aggiorna dalla sorgente»**: legge da un Mongo locale (sola lettura, solo `find`) e **copia** luoghi, personaggi pubblici, notizie e lore nel database proprio `botservice`. Tutto il resto lavora su quella copia. Se la sorgente non è configurata il sito funziona lo stesso con l'ultima copia.
 
@@ -10,11 +10,11 @@ Banco di prova **locale e indipendente** per bot di chat con un LLM locale (Olla
 nvm use && cd bot-service && npm install
 cp .env.example .env        # poi compila MONGODB_URI (e, per copiare i dati, SOURCE_MONGODB_URI)
 npm run dev                 # http://127.0.0.1:8790
-npm test                    # 120 test, nessuno richiede Ollama né Mongo
-npm run brain:eval          # 95 casi fissi sul «cervello» (serve Ollama, non Mongo)
+npm test                    # 126 test, nessuno richiede Ollama né Mongo
+npm run brain:eval          # 97 casi fissi sul «cervello» (serve Ollama, non Mongo)
 ```
 
-Servono Ollama con il modello di chat (`gemma4:12b`) e di ricerca (`bge-m3`, 1024 dimensioni), e un Mongo **locale**: un indirizzo non locale è rifiutato all'avvio, sorgente compresa.
+Servono Ollama con il modello di ricerca (`bge-m3`, 1024 dimensioni) e, per la chat, o Ollama (`gemma4:12b`) o OpenRouter (`LLM_PROVIDER=openrouter` + `OPENROUTER_API_KEY` in `.env`, modello `google/gemma-4-26b-a4b-it`, con un modello per passo in `OPENROUTER_STEP_MODELS`: i prompt escono verso il fornitore), e un Mongo **locale**: un indirizzo non locale è rifiutato all'avvio, sorgente compresa.
 
 ## Il sito
 
@@ -44,7 +44,7 @@ Il registro (`tu`/`voi`/`Lei`) lo decide il codice una volta (`address.ts`): rap
 
 Le categorie d'aspetto della scheda sono frasi («sembra un agente di polizia»), non parole chiave: `attitudes[].match.appearsLike`. Misura dello step: `npm run impression:eval`.
 
-**Il metro** (`src/bot/eval/cases.json`, `npm run brain:eval`): 95 casi presi dalla campagna di prove e da altri personaggi (fondatezza, lettura, registro e genere), con asserzioni su campi strutturati e mai su regex del testo; una parte (`holdout`) non si guarda quando si tara. **Regola:** nessun difetto visto dal vivo si corregge senza prima un caso che lo mostri, e nessuna eccezione o parola entra nel prompt o nel codice senza un caso che la richieda.
+**Il metro** (`src/bot/eval/cases.json`, `npm run brain:eval`): 97 casi presi dalla campagna di prove e da altri personaggi (fondatezza, lettura, registro e genere), con asserzioni su campi strutturati e mai su regex del testo; una parte (`holdout`) non si guarda quando si tara. **Regola:** nessun difetto visto dal vivo si corregge senza prima un caso che lo mostri, e nessuna eccezione o parola entra nel prompt o nel codice senza un caso che la richieda.
 
 Il mondo entra da un'unica interfaccia, `World` (`src/world/world.ts`), implementata da `LocalWorld` sulla copia. Luoghi e notizie entrano nel prompt solo quando l'altro ne chiede.
 

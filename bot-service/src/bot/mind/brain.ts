@@ -26,7 +26,7 @@ export function mindBrain(llm: Llm): Brain {
     async read(c, persona): Promise<ReadOut> {
       const open = c.openPromises.map((p) => ({ about: p.about, ...(p.asked ? { asked: p.asked } : {}), mine: false }));
       const reading = await readMessage(llm, { botName: 'Barnaby Finch', otherName: c.playerName, playerText: c.player, open });
-      const commitments = await commitmentsIn(llm, { botName: 'Barnaby Finch', otherName: c.playerName, playerText: c.player, reply: c.reply });
+      const commitments = await commitmentsIn(llm, { botName: 'Barnaby Finch', otherName: c.playerName, playerText: c.player, reply: c.reply, open: c.openPromises.map((o) => o.about) });
       // Il nome presentato resta al classificatore di eventi già esistente (non ha liste di parole).
       const bot = botSchema.parse({ name: 'Barnaby Finch', characterId: 'bot1', locationId: 'loc1', persona, psyche: PSYCHE });
       const appraisal = await appraiseIncoming(llm, { bot, history: [{ characterId: 'p', characterName: c.playerName, content: c.player }], otherName: c.playerName, previousOwn: [], knownText: '' } as never, c.player, []);

@@ -14,6 +14,26 @@ export interface Flag { sentence: number; text: string; reason: FlagReason }
 
 const KINDS = ['fatto', 'sé', 'altro'] as const;
 const norm = (t: string): string => t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+
+/**
+ * La fonte che regge una prova. La prova è testo copiato: sta in UNA fonte, oppure è fatta di pezzi (separati da punteggiatura)
+ * ciascuno copiato da una fonte («il cielo è sereno, ma fa freddo» da due righe). Una prova breve sta ovunque, anche nella domanda
+ * dell'altro: vale solo se è lunga o se è l'intera fonte.
+ */
+export function proofSource(raw: unknown, sources: Source[]): Source | undefined {
+  if (typeof raw !== 'string') return undefined;
+  const proof = norm(raw);
+  if (proof.length < 5) return undefined;
+  const whole = sources.find((x) => norm(x.text) === proof || (proof.length >= 12 && norm(x.text).includes(proof)));
+  if (whole || proof.length < 12) return whole;
+  const pieces = raw.split(/[,;:.…]+/).map(norm).filter((x) => x.length > 0);
+  if (pieces.length < 2) return undefined;
+  // Il modello lega i pezzi con una congiunzione («…, ma fa freddo»): se il pezzo non c'è, si prova senza una parola breve per lato.
+  const inSource = (piece: string): Source | undefined => sources.find((x) => norm(x.text) === piece || (piece.length >= 5 && norm(x.text).includes(piece)));
+  const trimmed = (piece: string): string => { const w = piece.split(' '); if (w.length > 2 && w[0]!.length <= 3) w.shift(); if (w.length > 2 && w[w.length - 1]!.length <= 3) w.pop(); return w.join(' '); };
+  const found = pieces.map((piece) => inSource(piece) ?? inSource(trimmed(piece)));
+  return found.every((x) => x) ? found[0] : undefined;
+}
 const FORMS = ['tu', 'voi', 'Lei', 'nessuno'] as const;
 const GENDERS = ['maschile', 'femminile', 'nessuno'] as const;
 
@@ -71,9 +91,8 @@ export async function judgeReply(llm: Llm, input: JudgeInput, content: string, a
       const n = typeof j['n'] === 'number' ? j['n'] : 0;
       const sentence = sentences[n - 1];
       if (!sentence) continue;
-      const proof = typeof j['proof'] === 'string' ? norm(j['proof']) : '';
       // Una prova breve («il padrone») sta ovunque, anche nella domanda dell'altro: vale solo se è lunga o se è l'intera fonte.
-      const source = proof.length >= 5 ? sources.find((x) => norm(x.text) === proof || (proof.length >= 12 && norm(x.text).includes(proof))) : undefined;
+      const source = proofSource(j['proof'], sources);
       const add = (reason: FlagReason) => flags.push({ sentence: n - 1, text: sentence.text, reason });
       const kind = j['kind'];
       // Chi cita come fonte una riga che non descrive il personaggio per una frase su di sé non ha una fonte: lo decide il codice.
