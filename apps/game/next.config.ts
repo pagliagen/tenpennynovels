@@ -6,6 +6,9 @@ import { cspReportOnlyHeaders } from '../cspReportOnly.js';
 const withAnalyzer = bundleAnalyzer({ enabled: process.env.ANALYZE === 'true' });
 
 const nextConfig: NextConfig = {
+  // `next dev` non deve scrivere AGENTS.md: le regole del progetto stanno in CLAUDE.md e .claude/rules/.
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   reactStrictMode: true,
   poweredByHeader: false,
 

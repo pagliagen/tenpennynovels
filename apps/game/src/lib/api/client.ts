@@ -191,7 +191,9 @@ const createApiClient = (): AxiosInstance => {
 
       // Log errors in development with full context
       if (process.env.NODE_ENV === 'development') {
-        logger.error('[API Error]', { value: {
+        // 401 = «non sei collegato»: è uno stato normale, non un errore.
+        const log = apiError.statusCode === 401 ? logger.debug : logger.error;
+        log('[API Error]', { value: {
           url: error.config?.url,
           category: apiError.category,
           status: apiError.statusCode,
