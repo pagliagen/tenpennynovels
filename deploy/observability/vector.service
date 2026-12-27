@@ -1,0 +1,19 @@
+[Unit]
+Description=Vector (raccolta log di TenPenny)
+After=victoria-logs.service
+
+[Service]
+User=vector
+# adm: lettura dei log di nginx
+SupplementaryGroups=adm
+ExecStart=/usr/local/bin/vector --config /etc/vector/vector.yaml
+Restart=always
+MemoryMax=256M
+StateDirectory=vector
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

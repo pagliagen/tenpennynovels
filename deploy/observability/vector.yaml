@@ -1,0 +1,112 @@
+# Raccoglie i log di TenPenny, li ripulisce, oscura i segreti e li manda a VictoriaLogs.
+# Prova: vector test vector.yaml vector-tests.yaml
+data_dir: /var/lib/vector
+timezone: UTC
+
+sources:
+  pm2:
+    type: file
+    include: [/home/ubuntu/.pm2/logs/tenpennynovels-*.log]
+    read_from: end            # lo storico contiene token: non si importa
+    multiline:                # stack trace e JSON su più righe restano un solo evento
+      start_pattern: '^[^\s}\]]'
+      mode: continue_through
+      condition_pattern: '^(\s|\}|\]|Caused by)'
+      timeout_ms: 1000
+  nginx:
+    type: file
+    include: ['/var/log/nginx/*tenpennynovels*access.log', /var/log/nginx/error.log]
+    read_from: end
+  mongo:
+    type: file
+    include: [/var/log/mongodb/mongod.log]
+    read_from: end
+
+transforms:
+  pm2_fields:
+    type: remap
+    inputs: [pm2]
+    source: |
+      .message = strip_ansi_escape_codes(string!(.message))
+      name = parse_regex(.file, r'tenpennynovels-(?P<service>.+?)-(?P<std>out|error)(-\d+)?\.log$') ?? {}
+      .service = name.service || "sconosciuto"
+      .source = "pm2"
+      .level = if name.std == "error" { "error" } else { "info" }
+
+      parsed, err = parse_json(.message)
+      if err == null && is_object(parsed) && exists(parsed.message) {
+        . = merge(., object!(parsed))
+        if is_string(parsed.timestamp) {
+          ts, ts_err = parse_timestamp(parsed.timestamp, "%+")
+          if ts_err != null { ts, ts_err = parse_timestamp(parsed.timestamp, "%Y-%m-%d %H:%M:%S") }
+          .timestamp = if ts_err == null { ts } else { now() }
+        }
+      } else {
+        line, line_err = parse_regex(.message, r'^\[[^\]]+\] \[(?P<level>DEBUG|INFO|WARN|ERROR)\] ')
+        if line_err == null { .level = downcase(string!(line.level)) }
+      }
+  nginx_fields:
+    type: remap
+    inputs: [nginx]
+    drop_on_abort: true
+    source: |
+      .source = "nginx"
+      .service = "nginx"
+      if ends_with(string!(.file), "error.log") {
+        # error.log è condiviso con gli altri siti del server
+        if !contains(string!(.message), "tenpennynovels") { abort }
+        .level = "error"
+      } else {
+        found = parse_regex(.message, r'" (?P<status>\d{3}) ') ?? {}
+        status = to_int(found.status) ?? 0
+        .level = if status >= 500 { "error" } else if status >= 400 { "warn" } else { "info" }
+      }
+  mongo_fields:
+    type: remap
+    inputs: [mongo]
+    drop_on_abort: true
+    source: |
+      entry = object(parse_json!(.message)) ?? {}
+      severity = entry.s
+      if !includes(["W", "E", "F"], severity) { abort }
+      .source = "mongo"
+      .service = "mongodb"
+      .level = if severity == "W" { "warn" } else { "error" }
+      .message = entry.msg || .message
+      .attr = encode_json(entry.attr)
+
+  # Seconda barriera: nella pagina non deve arrivare nessun segreto, da qualunque campo.
+  redact:
+    type: remap
+    inputs: [pm2_fields, nginx_fields, mongo_fields]
+    source: |
+      . = map_values(., recursive: true) -> |value| {
+        if is_string(value) {
+          text = string!(value)
+          text = replace(text, r'eyJ[\w-]{8,}\.[\w-]+\.[\w-]*', "***")
+          text = replace(text, r'(?i)((?:session_?id|token|password|secret|authorization|auth_token)\\?["\x27]?\s*[:=]\s*\\?["\x27]?(?:bearer\s+)?)[^&#\s"\x27,}\\]+', "${1}***")
+          replace(text, r'[\w.+-]+(?:@|%40)[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}', "<email>")
+        } else {
+          value
+        }
+      }
+      # un campo che si chiama come un segreto si oscura per intero
+      for_each(["sessionId", "token", "password", "authorization"]) -> |_i, key| {
+        if get!(., [key]) != null { . = set!(., [key], "***") }
+      }
+
+sinks:
+  victoria:
+    type: http
+    inputs: [redact]
+    uri: http://127.0.0.1:9428/insert/jsonline?_stream_fields=source,service&_msg_field=message&_time_field=timestamp
+    compression: gzip
+    encoding:
+      codec: json
+    framing:
+      method: newline_delimited
+    healthcheck:
+      enabled: false
+    buffer:
+      type: disk
+      max_size: 268435488

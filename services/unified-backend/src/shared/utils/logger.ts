@@ -1,6 +1,7 @@
 import winston from 'winston';
 import path from 'path';
 import { appConfig } from '@config/runtime/appConfig';
+import { redactFormat } from './redact';
 
 const LOG_LEVEL = appConfig.logLevel;
 
@@ -8,7 +9,8 @@ const LOG_LEVEL = appConfig.logLevel;
 const baseFormat = winston.format.combine(
   winston.format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }),
   winston.format.errors({ stack: true }),
-  winston.format.splat()
+  winston.format.splat(),
+  redactFormat()
 );
 
 // Console format with colors
@@ -52,9 +54,9 @@ export function createModuleLogger(moduleName: string) {
     defaultMeta: { module: moduleName },
     format: baseFormat,
     transports: [
-      // Console output
+      // Console output: in produzione JSON su una riga, che il raccoglitore dei log sa leggere
       new winston.transports.Console({
-        format: consoleFormat
+        format: appConfig.isProduction ? winston.format.json() : consoleFormat
       }),
       // Combined log file
       new winston.transports.File({
