@@ -93,4 +93,4 @@ registerSoftDeleteModel('users', () => require('@core/auth/models/User').User, '
 registerSoftDeleteModel('occupations', () => require('@features/occupazioni/models/Occupation').Occupation, 'name');
 registerSoftDeleteModel('skills', () => require('./Skill').Skill, 'name');
 // boundary-allow: registro require()-based, non visto da check-boundaries.ts
-registerSoftDeleteModel('socialclassconfigs', () => require('@features/economia/models/SocialClassConfig').SocialClassConfig, 'label');
+registerSoftDeleteModel('social_class_configs', () => require('@features/economia/models/SocialClassConfig').SocialClassConfig, 'label');

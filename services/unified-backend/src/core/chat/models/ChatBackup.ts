@@ -16,7 +16,7 @@ import { ChatSchema, IChat, IChatModel } from './Chat';
  * permanent archive used for master/gestionale log access.
  */
 const ChatBackupSchema = ChatSchema.clone();
-ChatBackupSchema.set('collection', 'chatbackups');
+ChatBackupSchema.set('collection', 'chat_backups');
 ChatBackupSchema.index({ timestamp: 1 }, { expireAfterSeconds: 3 * 60 * 60 });
 
 export const ChatBackup = (mongoose.models.ChatBackup ||

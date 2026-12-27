@@ -52,7 +52,7 @@ const DocumentSubtypeSchema = new Schema<IDocumentSubtype>(
   },
   {
     timestamps: true,
-    collection: 'documentsubtypes'
+    collection: 'document_subtypes'
   }
 );
 

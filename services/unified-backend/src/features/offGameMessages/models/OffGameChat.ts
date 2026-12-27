@@ -73,7 +73,8 @@ const OffGameChatSchema = new Schema<IOffGameChat>({
     max: 365
   }
 }, {
-  timestamps: true
+  timestamps: true,
+  collection: 'offgame_chats'
 });
 
 // Index for efficient queries

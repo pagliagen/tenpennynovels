@@ -52,7 +52,7 @@ async function main() {
 
   const { client, db } = await getConnection();
   try {
-    const col = db.collection('socialclassconfigs');
+    const col = db.collection('social_class_configs');
     for (const c of classes) {
       const existing = await col.findOne({ name: c.name });
       if (!existing) {
@@ -89,7 +89,7 @@ async function main() {
       if (apply) await sys.updateOne({ _id: cfg._id }, { $set: { value, updatedAt: new Date() } });
     }
 
-    const fin = db.collection('characterfinances');
+    const fin = db.collection('character_finances');
     let moved = 0;
     const byTransition: Record<string, number> = {};
     for (const f of await fin.find({}, { projection: { socialClass: 1, financeSkillValue: 1, 'creditLine.maxWeekly': 1 } }).toArray()) {

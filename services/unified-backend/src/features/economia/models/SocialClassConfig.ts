@@ -84,7 +84,8 @@ const SocialClassConfigSchema = new Schema<ISocialClassConfig>({
     trim: true
   }
 }, {
-  timestamps: true
+  timestamps: true,
+  collection: 'social_class_configs'
 });
 
 // Indexes for efficient queries

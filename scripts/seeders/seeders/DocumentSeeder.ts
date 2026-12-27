@@ -64,9 +64,9 @@ class DocumentSeeder {
     const { client, db } = await getConnection();
 
     try {
-      const subtypesCollection = db.collection('documentsubtypes');
+      const subtypesCollection = db.collection('document_subtypes');
       const documentsCollection = db.collection('documents');
-      const chunksCollection = db.collection('documentchunks');
+      const chunksCollection = db.collection('document_chunks');
 
       console.log('🌱 Document Seeder\n');
 
@@ -166,7 +166,7 @@ class DocumentSeeder {
   }
 
   private async seedSubtypes(db: any): Promise<Map<string, ObjectId>> {
-    const collection = db.collection('documentsubtypes');
+    const collection = db.collection('document_subtypes');
     const slugToId = new Map<string, ObjectId>();
 
     let rows: SubtypeCSVRow[];
@@ -234,7 +234,7 @@ class DocumentSeeder {
     const content: string = generateHtml(contentDelta, { injectHeadingIds: true });
 
     // Lookup subtype slug for path calculation
-    const subtype = await db.collection('documentsubtypes').findOne({ _id: subtypeId });
+    const subtype = await db.collection('document_subtypes').findOne({ _id: subtypeId });
     const calculatedPath = subtype ? `${subtype.slug}/${row.slug}` : row.slug;
 
     const doc = {

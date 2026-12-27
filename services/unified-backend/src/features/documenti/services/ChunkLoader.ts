@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 
 type Database = NonNullable<typeof mongoose.connection.db>;
 
-/** Un chunk di `documentchunks` come lo restituisce Mongo (campi usati qui e dai chiamanti). */
+/** Un chunk di `document_chunks` come lo restituisce Mongo (campi usati qui e dai chiamanti). */
 export interface StoredChunk {
   chunkId: string;
   documentId: string;
@@ -25,14 +25,14 @@ export interface StoredChunk {
  * lavora sul testo completo della sezione e non solo sul frammento che ha fatto match.
  */
 export async function loadReassembledChunks(db: Database, chunkIds: string[]): Promise<StoredChunk[]> {
-  const chunks = (await db.collection('documentchunks').find({ chunkId: { $in: chunkIds } }).toArray()) as unknown as StoredChunk[];
+  const chunks = (await db.collection('document_chunks').find({ chunkId: { $in: chunkIds } }).toArray()) as unknown as StoredChunk[];
 
   const splitGroups = [...new Set(
     chunks.filter(c => (c.splitTotal ?? 1) > 1).map(c => `${c.documentId}::${c.slug}`)
   )];
   if (splitGroups.length === 0) return chunks;
 
-  const siblings = (await db.collection('documentchunks').find({
+  const siblings = (await db.collection('document_chunks').find({
     $or: splitGroups.map(key => {
       const [documentId, slug] = key.split('::');
       return { documentId, slug };

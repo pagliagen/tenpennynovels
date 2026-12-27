@@ -148,7 +148,7 @@ export class DocumentController {
       throw new Error('Database connection not available');
     }
 
-    const rootChunks = DocumentController.mergeSplitChunks(await db.collection('documentchunks').find({
+    const rootChunks = DocumentController.mergeSplitChunks(await db.collection('document_chunks').find({
       documentId: doc._id.toString(),
       isActive: true
     }).sort({ order: 1 }).toArray());
@@ -220,7 +220,7 @@ export class DocumentController {
     const allSections: Record<string, unknown>[] = rootChunks.map(c => ({ ...convertChunk(c as unknown as Parameters<typeof convertChunk>[0]), isRootChunk: true }));
 
     for (const { document: childDoc, depth, order } of childrenWithDepth) {
-      const childChunks = DocumentController.mergeSplitChunks(await db.collection('documentchunks').find({
+      const childChunks = DocumentController.mergeSplitChunks(await db.collection('document_chunks').find({
         documentId: childDoc._id.toString(),
         isActive: true
       }).sort({ order: 1 }).toArray());
@@ -539,7 +539,7 @@ export class DocumentController {
       const docMap = new Map(docs.map(d => [d._id.toString(), d]));
 
       const subtypeIds = [...new Set(docs.map(d => d.subtypeId.toString()))];
-      const subtypes = await db.collection('documentsubtypes').find({
+      const subtypes = await db.collection('document_subtypes').find({
         _id: { $in: subtypeIds.map(id => new mongoose.Types.ObjectId(id)) }
       }).toArray();
       const subtypeMap = new Map(subtypes.map(s => [s._id.toString(), s]));
@@ -596,7 +596,7 @@ export class DocumentController {
         found.map(toItem).filter((r): r is NonNullable<typeof r> => r !== null);
 
       // Testo della sezione da dare al giudice o al modello: tutta se sta nel tetto, altrimenti una finestra
-      // attorno al pezzo che ha corrisposto. Gli offset valgono per il testo di UNA riga di `documentchunks`:
+      // attorno al pezzo che ha corrisposto. Gli offset valgono per il testo di UNA riga di `document_chunks`:
       // per le sezioni ricomposte da più righe (splitTotal > 1, oltre 10000 caratteri) non si usano.
       const matchedExcerpt = (
         chunkId: string,
@@ -865,7 +865,7 @@ export class DocumentController {
 
   /**
    * Un H2/H3 troppo lungo per il subprocess Python (config.embeddings.maxTextChars
-   * in embeddings-worker) viene spezzato in più righe di `documentchunks`:
+   * in embeddings-worker) viene spezzato in più righe di `document_chunks`:
    * stesso slug/headingLevel, splitIndex crescente (ChunkParser.splitOversizedChunk,
    * introdotto in 809b9381 il 2026-08-15). Mappare ogni riga 1:1 su una sezione
    * fa comparire quell'intestazione più volte nell'indice di apps/documents -
