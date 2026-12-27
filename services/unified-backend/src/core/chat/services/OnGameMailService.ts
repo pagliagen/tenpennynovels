@@ -275,7 +275,7 @@ export class OnGameMailService {
       }
     }
     const { MessageBackupService } = await import('@modules/game/services/MessageBackupService');
-    await MessageBackupService.createBackup(message, 'ongame', characterId);
+    await MessageBackupService.createBackup(message, characterId);
     message.deletedAt = new Date();
     await message.save();
   }

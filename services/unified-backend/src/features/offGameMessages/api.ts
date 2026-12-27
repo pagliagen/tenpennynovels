@@ -14,15 +14,9 @@
  *   offGame della moderazione condivisa location/onGame/offGame — questo
  *   controller resta fuori dal perimetro (debito dichiarato, vedi
  *   manifest.ts) ma è un consumer reale con import profondo pre-esistente.
- * - features/offGameMessages/services/OffGameMessageService.ts (interno alla
- *   feature, Fase 7.4) usa OffGameMessage e OffGameThreadService — prima
- *   viveva dentro modules/game/services/MessageService.ts come "ramo offgame"
- *   di un metodo condiviso con onGame, estratto in un file proprio.
  */
 export { OffGameChatService } from './services/OffGameChatService';
-export { OffGameThreadService } from './services/OffGameThreadService';
 export { OffGameChat } from './models/OffGameChat';
 export { broadcastChatUpdate } from './utils/chatEvents';
 export { OffGameChatMessage } from './models/OffGameChatMessage';
 export { OffGameChatParticipant } from './models/OffGameChatParticipant';
-export { OffGameMessage } from './models/OffGameMessage';

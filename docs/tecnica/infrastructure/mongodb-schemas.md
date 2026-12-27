@@ -65,8 +65,6 @@ flowchart LR
         OffGameChat[OffGameChat - Chat off-game]
         OffGameChatMessage[OffGameChatMessage - Messaggi chat OOC]
         OffGameChatParticipant[OffGameChatParticipant - Partecipanti chat OOC]
-        OffGameMessage[OffGameMessage - Messaggistica off-game]
-        OffGameThread[OffGameThread - Thread off-game]
         OnGameMessage[OnGameMessage - Postal system]
         OnGameThread[OnGameThread - Thread postal system]
     end

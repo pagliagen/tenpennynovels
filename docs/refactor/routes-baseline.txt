@@ -37,7 +37,6 @@ DELETE /game/chats/:actionId
 DELETE /game/chats/:locationId/clear
 DELETE /game/locations/:locationId/pngs/:pngId
 DELETE /game/messages/:id
-DELETE /game/offgame-messages/:id
 DELETE /game/ongame-messages/:id
 DELETE /game/relationships/:relationshipId
 DELETE /game/sessions/:sessionId
@@ -262,8 +261,6 @@ GET /game/occupations/:occupationId/eligibility
 GET /game/occupations/categories
 GET /game/offgame-chats
 GET /game/offgame-chats/:id/messages
-GET /game/offgame-threads
-GET /game/offgame-threads/:id/messages
 GET /game/ongame-messages/inbox
 GET /game/ongame-messages/outbox
 GET /game/ongame-messages/thread/:partnerId
@@ -454,8 +451,6 @@ POST /game/offgame-chats
 POST /game/offgame-chats/:id/leave
 POST /game/offgame-chats/:id/messages
 POST /game/offgame-chats/:id/typing
-POST /game/offgame-messages
-POST /game/offgame-threads/:id/typing
 POST /game/ongame-messages
 POST /game/relationships
 POST /game/tickets
@@ -505,7 +500,6 @@ PUT /game/characters/:characterId/prestavolto
 PUT /game/characters/:characterId/review/:reviewId/ack
 PUT /game/corporations/:corporationId/invitations/:invitationId
 PUT /game/housing/:propertyId/guests
-PUT /game/offgame-messages/:id/read
 PUT /game/relationships/:relationshipId/respond
 PUT /game/tickets/:id/close
 PUT /game/tickets/:id/read

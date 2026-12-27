@@ -27,9 +27,8 @@ export const REDIS_CHANNELS = {
   EMBEDDING_FORUM_POST_UPDATED: 'embedding:forum_post:updated',
   EMBEDDING_FORUM_POST_DELETED: 'embedding:forum_post:deleted',
 
-  // Mail moderation events (OnGame and OffGame)
+  // Mail moderation events
   EMBEDDING_ONGAME_MESSAGE_CREATED: 'embedding:ongame_message:created',
-  EMBEDDING_OFFGAME_MESSAGE_CREATED: 'embedding:offgame_message:created',
 } as const;
 
 export type RedisChannel = typeof REDIS_CHANNELS[keyof typeof REDIS_CHANNELS];
@@ -88,13 +87,6 @@ export interface OnGameMessageModerationEvent extends BaseEmbeddingEvent {
   content: string;
 }
 
-export interface OffGameMessageModerationEvent extends BaseEmbeddingEvent {
-  messageId: string;
-  threadId: string;
-  senderId: string;
-  content: string;
-}
-
 export interface DeleteEmbeddingEvent extends BaseEmbeddingEvent {
   entityType: 'document' | 'chat' | 'forum_post';
   entityId: string;
@@ -106,7 +98,6 @@ export type EmbeddingEvent =
   | ChatEmbeddingEvent
   | ForumPostEmbeddingEvent
   | OnGameMessageModerationEvent
-  | OffGameMessageModerationEvent
   | DeleteEmbeddingEvent;
 
 export function isDocumentEmbeddingEvent(event: EmbeddingEvent): event is DocumentEmbeddingEvent {
@@ -127,10 +118,6 @@ export function isForumPostEmbeddingEvent(data: unknown): data is ForumPostEmbed
 
 export function isOnGameMessageModerationEvent(event: EmbeddingEvent): event is OnGameMessageModerationEvent {
   return 'messageId' in event && 'messageType' in event && 'subject' in event && 'recipientId' in event;
-}
-
-export function isOffGameMessageModerationEvent(event: EmbeddingEvent): event is OffGameMessageModerationEvent {
-  return 'messageId' in event && 'threadId' in event && !('messageType' in event) && !('recipientId' in event);
 }
 
 export function isDeleteEmbeddingEvent(event: EmbeddingEvent): event is DeleteEmbeddingEvent {

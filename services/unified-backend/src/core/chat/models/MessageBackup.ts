@@ -115,21 +115,6 @@ MessageBackupSchema.statics.createFromOnGameMessage = async function(
   });
 };
 
-// Static method per creare backup da OffGameMessage
-MessageBackupSchema.statics.createFromOffGameMessage = async function(
-  message: any,
-  deletedBy: mongoose.Types.ObjectId
-): Promise<IMessageBackup> {
-  return this.create({
-    messageContext: 'offgame',
-    originalMessageId: message._id,
-    threadId: message.offGameThreadId,
-    messageData: message.toObject(), // Snapshot completo
-    deletedAt: new Date(),
-    deletedBy
-  });
-};
-
 // Static method per cleanup expired backups (chiamato da CRON)
 MessageBackupSchema.statics.cleanupExpired = async function(): Promise<number> {
   const now = new Date();
