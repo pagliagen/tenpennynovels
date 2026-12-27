@@ -151,3 +151,7 @@ Per dettagli completi: [docs/04-nginx-configuration.md](../docs/01-ubuntu-from-z
 
 - [SSL Certificates Guide](../docs/01-ubuntu-from-zero.md) *(TODO)*
 - [Troubleshooting](../docs/99-troubleshooting.md)
+
+## IP del visitatore
+
+Dietro Cloudflare, senza `cloudflare-real-ip.conf` l'applicazione vede solo gli indirizzi di Cloudflare e i limiti per IP si dividono fra utenti diversi. Dopo aver ricopiato un vhost: `sudo bash apply-real-ip.sh` (tocca solo i siti TenPenny). Se Cloudflare cambia i suoi intervalli, aggiornare l'elenco.
