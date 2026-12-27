@@ -86,12 +86,6 @@ Authentication, registration, profile management, and security.
 | GET | `/auth/profile/export` | Export user data (GDPR) |
 | POST | `/auth/profile/request-deletion` | Request account deletion |
 | POST | `/auth/delete-account/:token` | Confirm account deletion |
-| GET | `/auth/security/sessions` | List active sessions |
-| DELETE | `/auth/security/sessions/:sessionId` | Terminate session |
-| GET | `/auth/security/login-history` | Login history |
-| GET | `/auth/security/alerts` | Security alerts |
-| POST | `/auth/security/report-suspicious` | Report suspicious activity |
-| POST | `/auth/security/acknowledge-alert/:alertId` | Acknowledge alert |
 | GET | `/auth/occupations` | List all occupations |
 | GET | `/auth/occupations/filtered` | List filtered occupations |
 
@@ -182,9 +176,7 @@ Core gameplay: characters, locations, housing, sessions, messaging, economy, and
 | POST | `/game/economy/bank/deposit` · `/withdraw` | Banca: versa (contanti → deposito) o preleva (deposito → contanti) `{amount}` sul proprio conto, senza limiti oltre al saldo (10/min) |
 | GET | `/game/economy/bank/transactions` | Banca: registro delle transazioni (`page`, `limit`) |
 | GET | `/game/economy/general-store` | Get general store |
-| GET | `/game/economy/shops/:locationSlug` | Get shop items |
 | POST | `/game/economy/purchase` | Purchase item |
-| POST | `/game/economy/shops/:shopId/restock` | Restock shop |
 | GET | `/game/economy/transactions` | Transaction history |
 | POST | `/game/economy/admin/grant` | Admin money grant |
 | POST | `/game/economy/admin/reset-credit` | Admin reset credit |
@@ -431,7 +423,6 @@ Administrative operations: user management, character approval, locations, docum
 | GET | `/admin/chat/overview` | Chat monitoring |
 | GET | `/admin/forum` | Forum management |
 | GET | `/admin/experience/overview` | Experience management |
-| GET | `/admin/sessions/overview` | Session management |
 | GET | `/admin/character-sessions` | Character sessions |
 | GET | `/admin/location-actions` | Location actions |
 | GET, POST | `/admin/newspaper` | Giornale: elenco (`?status=scheduled|active|expired`, paginato) e creazione. Permesso `newspaper.manage` |

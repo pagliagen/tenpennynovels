@@ -41,20 +41,6 @@ router.get('/economy/general-store',
   ShopController.getGeneralStore
 );
 
-router.get('/economy/shops/:locationSlug',
-  servicesReadLimiter,
-  AuthMiddleware.requireCharacterAuth,
-  requireGamePermission('game:shops:read'),
-  ShopController.getShopItems
-);
-
-router.post('/economy/shops/:shopId/restock',
-  servicesWriteLimiter,
-  AuthMiddleware.requireCharacterAuth,
-  requireGamePermission('game:admin:shops:restock'),
-  ShopController.restockShop
-);
-
 router.post('/economy/general-store/:itemId/purchase',
   servicesWriteLimiter,
   AuthMiddleware.requireCharacterAuth,

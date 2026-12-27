@@ -41,14 +41,6 @@ export {
   GamingSession,
   type IGamingSession
 } from './GamingSession';
-export {
-  SessionManagement,
-  type ISessionManagement
-} from './SessionManagement';
-export {
-  SessionTemplate,
-  type ISessionTemplate
-} from './SessionTemplate';
 
 // System Configuration
 export {
@@ -79,7 +71,6 @@ export {
 // Chat Moderation System
 export { ChatModerationAction, type IChatModerationAction } from './ChatModerationAction';
 export { MessageReport, type IMessageReport } from './MessageReport';
-export { UserReport, type IUserReport } from './UserReport';
 export { ModerationAlert, type IModerationAlert } from './ModerationAlert';
 
 // Deleted Records Archive

@@ -24,7 +24,6 @@ DELETE /admin/skills/:skillId
 DELETE /admin/social-classes/:socialClassId
 DELETE /admin/subtypes/:id
 DELETE /admin/users/:userId/ban
-DELETE /auth/security/sessions/:sessionId
 DELETE /forum/posts/:postId
 DELETE /forum/topics/:topicSlug/discussions/:discussionSlug
 DELETE /game/block-notes/:notesId
@@ -58,10 +57,7 @@ GET /admin/chat-logs/action-types
 GET /admin/chat-logs/export
 GET /admin/chat-logs/statistics
 GET /admin/chat/moderation-actions
-GET /admin/chat/moderation/character/:characterId
-GET /admin/chat/monitoring/realtime
 GET /admin/chat/overview
-GET /admin/chat/reports
 GET /admin/chat/search-messages
 GET /admin/corporations
 GET /admin/corporations/:corporationId
@@ -120,12 +116,6 @@ GET /admin/relationships/relationships
 GET /admin/relationships/stats
 GET /admin/relationships/types
 GET /admin/relationships/types/stats
-GET /admin/session-templates
-GET /admin/sessions
-GET /admin/sessions/:sessionId
-GET /admin/sessions/analytics
-GET /admin/sessions/overview
-GET /admin/sessions/pending-xp-assignment
 GET /admin/skills
 GET /admin/skills/:skillId
 GET /admin/skills/stats
@@ -160,9 +150,6 @@ GET /auth/effective-permissions
 GET /auth/profile
 GET /auth/profile/export
 GET /auth/reset-password/:token
-GET /auth/security/alerts
-GET /auth/security/login-history
-GET /auth/security/sessions
 GET /auth/session
 GET /auth/verify-email/:token
 GET /documents/:type/:category/:slug
@@ -230,7 +217,6 @@ GET /game/corporations/:corporationId/invitations
 GET /game/economy/admin/status
 GET /game/economy/general-store
 GET /game/economy/services
-GET /game/economy/shops/:locationSlug
 GET /game/environment
 GET /game/events/latest
 GET /game/events/since/:lastEventId
@@ -319,7 +305,6 @@ POST /admin/characters/bulk-delete
 POST /admin/characters/bulk-reject
 POST /admin/chat-logs/bulk-delete
 POST /admin/chat/moderation-action
-POST /admin/chat/search
 POST /admin/corporations
 POST /admin/corporations/:corporationId/membership-requests/:requestId
 POST /admin/corporations/bulk
@@ -388,8 +373,6 @@ POST /auth/register
 POST /auth/register/check-availability
 POST /auth/resend-verification
 POST /auth/reset-password/:token
-POST /auth/security/acknowledge-alert/:alertId
-POST /auth/security/report-suspicious
 POST /auth/select-character
 POST /documents/:type/:category/:slug/favorite
 POST /documents/:type/:path/favorite
@@ -433,7 +416,6 @@ POST /game/economy/admin/reset-credit
 POST /game/economy/general-store/:itemId/purchase
 POST /game/economy/services/:serviceId/subscribe
 POST /game/economy/services/:serviceId/unsubscribe
-POST /game/economy/shops/:shopId/restock
 POST /game/housing/:propertyId/pay-rent
 POST /game/housing/purchase
 POST /game/housing/rent
@@ -471,7 +453,6 @@ PUT /admin/locations/:locationId/access
 PUT /admin/locations/reorder
 PUT /admin/occupations/:occupationId
 PUT /admin/relationships/types/:relationshipTypeId
-PUT /admin/sessions/:sessionId/status
 PUT /admin/skills/:skillId
 PUT /admin/social-classes/:socialClassId
 PUT /admin/subtypes/reorder

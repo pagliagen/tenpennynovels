@@ -4,10 +4,8 @@ import { userRoutes } from './userRoutes';
 import { locationRoutes } from './locationRoutes';
 import { systemRoutes } from './systemRoutes';
 import { locationPropertyManagementRoutes } from './locationPropertyManagementRoutes';
-import { chatMonitoringRoutes } from './chatMonitoringRoutes';
 import skillManagementRoutes from './skillManagementRoutes';
 import characterRelationManagementRoutes from './characterRelationManagementRoutes';
-import sessionManagementRoutes from './sessionManagementRoutes';
 import chatModerationRoutes from './chatModerationRoutes';
 import characterSessionRoutes from './characterSessionRoutes';
 import chatManagementRoutes from './chatManagementRoutes';
@@ -259,17 +257,14 @@ router.get('/my-characters', async (req: Request, res: Response): Promise<void> 
   }
 });
 
-
 // API routes
 router.use('/characters', characterRoutes);
 router.use('/users', userRoutes);
 router.use('/locations', locationRoutes);
 router.use('/system', systemRoutes);
 router.use('/housing', locationPropertyManagementRoutes);
-router.use('/chat', chatMonitoringRoutes);
 router.use('/skills', skillManagementRoutes);
 router.use('/relationships', characterRelationManagementRoutes);
-router.use('/', sessionManagementRoutes);
 router.use('/', chatModerationRoutes);
 router.use('/character-sessions', characterSessionRoutes);
 router.use('/chat-logs', chatManagementRoutes);

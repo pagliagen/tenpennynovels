@@ -191,81 +191,6 @@ export interface ICharacterInventory extends Document {
   lastUpdated: Date;
 }
 
-export interface IShop extends Document {
-  name: string;
-  description: string;
-
-  // Shop location and type
-  type: 'location_shop' | 'general_store';
-  locationId?: Schema.Types.ObjectId;       // null for general stores
-
-  // Shop owner and management
-  ownerId?: Schema.Types.ObjectId;          // Character ID if player-owned
-  ownerType?: 'character' | 'corporation' | 'npc' | 'system';
-  isNPCOwned: boolean;
-  shopkeeperName: string;
-
-  // Shop settings
-  settings: {
-    isOpen: boolean;
-    openingHours?: string;    // e.g., "9:00-17:00"
-    acceptsCash: boolean;
-    acceptsBankTransfer: boolean;
-
-    // Trading policies
-    buybackPercentage: number; // Percentage of original price for buybacks
-    hagglingAllowed: boolean;
-
-    // Access control
-    isPublic: boolean;
-    allowedCustomers?: Schema.Types.ObjectId[]; // Character IDs or corporation IDs
-    bannedCustomers?: Schema.Types.ObjectId[];  // Character IDs
-  };
-
-  // Reputation and quality
-  reputation: number;        // 1-100 scale
-  qualityRating: number;     // 1-100 scale
-
-  // Metadata
-  createdAt: Date;
-  updatedAt: Date;
-}
-
-export interface IShopItem extends Document {
-  itemId: Schema.Types.ObjectId;
-  shopId: Schema.Types.ObjectId;
-
-  // Pricing and availability
-  price: number; // in pence
-  isInStock: boolean;
-  currentStock: number;          // Made required for stock management
-  maxStock: number;              // Made required for stock management
-
-  // Stock management (for corporation shops)
-  autoRestock: boolean;          // Does this item restock automatically?
-  restockCost?: number;     // Cost per unit to restock (paid from corp treasury)
-  restockThreshold?: number;     // Restock when stock falls below this number
-  restockAmount?: number;        // How many units to order when restocking
-
-  // Special shop conditions
-  localPrerequisites?: {     // Additional requirements for this shop
-    minimumReputation?: number;
-    requiredRelationship?: string;
-  };
-
-  // Pricing history
-  priceHistory?: {
-    price: number;
-    changedAt: Date;
-    reason?: string;
-  }[];
-
-  // Metadata
-  addedAt: Date;
-  lastSold?: Date;
-  totalSold: number;
-}
-
 const ItemSchema = new Schema<IItem>({
   // Basic info
   name: {
@@ -478,110 +403,6 @@ const CharacterInventorySchema = new Schema<ICharacterInventory>({
   collection: 'character_inventories'
 });
 
-const ShopSchema = new Schema<IShop>({
-  name: {
-    type: String,
-    required: true,
-    trim: true,
-    maxlength: 100
-  },
-  description: {
-    type: String,
-    required: true,
-    trim: true,
-    maxlength: 1000
-  },
-
-  type: {
-    type: String,
-    enum: ['location_shop', 'general_store'],
-    required: true
-  },
-  locationId: {
-    type: Schema.Types.ObjectId,
-    ref: 'Location'
-  },
-
-  ownerId: Schema.Types.ObjectId,
-  ownerType: {
-    type: String,
-    enum: ['character', 'corporation', 'npc', 'system']
-  },
-  isNPCOwned: {
-    type: Boolean,
-    default: false
-  },
-  shopkeeperName: {
-    type: String,
-    required: true,
-    trim: true
-  },
-
-  settings: {
-    isOpen: { type: Boolean, default: true },
-    openingHours: String,
-    acceptsCash: { type: Boolean, default: true },
-    acceptsBankTransfer: { type: Boolean, default: true },
-    buybackPercentage: { type: Number, default: 50, min: 0, max: 100 },
-    hagglingAllowed: { type: Boolean, default: false },
-    isPublic: { type: Boolean, default: true },
-    allowedCustomers: [{
-      type: Schema.Types.ObjectId,
-      refPath: 'ownerType'
-    }],
-    bannedCustomers: [{
-      type: Schema.Types.ObjectId,
-      ref: 'Character'
-    }]
-  },
-
-  reputation: { type: Number, default: 50, min: 1, max: 100 },
-  qualityRating: { type: Number, default: 50, min: 1, max: 100 }
-}, {
-  timestamps: true,
-  collection: 'shops'
-});
-
-const ShopItemSchema = new Schema<IShopItem>({
-  itemId: {
-    type: Schema.Types.ObjectId,
-    ref: 'Item',
-    required: true
-  },
-  shopId: {
-    type: Schema.Types.ObjectId,
-    ref: 'Shop',
-    required: true
-  },
-
-  price: { type: Number, required: true, min: 0 },
-  isInStock: { type: Boolean, default: true },
-  currentStock: { type: Number, required: true, min: 0 },
-  maxStock: { type: Number, required: true, min: 0 },
-
-  autoRestock: { type: Boolean, default: false },
-  restockCost: { type: Number, min: 0 },
-  restockThreshold: { type: Number, min: 0 },
-  restockAmount: { type: Number, min: 0 },
-
-  localPrerequisites: {
-    minimumReputation: { type: Number, min: 1, max: 100 },
-    requiredRelationship: String
-  },
-
-  priceHistory: [{
-    price: { type: Number, required: true },
-    changedAt: { type: Date, required: true },
-    reason: String
-  }],
-
-  addedAt: { type: Date, default: Date.now },
-  lastSold: Date,
-  totalSold: { type: Number, default: 0 }
-}, {
-  collection: 'shop_items'
-});
-
 // Indexes
 // name already has unique constraint
 ItemSchema.index({ category: 1 });
@@ -591,14 +412,6 @@ ItemSchema.index({ 'properties.isConsumable': 1 });
 
 // characterId already has unique constraint
 CharacterInventorySchema.index({ 'items.itemId': 1 });
-
-ShopSchema.index({ type: 1, locationId: 1 });
-ShopSchema.index({ ownerId: 1, ownerType: 1 });
-ShopSchema.index({ 'settings.isPublic': 1, 'settings.isOpen': 1 });
-
-ShopItemSchema.index({ shopId: 1, itemId: 1 }, { unique: true });
-ShopItemSchema.index({ itemId: 1 });
-ShopItemSchema.index({ isInStock: 1, currentStock: 1 });
 
 ItemSchema.virtual('categoryLabel').get(function() {
   return ITEM_CATEGORY_LABELS[this.category as ItemCategory] || this.category;
@@ -645,22 +458,6 @@ CharacterInventorySchema.methods.hasItem = function(itemId: Schema.Types.ObjectI
   return item && item.quantity >= minQuantity;
 };
 
-ShopItemSchema.methods.updateStock = function(quantityChange: number) {
-  this.currentStock = Math.max(0, this.currentStock + quantityChange);
-  this.isInStock = this.currentStock > 0;
-
-  if (quantityChange < 0) {
-    this.lastSold = new Date();
-    this.totalSold += Math.abs(quantityChange);
-  }
-};
-
-ShopItemSchema.methods.needsRestock = function() {
-  return this.autoRestock &&
-         this.restockThreshold !== undefined &&
-         this.currentStock <= this.restockThreshold;
-};
-
 // Apply soft delete plugin to Item
 ItemSchema.plugin(softDeletePlugin, {
   uniqueKeys: ['name'],
@@ -669,5 +466,3 @@ ItemSchema.plugin(softDeletePlugin, {
 
 export const Item = mongoose.models.Item || model<IItem>('Item', ItemSchema);
 export const CharacterInventory = mongoose.models.CharacterInventory || model<ICharacterInventory>('CharacterInventory', CharacterInventorySchema);
-export const Shop = mongoose.models.Shop || model<IShop>('Shop', ShopSchema);
-export const ShopItem = mongoose.models.ShopItem || model<IShopItem>('ShopItem', ShopItemSchema);

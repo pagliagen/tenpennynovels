@@ -8,8 +8,7 @@ import mailRoutes from './routes/mail';
  * più la moderazione dal gestionale. Il secondo sistema a thread 1-a-1 (OffGameThread/OffGameMessage),
  * mai usato, è stato rimosso il 2026-12-27.
  *
- * Difetti noti: ChatMonitoringController legge la collection `offgame_chat_messages`, quella vera è
- * `offgamechatmessages`; MessagingSystemController.moderateParticipant legge `characterId` ma la rotta
+ * Difetto noto: MessagingSystemController.moderateParticipant legge `characterId` ma la rotta
  * dichiara `:participantId`. La moderazione automatica parte dal post-save di OffGameChatMessage
  * (`utils/moderationEvent.ts`) e il worker crea solo una segnalazione.
  */
