@@ -119,7 +119,7 @@ export default function ChatModerationPage() {
     chat: 'Chat',
     forum: 'Forum',
     ongame_message: 'Mail OnGame',
-    offgame_message: 'Mail OffGame',
+    offgame_message: 'Chat OffGame',
   };
 
   return (
@@ -164,7 +164,7 @@ export default function ChatModerationPage() {
               <option value="chat">Chat</option>
               <option value="forum">Forum</option>
               <option value="ongame_message">Mail OnGame</option>
-              <option value="offgame_message">Mail OffGame</option>
+              <option value="offgame_message">Chat OffGame</option>
             </select>
           </label>
           <label>

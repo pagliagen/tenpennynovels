@@ -3,7 +3,6 @@ import { RegistrationController } from '../controllers/RegistrationController';
 import { AuthController } from '../controllers/AuthController';
 import { PasswordController } from '../controllers/PasswordController';
 import { ProfileController } from '../controllers/ProfileController';
-import { SecurityController } from '../controllers/SecurityController';
 import { AuthMiddleware } from '../middleware/auth';
 import { RateLimitMiddleware } from '../middleware/rateLimit';
 import { ValidationMiddleware } from '../middleware/validation';
@@ -141,38 +140,6 @@ router.post('/profile/request-deletion',
 router.post('/delete-account/:token',
   RateLimitMiddleware.securityOperationsLimit(),
   ProfileController.confirmAccountDeletion
-);
-
-// Security routes
-router.get('/security/sessions',
-  AuthMiddleware.authenticateUser(),
-  SecurityController.getSessions
-);
-
-router.delete('/security/sessions/:sessionId',
-  AuthMiddleware.authenticateUser(),
-  SecurityController.terminateSession
-);
-
-router.get('/security/login-history',
-  AuthMiddleware.authenticateUser(),
-  SecurityController.getLoginHistory
-);
-
-router.get('/security/alerts',
-  AuthMiddleware.authenticateUser(),
-  SecurityController.getSecurityAlerts
-);
-
-router.post('/security/report-suspicious',
-  AuthMiddleware.authenticateUser(),
-  ValidationMiddleware.validateSuspiciousReport,
-  SecurityController.reportSuspicious
-);
-
-router.post('/security/acknowledge-alert/:alertId',
-  AuthMiddleware.authenticateUser(),
-  SecurityController.acknowledgeAlert
 );
 
 export default router;

@@ -1,4 +1,5 @@
 import mongoose, { Schema, Document } from 'mongoose';
+import { publishOffGameModeration } from '../utils/moderationEvent';
 
 export interface IOffGameChatMessage extends Document {
   chatId: mongoose.Types.ObjectId;
@@ -71,6 +72,14 @@ const OffGameChatMessageSchema = new Schema<IOffGameChatMessage>({
   }]
 }, {
   timestamps: true
+});
+
+// Un solo punto per la moderazione: ogni messaggio nuovo scritto da un giocatore (non quelli di sistema)
+OffGameChatMessageSchema.pre('save', function() {
+  this.$locals.moderate = this.isNew && this.get('messageType') === 'text';
+});
+OffGameChatMessageSchema.post('save', function(doc) {
+  if (doc.$locals.moderate) publishOffGameModeration(doc);
 });
 
 // Index per query efficienti

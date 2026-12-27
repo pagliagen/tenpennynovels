@@ -20,7 +20,7 @@ import {
   ChatEmbeddingEvent,
   ForumPostEmbeddingEvent,
   OnGameMessageModerationEvent,
-  OffGameMessageModerationEvent,
+  OffGameChatModerationEvent,
   DeleteEmbeddingEvent,
   EmbeddingEvent,
   isDocumentEmbeddingEvent,
@@ -28,7 +28,7 @@ import {
   isChatEmbeddingEvent,
   isForumPostEmbeddingEvent,
   isOnGameMessageModerationEvent,
-  isOffGameMessageModerationEvent,
+  isOffGameChatModerationEvent,
   isDeleteEmbeddingEvent
 } from '../types/events';
 import { PythonEmbeddingService, ModerationResult } from '../services/PythonEmbeddingService';
@@ -465,10 +465,8 @@ export class EmbeddingWorker {
       REDIS_CHANNELS.EMBEDDING_OFFGAME_MESSAGE_CREATED,
       (message: string) => {
         const event = JSON.parse(message);
-        this.queue.add('embedding-event', event, {
-          jobId: `offgame-mod-${event.messageId}-${Date.now()}`
-        });
-        logger.info(`💬 Queued OffGame message moderation: ${event.messageId}`);
+        this.queue.add('embedding-event', event, { jobId: `offgame-mod-${event.messageId}` });
+        logger.info(`💬 Queued OffGame chat moderation: ${event.messageId}`);
       }
     );
 
@@ -485,7 +483,6 @@ export class EmbeddingWorker {
     logger.info(`   - ${REDIS_CHANNELS.EMBEDDING_FORUM_POST_UPDATED}`);
     logger.info(`   - ${REDIS_CHANNELS.EMBEDDING_FORUM_POST_DELETED}`);
     logger.info(`   - ${REDIS_CHANNELS.EMBEDDING_ONGAME_MESSAGE_CREATED}`);
-    logger.info(`   - ${REDIS_CHANNELS.EMBEDDING_OFFGAME_MESSAGE_CREATED}`);
 
     // In background: non deve ritardare l'avvio (la ricerca per parola funziona subito)
     void this.migrateEmbeddingsIfNeeded().catch((error) => logger.error('❌ Migrazione dei vettori fallita (si riprova al prossimo avvio):', error));
@@ -637,8 +634,8 @@ export class EmbeddingWorker {
       await this.handleChatEvent(event);
     } else if (isOnGameMessageModerationEvent(event)) {
       await this.handleOnGameMessageModeration(event);
-    } else if (isOffGameMessageModerationEvent(event)) {
-      await this.handleOffGameMessageModeration(event);
+    } else if (isOffGameChatModerationEvent(event)) {
+      await this.handleOffGameChatModeration(event);
     }
   }
 
@@ -1121,56 +1118,6 @@ export class EmbeddingWorker {
   }
 
   /**
-   * Handle OffGame message moderation
-   */
-  private async handleOffGameMessageModeration(event: OffGameMessageModerationEvent): Promise<void> {
-    try {
-      logger.info(`💬 Processing OffGame message moderation: ${event.messageId}`);
-
-      const moderationConfig = await this.getModerationConfig();
-
-      if (!moderationConfig.enabled) {
-        logger.info('   ⏭️  Moderation disabled, skipping');
-        return;
-      }
-
-      let moderation: ModerationResult | null = null;
-      try {
-        moderation = await this.pythonService.moderateText(event.content);
-        logger.info(`   🛡️ Moderation: ${moderation.label} (${moderation.score})`);
-
-        // Update message with moderation results
-        const db = mongoose.connection.db;
-        if (db) {
-          await db.collection('offgame_messages').updateOne(
-            { _id: new mongoose.Types.ObjectId(event.messageId) },
-            {
-              $set: {
-                moderationScore: moderation.score,
-                moderationLabel: moderation.label,
-                moderationModel: config.moderation.model,
-                moderationProcessedAt: new Date()
-              }
-            }
-          );
-        }
-
-        // Create alert if toxic
-        if (moderation.label === 'toxic' && moderation.score >= moderationConfig.threshold) {
-          await this.createOffGameModerationAlert(event, moderation);
-        }
-      } catch (moderationError) {
-        logger.error('⚠️ OffGame message moderation failed:', moderationError);
-      }
-
-      logger.info(`✅ OffGame message moderation completed: ${event.messageId}`);
-    } catch (error) {
-      logger.error('❌ Error processing OffGame message moderation:', error);
-      throw error;
-    }
-  }
-
-  /**
    * Create a ModerationAlert record for a toxic OnGame message
    */
   private async createOnGameModerationAlert(
@@ -1219,43 +1166,46 @@ export class EmbeddingWorker {
   }
 
   /**
-   * Create a ModerationAlert record for a toxic OffGame message
+   * Messaggio di chat OFF-GAME: solo moderazione, niente embedding. Se è tossico crea una segnalazione.
    */
-  private async createOffGameModerationAlert(
-    event: OffGameMessageModerationEvent,
-    moderation: ModerationResult
-  ): Promise<void> {
-    try {
-      const db = mongoose.connection.db;
-      if (!db) return;
+  private async handleOffGameChatModeration(event: OffGameChatModerationEvent): Promise<void> {
+    const moderationConfig = await this.getModerationConfig();
+    if (!moderationConfig.enabled) return;
 
-      // Fetch sender character name
-      const Character = mongoose.model('Character');
-      const sender = await Character.findById(event.senderId).select('name surname').lean<{ name: string; surname?: string } | null>();
+    const moderation = await this.pythonService.moderateText(event.content);
+    if (moderation.label !== 'toxic' || moderation.score < moderationConfig.threshold) return;
 
-      const senderName = sender ? `${sender.name} ${sender.surname || ''}`.trim() : 'Unknown';
+    const db = mongoose.connection.db;
+    if (!db) throw new Error('Database connection not available');
 
-      await db.collection('moderation_alerts').insertOne({
-        source: 'offgame_message',
-        offGameMessageId: event.messageId,
-        offGameThreadId: event.threadId,
-        mailSenderId: event.senderId,
-        mailSenderName: senderName,
-        characterId: event.senderId,
-        characterName: senderName,
-        content: event.content.substring(0, 2000), // Truncate to schema limit
-        toxicityScore: moderation.score,
-        moderationLabel: moderation.label,
-        moderationModel: config.moderation.model,
-        status: 'pending',
-        createdAt: new Date(),
-        updatedAt: new Date()
-      });
+    const sender = await db.collection('characters').findOne(
+      { _id: new mongoose.Types.ObjectId(event.senderId) },
+      { projection: { name: 1, surname: 1 } }
+    );
+    const senderName = sender ? `${sender.name} ${sender.surname || ''}`.trim() : 'Unknown';
 
-      logger.info(`   🚨 ModerationAlert created: score=${moderation.score} for ${senderName}`);
-    } catch (error) {
-      logger.error('⚠️ Failed to create OffGame ModerationAlert:', error);
-    }
+    // upsert: un tentativo ripetuto non crea una seconda segnalazione
+    await db.collection('moderation_alerts').updateOne(
+      { source: 'offgame_message', offGameMessageId: event.messageId },
+      {
+        $setOnInsert: {
+          offGameThreadId: event.offGameChatId,
+          mailSenderId: event.senderId,
+          mailSenderName: senderName,
+          characterId: event.senderId,
+          characterName: senderName,
+          content: event.content.substring(0, 2000),
+          toxicityScore: moderation.score,
+          moderationLabel: moderation.label,
+          moderationModel: config.moderation.model,
+          status: 'pending',
+          createdAt: new Date(),
+          updatedAt: new Date()
+        }
+      },
+      { upsert: true }
+    );
+    logger.info(`   🚨 ModerationAlert chat OFF-GAME: score=${moderation.score}`);
   }
 
   /**

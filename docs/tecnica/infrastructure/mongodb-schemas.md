@@ -59,14 +59,10 @@ flowchart LR
 flowchart LR
     subgraph MsgComm["Chat & Messaging"]
         Chat[Chat - Messaggi chat location]
-        ChatModerationAction[ChatModerationAction - Moderazione chat]
-        MessageReport[MessageReport - Segnalazioni messaggi]
         MessageBackup[MessageBackup - Backup messaggi]
         OffGameChat[OffGameChat - Chat off-game]
         OffGameChatMessage[OffGameChatMessage - Messaggi chat OOC]
         OffGameChatParticipant[OffGameChatParticipant - Partecipanti chat OOC]
-        OffGameMessage[OffGameMessage - Messaggistica off-game]
-        OffGameThread[OffGameThread - Thread off-game]
         OnGameMessage[OnGameMessage - Postal system]
         OnGameThread[OnGameThread - Thread postal system]
     end

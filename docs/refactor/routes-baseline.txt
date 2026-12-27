@@ -24,7 +24,6 @@ DELETE /admin/skills/:skillId
 DELETE /admin/social-classes/:socialClassId
 DELETE /admin/subtypes/:id
 DELETE /admin/users/:userId/ban
-DELETE /auth/security/sessions/:sessionId
 DELETE /forum/posts/:postId
 DELETE /forum/topics/:topicSlug/discussions/:discussionSlug
 DELETE /game/block-notes/:notesId
@@ -37,14 +36,11 @@ DELETE /game/chats/:actionId
 DELETE /game/chats/:locationId/clear
 DELETE /game/locations/:locationId/pngs/:pngId
 DELETE /game/messages/:id
-DELETE /game/offgame-messages/:id
 DELETE /game/ongame-messages/:id
 DELETE /game/relationships/:relationshipId
 DELETE /game/sessions/:sessionId
 DELETE /game/sessions/others/all
 DELETE /game/tickets/notifications/:id
-GET /admin/analytics/dashboard
-GET /admin/analytics/health
 GET /admin/cdn/:type/:entityId
 GET /admin/character-sessions
 GET /admin/character-sessions/character/:characterId
@@ -60,12 +56,6 @@ GET /admin/chat-logs
 GET /admin/chat-logs/action-types
 GET /admin/chat-logs/export
 GET /admin/chat-logs/statistics
-GET /admin/chat/moderation-actions
-GET /admin/chat/moderation/character/:characterId
-GET /admin/chat/monitoring/realtime
-GET /admin/chat/overview
-GET /admin/chat/reports
-GET /admin/chat/search-messages
 GET /admin/corporations
 GET /admin/corporations/:corporationId
 GET /admin/corporations/:corporationId/membership-requests
@@ -123,12 +113,6 @@ GET /admin/relationships/relationships
 GET /admin/relationships/stats
 GET /admin/relationships/types
 GET /admin/relationships/types/stats
-GET /admin/session-templates
-GET /admin/sessions
-GET /admin/sessions/:sessionId
-GET /admin/sessions/analytics
-GET /admin/sessions/overview
-GET /admin/sessions/pending-xp-assignment
 GET /admin/skills
 GET /admin/skills/:skillId
 GET /admin/skills/stats
@@ -163,9 +147,6 @@ GET /auth/effective-permissions
 GET /auth/profile
 GET /auth/profile/export
 GET /auth/reset-password/:token
-GET /auth/security/alerts
-GET /auth/security/login-history
-GET /auth/security/sessions
 GET /auth/session
 GET /auth/verify-email/:token
 GET /documents/:type/:category/:slug
@@ -221,9 +202,6 @@ GET /game/characters/face-claims/search
 GET /game/characters/my
 GET /game/characters/public-list
 GET /game/characters/public/:characterId
-GET /game/chat/can-chat
-GET /game/chat/moderation-actions
-GET /game/chat/my-reports
 GET /game/chats/:locationId
 GET /game/chats/search
 GET /game/config/combat
@@ -233,7 +211,6 @@ GET /game/corporations/:corporationId/invitations
 GET /game/economy/admin/status
 GET /game/economy/general-store
 GET /game/economy/services
-GET /game/economy/shops/:locationSlug
 GET /game/environment
 GET /game/events/latest
 GET /game/events/since/:lastEventId
@@ -262,8 +239,6 @@ GET /game/occupations/:occupationId/eligibility
 GET /game/occupations/categories
 GET /game/offgame-chats
 GET /game/offgame-chats/:id/messages
-GET /game/offgame-threads
-GET /game/offgame-threads/:id/messages
 GET /game/ongame-messages/inbox
 GET /game/ongame-messages/outbox
 GET /game/ongame-messages/thread/:partnerId
@@ -312,8 +287,6 @@ PATCH /game/chats/:actionId
 PATCH /game/locations/:locationId/occupant-tag
 PATCH /game/offgame-chats/:id/name
 PATCH /game/ongame-messages/:id/read
-POST /admin/analytics/aggregate/:date
-POST /admin/analytics/cleanup
 POST /admin/cdn/upload
 POST /admin/character-sessions/cleanup
 POST /admin/characters/:characterId/approve
@@ -325,8 +298,6 @@ POST /admin/characters/bulk-approve
 POST /admin/characters/bulk-delete
 POST /admin/characters/bulk-reject
 POST /admin/chat-logs/bulk-delete
-POST /admin/chat/moderation-action
-POST /admin/chat/search
 POST /admin/corporations
 POST /admin/corporations/:corporationId/membership-requests/:requestId
 POST /admin/corporations/bulk
@@ -395,8 +366,6 @@ POST /auth/register
 POST /auth/register/check-availability
 POST /auth/resend-verification
 POST /auth/reset-password/:token
-POST /auth/security/acknowledge-alert/:alertId
-POST /auth/security/report-suspicious
 POST /auth/select-character
 POST /documents/:type/:category/:slug/favorite
 POST /documents/:type/:path/favorite
@@ -426,8 +395,6 @@ POST /game/characters/:characterId/progression/skills/:skillId/improve
 POST /game/characters/:characterId/select
 POST /game/characters/:characterId/submit
 POST /game/characters/set-location
-POST /game/chat/moderation-actions/:actionId/appeal
-POST /game/chat/report-message
 POST /game/chats
 POST /game/chats/confrontation-attack
 POST /game/chats/confrontation-reaction
@@ -440,7 +407,6 @@ POST /game/economy/admin/reset-credit
 POST /game/economy/general-store/:itemId/purchase
 POST /game/economy/services/:serviceId/subscribe
 POST /game/economy/services/:serviceId/unsubscribe
-POST /game/economy/shops/:shopId/restock
 POST /game/housing/:propertyId/pay-rent
 POST /game/housing/purchase
 POST /game/housing/rent
@@ -454,8 +420,6 @@ POST /game/offgame-chats
 POST /game/offgame-chats/:id/leave
 POST /game/offgame-chats/:id/messages
 POST /game/offgame-chats/:id/typing
-POST /game/offgame-messages
-POST /game/offgame-threads/:id/typing
 POST /game/ongame-messages
 POST /game/relationships
 POST /game/tickets
@@ -463,7 +427,6 @@ POST /game/tickets/:id/messages
 POST /internal/bot-chat/messages
 PUT /admin/character-sessions/:sessionId/invalidate
 PUT /admin/character-sessions/character/:characterId/invalidate-all
-PUT /admin/chat/moderation-actions/:actionId/resolve-appeal
 PUT /admin/corporations/:corporationId
 PUT /admin/corporations/:corporationId/treasury
 PUT /admin/documents/reorder
@@ -480,7 +443,6 @@ PUT /admin/locations/:locationId/access
 PUT /admin/locations/reorder
 PUT /admin/occupations/:occupationId
 PUT /admin/relationships/types/:relationshipTypeId
-PUT /admin/sessions/:sessionId/status
 PUT /admin/skills/:skillId
 PUT /admin/social-classes/:socialClassId
 PUT /admin/subtypes/reorder
@@ -505,7 +467,6 @@ PUT /game/characters/:characterId/prestavolto
 PUT /game/characters/:characterId/review/:reviewId/ack
 PUT /game/corporations/:corporationId/invitations/:invitationId
 PUT /game/housing/:propertyId/guests
-PUT /game/offgame-messages/:id/read
 PUT /game/relationships/:relationshipId/respond
 PUT /game/tickets/:id/close
 PUT /game/tickets/:id/read

@@ -20,29 +20,23 @@ export class MessageBackupService {
    * Snapshot includes full message data (immutable).
    * retentionUntil is auto-calculated by MessageBackup pre-save hook:
    * - OnGame: deletedAt + 90 days
-   * - OffGame: deletedAt + 30 days
    *
-   * @param message - Message document (OnGameMessage or OffGameMessage)
-   * @param messageContext - 'ongame' or 'offgame'
+   * @param message - Message document (OnGameMessage)
    * @param deletedBy - Character ID who deleted the message
    * @returns Created backup
    */
   static async createBackup(
     message: any,
-    messageContext: 'ongame' | 'offgame',
     deletedBy: mongoose.Types.ObjectId
   ): Promise<any> {
-    try {
-      // Determine threadId based on context
-      const threadId = messageContext === 'ongame'
-        ? message.onGameThreadId
-        : message.offGameThreadId;
+    const messageContext = 'ongame' as const;
 
+    try {
       // Create backup with full message snapshot
       const backup = await MessageBackup.create({
         messageContext,
         originalMessageId: message._id,
-        threadId,
+        threadId: message.onGameThreadId,
         messageData: message.toObject(), // Full JSON snapshot
         deletedAt: new Date(),
         deletedBy

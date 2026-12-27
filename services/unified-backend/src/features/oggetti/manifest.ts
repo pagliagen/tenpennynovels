@@ -60,6 +60,7 @@ import adminRoutes from './routes/admin';
  * si è spostato comunque verbatim insieme a Item/CharacterInventory/ShopItem,
  * nessun costo aggiuntivo.
  */
+// I negozi dentro le location (Shop/ShopItem, restock) sono stati rimossi il 2026-12-27: le note sopra che li citano sono storiche.
 export const oggetti: FeatureManifest = {
   key: 'oggetti',
   title: 'Oggetti',

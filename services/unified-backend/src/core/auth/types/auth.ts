@@ -57,18 +57,6 @@ export interface LoginAttempt {
   locationInfo?: LocationInfo;
 }
 
-export interface SecurityAlert {
-  id: string;
-  userId: string;
-  type: 'new_device_login' | 'failed_login_attempts' | 'suspicious_activity' | 'account_locked';
-  severity: 'low' | 'medium' | 'high' | 'critical';
-  timestamp: Date;
-  message: string;
-  details: any;
-  action?: string;
-  acknowledged: boolean;
-}
-
 export interface RateLimitConfig {
   windowMs: number;
   maxRequests: number;

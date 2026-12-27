@@ -2,7 +2,7 @@ import { Request, Response } from 'express';
 import mongoose from 'mongoose';
 import { AdminAuthMiddleware } from '@modules/admin/middleware/adminAuth';
 import { logger } from '@modules/admin/utils/logger';
-import { Item, ItemCategory, ITEM_CATEGORY_LABELS, CharacterInventory, ShopItem, MARKET_SECTIONS } from '../models/Item';
+import { Item, ItemCategory, ITEM_CATEGORY_LABELS, CharacterInventory, MARKET_SECTIONS } from '../models/Item';
 import { successResponse, errorResponse, listResponse, createResponse, updateResponse, getRequestId, deleteResponse } from '@shared/utils/apiResponse';
 
 import { escapeRegex } from '@shared/utils/validation';
@@ -250,8 +250,7 @@ export class ItemManagementController {
       }
 
       // Get inventory statistics for this item
-      const [inventoryStats, shopStats] = await Promise.all([
-        CharacterInventory.aggregate([
+      const inventoryStats = await CharacterInventory.aggregate([
           { $unwind: '$items' },
           { $match: { 'items.itemId': new mongoose.Types.ObjectId(itemId) } },
           {
@@ -262,21 +261,7 @@ export class ItemManagementController {
               avgQuantityPerOwner: { $avg: '$items.quantity' }
             }
           }
-        ]),
-        ShopItem.aggregate([
-          { $match: { itemId: new mongoose.Types.ObjectId(itemId) } },
-          {
-            $group: {
-              _id: null,
-              shopsSellingCount: { $sum: 1 },
-              totalStockAcrossShops: { $sum: '$currentStock' },
-              avgPriceAcrossShops: { $avg: '$price' },
-              minPrice: { $min: '$price' },
-              maxPrice: { $max: '$price' }
-            }
-          }
-        ])
-      ]);
+        ]);
 
       const itemWithStats = {
         ...item,
@@ -285,13 +270,6 @@ export class ItemManagementController {
             totalOwned: 0,
             ownersCount: 0,
             avgQuantityPerOwner: 0
-          },
-          shops: shopStats[0] || {
-            shopsSellingCount: 0,
-            totalStockAcrossShops: 0,
-            avgPriceAcrossShops: 0,
-            minPrice: 0,
-            maxPrice: 0
           }
         }
       };

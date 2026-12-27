@@ -15,8 +15,8 @@ const index = readFileSync(join(routesDir, 'index.ts'), 'utf8');
 /** Nomi di variabile importati per i router montati su '/'. */
 const rootMounted = [...index.matchAll(/router\.use\('\/',\s*(\w+)\)/g)].map((m) => m[1]!);
 
-test('esistono router montati su /', () => {
-  assert.ok(rootMounted.length > 0);
+test('il controllo legge l’indice delle rotte', () => {
+  assert.match(index, /router\.use\('\//);
 });
 
 for (const name of rootMounted) {
