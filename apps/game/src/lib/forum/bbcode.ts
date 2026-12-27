@@ -99,7 +99,7 @@ export function bbcodeToHtml(bbcode: string): string {
   let text = escapeHtml(bbcode);
 
   text = text.replace(/\[img\](.+?)\[\/img\]/gis, (_m, src) => `<img src="${src.trim()}" alt="">`);
-  text = text.replace(/\[url=(.+?)\](.+?)\[\/url\]/gis, (_m, href, label) => `<a href="${href.trim()}">${label}</a>`);
+  text = text.replace(/\[url=([^\[\]]+)\]((?:(?!\[url=|\[\/url\])[\s\S])+)\[\/url\]/gi, (_m, href, label) => `<a href="${href.trim()}">${label}</a>`);
   text = text.replace(/\[color=(#?[0-9a-zA-Z]+)\](.+?)\[\/color\]/gis, (_m, val, inner) => `<span style="color: ${val}">${inner}</span>`);
   text = text.replace(/\[size=([0-9a-z%]+)\](.+?)\[\/size\]/gis, (_m, val, inner) => `<span style="font-size: ${val}">${inner}</span>`);
   text = text.replace(/\[font=([^\]]+)\](.+?)\[\/font\]/gis, (_m, val, inner) => `<span style="font-family: ${val}">${inner}</span>`);

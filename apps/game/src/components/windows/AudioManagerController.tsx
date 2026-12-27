@@ -54,7 +54,7 @@ export function AudioManagerController(): JSX.Element {
   useEffect(() => {
     let cancelled = false;
 
-    loadYouTubeIframeApi().then(() => {
+    void loadYouTubeIframeApi().then(() => {
       if (cancelled || !wrapperRef.current || playerRef.current) return;
 
       // Nodo creato a mano, mai visto da React: sicuro da lasciare sostituire

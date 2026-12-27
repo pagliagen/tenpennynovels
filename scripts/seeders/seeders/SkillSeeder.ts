@@ -39,8 +39,8 @@ function parseBaseValue(baseValueStr: string): string | number {
   const val = baseValueStr.trim();
 
   if (val.startsWith('VALUE:')) {
-    const num = parseInt(val.replace('VALUE:', ''));
-    if (isNaN(num)) throw new Error(`Invalid VALUE format: "${val}"`);
+    const num = Number.parseInt(val.replace('VALUE:', ''));
+    if (Number.isNaN(num)) throw new Error(`Invalid VALUE format: "${val}"`);
     return num;
   }
 
@@ -51,8 +51,8 @@ function parseBaseValue(baseValueStr: string): string | number {
     return val;
   }
 
-  const parsed = parseInt(val);
-  if (isNaN(parsed)) throw new Error(`Invalid baseValue: "${val}"`);
+  const parsed = Number.parseInt(val);
+  if (Number.isNaN(parsed)) throw new Error(`Invalid baseValue: "${val}"`);
   return parsed;
 }
 
@@ -134,4 +134,4 @@ async function seedSkills() {
   }
 }
 
-seedSkills();
+void seedSkills();

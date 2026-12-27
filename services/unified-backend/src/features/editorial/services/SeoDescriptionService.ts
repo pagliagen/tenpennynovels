@@ -43,7 +43,7 @@ const defaultDeps: SeoDeps = {
   save: saveSeoDescription,
 };
 
-const cleanDraft = (text: string): string => text.replace(/\s+/g, ' ').trim().replace(/^["«“]+|["»”]+$/g, '').trim();
+const cleanDraft = (text: string): string => text.replace(/\s+/g, ' ').trim().replace(/^["«“]+|(?<!["»”])["»”]+$/g, '').trim();
 
 /**
  * Genera la descrizione SEO di un documento pubblico dal suo titolo e dal suo testo, e la SALVA.

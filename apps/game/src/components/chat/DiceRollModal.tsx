@@ -14,6 +14,7 @@ import { useState, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 
 import styles from '@/styles/components/chat/DiceRollModal.module.scss';
+import { backdropClose } from '@/lib/utils/backdrop';
 
 /**
  * Dice type options
@@ -83,8 +84,8 @@ export function DiceRollModal({
    * Handle dice count change with validation
    */
   const handleDiceCountChange = (value: string) => {
-    const num = parseInt(value, 10);
-    if (isNaN(num)) {
+    const num = Number.parseInt(value, 10);
+    if (Number.isNaN(num)) {
       setDiceCount(1);
     } else if (num < 1) {
       setDiceCount(1);
@@ -99,8 +100,8 @@ export function DiceRollModal({
    * Handle modifier change with validation
    */
   const handleModifierChange = (value: string) => {
-    const num = parseInt(value, 10);
-    if (isNaN(num) || value === '' || value === '-') {
+    const num = Number.parseInt(value, 10);
+    if (Number.isNaN(num) || value === '' || value === '-') {
       setModifier(0);
     } else if (num < -99) {
       setModifier(-99);
@@ -127,8 +128,8 @@ export function DiceRollModal({
   if (typeof window === 'undefined') return null;
 
   return createPortal(
-    <div className={styles.modalOverlay} onClick={onClose} onKeyDown={handleKeyDown}>
-      <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
+    <div className={styles.modalOverlay} role="presentation" onClick={backdropClose(onClose)} onKeyDown={handleKeyDown}>
+      <div className={styles.modalContent}>
         <div className={styles.modalHeader}>
           <h3>Tira Dado</h3>
           <button
@@ -143,7 +144,7 @@ export function DiceRollModal({
         <div className={styles.modalBody}>
           {/* Dice Type Selector */}
           <div className={styles.section}>
-            <label className={styles.sectionLabel}>Tipo di Dado</label>
+            <span className={styles.sectionLabel}>Tipo di Dado</span>
             <div className={styles.diceTypeGrid}>
               {DICE_TYPES.map((type) => (
                 <button

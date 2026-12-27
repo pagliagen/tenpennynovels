@@ -73,8 +73,8 @@ function SceneSplitModal({ sceneId, onClose }: { sceneId: string; onClose: () =>
           <li key={message._id} className={selected.has(message._id) ? styles.selected : undefined}>
             <label>
               <input type="checkbox" checked={selected.has(message._id)} onChange={() => toggle(message._id)} />
+              <span className={styles.srOnly}>Seleziona il messaggio di </span>
               <span>
-                <span className={styles.srOnly}>Seleziona il messaggio di </span>
                 <strong>{message.characterName}</strong>
                 <small>{formatDate(message.timestamp)}{message.position ? ` · ${message.position}` : ''}</small>
                 <span className={styles.content}>{message.content}</span>

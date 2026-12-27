@@ -203,7 +203,7 @@ export function Step1BasicInfo({ fieldVisibility }: Step1BasicInfoProps): JSX.El
                   type="number"
                   id="apparentAge"
                   value={basicInfo.apparentAge}
-                  onChange={(e) => handleChange('apparentAge', parseInt(e.target.value) || 0)}
+                  onChange={(e) => handleChange('apparentAge', Number.parseInt(e.target.value) || 0)}
                   className={styles.input}
                   min={ageMin}
                   max={ageMax}

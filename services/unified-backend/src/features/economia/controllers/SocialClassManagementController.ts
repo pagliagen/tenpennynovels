@@ -510,7 +510,7 @@ export class SocialClassManagementController {
       await socialClass!.save();
 
       // Audit log
-      auditLogger.logSuccess({
+      void auditLogger.logSuccess({
         userId: user!.userId.toString(),
         username: user.username,
         action: 'CREATE_SOCIAL_CLASS',
@@ -690,7 +690,7 @@ export class SocialClassManagementController {
       await socialClass!.save();
 
       // Audit log
-      auditLogger.logSuccess({
+      void auditLogger.logSuccess({
         action: 'UPDATE_SOCIAL_CLASS',
         resource: 'SOCIAL_CLASS',
         userId: user!.userId.toString(),
@@ -799,7 +799,7 @@ export class SocialClassManagementController {
         reason.trim()
       );
 
-      auditLogger.logSuccess({
+      void auditLogger.logSuccess({
         action: 'DELETE_SOCIAL_CLASS',
         resource: 'SOCIAL_CLASS',
         userId: user!.userId.toString(),
@@ -910,7 +910,7 @@ export class SocialClassManagementController {
       }
 
       // Audit log
-      auditLogger.logSuccess({
+      void auditLogger.logSuccess({
         action: 'REORDER_SOCIAL_CLASSES',
         resource: 'SOCIAL_CLASS',
         userId: user!.userId.toString(),

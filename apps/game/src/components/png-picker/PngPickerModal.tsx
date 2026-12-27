@@ -87,8 +87,8 @@ export function PngPickerModal({
   const [locationLoadError, setLocationLoadError] = useState(false);
 
   useEffect(() => {
-    if (showFakeSection) loadFakePngs();
-    if (showLocationSection) loadLocationPngs();
+    if (showFakeSection) void loadFakePngs();
+    if (showLocationSection) void loadLocationPngs();
   }, [characterId, locationId, showFakeSection, showLocationSection]);
 
   const loadFakePngs = async () => {
@@ -225,9 +225,9 @@ export function PngPickerModal({
           initialData={editingFake || undefined}
           onSubmit={(data) => {
             if (editingFake) {
-              handleUpdateFake(editingFake._id, data);
+              void handleUpdateFake(editingFake._id, data);
             } else {
-              handleCreateFake(data);
+              void handleCreateFake(data);
             }
           }}
           onCancel={() => {

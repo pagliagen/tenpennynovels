@@ -391,7 +391,7 @@ export class SkillManagementController {
       await newSkill.save();
 
       // Audit log
-      auditLogger.logSuccess({
+      void auditLogger.logSuccess({
         userId: req.user?.userId || 'unknown',
         username: req.user?.username || 'unknown',
         action: 'CREATE_SKILL',
@@ -525,7 +525,7 @@ export class SkillManagementController {
       await skill.save();
 
       // Audit log
-      auditLogger.logSuccess({
+      void auditLogger.logSuccess({
         userId: req.user?.userId || 'unknown',
         username: req.user?.username || 'unknown',
         action: 'UPDATE_SKILL',
@@ -625,7 +625,7 @@ export class SkillManagementController {
       }
 
       // Audit log
-      auditLogger.logSuccess({
+      void auditLogger.logSuccess({
         userId: req.user?.userId || 'unknown',
         username: req.user?.username || 'unknown',
         action: inUse ? 'SOFT_DELETE_SKILL' : 'DELETE_SKILL',
@@ -770,7 +770,7 @@ export class SkillManagementController {
         }
 
         // Audit log
-        auditLogger.logSuccess({
+        void auditLogger.logSuccess({
           userId: req.user?.userId || 'unknown',
           username: req.user?.username || 'unknown',
           action: 'BULK_SKILL_OPERATION',
@@ -852,7 +852,7 @@ export class SkillManagementController {
       await Promise.all(updatePromises);
 
       // Audit log
-      auditLogger.logSuccess({
+      void auditLogger.logSuccess({
         userId: req.user?.userId || 'unknown',
         username: req.user?.username || 'unknown',
         action: 'REORDER_SKILLS',

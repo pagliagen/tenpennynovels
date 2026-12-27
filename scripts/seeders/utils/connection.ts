@@ -20,7 +20,7 @@ export async function getConnection(): Promise<{ client: MongoClient; db: any }>
   const isProduction = uri.includes('mongodb+srv://') || uri.includes('mongodb.net');
 
   console.log(`[Connection] Mode: ${isLocal ? 'LOCAL (Docker)' : isProduction ? 'PRODUCTION' : 'CUSTOM'}`);
-  console.log(`[Connection] URI: ${uri.replace(/\/\/[^:]+:[^@]+@/, '//***:***@')}`); // Hide credentials
+  console.log(`[Connection] URI: ${uri.replace(/\/\/[^:/@]+:[^/@]+@/, '//***:***@')}`); // Hide credentials
 
   const client = new MongoClient(uri);
   await client.connect();

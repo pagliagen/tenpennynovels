@@ -49,7 +49,7 @@ export function TopicCard({ topic, onFavoriteToggle, hasUnread }: TopicCardProps
   const badges = getAccessBadges(topic.accessRules || []);
 
   return (
-    <article
+    <div
       className={styles.card}
       onClick={handleClick}
       role="button"
@@ -99,6 +99,6 @@ export function TopicCard({ topic, onFavoriteToggle, hasUnread }: TopicCardProps
           </span>
         )}
       </div>
-    </article>
+    </div>
   );
 }

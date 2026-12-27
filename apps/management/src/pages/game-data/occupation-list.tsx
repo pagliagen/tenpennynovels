@@ -402,7 +402,7 @@ export default function OccupationList() {
             {/* Required Skill Slots */}
             <div className={styles.skillSection}>
               <div className={styles.skillSectionHeader}>
-                <label>Skill Richieste (Slot)</label>
+                <span className={styles.fieldLabel}>Skill Richieste (Slot)</span>
                 <button type="button" className={styles.addBtn} onClick={addSlot}>+ Aggiungi Slot</button>
               </div>
               {formData.requiredSkillSlots.length === 0 && (
@@ -456,7 +456,7 @@ export default function OccupationList() {
             {/* Bonus Skills */}
             <div className={styles.skillSection}>
               <div className={styles.skillSectionHeader}>
-                <label>Skill Bonus</label>
+                <span className={styles.fieldLabel}>Skill Bonus</span>
                 <button type="button" className={styles.addBtn} onClick={addBonusSkill}>+ Aggiungi Bonus</button>
               </div>
               {formData.bonusSkills.length === 0 && (
@@ -474,13 +474,13 @@ export default function OccupationList() {
                       <option key={s._id} value={s._id}>{s.name}</option>
                     ))}
                   </select>
-                  <label className={styles.bonusLabel}>Bonus:</label>
-                  <input
+                  <label htmlFor="occupation-list-bonus" className={styles.bonusLabel}>Bonus:</label>
+                  <input id="occupation-list-bonus"
                     type="number"
                     min={0}
                     max={100}
                     value={bs.bonusValue}
-                    onChange={e => setBonusSkillField(idx, 'bonusValue', parseInt(e.target.value) || 0)}
+                    onChange={e => setBonusSkillField(idx, 'bonusValue', Number.parseInt(e.target.value) || 0)}
                     className={styles.bonusInput}
                   />
                   <button type="button" className={styles.removeBtn}

@@ -38,7 +38,7 @@ export function SheetWindow({ windowState, children }: SheetWindowProps): JSX.El
   );
 
   return (
-    <div
+    <div role="presentation"
       className={classNames(styles.sheetWindow, isMobile && styles.mobile, isMinimized && styles.minimized)}
       style={isMobile ? { zIndex } : { left: position.x, top: position.y, width: size.width, height: size.height, zIndex }}
       // mousedown e non click: vedi Window.tsx

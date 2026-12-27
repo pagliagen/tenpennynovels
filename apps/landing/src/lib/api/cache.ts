@@ -140,12 +140,14 @@ class RequestCache {
     });
 
     // Auto-cleanup after resolution
-    promise.finally(() => {
+    // L'errore lo gestisce chi riceve `promise`: il ramo derivato da finally() va chiuso
+    // a parte, altrimenti ogni richiesta fallita diventa anche una unhandled rejection.
+    void promise.finally(() => {
       // Keep in cache for MAX_AGE after resolution to allow sharing
       setTimeout(() => {
         this.cache.delete(key);
       }, this.MAX_AGE);
-    });
+    }).catch(() => undefined);
   }
 
   /**

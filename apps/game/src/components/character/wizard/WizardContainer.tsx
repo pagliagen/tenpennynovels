@@ -75,7 +75,7 @@ function useStoreHydrated(): boolean {
     // environments (observed with Turbopack HMR) even though localStorage
     // reads are synchronous — force rehydration explicitly rather than
     // waiting indefinitely on an event that may never come.
-    Promise.resolve(useWizardStore.persist.rehydrate()).then(() => {
+    void Promise.resolve(useWizardStore.persist.rehydrate()).then(() => {
       if (!cancelled) setHydrated(true);
     });
 
@@ -203,7 +203,7 @@ function WizardContainerInner({ characterId, onSubmittingChange }: WizardContain
     if (hash) {
       const stepMatch = hash.match(/^#step-(\d+)$/);
       if (stepMatch && stepMatch[1]) {
-        const step = parseInt(stepMatch[1], 10);
+        const step = Number.parseInt(stepMatch[1], 10);
         if (step >= 1 && step <= 6) {
           setCurrentStep(step);
         }
@@ -222,7 +222,7 @@ function WizardContainerInner({ characterId, onSubmittingChange }: WizardContain
       const hash = window.location.hash;
       const stepMatch = hash.match(/^#step-(\d+)$/);
       if (stepMatch && stepMatch[1]) {
-        const step = parseInt(stepMatch[1], 10);
+        const step = Number.parseInt(stepMatch[1], 10);
         if (step >= 1 && step <= 6 && step !== currentStep) {
           setCurrentStep(step);
         }

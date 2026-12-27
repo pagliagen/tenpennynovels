@@ -307,7 +307,7 @@ export const useAuthStore = create<AuthStore>()(
 
         // Clear game state (NEW - reset currentLocation)
         // Dynamic import to avoid circular dependency
-        import('@/store/gameStateStore').then(({ useGameStateStore }) => {
+        void import('@/store/gameStateStore').then(({ useGameStateStore }) => {
           useGameStateStore.getState().reset();
         });
 

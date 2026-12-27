@@ -835,6 +835,6 @@ async function seedForum() {
   }
 }
 
-seedForum();
+void seedForum();
 
 export { seedForum };

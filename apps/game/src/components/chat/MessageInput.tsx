@@ -33,6 +33,8 @@ import { SkillStatRollModal } from './SkillStatRollModal';
 import { PositionSelector } from './PositionSelector';
 import { TargetSelectionModal } from './TargetSelectionModal';
 import { logger } from '@/lib/logger';
+import { backdropClose } from '@/lib/utils/backdrop';
+import { useEscapeKey } from '@/hooks/useEscapeKey';
 
 /**
  * Character data needed for action availability
@@ -372,6 +374,8 @@ export function MessageInput({
   /**
    * Send message
    */
+  useEscapeKey(() => setShowPendingReactionModal(false), showPendingReactionModal);
+
   const handleSendMessage = async () => {
     if (isSending || !messageInput.trim()) return;
 
@@ -485,7 +489,7 @@ export function MessageInput({
       return;
     }
 
-    handleSendMessage();
+    void handleSendMessage();
   };
 
   /**
@@ -741,8 +745,8 @@ export function MessageInput({
 
       {/* Pending Reaction Confirmation Modal */}
       {showPendingReactionModal && typeof window !== 'undefined' && createPortal(
-        <div className={styles.modalOverlay} onClick={() => setShowPendingReactionModal(false)}>
-          <div className={styles.confirmModal} onClick={(e) => e.stopPropagation()}>
+        <div className={styles.modalOverlay} role="presentation" onClick={backdropClose(() => setShowPendingReactionModal(false))}>
+          <div className={styles.confirmModal}>
             <h3>Reazione Pendente</h3>
             <p>
               Hai una reazione pendente da risolvere. Se confermi, verrà dichiarata

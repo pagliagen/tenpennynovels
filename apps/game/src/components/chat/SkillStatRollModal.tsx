@@ -14,6 +14,8 @@ import { useState } from 'react';
 import { createPortal } from 'react-dom';
 
 import styles from '@/styles/components/chat/SkillStatRollModal.module.scss';
+import { backdropClose } from '@/lib/utils/backdrop';
+import { useEscapeKey } from '@/hooks/useEscapeKey';
 
 /**
  * Skill data structure (matches CharacterData.skills from MessageInput)
@@ -57,6 +59,7 @@ export function SkillStatRollModal({
   onRoll,
   onClose,
 }: SkillStatRollModalProps): JSX.Element | null {
+  useEscapeKey(onClose);
   const [activeTab, setActiveTab] = useState<'skills' | 'stats'>('skills');
   const [selectedSkill, setSelectedSkill] = useState('');
   const [selectedStat, setSelectedStat] = useState('');
@@ -91,8 +94,8 @@ export function SkillStatRollModal({
   if (typeof window === 'undefined') return null;
 
   return createPortal(
-    <div className={styles.modalOverlay} onClick={onClose}>
-      <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
+    <div className={styles.modalOverlay} role="presentation" onClick={backdropClose(onClose)}>
+      <div className={styles.modalContent}>
         <div className={styles.modalHeader}>
           <h3>Usa Abilità o Caratteristica</h3>
           <button

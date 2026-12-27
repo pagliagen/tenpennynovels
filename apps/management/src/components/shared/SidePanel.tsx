@@ -78,7 +78,7 @@ export function SidePanel<T extends Record<string, unknown>>({
   return (
     <>
       {/* Backdrop */}
-      <div
+      <div role="presentation"
         className={classNames(styles.backdrop, isAnimating && styles.visible)}
         onClick={handleClose}
       />

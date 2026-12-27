@@ -76,17 +76,17 @@ async function seedSocialClassConfigs() {
       .map(r => ({
         name: r.name,
         label: r.label,
-        minFinanceSkill: parseInt(r.minFinanceSkill),
-        maxFinanceSkill: parseInt(r.maxFinanceSkill),
-        weeklyCredit: parseFloat(r.weeklyCredit),
+        minFinanceSkill: Number.parseInt(r.minFinanceSkill),
+        maxFinanceSkill: Number.parseInt(r.maxFinanceSkill),
+        weeklyCredit: Number.parseFloat(r.weeklyCredit),
         initialWealth: {
-          minCash: parseFloat(r.minCash),
-          maxCash: parseFloat(r.maxCash),
+          minCash: Number.parseFloat(r.minCash),
+          maxCash: Number.parseFloat(r.maxCash),
           hasPrivateApartment: r.hasPrivateApartment === 'true',
           apartmentType: r.apartmentType || undefined,
           bonusItems: parseBonusItems(r.bonusItems)
         },
-        displayOrder: parseInt(r.displayOrder),
+        displayOrder: Number.parseInt(r.displayOrder),
         description: r.description,
         createdAt: new Date(),
         updatedAt: new Date()
@@ -107,4 +107,4 @@ async function seedSocialClassConfigs() {
   }
 }
 
-seedSocialClassConfigs();
+void seedSocialClassConfigs();

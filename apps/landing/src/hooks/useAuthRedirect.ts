@@ -160,7 +160,7 @@ export function useAuthRedirect(redirectTo: string = '/'): UseAuthRedirectReturn
       }
     };
 
-    checkAuth();
+    void checkAuth();
   }, [execute, router, redirectTo]);
 
   return {

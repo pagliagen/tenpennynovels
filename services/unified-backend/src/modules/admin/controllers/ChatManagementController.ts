@@ -327,7 +327,7 @@ export class ChatManagementController {
       await Chat.findByIdAndDelete(actionId);
 
       // Audit log
-      auditLogger.logSuccess({
+      void auditLogger.logSuccess({
         action: 'LOCATION_ACTION_DELETED',
         userId: req.user?.userId || 'system',
         username: req.user?.username || 'System',
@@ -424,7 +424,7 @@ export class ChatManagementController {
       const deleteResult = await Chat.deleteMany(filter);
 
       // Audit log
-      auditLogger.logSuccess({
+      void auditLogger.logSuccess({
         action: 'LOCATION_ACTIONS_BULK_DELETED',
         userId: req.user?.userId || 'system',
         username: req.user?.username || 'System',
@@ -545,7 +545,7 @@ export class ChatManagementController {
       }));
 
       // Audit log
-      auditLogger.logSuccess({
+      void auditLogger.logSuccess({
         action: 'LOCATION_ACTIONS_EXPORTED',
         userId: req.user?.userId || 'system',
         username: req.user?.username || 'System',

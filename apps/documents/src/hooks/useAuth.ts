@@ -73,7 +73,7 @@ export function useAuth(): UseAuthReturn {
       }
     };
 
-    checkSession();
+    void checkSession();
 
     return () => {
       cancelled = true;

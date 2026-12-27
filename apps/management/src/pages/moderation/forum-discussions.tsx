@@ -13,6 +13,8 @@ import { useConfirm } from '@/hooks/useConfirm';
 import { API_CONFIG } from '@/constants/config';
 import type { ForumDiscussionAdmin } from '@/types/api/ForumModeration';
 import styles from '@/styles/pages/AutoModeration.module.scss';
+import { backdropClose } from '@/lib/utils/backdrop';
+import { useEscapeKey } from '@/hooks/useEscapeKey';
 
 export default function ForumDiscussionsModerationPage() {
   const addNotification = useNotificationStore((s) => s.addNotification);
@@ -24,6 +26,7 @@ export default function ForumDiscussionsModerationPage() {
   const [isLockedFilter, setIsLockedFilter] = useState<'' | 'true' | 'false'>('');
   const [includeDeleted, setIncludeDeleted] = useState(false);
   const [movingDiscussion, setMovingDiscussion] = useState<ForumDiscussionAdmin | null>(null);
+  useEscapeKey(() => setMovingDiscussion(null), !!movingDiscussion);
   const [moveTargetTopicId, setMoveTargetTopicId] = useState('');
 
   const params = {
@@ -242,18 +245,18 @@ export default function ForumDiscussionsModerationPage() {
       </div>
 
       {movingDiscussion && (
-        <div className={styles.modal} onClick={() => setMovingDiscussion(null)}>
-          <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
+        <div className={styles.modal} role="presentation" onClick={backdropClose(() => setMovingDiscussion(null))}>
+          <div className={styles.modalContent}>
             <h3>Sposta discussione</h3>
 
             <div className={styles.modalField}>
-              <label>Discussione</label>
+              <span className={styles.fieldLabel}>Discussione</span>
               <div className={styles.modalValue}>{movingDiscussion.title}</div>
             </div>
 
             <div className={styles.modalField}>
-              <label>Argomento di destinazione</label>
-              <select value={moveTargetTopicId} onChange={(e) => setMoveTargetTopicId(e.target.value)}>
+              <label htmlFor="forum-discussions-argomento-di-destinazione">Argomento di destinazione</label>
+              <select id="forum-discussions-argomento-di-destinazione" value={moveTargetTopicId} onChange={(e) => setMoveTargetTopicId(e.target.value)}>
                 <option value="">Seleziona...</option>
                 {topics.filter((t) => t.slug !== movingDiscussion.topicSlug).map((t) => (
                   <option key={t._id} value={t._id}>{t.title}</option>

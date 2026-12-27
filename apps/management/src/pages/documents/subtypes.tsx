@@ -129,7 +129,7 @@ export default function SubtypesPage() {
       .replace(/[òóôõö]/g, 'o')
       .replace(/[ùúûü]/g, 'u')
       .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-+|-+$/g, '');
+      .replace(/^-|-$/g, '');
   };
 
   const handleTitleChange = (value: string) => {

@@ -14,6 +14,7 @@
 import { useState, useEffect } from 'react';
 
 import styles from '@/styles/components/chat/PositionSelector.module.scss';
+import { backdropClose } from '@/lib/utils/backdrop';
 
 /**
  * Position Selector Props
@@ -123,8 +124,8 @@ export function PositionSelector({
   }, [onClose]);
 
   return (
-    <div className={styles.positionSelectorOverlay} onClick={onClose}>
-      <div className={styles.positionSelectorModal} onClick={(e) => e.stopPropagation()}>
+    <div className={styles.positionSelectorOverlay} role="presentation" onClick={backdropClose(onClose)}>
+      <div className={styles.positionSelectorModal}>
         <h3 className={styles.positionSelectorTitle}>Seleziona Posizione</h3>
         <p className={styles.positionSelectorSubtitle}>
           Scegli dove ti trovi nella location. Questa posizione apparirà nei tuoi messaggi.

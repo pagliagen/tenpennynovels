@@ -53,16 +53,16 @@ export function validateStep1(
   if (!basicInfo.height || basicInfo.height.trim() === '') {
     errors.height = 'Altezza è obbligatoria';
   } else {
-    const heightNum = parseFloat(basicInfo.height);
-    if (isNaN(heightNum) || heightNum < heightMin || heightNum > heightMax) {
+    const heightNum = Number.parseFloat(basicInfo.height);
+    if (Number.isNaN(heightNum) || heightNum < heightMin || heightNum > heightMax) {
       errors.height = `Altezza deve essere tra ${heightMin} e ${heightMax} ${heightUnit}`;
     }
   }
   if (!basicInfo.weight || basicInfo.weight.trim() === '') {
     errors.weight = 'Peso è obbligatorio';
   } else {
-    const weightNum = parseFloat(basicInfo.weight);
-    if (isNaN(weightNum) || weightNum < weightMin || weightNum > weightMax) {
+    const weightNum = Number.parseFloat(basicInfo.weight);
+    if (Number.isNaN(weightNum) || weightNum < weightMin || weightNum > weightMax) {
       errors.weight = `Peso deve essere tra ${weightMin} e ${weightMax} ${weightUnit}`;
     }
   }

@@ -12,7 +12,7 @@ import type { DiscussionVisibilityType } from '@/types/forum';
 import { ForumRichTextEditor } from '../ui/ForumRichTextEditor';
 
 function isEmptyHtml(html: string): boolean {
-  return !html.replace(/<[^>]*>/g, '').trim();
+  return !html.replace(/<[^<>]*>/g, '').trim();
 }
 
 const VISIBILITY_OPTIONS: { value: DiscussionVisibilityType; label: string }[] = [
@@ -117,9 +117,9 @@ export function CreateDiscussionView(): JSX.Element {
           />
         </div>
         <div className={styles.field}>
-          <label className={styles.label}>
+          <span className={styles.label}>
             Contenuto
-          </label>
+          </span>
           <ForumRichTextEditor
             content={content}
             onChange={setContent}

@@ -282,7 +282,7 @@ export default function ForumCategoriesPage() {
             <div className={styles.formRow}>
               <FormField label="Ordine" name="sortOrder" type="number"
                 value={formData.sortOrder ?? 0}
-                onChange={(e: any) => handleChange('sortOrder', parseInt(e.target.value) || 0)} />
+                onChange={(e: any) => handleChange('sortOrder', Number.parseInt(e.target.value) || 0)} />
               <FormField label="Colore" name="color"
                 value={formData.color || ''}
                 onChange={(e: any) => handleChange('color', e.target.value)}

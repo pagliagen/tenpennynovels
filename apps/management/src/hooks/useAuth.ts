@@ -149,7 +149,7 @@ export function useAuth(): UseAuthReturn {
 
   // Check session on mount
   useEffect(() => {
-    checkSession();
+    void checkSession();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

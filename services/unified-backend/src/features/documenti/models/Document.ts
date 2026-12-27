@@ -273,7 +273,7 @@ DocumentSchema.post('save', async function(doc) {
         parentPath = parent?.path;
       }
 
-      revalidateDocumentPaths(doc.type, [doc.path, previousPath, parentPath]);
+      void revalidateDocumentPaths(doc.type, [doc.path, previousPath, parentPath]);
     }).catch((error) => {
       logger.error('[Document] Failed to load DocumentsRevalidator:', error);
     });

@@ -233,7 +233,7 @@ export function TopBar({
     const fit = () => {
       text.style.transform = 'scale(1)';
       const { paddingLeft, paddingRight } = window.getComputedStyle(container);
-      const availableWidth = container.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
+      const availableWidth = container.clientWidth - Number.parseFloat(paddingLeft) - Number.parseFloat(paddingRight);
       const naturalWidth = text.scrollWidth;
       const scale = naturalWidth > availableWidth ? availableWidth / naturalWidth : 1;
       text.style.transform = `scale(${scale})`;
@@ -242,7 +242,7 @@ export function TopBar({
     fit();
 
     // Il font custom può caricare dopo il primo render, cambiando la larghezza naturale del testo
-    document.fonts?.ready.then(fit);
+    void document.fonts?.ready.then(fit);
   }, [locationName]);
 
   // Click outside handler per chiudere il dropdown (linguetta ☰)

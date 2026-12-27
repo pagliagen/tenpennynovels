@@ -247,7 +247,7 @@ function useSSESearch(query: string, options: UseSearchOptions = {}) {
     const url = `${API_CONFIG.BASE_URL}/documents/semantic-search?${params.toString()}`;
     const t0 = Date.now();
 
-    (async () => {
+    void (async () => {
       try {
         const response = await fetch(url, {
           credentials: 'include',

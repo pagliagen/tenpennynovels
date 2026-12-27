@@ -41,7 +41,7 @@ export function TicketsWindow({ windowState }: { windowState: WindowState }): JS
         onMouseDown={() => focusWindow(id)}
       >
         <div className="frame">
-          <header
+          <header role="presentation"
             className="header"
             id="drag"
             onMouseDown={(event) => {

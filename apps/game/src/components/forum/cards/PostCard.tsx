@@ -58,8 +58,10 @@ export function PostCard({ post, isOwn: isOwnProp, topicMode, onReply, onQuote }
   const handleCopyLink = () => {
     if (!topicSlug || !discussionSlug) return;
     const hash = `#bacheca/${topicSlug}/${discussionSlug}/${post.id}`;
-    navigator.clipboard.writeText(`${window.location.origin}${window.location.pathname}${hash}`);
-    addToast({ type: 'success', message: 'Link copiato negli appunti' });
+    void navigator.clipboard.writeText(`${window.location.origin}${window.location.pathname}${hash}`).then(
+      () => addToast({ type: 'success', message: 'Link copiato negli appunti' }),
+      () => addToast({ type: 'error', message: 'Impossibile copiare il link' })
+    );
   };
 
   const handleSaveEdit = async () => {

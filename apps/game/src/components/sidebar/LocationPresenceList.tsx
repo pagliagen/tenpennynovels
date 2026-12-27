@@ -41,16 +41,16 @@ function FitHeader({ text }: { text: string }): JSX.Element {
 
     const fit = () => {
       el.style.fontSize = '';
-      const base = parseFloat(window.getComputedStyle(el).fontSize);
+      const base = Number.parseFloat(window.getComputedStyle(el).fontSize);
       const { paddingLeft, paddingRight } = window.getComputedStyle(el);
-      const available = el.clientWidth - parseFloat(paddingLeft) - parseFloat(paddingRight);
+      const available = el.clientWidth - Number.parseFloat(paddingLeft) - Number.parseFloat(paddingRight);
       if (available > 0 && el.scrollWidth > available) {
         el.style.fontSize = `${Math.max(base * (available / el.scrollWidth), 8)}px`;
       }
     };
 
     fit();
-    document.fonts?.ready.then(fit);
+    void document.fonts?.ready.then(fit);
     const observer = new ResizeObserver(fit);
     observer.observe(el);
     return () => observer.disconnect();

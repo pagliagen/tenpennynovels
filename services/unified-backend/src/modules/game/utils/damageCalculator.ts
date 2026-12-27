@@ -25,7 +25,7 @@ export interface ParsedDamageFormula {
   usesDamageBonus: boolean;
 }
 
-const TERM = /([+-]?)(\d+d\d+|\d+|bd|db)/gy;
+const TERM = /([+-]?)(\d+d\d+|\d+|bd|db)/y;
 
 /** Lancia un errore se la formula contiene qualcosa che non sa leggere: meglio di un danno sbagliato */
 export function parseDamageFormula(formula: string): ParsedDamageFormula {

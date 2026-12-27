@@ -110,7 +110,7 @@ export function ImageCropModal({
   }, [croppedAreaPixels, imageDataUrl, onConfirm, onCancel]);
 
   const handleZoomChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    setZoom(parseFloat(e.target.value));
+    setZoom(Number.parseFloat(e.target.value));
   }, []);
 
   if (loadError) {

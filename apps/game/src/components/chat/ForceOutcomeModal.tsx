@@ -14,6 +14,8 @@ import { createPortal } from 'react-dom';
 
 import { locationChatsApi } from '@/lib/api/locationChats';
 import styles from '@/styles/components/chat/ForceOutcomeModal.module.scss';
+import { backdropClose } from '@/lib/utils/backdrop';
+import { useEscapeKey } from '@/hooks/useEscapeKey';
 
 interface ForceOutcomeModalProps {
   messageId: string;
@@ -41,6 +43,7 @@ export function ForceOutcomeModal({
   onClose,
   onSuccess,
 }: ForceOutcomeModalProps): JSX.Element | null {
+  useEscapeKey(onClose);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -67,8 +70,8 @@ export function ForceOutcomeModal({
   if (typeof window === 'undefined') return null;
 
   return createPortal(
-    <div className={styles.modalOverlay} onClick={onClose}>
-      <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
+    <div className={styles.modalOverlay} role="presentation" onClick={backdropClose(onClose)}>
+      <div className={styles.modalContent}>
         <div className={styles.modalHeader}>
           <h2>Forza Esito Contrapposto (Master)</h2>
           <button onClick={onClose} className={styles.closeButton} aria-label="Chiudi">

@@ -46,8 +46,8 @@ export function Window({ windowState, children }: WindowProps): JSX.Element {
       // aperta da un pulsante interno (la busta nei Presenti) verrebbe subito scavalcata
       onMouseDown={() => focusWindow(id)}
     >
-      <div className={styles.frame} onMouseDown={startDrag} />
-      <div className={styles.tab} onMouseDown={startDrag}>
+      <div role="presentation" className={styles.frame} onMouseDown={startDrag} />
+      <div role="presentation" className={styles.tab} onMouseDown={startDrag}>
         <span className={styles.title}>{title}</span>
       </div>
 

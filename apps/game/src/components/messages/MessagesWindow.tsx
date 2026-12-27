@@ -45,7 +45,7 @@ export function MessagesWindow({ windowState }: { windowState: WindowState }): J
         onMouseDown={() => focusWindow(id)}
       >
         <div className="frame">
-          <header
+          <header role="presentation"
             className="header"
             id="drag"
             onMouseDown={(event) => {

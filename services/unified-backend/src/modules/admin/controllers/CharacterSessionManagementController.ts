@@ -422,7 +422,7 @@ export class CharacterSessionManagementController {
       await session.save();
 
       // Audit log
-      auditLogger.logSuccess({
+      void auditLogger.logSuccess({
         userId: req.user?.userId || 'system',
         username: req.user?.username || 'System',
         action: 'CHARACTER_SESSION_INVALIDATED',
@@ -523,7 +523,7 @@ export class CharacterSessionManagementController {
       );
 
       // Audit log
-      auditLogger.logSuccess({
+      void auditLogger.logSuccess({
         userId: req.user?.userId || 'system',
         username: req.user?.username || 'System',
         action: 'CHARACTER_ALL_SESSIONS_INVALIDATED',
@@ -602,7 +602,7 @@ export class CharacterSessionManagementController {
       });
 
       // Audit log
-      auditLogger.logSuccess({
+      void auditLogger.logSuccess({
         userId: req.user?.userId || 'system',
         username: req.user?.username || 'System',
         action: 'SESSION_CLEANUP_PERFORMED',

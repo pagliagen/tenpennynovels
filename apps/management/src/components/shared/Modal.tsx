@@ -112,7 +112,7 @@ export function Modal({
   if (typeof window === 'undefined') return null;
 
   return createPortal(
-    <div className={styles.modalBackdrop} onClick={handleBackdropClick}>
+    <div className={styles.modalBackdrop} role="presentation" onClick={handleBackdropClick}>
       <div
         ref={modalRef}
         className={classNames(styles.modal, styles[size], className)}

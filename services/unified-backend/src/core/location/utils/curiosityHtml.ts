@@ -22,7 +22,7 @@ const exact = (values: readonly string[]): RegExp =>
 
 /** Prefisso che deve avere `src` di un'immagine: CDN + cartella `locations`. */
 export function curiosityImagePrefix(cdnBaseUrl: string): string {
-  return `${cdnBaseUrl.replace(/\/+$/, '')}/locations/`;
+  return `${cdnBaseUrl.replace(/(?<!\/)\/+$/, '')}/locations/`;
 }
 
 /**
@@ -42,7 +42,7 @@ const IMAGE_WIDTH = { min: 20, max: 1200 } as const;
 
 const withCleanWidth = (tagName: string, attribs: sanitizeHtml.Attributes): sanitizeHtml.Tag => {
   const { width, height: _height, ...rest } = attribs;
-  const n = width && /^\d{1,4}$/.test(width.trim()) ? Number(width) : NaN;
+  const n = width && /^\d{1,4}$/.test(width.trim()) ? Number(width) : Number.NaN;
   return { tagName, attribs: n >= IMAGE_WIDTH.min && n <= IMAGE_WIDTH.max ? { ...rest, width: String(n) } : rest };
 };
 

@@ -185,7 +185,7 @@ class DocumentSeeder {
         slug: row.slug,
         title: row.title,
         type: row.type,
-        order: parseInt(row.order, 10),
+        order: Number.parseInt(row.order, 10),
         createdAt: new Date(),
         updatedAt: new Date()
       });
@@ -248,7 +248,7 @@ class DocumentSeeder {
       path: calculatedPath,
       isPublic: row.isPublic === 'true',
       parentId,
-      order: parseInt(row.order.toString(), 10),
+      order: Number.parseInt(row.order.toString(), 10),
       tags: row.tags ? row.tags.split('|').filter(Boolean) : [],
       visible: row.isVisible === 'true',
       isDraft: row.isDraft === 'true',

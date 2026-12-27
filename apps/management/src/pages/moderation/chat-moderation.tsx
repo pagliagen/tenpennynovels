@@ -6,6 +6,8 @@ import { useNotificationStore } from '@/store/notificationStore';
 import { API_CONFIG } from '@/constants/config';
 import type { ModerationAlertRecord } from '@/lib/api/moderation';
 import styles from '@/styles/pages/AutoModeration.module.scss';
+import { backdropClose } from '@/lib/utils/backdrop';
+import { useEscapeKey } from '@/hooks/useEscapeKey';
 
 function ScoreDisplay({ score }: { score: number }) {
   const pct = Math.round(score * 100);
@@ -60,7 +62,9 @@ export default function ChatModerationPage() {
   const [sourceFilter, setSourceFilter] = useState<'chat' | 'forum' | 'ongame_message' | 'offgame_message'>('chat');
   const [statusFilter, setStatusFilter] = useState<string>('');
   const [minScore, setMinScore] = useState<string>('');
+
   const [reviewingAlert, setReviewingAlert] = useState<ModerationAlertRecord | null>(null);
+  useEscapeKey(() => setReviewingAlert(null), !!reviewingAlert);
   const [reviewStatus, setReviewStatus] = useState('reviewed');
   const [reviewNotes, setReviewNotes] = useState('');
   const [reviewAction, setReviewAction] = useState('');
@@ -70,7 +74,7 @@ export default function ChatModerationPage() {
     limit: 20,
     source: sourceFilter,
     ...(statusFilter && { status: statusFilter }),
-    ...(minScore && { minScore: parseFloat(minScore) }),
+    ...(minScore && { minScore: Number.parseFloat(minScore) }),
   };
 
   const { data, isLoading, error } = useAutoModerationAlerts(filters);
@@ -285,33 +289,33 @@ export default function ChatModerationPage() {
       </div>
 
       {reviewingAlert && (
-        <div className={styles.modal} onClick={() => setReviewingAlert(null)}>
-          <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
+        <div className={styles.modal} role="presentation" onClick={backdropClose(() => setReviewingAlert(null))}>
+          <div className={styles.modalContent}>
             <h3>Revisione Alert {sourceLabels[reviewingAlert.source] || reviewingAlert.source}</h3>
 
             {(reviewingAlert.source === 'ongame_message' || reviewingAlert.source === 'offgame_message') ? (
               <>
                 <div className={styles.modalField}>
-                  <label>Mittente</label>
+                  <span className={styles.fieldLabel}>Mittente</span>
                   <div className={styles.modalValue}>{reviewingAlert.mailSenderName || reviewingAlert.characterName}</div>
                 </div>
 
                 {reviewingAlert.source === 'ongame_message' && (
                   <>
                     <div className={styles.modalField}>
-                      <label>Destinatario</label>
+                      <span className={styles.fieldLabel}>Destinatario</span>
                       <div className={styles.modalValue}>{reviewingAlert.mailRecipientName || '-'}</div>
                     </div>
 
                     <div className={styles.modalField}>
-                      <label>Oggetto</label>
+                      <span className={styles.fieldLabel}>Oggetto</span>
                       <div className={styles.modalValue}>{reviewingAlert.mailSubject || '-'}</div>
                     </div>
                   </>
                 )}
 
                 <div className={styles.modalField}>
-                  <label>Thread ID</label>
+                  <span className={styles.fieldLabel}>Thread ID</span>
                   <div className={styles.modalValue}>
                     {reviewingAlert.source === 'ongame_message'
                       ? reviewingAlert.onGameThreadId
@@ -322,12 +326,12 @@ export default function ChatModerationPage() {
             ) : (
               <>
                 <div className={styles.modalField}>
-                  <label>Personaggio</label>
+                  <span className={styles.fieldLabel}>Personaggio</span>
                   <div className={styles.modalValue}>{reviewingAlert.characterName}</div>
                 </div>
 
                 <div className={styles.modalField}>
-                  <label>Location</label>
+                  <span className={styles.fieldLabel}>Location</span>
                   <div className={styles.modalValue}>
                     <button
                       className={styles.locationLink}
@@ -342,25 +346,25 @@ export default function ChatModerationPage() {
             )}
 
             <div className={styles.modalField}>
-              <label>Score tossicita</label>
+              <span className={styles.fieldLabel}>Score tossicita</span>
               <div className={styles.modalValue}><ScoreDisplay score={reviewingAlert.toxicityScore} /></div>
             </div>
 
             <div className={styles.modalField}>
-              <label>Contenuto flaggato</label>
+              <span className={styles.fieldLabel}>Contenuto flaggato</span>
               <div className={styles.modalValuePreWrap}>{reviewingAlert.content}</div>
             </div>
 
             <div className={styles.modalField}>
-              <label>Data</label>
+              <span className={styles.fieldLabel}>Data</span>
               <div className={styles.modalValue}>{new Date(reviewingAlert.createdAt).toLocaleString('it-IT')}</div>
             </div>
 
             {reviewingAlert.status === 'pending' ? (
               <>
                 <div className={styles.modalField}>
-                  <label>Esito revisione</label>
-                  <select value={reviewStatus} onChange={(e) => setReviewStatus(e.target.value)}>
+                  <label htmlFor="chat-moderation-esito-revisione">Esito revisione</label>
+                  <select id="chat-moderation-esito-revisione" value={reviewStatus} onChange={(e) => setReviewStatus(e.target.value)}>
                     <option value="reviewed">Revisionato (nessuna azione)</option>
                     <option value="dismissed">Archivia (falso positivo)</option>
                     <option value="actioned">Sanziona</option>
@@ -369,8 +373,8 @@ export default function ChatModerationPage() {
 
                 {reviewStatus === 'actioned' && (
                   <div className={styles.modalField}>
-                    <label>Azione</label>
-                    <select value={reviewAction} onChange={(e) => setReviewAction(e.target.value)}>
+                    <label htmlFor="chat-moderation-azione">Azione</label>
+                    <select id="chat-moderation-azione" value={reviewAction} onChange={(e) => setReviewAction(e.target.value)}>
                       <option value="">Seleziona...</option>
                       <option value="warning">Avvertimento</option>
                       <option value="message_hidden">Nascondi messaggio</option>
@@ -380,8 +384,8 @@ export default function ChatModerationPage() {
                 )}
 
                 <div className={styles.modalField}>
-                  <label>Note (opzionale)</label>
-                  <textarea value={reviewNotes} onChange={(e) => setReviewNotes(e.target.value)} placeholder="Note sulla revisione..." />
+                  <label htmlFor="chat-moderation-note-opzionale">Note (opzionale)</label>
+                  <textarea id="chat-moderation-note-opzionale" value={reviewNotes} onChange={(e) => setReviewNotes(e.target.value)} placeholder="Note sulla revisione..." />
                 </div>
 
                 <div className={styles.modalActions}>
@@ -395,13 +399,13 @@ export default function ChatModerationPage() {
               <>
                 {reviewingAlert.reviewNotes && (
                   <div className={styles.modalField}>
-                    <label>Note revisione</label>
+                    <span className={styles.fieldLabel}>Note revisione</span>
                     <div className={styles.modalValue}>{reviewingAlert.reviewNotes}</div>
                   </div>
                 )}
                 {reviewingAlert.actionTaken && (
                   <div className={styles.modalField}>
-                    <label>Azione intrapresa</label>
+                    <span className={styles.fieldLabel}>Azione intrapresa</span>
                     <div className={styles.modalValue}>{reviewingAlert.actionTaken}</div>
                   </div>
                 )}

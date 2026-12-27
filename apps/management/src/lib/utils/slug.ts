@@ -14,7 +14,7 @@ export function slugify(text: string): string {
     .replace(/[^a-z0-9\s-]/g, '')
     .trim()
     .replace(/[\s-]+/g, '-')
-    .replace(/^-+|-+$/g, '');
+    .replace(/^-|-$/g, '');
 }
 
 /** Stesso formato di validateSlug lato backend (senza il limite di lunghezza). */

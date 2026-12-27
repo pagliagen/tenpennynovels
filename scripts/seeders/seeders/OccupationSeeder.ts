@@ -151,4 +151,4 @@ async function seedOccupations() {
   }
 }
 
-seedOccupations();
+void seedOccupations();

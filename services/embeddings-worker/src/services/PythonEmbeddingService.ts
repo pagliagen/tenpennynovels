@@ -125,7 +125,7 @@ export class PythonEmbeddingService extends EventEmitter {
       // Timeout for model loading (90s - download can be slow)
       setTimeout(() => {
         if (!this.isReady) {
-          this.stop();
+          void this.stop();
           reject(new Error('Python subprocess startup timeout (90s)'));
         }
       }, 90000);

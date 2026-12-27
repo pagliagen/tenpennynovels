@@ -53,7 +53,7 @@ export class RedisSubscriber {
   private async subscribeToChannel(channel: RedisChannel): Promise<void> {
     try {
       await this.subscriber.subscribe(channel, (message) => {
-        this.handleMessage(channel, message);
+        void this.handleMessage(channel, message);
       });
 
       logger.debug(`[RedisSubscriber] Subscribed to channel: ${channel}`);

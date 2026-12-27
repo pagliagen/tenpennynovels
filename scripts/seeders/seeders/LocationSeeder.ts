@@ -236,4 +236,4 @@ async function seedLocations() {
   }
 }
 
-seedLocations();
+void seedLocations();
