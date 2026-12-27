@@ -8,7 +8,6 @@ import chatRoutes from './chats';
 import onGameMessagesRoutes from './onGameMessages';
 // import forumRoutes from './forum';
 // import documentRoutes from './documents';  // REMOVED: Moved to modules/documents
-import chatModerationRoutes from './chatModerationRoutes';
 import characterRelationRoutes from './characterRelations';
 import skillRoutes from './skills';
 import sessionRoutes from './sessions';
@@ -39,7 +38,6 @@ router.use('/chats', chatRoutes); // Location chats (renamed from location actio
 router.use('/housing', locationPropertyRoutes);
 // router.use('/forum', forumRoutes);
 // router.use('/documents', documentRoutes);  // REMOVED: Moved to modules/documents (mount: /documents)
-router.use('/', chatModerationRoutes);
 router.use('/relationships', characterRelationRoutes);
 router.use('/skills', skillRoutes);
 router.use('/sessions', sessionRoutes);

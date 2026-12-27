@@ -68,8 +68,7 @@ export {
   type IAuditLogTarget
 } from './AuditLog';
 
-// Chat Moderation System
-export { ChatModerationAction, type IChatModerationAction } from './ChatModerationAction';
+// Moderazione automatica (segnalazioni)
 export { ModerationAlert, type IModerationAlert } from './ModerationAlert';
 
 // Deleted Records Archive

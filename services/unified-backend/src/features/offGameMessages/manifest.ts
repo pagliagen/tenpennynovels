@@ -5,7 +5,7 @@ import mailRoutes from './routes/mail';
 
 /**
  * Chat OFF-GAME fra giocatori, dirette e di gruppo (OffGameChat, OffGameChatMessage, OffGameChatParticipant),
- * più la moderazione dal gestionale. Il secondo sistema a thread 1-a-1 (OffGameThread/OffGameMessage),
+ * più la moderazione dal gestionale (MessagingSystemController). Il secondo sistema a thread 1-a-1 (OffGameThread/OffGameMessage),
  * mai usato, è stato rimosso il 2026-12-27.
  *
  * Difetto noto: MessagingSystemController.moderateParticipant legge `characterId` ma la rotta

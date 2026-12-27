@@ -56,8 +56,6 @@ GET /admin/chat-logs
 GET /admin/chat-logs/action-types
 GET /admin/chat-logs/export
 GET /admin/chat-logs/statistics
-GET /admin/chat/moderation-actions
-GET /admin/chat/search-messages
 GET /admin/corporations
 GET /admin/corporations/:corporationId
 GET /admin/corporations/:corporationId/membership-requests
@@ -204,8 +202,6 @@ GET /game/characters/face-claims/search
 GET /game/characters/my
 GET /game/characters/public-list
 GET /game/characters/public/:characterId
-GET /game/chat/can-chat
-GET /game/chat/moderation-actions
 GET /game/chats/:locationId
 GET /game/chats/search
 GET /game/config/combat
@@ -302,7 +298,6 @@ POST /admin/characters/bulk-approve
 POST /admin/characters/bulk-delete
 POST /admin/characters/bulk-reject
 POST /admin/chat-logs/bulk-delete
-POST /admin/chat/moderation-action
 POST /admin/corporations
 POST /admin/corporations/:corporationId/membership-requests/:requestId
 POST /admin/corporations/bulk
@@ -400,7 +395,6 @@ POST /game/characters/:characterId/progression/skills/:skillId/improve
 POST /game/characters/:characterId/select
 POST /game/characters/:characterId/submit
 POST /game/characters/set-location
-POST /game/chat/moderation-actions/:actionId/appeal
 POST /game/chats
 POST /game/chats/confrontation-attack
 POST /game/chats/confrontation-reaction
@@ -433,7 +427,6 @@ POST /game/tickets/:id/messages
 POST /internal/bot-chat/messages
 PUT /admin/character-sessions/:sessionId/invalidate
 PUT /admin/character-sessions/character/:characterId/invalidate-all
-PUT /admin/chat/moderation-actions/:actionId/resolve-appeal
 PUT /admin/corporations/:corporationId
 PUT /admin/corporations/:corporationId/treasury
 PUT /admin/documents/reorder
