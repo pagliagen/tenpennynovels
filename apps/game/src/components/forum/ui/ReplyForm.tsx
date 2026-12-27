@@ -49,7 +49,7 @@ export function ReplyForm({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [replyToPostId]);
 
-  const isEmpty = (html: string) => !html.replace(/<[^<>]*>?/g, '').trim();
+  const isEmpty = (html: string) => !html.replace(/<[^<>]*>/g, '').replace(/</g, '').trim();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

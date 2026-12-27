@@ -12,7 +12,7 @@ import type { DiscussionVisibilityType } from '@/types/forum';
 import { ForumRichTextEditor } from '../ui/ForumRichTextEditor';
 
 function isEmptyHtml(html: string): boolean {
-  return !html.replace(/<[^<>]*>?/g, '').trim();
+  return !html.replace(/<[^<>]*>/g, '').replace(/</g, '').trim();
 }
 
 const VISIBILITY_OPTIONS: { value: DiscussionVisibilityType; label: string }[] = [
