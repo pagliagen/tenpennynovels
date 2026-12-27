@@ -457,7 +457,6 @@ POST /game/offgame-chats/:id/typing
 POST /game/offgame-messages
 POST /game/offgame-threads/:id/typing
 POST /game/ongame-messages
-POST /game/presence/leave
 POST /game/relationships
 POST /game/tickets
 POST /game/tickets/:id/messages

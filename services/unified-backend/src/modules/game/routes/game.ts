@@ -27,11 +27,6 @@ router.patch('/presence/status',
   PresenceController.updateStatus
 );
 
-router.post('/presence/leave',
-  AuthMiddleware.requireCharacterAuth,
-  PresenceController.leave
-);
-
 // Environment data (public - no auth required, no permission check)
 router.get('/environment',
   EnvironmentController.getEnvironment
