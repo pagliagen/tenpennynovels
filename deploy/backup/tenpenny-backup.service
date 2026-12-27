@@ -1,0 +1,7 @@
+[Unit]
+Description=Backup giornaliero di TenPenny
+After=mongod.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/tenpenny-backup
