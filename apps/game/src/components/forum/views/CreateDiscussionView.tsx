@@ -10,9 +10,10 @@ import styles from '@/styles/components/forum/CreateDiscussionView.module.scss';
 import type { DiscussionVisibilityType } from '@/types/forum';
 
 import { ForumRichTextEditor } from '../ui/ForumRichTextEditor';
+import { stripTags } from '@/lib/utils/stripTags';
 
 function isEmptyHtml(html: string): boolean {
-  return !html.replace(/<[^<>]*>/g, '').replace(/</g, '').trim();
+  return !stripTags(html).trim();
 }
 
 const VISIBILITY_OPTIONS: { value: DiscussionVisibilityType; label: string }[] = [

@@ -12,9 +12,10 @@ import { useConfirm } from '@/hooks/useConfirm';
 import { API_CONFIG } from '@/constants/config';
 import type { ForumPostAdmin } from '@/types/api/ForumModeration';
 import styles from '@/styles/pages/AutoModeration.module.scss';
+import { stripTags } from '@/lib/utils/stripTags';
 
 function stripHtml(html: string): string {
-  return html.replace(/<[^<>]*>/g, '').replace(/</g, '');
+  return stripTags(html);
 }
 
 export default function ForumPostsModerationPage() {

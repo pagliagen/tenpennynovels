@@ -7,6 +7,7 @@ import { useUIStore } from '@/store/uiStore';
 import styles from '@/styles/components/forum/ReplyForm.module.scss';
 
 import { ForumRichTextEditor } from './ForumRichTextEditor';
+import { stripTags } from '@/lib/utils/stripTags';
 
 interface QuotedPostSeed {
   authorName: string;
@@ -49,7 +50,7 @@ export function ReplyForm({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [replyToPostId]);
 
-  const isEmpty = (html: string) => !html.replace(/<[^<>]*>/g, '').replace(/</g, '').trim();
+  const isEmpty = (html: string) => !stripTags(html).trim();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
