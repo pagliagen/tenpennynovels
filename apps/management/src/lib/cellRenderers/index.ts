@@ -13,7 +13,7 @@ import { BooleanRenderer } from './renderers/BooleanRenderer';
 import { ConflictBadgeRenderer } from './renderers/ConflictBadgeRenderer';
 import { ImageRenderer } from './renderers/ImageRenderer';
 import { KeyValueRenderer } from './renderers/KeyValueRenderer';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 
 /**
  * Bootstrap default renderers

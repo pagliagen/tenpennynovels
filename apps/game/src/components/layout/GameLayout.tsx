@@ -50,7 +50,7 @@ import { WindowRenderer } from '../windows/WindowRenderer';
 import { LocationInfoModal } from './LocationInfoModal';
 import { MobileShell } from './mobile/MobileShell';
 import { TopBar } from './TopBar';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 import { backdropClose } from '@/lib/utils/backdrop';
 import { useEscapeKey } from '@/hooks/useEscapeKey';
 

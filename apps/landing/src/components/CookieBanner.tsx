@@ -25,7 +25,7 @@ import {
   COOKIE_CONSENT_ACCEPTED,
   COOKIE_CONSENT_EVENT,
 } from '@/lib/cookieConsent';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 
 const hasAnalyticsInBuild = Boolean(process.env.NEXT_PUBLIC_GA_ID);
 

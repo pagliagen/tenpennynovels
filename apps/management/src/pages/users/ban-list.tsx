@@ -20,7 +20,7 @@ import { useURLFilter } from '@/hooks/useURLFilter';
 import { clearFilterHash } from '@/lib/utils/urlFilters';
 import type { User, UserListParams } from '@/types/api/User';
 import styles from '@/styles/pages/UserList.module.scss';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 
 export default function BanList() {
   // State

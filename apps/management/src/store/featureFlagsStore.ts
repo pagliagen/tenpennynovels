@@ -10,7 +10,7 @@
 
 import { create } from 'zustand';
 import { apiClient } from '@/lib/api/client';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 
 interface FeatureFlagsState {
   keeperQaEnabled: boolean;

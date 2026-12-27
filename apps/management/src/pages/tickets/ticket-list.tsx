@@ -17,7 +17,7 @@ import { useNotificationStore } from '@/store/notificationStore';
 import { api } from '@/lib/api/client';
 import type { AdminTicketRow } from '@/types/api/AdminTicket';
 import styles from '@/styles/pages/TicketList.module.scss';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 import { useConfirm } from '@/hooks/useConfirm';
 
 interface TicketListParams {

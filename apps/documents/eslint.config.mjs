@@ -38,6 +38,8 @@ export default [
       },
     },
     settings: {
+      // il codice in comune (shared/frontend) va ordinato come gli alias interni `@/`
+      'import/internal-regex': '^@(common)?/',
       'import/resolver': {
         typescript: {
           alwaysTryTypes: true,
@@ -85,12 +87,6 @@ export default [
       'no-console': 'error',
       'prefer-const': 'error',
       'no-var': 'error',
-    },
-  },
-  {
-    files: ['src/lib/logger.ts'],
-    rules: {
-      'no-console': 'off',
     },
   },
 ];

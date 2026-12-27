@@ -16,7 +16,7 @@ import { useEffect } from 'react';
 import { useWebSocket } from '@/contexts/WebSocketContext';
 import { useAuthStore } from '@/store/authStore';
 import { useLocationStore } from '@/store/locationStore';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 
 /**
  * useLocations Hook

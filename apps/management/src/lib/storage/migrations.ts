@@ -5,7 +5,7 @@
  */
 
 import { STORAGE_VERSION, STORAGE_KEYS } from '@/constants/config';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 
 /**
  * Migration function type

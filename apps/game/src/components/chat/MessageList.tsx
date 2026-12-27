@@ -18,7 +18,7 @@ import styles from '@/styles/components/chat/MessageList.module.scss';
 import type { ChatMessage } from '@/types/chat';
 
 import { MessageItem } from './MessageItem';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 
 /**
  * Message List Props

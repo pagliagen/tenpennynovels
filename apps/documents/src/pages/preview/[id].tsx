@@ -17,9 +17,9 @@ import Head from 'next/head';
 import { DocumentDetail } from '@/components/documents/DocumentDetail';
 import { ErrorMessage } from '@/components/ui/ErrorMessage';
 import { documentsApi } from '@/lib/api/documents';
-import { logger } from '@/lib/logger';
 import styles from '@/styles/components/documents/PreviewEmbed.module.scss';
 import type { DocumentDetail as DocumentDetailType } from '@/types/document';
+import { logger } from '@common/logger';
 
 interface PreviewPageProps {
   data: DocumentDetailType | null;

@@ -26,7 +26,7 @@ import { characterApi } from '@/lib/api/character';
 import { useAuthStore } from '@/store/authStore';
 import type { Character } from '@/types/api/schemas';
 import type { CharacterCreatePayload } from '@/types/wizard';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 
 /**
  * Query Keys

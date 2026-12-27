@@ -32,7 +32,7 @@
  */
 
 import type { ApiResponse } from '@/types';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 
 import { requestCache } from './cache';
 import { interceptorManager, type RequestConfig } from './interceptors';

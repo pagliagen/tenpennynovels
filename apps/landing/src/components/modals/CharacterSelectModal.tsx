@@ -14,7 +14,7 @@ import { Button } from '@/components/Button';
 import { Alert } from '@/components/Alert';
 import { authService } from '@/services/AuthService';
 import { characterService } from '@/services/CharacterService';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 import type { Character } from '@/types';
 
 const FALLBACK_AVATAR =

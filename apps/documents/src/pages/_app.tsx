@@ -22,7 +22,7 @@ import { queryClient } from '@/lib/api/queryClient';
 import '@/lib/fonts';
 import { getCharacterSessionId } from '@/lib/characterSession';
 import { readAnalyticsConsent } from '@/lib/cookieConsent';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 
 /** Devtools caricati solo sul client e solo in dev (pacchetto in devDependencies, assente in prod) */
 const ReactQueryDevtools = process.env.NODE_ENV === 'development'

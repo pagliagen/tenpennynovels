@@ -10,8 +10,8 @@
  */
 
 import { GetStaticPaths, GetStaticProps } from 'next';
-import { useRouter } from 'next/router';
 import { PHASE_PRODUCTION_BUILD } from 'next/constants';
+import { useRouter } from 'next/router';
 
 import { DocumentDetail } from '@/components/documents/DocumentDetail';
 import { DocumentHeader } from '@/components/documents/DocumentHeader';
@@ -20,10 +20,10 @@ import { ErrorMessage } from '@/components/ui/ErrorMessage';
 import { API_CONFIG } from '@/constants/config';
 import { documentsApi } from '@/lib/api/documents';
 import { loadStaticDetail } from '@/lib/loadStaticDetail';
-import { logger } from '@/lib/logger';
 import styles from '@/styles/components/documents/MainContent.module.scss';
 import type { DocumentDetail as DocumentDetailType } from '@/types/document';
 import { createArticleSchema, createDocumentBreadcrumbSchema } from '@/utils/schemas';
+import { logger } from '@common/logger';
 
 interface AmbientazioneDetailProps {
   data: DocumentDetailType | null;

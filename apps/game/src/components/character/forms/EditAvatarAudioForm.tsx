@@ -22,7 +22,7 @@ import { ImageUploader } from '@/components/shared/ImageUploader';
 import type { CharacterSheetData } from '@/hooks/useCharacterSheetData';
 import { characterApi } from '@/lib/api/character';
 import styles from '@/styles/components/character/CharacterEditForm.module.scss';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 
 export type SheetMediaTarget = 'avatar' | 'profileImage' | 'audio';
 

@@ -10,7 +10,7 @@
 
 import { apiClient, withRetry } from './client';
 import type { ApiResponse } from '@/types/api/common';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 
 /**
  * Face Claim Character Entry

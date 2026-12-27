@@ -16,7 +16,7 @@ import React from 'react';
 import { characterApi } from '@/lib/api/character';
 import { useAuthStore } from '@/store/authStore';
 import styles from '@/styles/components/windows/CharacterFaceClaim.module.scss';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 
 /**
  * Debounce utility

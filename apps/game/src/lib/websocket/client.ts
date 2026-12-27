@@ -14,7 +14,7 @@
  */
 
 import type { Socket } from 'socket.io-client';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 
 /**
  * WebSocket Client Singleton Class

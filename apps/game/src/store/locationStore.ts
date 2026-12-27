@@ -17,7 +17,7 @@ import { persist } from 'zustand/middleware';
 
 import { api } from '@/lib/api/client';
 import type { AccessibleLocation, LocationsResponse, RootLocation, RootLocationResponse } from '@/types/location';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 
 /**
  * Cache Configuration

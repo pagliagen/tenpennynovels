@@ -24,7 +24,7 @@ import { Button } from '@/components/Button';
 import { useFormState } from '@/hooks/useFormState';
 import { useTokenFromUrl } from '@/hooks/useTokenFromUrl';
 import { authService } from '@/services/AuthService';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 
 /**
  * Delete Account Page Component

@@ -6,10 +6,10 @@ import { DocumentHeader } from '@/components/documents/DocumentHeader';
 import { SEO } from '@/components/SEO';
 import { ErrorMessage } from '@/components/ui/ErrorMessage';
 import { documentsApi } from '@/lib/api/documents';
-import { logger } from '@/lib/logger';
 import styles from '@/styles/components/documents/MainContent.module.scss';
 import { isPublicDocumentType } from '@/types/document';
 import type { DocumentDetail as DocumentDetailType } from '@/types/document';
+import { logger } from '@common/logger';
 
 interface PreferitiDetailProps {
   data: DocumentDetailType | null;

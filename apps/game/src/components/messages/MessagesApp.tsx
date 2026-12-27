@@ -16,10 +16,10 @@ import {
 } from '@/hooks/useOffGameChat';
 import { onGameMessagesKeys, useOnGameThreads, useOnGameUnreadCount } from '@/hooks/useOnGameMessages';
 import { onGameMessagesApi, type ThreadListResponse } from '@/lib/api/onGameMessages';
-import { parseError } from '@/lib/api/errors';
+import { parseError } from '@common/errors';
 import { offGameChatApi } from '@/lib/api/offGameChat';
 import { queryKeys } from '@/lib/api/queryClient';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 import { includesQuery, splitByQuery, stripFormatting } from '@/lib/messages/messageFormat';
 import { useAuthStore } from '@/store/authStore';
 import { useUIStore } from '@/store/uiStore';

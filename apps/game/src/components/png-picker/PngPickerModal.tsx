@@ -33,7 +33,7 @@ import type { LocationPng } from '@/types/locationPng';
 import { FakePngForm } from '../fake-png/FakePngForm';
 import { FakePngSlot } from '../fake-png/FakePngSlot';
 import { LocationPngForm } from '../location-png/LocationPngForm';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 
 interface PngPickerModalProps {
   characterId: string;

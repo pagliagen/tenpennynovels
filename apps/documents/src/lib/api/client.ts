@@ -18,10 +18,10 @@
 import axios, { AxiosError, AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios';
 
 import { API_CONFIG } from '@/constants/config';
-import { logger } from '@/lib/logger';
-
-import { parseAxiosError, ApiError } from './errors';
 import { getCharacterSessionId } from '@/lib/characterSession';
+import { parseAxiosError, ApiError } from '@common/errors';
+import { logger } from '@common/logger';
+
 
 /**
  * Create Axios instance with base configuration

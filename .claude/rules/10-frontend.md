@@ -19,6 +19,8 @@ Comune a tutte: Next.js 16 **Pages Router** (non App Router), React 18, TypeScri
 
 **Path alias**: usa `@/*` → `src/*`. Mai import relativi profondi (`../../../hooks`).
 
+**`shared/frontend/` (alias `@common/*`)**: solo codice consolidato che deve comportarsi allo stesso modo in più app (`logger`, `errors`, `imageProcessing`). Una modifica lì tocca tutte le app che lo importano: vanno buildate tutte. Il resto resta duplicato per scelta (2026-12-27): ogni app vive di vita propria. La cartella non ha `node_modules`: una libreria usata lì va mappata nei `paths` del `tsconfig` di ogni app (`axios`, `zod` → `./node_modules/…`), altrimenti il build fallisce con «Cannot find module». La risoluzione fuori dalla cartella dell'app si appoggia al `package-lock.json` in radice. `shared/` non è lintato da nessuno.
+
 **React Query = server state · Zustand = client state.** Non mescolare: nessuna copia di dati server dentro Zustand.
 
 **Query keys gerarchiche**: `['documents']` → `['documents','list',type]` → `['documents','detail',id]`. Permette invalidazioni selettive.
@@ -52,10 +54,10 @@ Su redirect cross-origin arriva come query param: leggerlo, salvarlo in `session
 
 | App | Config | `no-console` |
 |---|---|---|
-| game | `eslint.config.mjs` (flat, ESLint `^9.39.x`) | `error` — off per `src/lib/logger.ts` |
-| management | `eslint.config.mjs` (flat, ESLint `^9.39.x`) | `error` — off per `src/lib/logger.ts` |
-| documents | `eslint.config.mjs` (flat, ESLint `^9.39.x`, + type-checking, `import/order`) | `error` — off per `src/lib/logger.ts` |
-| landing | **nessuna config** | wrapper `@/lib/logger` presente ma non enforced |
+| game | `eslint.config.mjs` (flat, ESLint `^9.39.x`) | `error` |
+| management | `eslint.config.mjs` (flat, ESLint `^9.39.x`) | `error` |
+| documents | `eslint.config.mjs` (flat, ESLint `^9.39.x`, + type-checking, `import/order`) | `error` |
+| landing | **nessuna config** | wrapper `@common/logger` presente ma non enforced |
 
 Tutte e 3 usano flat config e `npm run lint` → `eslint .` (`next lint` non esiste più in Next.js 16). **Non salire a `eslint ^10`**: `eslint-config-next@16.2.12` include una `eslint-plugin-react` interna che usa `context.getFilename()`, rimossa in ESLint 10 — vedi incidente 2026-08-17 in `00-critical.md` §2.
 

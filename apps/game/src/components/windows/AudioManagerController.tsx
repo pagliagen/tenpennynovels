@@ -20,7 +20,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { extractYouTubeVideoId, loadYouTubeIframeApi } from '@/lib/youtube';
 import { useAudioManagerStore } from '@/store/audioManagerStore';
 import { useWindowManagerStore } from '@/store/windowManagerStore';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 
 export function AudioManagerController(): JSX.Element {
   // Wrapper "stabile" gestito da React: non viene mai toccato dopo il mount.

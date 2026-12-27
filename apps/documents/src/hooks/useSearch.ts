@@ -3,8 +3,8 @@ import { useState, useCallback, useEffect, useRef } from 'react';
 
 import { API_CONFIG } from '@/constants/config';
 import { api } from '@/lib/api/client';
-import { logger } from '@/lib/logger';
 import type { DocumentType } from '@/types/document';
+import { logger } from '@common/logger';
 
 const SEARCH_DEBOUNCE_MS = 400;
 export const MIN_QUERY_LENGTH = 2;

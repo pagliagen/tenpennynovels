@@ -14,7 +14,7 @@
  * @module lib/api/interceptors
  */
 
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 
 /**
  * Extended RequestInit with additional configuration

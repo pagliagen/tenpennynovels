@@ -4,7 +4,7 @@ import { useRouter } from 'next/router';
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 
 import { MAX_PRESENCE_REASON_LENGTH, type PresenceStatus } from '@/lib/api/presence';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 import { useAuthStore } from '@/store/authStore';
 import { usePresenceStore, type GlobalPresence } from '@/store/presenceStore';
 import { useWindowManagerStore } from '@/store/windowManagerStore';

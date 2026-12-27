@@ -8,7 +8,7 @@ import classNames from 'classnames';
 import styles from './DocumentTreeView.module.scss';
 import type { DocumentTreeNode } from '@/types/api/Document';
 import { API_CONFIG } from '@/constants/config';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 
 interface DocumentNodeProps {
   doc: DocumentTreeNode;

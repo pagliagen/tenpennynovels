@@ -20,7 +20,7 @@
  * @module lib/characterSession
  */
 
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 
 const STORAGE_KEY = 'character_session_id';
 

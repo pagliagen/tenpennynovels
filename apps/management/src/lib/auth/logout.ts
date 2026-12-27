@@ -8,7 +8,7 @@
 
 import { api } from '@/lib/api/client';
 import { queryClient } from '@/lib/api/queryClient';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 import { useAuthStore } from '@/store/authStore';
 
 export async function logoutEverywhere(): Promise<void> {

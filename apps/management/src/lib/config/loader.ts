@@ -3,7 +3,7 @@
  */
 
 import { TableConfig, TableConfigSchema } from './schemas';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 
 /**
  * Load and validate table configuration from JSON

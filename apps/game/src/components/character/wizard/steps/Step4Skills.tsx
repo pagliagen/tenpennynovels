@@ -22,7 +22,7 @@ import { OccupationChoices } from '../shared/OccupationChoices';
 import { PlaceholderSkillManager } from '../shared/PlaceholderSkillManager';
 import { SkillTotalInput } from '../shared/SkillTotalInput';
 import { WarningIcon } from '../WarningIcon';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 
 
 const CATEGORY_LABELS: Record<string, string> = {

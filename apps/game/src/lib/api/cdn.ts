@@ -4,7 +4,7 @@
  */
 
 import { apiClient } from './client';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 
 export interface CDNUploadResponse {
   url: string;

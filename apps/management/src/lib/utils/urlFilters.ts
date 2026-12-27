@@ -1,4 +1,4 @@
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 /**
  * URL Filter Encoding/Decoding Utilities
  *

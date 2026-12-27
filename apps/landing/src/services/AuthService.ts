@@ -23,7 +23,7 @@
 
 import { apiPost, apiGet } from '@/lib/api/client';
 import { sanitizeUserInput } from '@/lib/validation/sanitizers';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 import type { ApiResponse, User, LoginCredentials, LoginSuccessPayload, RegisterData } from '@/types';
 
 /**

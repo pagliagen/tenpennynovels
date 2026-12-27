@@ -17,7 +17,7 @@ import {
   type RejectFaceClaimRequest
 } from '@/lib/api/faceClaims';
 import { useNotificationStore } from '@/store/notificationStore';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 
 /**
  * Query Keys

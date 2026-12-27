@@ -11,7 +11,7 @@
 
 import type { GetStaticPropsResult } from 'next';
 
-import { logger } from './logger';
+import { logger } from '@common/logger';
 
 const RETRY_DELAYS_MS = [500, 1500];
 

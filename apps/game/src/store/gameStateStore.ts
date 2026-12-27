@@ -18,7 +18,7 @@ import { create } from 'zustand';
 
 import { locationsApi } from '@/lib/api/locations';
 import { wsClient } from '@/lib/websocket/client';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 
 /**
  * Game State Store State
