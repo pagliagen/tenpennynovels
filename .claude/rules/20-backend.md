@@ -65,6 +65,8 @@ if (!res.headersSent && typeof res.status === 'function') { res.status(502).json
 
 **Struttura**: `core/` (dominio condiviso: `core/auth`, `character`, `chat`, `location`, `features`, `extensions`, `ai`), `features/` (17 feature, ciascuna con `manifest.ts` e `api.ts` pubblico: forum, tickets, documenti, economia, bot, editorial…) e `modules/game` + `modules/admin`. `app.ts` monta `/auth`, `/game`, `/admin`; le feature si montano da `bootstrapFeatures()` secondo il manifest. Le vecchie «6 moduli» (`modules/auth|documents|forum|tickets`) non esistono più; il codice è la fonte di verità, `docs/tecnica/backend/unified-backend.md` ne riporta la mappa.
 
+**Una feature spenta si salta, non risponde 404** (`core/features/middleware/skipWhenDisabled.ts`): più feature stanno su `/game/`. **Incidente 2026-12-27** — spente le corporazioni, rispondevano 404 anche chat OFF-GAME e tutto ciò che è montato dopo, per alcune ore, in produzione; visto solo dal giocatore. Dopo aver cambiato un interruttore, provare una rotta di un'ALTRA feature.
+
 **Controller statici**, logica di business nei service. I controller non fanno query dirette.
 
 **Doppio livello di autenticazione**:

@@ -262,7 +262,7 @@ export class OnGameMailService {
     if (res.matchedCount === 0) throw new OnGameMailError('Evento non trovato', 'THREAD_NOT_FOUND', 404);
   }
 
-  /** Il mittente elimina un proprio messaggio entro 5 minuti (master: sempre). Nascosto a tutti, copia in backup. */
+  /** Il mittente elimina un proprio messaggio entro 5 minuti (master: sempre). Nascosto a tutti, il documento resta. */
   static async deleteMessage(messageId: Oid, characterId: Oid, isMaster: boolean): Promise<void> {
     const message = await OnGameMessage.findById(messageId);
     if (!message || message.deletedAt) throw new OnGameMailError('Messaggio non trovato', 'MESSAGE_NOT_FOUND', 404);
@@ -274,8 +274,6 @@ export class OnGameMailService {
         throw new OnGameMailError('Non puoi eliminare messaggi inviati da più di 5 minuti', 'DELETE_TIME_EXPIRED', 403);
       }
     }
-    const { MessageBackupService } = await import('@modules/game/services/MessageBackupService');
-    await MessageBackupService.createBackup(message, characterId);
     message.deletedAt = new Date();
     await message.save();
   }

@@ -19,7 +19,8 @@ import type { Application, RequestHandler } from 'express';
 import { logger } from '@shared/utils/logger';
 import { createGlobalRateLimiter } from '@shared/middleware/globalRateLimit';
 import { featureRegistry } from './registry';
-import { requireFeature } from './middleware/requireFeature';
+import { skipWhenDisabled } from './middleware/skipWhenDisabled';
+import { FeatureFlagService } from './flags';
 import { extensions } from '../extensions/registry';
 import { actionTypeRegistry } from '../chat/actionTypes/registry';
 import type { FeatureManifest, FeatureRouteMount } from './types';
@@ -44,7 +45,7 @@ function mountRoutes(app: Application, manifest: FeatureManifest): void {
     const fullPath = `${SCOPE_PREFIX[mount.scope]}${mount.path}`;
     const handlers: RequestHandler[] = mount.gated === false
       ? [featureRouteLimiter, mount.router]
-      : [featureRouteLimiter, requireFeature(manifest.key), mount.router];
+      : [featureRouteLimiter, skipWhenDisabled(() => FeatureFlagService.isEnabled(manifest.key), mount.router)];
     app.use(fullPath, ...handlers);
   }
 }
