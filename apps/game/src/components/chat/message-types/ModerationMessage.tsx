@@ -14,87 +14,21 @@
 
 import { useMessageInteractions } from '@/hooks/useMessageInteractions';
 import styles from '@/styles/components/chat/message-types/ModerationMessage.module.scss';
-import type { ChatMessage } from '@/types/chat';
 
-import { ConfirmDeleteDialog } from '../ConfirmDeleteDialog';
-import { MessageAvatar } from '../MessageAvatar';
-import { MessageEditableContent } from '../MessageEditableContent';
-import { MessageFooter } from '../MessageFooter';
-import { MessageMenu } from '../MessageMenu';
+import { MessageShell, MessageSender, type MessageTypeProps } from './MessageShell';
 
-
-interface ModerationMessageProps {
-  message: ChatMessage;
-  currentCharacterId: string;
-}
-
-export function ModerationMessage({ message, currentCharacterId }: ModerationMessageProps): JSX.Element {
+export function ModerationMessage({ message, currentCharacterId }: MessageTypeProps): JSX.Element {
   const interactions = useMessageInteractions(message, currentCharacterId);
 
   return (
-    <>
-      <ConfirmDeleteDialog
-        isOpen={interactions.showDeleteDialog}
-        onConfirm={interactions.handleConfirmDelete}
-        onCancel={interactions.handleCancelDelete}
-      />
-
-      {/* Left column: Avatar + Moderation Icon + Name + Time */}
-      <div className={styles.messageCardLeft}>
-        <MessageAvatar
-          avatar={message.characterAvatar}
-          characterName={message.characterName}
-          onClick={interactions.handleAvatarClick}
-          characterId={message.characterId}
-        />
-        <span className={styles.moderationIcon}>⚠️</span>
-        <span className={styles.characterName}>{message.characterName}</span>
-        <time className={styles.messageTimestamp}>{interactions.formattedTime}</time>
-      </div>
-
-      {/* Right column: Content + Menu + Tag */}
-      <div className={styles.messageCardRight}>
-        {/* Menu button */}
-        {interactions.canEdit && (
-          <div className={styles.messageHeaderActions}>
-            <button
-              className={styles.messageMenuButton}
-              onClick={interactions.handleMenuToggle}
-              data-menu-button
-              type="button"
-              aria-label="Opzioni messaggio"
-              aria-expanded={interactions.menuOpen}
-            >
-              ⋮
-            </button>
-            {interactions.menuOpen && (
-              <MessageMenu
-                ref={interactions.menuRef}
-                isEditing={interactions.isEditing}
-                onEdit={interactions.handleEdit}
-                onSaveEdit={interactions.handleSaveEdit}
-                onCancelEdit={interactions.handleCancelEdit}
-                onDelete={interactions.handleDelete}
-              />
-            )}
-          </div>
-        )}
-
-        {/* Content */}
-        <div className={styles.messageCardContent}>
-          {interactions.isEditing ? (
-            <MessageEditableContent
-              content={interactions.editedContent}
-              onChange={interactions.setEditedContent}
-            />
-          ) : (
-            <div className={styles.messageContent}>{message.content}</div>
-          )}
-        </div>
-
-        {/* Footer */}
-        <MessageFooter message={message} onPositionClick={interactions.handlePositionClick} />
-      </div>
-    </>
+    <MessageShell
+      message={message}
+      interactions={interactions}
+      styles={styles}
+      withFooter
+      left={<MessageSender message={message} interactions={interactions} styles={styles} beforeName={<span className={styles.moderationIcon}>⚠️</span>} />}
+    >
+      <div className={styles.messageContent}>{message.content}</div>
+    </MessageShell>
   );
 }

@@ -15,71 +15,21 @@
 
 import { useMessageInteractions } from '@/hooks/useMessageInteractions';
 import styles from '@/styles/components/chat/message-types/StatCheckMessage.module.scss';
-import type { ChatMessage } from '@/types/chat';
 
-import { ConfirmDeleteDialog } from '../ConfirmDeleteDialog';
-import { MessageEditableContent } from '../MessageEditableContent';
-import { MessageMenu } from '../MessageMenu';
+import { MessageShell, type MessageTypeProps } from './MessageShell';
 
-
-interface StatCheckMessageProps {
-  message: ChatMessage;
-  currentCharacterId: string;
-}
-
-export function StatCheckMessage({ message, currentCharacterId }: StatCheckMessageProps): JSX.Element {
+export function StatCheckMessage({ message, currentCharacterId }: MessageTypeProps): JSX.Element {
   const interactions = useMessageInteractions(message, currentCharacterId);
 
   return (
-    <>
-      <ConfirmDeleteDialog
-        isOpen={interactions.showDeleteDialog}
-        onConfirm={interactions.handleConfirmDelete}
-        onCancel={interactions.handleCancelDelete}
-      />
-
-      {/* Content + Menu */}
-      <div className={styles.messageCardRight}>
-        {/* Menu button */}
-        {interactions.canEdit && (
-          <div className={styles.messageHeaderActions}>
-            <button
-              className={styles.messageMenuButton}
-              onClick={interactions.handleMenuToggle}
-              data-menu-button
-              type="button"
-              aria-label="Opzioni messaggio"
-              aria-expanded={interactions.menuOpen}
-            >
-              ⋮
-            </button>
-            {interactions.menuOpen && (
-              <MessageMenu
-                ref={interactions.menuRef}
-                isEditing={interactions.isEditing}
-                onEdit={interactions.handleEdit}
-                onSaveEdit={interactions.handleSaveEdit}
-                onCancelEdit={interactions.handleCancelEdit}
-                onDelete={interactions.handleDelete}
-              />
-            )}
-          </div>
-        )}
-
-        {/* Content */}
-        <div className={styles.messageCardContent}>
-          {interactions.isEditing ? (
-            <MessageEditableContent
-              content={interactions.editedContent}
-              onChange={interactions.setEditedContent}
-            />
-          ) : (
-            <div className={styles.messageContent}>
-              {message.content}
-            </div>
-          )}
-        </div>
+    <MessageShell
+      message={message}
+      interactions={interactions}
+      styles={styles}
+    >
+      <div className={styles.messageContent}>
+        {message.content}
       </div>
-    </>
+    </MessageShell>
   );
 }

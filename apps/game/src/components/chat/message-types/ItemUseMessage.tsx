@@ -14,99 +14,33 @@
 
 import { useMessageInteractions } from '@/hooks/useMessageInteractions';
 import styles from '@/styles/components/chat/message-types/ItemUseMessage.module.scss';
-import type { ChatMessage } from '@/types/chat';
 
-import { ConfirmDeleteDialog } from '../ConfirmDeleteDialog';
-import { MessageAvatar } from '../MessageAvatar';
-import { MessageEditableContent } from '../MessageEditableContent';
-import { MessageFooter } from '../MessageFooter';
-import { MessageMenu } from '../MessageMenu';
+import { MessageShell, MessageSender, type MessageTypeProps } from './MessageShell';
 
-
-interface ItemUseMessageProps {
-  message: ChatMessage;
-  currentCharacterId: string;
-}
-
-export function ItemUseMessage({ message, currentCharacterId }: ItemUseMessageProps): JSX.Element {
+export function ItemUseMessage({ message, currentCharacterId }: MessageTypeProps): JSX.Element {
   const interactions = useMessageInteractions(message, currentCharacterId);
   const itemUse = message.itemEffect;
 
   return (
-    <>
-      <ConfirmDeleteDialog
-        isOpen={interactions.showDeleteDialog}
-        onConfirm={interactions.handleConfirmDelete}
-        onCancel={interactions.handleCancelDelete}
-      />
-
-      {/* Left column: Avatar + Item Icon + Name + Time */}
-      <div className={styles.messageCardLeft}>
-        <MessageAvatar
-          avatar={message.characterAvatar}
-          characterName={message.characterName}
-          onClick={interactions.handleAvatarClick}
-          characterId={message.characterId}
-        />
-        <span className={styles.characterName}>{message.characterName}</span>
-        <span className={styles.itemIcon}>📦</span>
-        <time className={styles.messageTimestamp}>{interactions.formattedTime}</time>
-      </div>
-
-      {/* Right column: Content + Menu + Tag */}
-      <div className={styles.messageCardRight}>
-        {/* Menu button */}
-        {interactions.canEdit && (
-          <div className={styles.messageHeaderActions}>
-            <button
-              className={styles.messageMenuButton}
-              onClick={interactions.handleMenuToggle}
-              data-menu-button
-              type="button"
-              aria-label="Opzioni messaggio"
-              aria-expanded={interactions.menuOpen}
-            >
-              ⋮
-            </button>
-            {interactions.menuOpen && (
-              <MessageMenu
-                ref={interactions.menuRef}
-                isEditing={interactions.isEditing}
-                onEdit={interactions.handleEdit}
-                onSaveEdit={interactions.handleSaveEdit}
-                onCancelEdit={interactions.handleCancelEdit}
-                onDelete={interactions.handleDelete}
-              />
+    <MessageShell
+      message={message}
+      interactions={interactions}
+      styles={styles}
+      withFooter
+      left={<MessageSender message={message} interactions={interactions} styles={styles} afterName={<span className={styles.itemIcon}>📦</span>} />}
+    >
+      <>
+        <div className={styles.messageContent}>{message.content}</div>
+        {itemUse && (
+          <div className={styles.itemUseDetails}>
+            <strong>{itemUse.itemName}</strong>
+            {itemUse.itemDescription && <p>{itemUse.itemDescription}</p>}
+            {itemUse.targetCharacterName && (
+              <span>→ {itemUse.targetCharacterName}</span>
             )}
           </div>
         )}
-
-        {/* Content */}
-        <div className={styles.messageCardContent}>
-          {interactions.isEditing ? (
-            <MessageEditableContent
-              content={interactions.editedContent}
-              onChange={interactions.setEditedContent}
-            />
-          ) : (
-            <>
-              <div className={styles.messageContent}>{message.content}</div>
-              {itemUse && (
-                <div className={styles.itemUseDetails}>
-                  <strong>{itemUse.itemName}</strong>
-                  {itemUse.itemDescription && <p>{itemUse.itemDescription}</p>}
-                  {itemUse.targetCharacterName && (
-                    <span>→ {itemUse.targetCharacterName}</span>
-                  )}
-                </div>
-              )}
-            </>
-          )}
-        </div>
-
-        {/* Footer */}
-        <MessageFooter message={message} onPositionClick={interactions.handlePositionClick} />
-      </div>
-    </>
+      </>
+    </MessageShell>
   );
 }
