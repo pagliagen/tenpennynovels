@@ -4,10 +4,7 @@ import adminRoutes from './routes/admin';
 import { onCharacterPendingApproval } from './extensions/onCharacterPendingApproval';
 
 /**
- * A differenza di corporazioni, tickets non ha mai avuto un flag: introdotto
- * ora con default:true su richiesta esplicita dell'utente, coerenza con
- * bibliotecario/corporazioni a costo zero — vedi docs/refactor/FEATURE-MODULES-PLAN.md
- * Fase 6.1.
+ * Nessun flag di proposito: i ticket sono il canale di supporto e non si possono spegnere.
  *
  * routes[].path è asimmetrico fra i due scope, stesso schema di corporazioni:
  * il router game ha già '/tickets' nelle proprie dichiarazioni interne (mount
@@ -30,7 +27,6 @@ export const tickets: FeatureManifest = {
   key: 'tickets',
   title: 'Ticket di supporto',
   description: 'Sistema di supporto/ticketing tra personaggi e staff, con escalation automatica',
-  flag: { configKey: 'tickets_enabled', section: 'system', default: true, label: 'Ticket di supporto' },
   routes: [
     { scope: 'game', path: '/', router: gameRoutes },
     { scope: 'admin', path: '/tickets', router: adminRoutes },
