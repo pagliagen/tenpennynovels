@@ -581,7 +581,7 @@ ChatSchema.post('findOneAndDelete', async function(doc) {
  * - `Chat` (this collection, "chats") is the permanent archive — everything
  *   ever written, including soft-deleted rows (deletedAt). Master/gestionale
  *   reads from here.
- * - `ChatBackup` ("chatbackups") is a TTL-expired (3h) mirror. The in-game
+ * - `ChatBackup` ("chat_backups") is a TTL-expired (3h) mirror. The in-game
  *   chat UI reads ONLY from ChatBackup (see ChatMessageService.getMessages).
  *   clearChat wipes ChatBackup only — the archive is untouched.
  *

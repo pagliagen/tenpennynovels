@@ -4,7 +4,7 @@
  *
  *   npx tsx src/scripts/questionEval.ts [--pieces 450,300] [--model nome]
  *
- * Legge le sezioni da Mongo (`documentchunks`, ricomposte per `splitIndex`),
+ * Legge le sezioni da Mongo (`document_chunks`, ricomposte per `splitIndex`),
  * le spezza con `splitIntoPieces` (lo stesso codice del worker) e passa tutto
  * a `python/question_eval.py`, che calcola i coseni con il modello di embedding.
  * Le domande etichettate sono in `questionEval.cases.json`.
@@ -36,7 +36,7 @@ async function main(): Promise<void> {
   await client.connect();
   const db = client.db();
   const docs = await db.collection('documents').find({}, { projection: { title: 1, type: 1 } }).toArray();
-  const rows = await db.collection('documentchunks').find({}).sort({ documentId: 1, slug: 1, splitIndex: 1 }).toArray();
+  const rows = await db.collection('document_chunks').find({}).sort({ documentId: 1, slug: 1, splitIndex: 1 }).toArray();
   await client.close();
 
   const titles = new Map(docs.map((d) => [d._id.toString(), String(d.title ?? '')]));

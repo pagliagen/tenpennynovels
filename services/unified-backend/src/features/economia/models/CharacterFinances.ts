@@ -154,7 +154,8 @@ const CharacterFinancesSchema = new Schema<ICharacterFinances>({
     default: Date.now
   }
 }, {
-  timestamps: true
+  timestamps: true,
+  collection: 'character_finances'
 });
 
 // Indexes for efficient queries (characterId already has unique index)

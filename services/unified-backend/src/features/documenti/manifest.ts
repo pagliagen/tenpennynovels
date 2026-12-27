@@ -37,7 +37,7 @@ import adminSubtypesRoutes from './routes/admin-subtypes';
  *   innocui (matchano sempre tutti i documenti), dead code vestigiale.
  * - Il model Mongoose DocumentChunk dichiara `collection: 'documentChunks'`
  *   (camelCase) ma tutto il codice applicativo reale accede via driver raw a
- *   `documentchunks` (minuscolo) — il model non viene mai istanziato/
+ *   `document_chunks` (minuscolo) — il model non viene mai istanziato/
  *   interrogato da nessuna parte del repo, è vestigiale.
  *
  * `api.ts` espone solo EmbeddingService — vedi commento lì.

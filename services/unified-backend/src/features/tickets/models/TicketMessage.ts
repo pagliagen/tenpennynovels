@@ -73,7 +73,8 @@ const TicketMessageSchema = new Schema<ITicketMessage>({
     }
   }
 }, {
-  timestamps: true
+  timestamps: true,
+  collection: 'ticket_messages'
 });
 
 // Indexes for efficient queries

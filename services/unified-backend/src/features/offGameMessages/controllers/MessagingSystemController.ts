@@ -227,7 +227,7 @@ export class MessagingSystemController {
           { $limit: 10 },
           {
             $lookup: {
-              from: 'offgamechats',
+              from: 'offgame_chats',
               localField: '_id',
               foreignField: '_id',
               as: 'chat'
@@ -898,7 +898,7 @@ export class MessagingSystemController {
           { $match: { isActive: true } },
           {
             $lookup: {
-              from: 'offgamechatparticipants',
+              from: 'offgame_chat_participants',
               localField: '_id',
               foreignField: 'chatId',
               as: 'activeParticipants',

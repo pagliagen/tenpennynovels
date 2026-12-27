@@ -44,7 +44,7 @@ async function seedSocialClassConfigs() {
   const { client, db } = await getConnection();
 
   try {
-    const configsCol = db.collection('socialclassconfigs');
+    const configsCol = db.collection('social_class_configs');
     const force = process.argv.includes('--force');
 
     const existingCount = await configsCol.countDocuments();

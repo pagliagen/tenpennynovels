@@ -20,7 +20,7 @@ const FailedJobSchema = new mongoose.Schema<FailedJob>({
   lastAttemptAt: { type: Date, required: true },
   createdAt: { type: Date, default: Date.now },
   retryable: { type: Boolean, default: true }
-});
+}, { collection: 'embedding_jobsfailed' });
 
 // Indexes for queries
 FailedJobSchema.index({ retryable: 1, createdAt: -1 });

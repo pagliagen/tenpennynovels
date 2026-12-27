@@ -50,7 +50,8 @@ const OffGameChatParticipantSchema = new Schema<IOffGameChatParticipant>({
     default: true
   }
 }, {
-  timestamps: true
+  timestamps: true,
+  collection: 'offgame_chat_participants'
 });
 
 // Index per query efficienti

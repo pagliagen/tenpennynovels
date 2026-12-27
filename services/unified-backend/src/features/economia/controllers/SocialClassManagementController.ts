@@ -157,7 +157,7 @@ export class SocialClassManagementController {
         },
         {
           $lookup: {
-            from: 'socialclassconfigs',
+            from: 'social_class_configs',
             let: { financeValue: '$skills.finanza.value' },
             pipeline: [
               {
@@ -979,7 +979,7 @@ export class SocialClassManagementController {
         },
         {
           $lookup: {
-            from: 'socialclassconfigs',
+            from: 'social_class_configs',
             let: { financeValue: '$skills.finanza.value' },
             pipeline: [
               {

@@ -43,7 +43,7 @@ export async function readDocumentsForReview(): Promise<{ documents: ReviewDocum
     db.collection('documents')
       .find({ type: { $in: PUBLIC_DOCUMENT_TYPE_LIST }, deletedAt: null }, { projection: { title: 1, slug: 1, type: 1, isDraft: 1, content: 1 } })
       .toArray(),
-    db.collection('documentsubtypes')
+    db.collection('document_subtypes')
       .find({ type: { $in: PUBLIC_DOCUMENT_TYPE_LIST } }, { projection: { slug: 1, title: 1, type: 1 } })
       .toArray(),
   ]);

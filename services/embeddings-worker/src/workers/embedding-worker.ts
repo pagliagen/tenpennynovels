@@ -45,7 +45,7 @@ import {
 
 // Lock Redis per documentId: v. handleDocumentEvent per il perché.
 /**
- * Layout dei vettori di un documento, scritto su ogni riga di `documentchunks`: 1 = un punto Qdrant per pezzo
+ * Layout dei vettori di un documento, scritto su ogni riga di `document_chunks`: 1 = un punto Qdrant per pezzo
  * (vedi VECTOR_PIECE_CHARS). Chi legge righe senza questo campo ha vettori vecchi (uno per sezione).
  */
 export const VECTOR_LAYOUT = 1;
@@ -1585,7 +1585,7 @@ export class EmbeddingWorker {
     // a vicenda. slug+documentId restano la chiave di RIAGGANCIO per il
     // retrieval (DocumentController.semanticSearch ricompone i fratelli).
     try {
-      await db.collection('documentchunks').updateOne(
+      await db.collection('document_chunks').updateOne(
         {
           documentId,
           slug: chunk.slug,
@@ -1768,7 +1768,7 @@ export class EmbeddingWorker {
       // ma mai ripuliti neanche loro)
       const db = mongoose.connection.db;
       if (db) {
-        await db.collection('documentchunks').deleteMany({ documentId });
+        await db.collection('document_chunks').deleteMany({ documentId });
       }
 
       logger.info(`✅ Deleted all chunks for document ${documentId}`);
@@ -1789,7 +1789,7 @@ export class EmbeddingWorker {
     const db = mongoose.connection.db;
     if (!db) return;
 
-    const existing = await db.collection('documentchunks')
+    const existing = await db.collection('document_chunks')
       .find({ documentId })
       .project({ slug: 1, splitIndex: 1 })
       .toArray();
@@ -1804,7 +1804,7 @@ export class EmbeddingWorker {
 
     const staleChunkIds = stale.map((doc) => `${documentId}:${doc.slug}:${doc.splitIndex}`);
 
-    await db.collection('documentchunks').deleteMany({
+    await db.collection('document_chunks').deleteMany({
       _id: { $in: stale.map((doc) => doc._id) }
     });
 

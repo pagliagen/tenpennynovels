@@ -26,7 +26,7 @@ async function exportDocumentsAndSubtypes() {
   try {
     // Phase 1: Export subtypes
     console.log('📍 PHASE 1: Exporting Subtypes');
-    const subtypesCollection = db.collection('documentsubtypes');
+    const subtypesCollection = db.collection('document_subtypes');
     const subtypes = await subtypesCollection.find({}).sort({ type: 1, order: 1 }).toArray();
 
     console.log(`[Export] Found ${subtypes.length} subtypes`);

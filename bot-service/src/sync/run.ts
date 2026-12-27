@@ -54,7 +54,7 @@ export async function runSync(deps: SyncDeps): Promise<SyncRun> {
     run.excluded.people = rawPeople.length - people.length;
 
     const publicDocs = rawDocs.filter(isPublicLoreDocument).map((d) => ({ _id: String(d['_id']), title: String(d['title'] ?? '') }));
-    const rawChunks = publicDocs.length === 0 ? [] : await read('documentchunks', { documentId: { $in: publicDocs.map((d) => d._id) }, isActive: { $ne: false } }, PROJECTIONS.chunks);
+    const rawChunks = publicDocs.length === 0 ? [] : await read('document_chunks', { documentId: { $in: publicDocs.map((d) => d._id) }, isActive: { $ne: false } }, PROJECTIONS.chunks);
     const chunks: RawChunk[] = rawChunks.map((c) => ({
       documentId: String(c['documentId']),
       slug: String(c['slug'] ?? ''),

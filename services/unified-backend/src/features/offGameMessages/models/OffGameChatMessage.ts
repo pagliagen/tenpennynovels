@@ -71,7 +71,8 @@ const OffGameChatMessageSchema = new Schema<IOffGameChatMessage>({
     }
   }]
 }, {
-  timestamps: true
+  timestamps: true,
+  collection: 'offgame_chat_messages'
 });
 
 // Un solo punto per la moderazione: ogni messaggio nuovo scritto da un giocatore (non quelli di sistema)

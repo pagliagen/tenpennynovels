@@ -36,7 +36,7 @@ const fullPathOf = (doc: { type: string; path: string }, slug: string): string =
 async function loadSections(refs: SectionRef[]): Promise<Map<string, StoredChunk[]>> {
   const db = mongoose.connection.db;
   if (!db) throw new Error('Database connection not available');
-  const chunks = (await db.collection('documentchunks').find({
+  const chunks = (await db.collection('document_chunks').find({
     $or: refs.map((r) => ({ documentId: r.documentId, slug: r.slug })),
   }).toArray()) as unknown as StoredChunk[];
   const byKey = new Map<string, StoredChunk[]>();
@@ -104,7 +104,7 @@ export async function searchPublicSections(search: string, limit = 40): Promise<
 
   const docs = await Document.find(publicDocumentFilter(), { title: 1, type: 1, path: 1 }).lean();
   const docById = new Map(docs.map((d) => [d._id.toString(), d]));
-  const chunks = (await db.collection('documentchunks')
+  const chunks = (await db.collection('document_chunks')
     .find({ documentId: { $in: [...docById.keys()] }, $or: [{ splitIndex: 0 }, { splitIndex: { $exists: false } }] }, { projection: { documentId: 1, slug: 1, heading: 1 } })
     .toArray()) as unknown as Pick<StoredChunk, 'documentId' | 'slug' | 'heading'>[];
 
