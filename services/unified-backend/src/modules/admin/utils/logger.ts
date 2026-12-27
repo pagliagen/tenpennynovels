@@ -4,12 +4,14 @@
 
 import winston from 'winston';
 import { appConfig } from '@config/runtime/appConfig';
+import { redactFormat } from '@shared/utils/redact';
 
 const logLevel = appConfig.logLevel;
 const isDevelopment = !appConfig.isProduction;
 
 // Custom format for development
 const developmentFormat = winston.format.combine(
+  redactFormat(),
   winston.format.timestamp({ format: 'YYYY-MM-DD HH:mm:ss' }),
   winston.format.errors({ stack: true }),
   winston.format.colorize(),
@@ -23,6 +25,7 @@ const developmentFormat = winston.format.combine(
 
 // Custom format for production
 const productionFormat = winston.format.combine(
+  redactFormat(),
   winston.format.timestamp(),
   winston.format.errors({ stack: true }),
   winston.format.json()

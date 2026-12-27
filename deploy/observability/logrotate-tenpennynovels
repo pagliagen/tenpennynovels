@@ -1,0 +1,14 @@
+# I log di TenPenny non venivano mai ruotati. copytruncate: i processi tengono il file aperto.
+/home/ubuntu/.pm2/logs/tenpennynovels-*.log
+/home/ubuntu/tenpennynovels/logs/*.log
+/home/ubuntu/tenpennynovels/services/unified-backend/logs/*.log
+{
+    su ubuntu ubuntu
+    daily
+    rotate 14
+    maxage 14
+    compress
+    missingok
+    notifempty
+    copytruncate
+}

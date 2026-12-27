@@ -1,0 +1,17 @@
+[Unit]
+Description=VictoriaLogs (log di TenPenny)
+After=network.target
+
+[Service]
+User=victorialogs
+ExecStart=/usr/local/bin/victoria-logs -storageDataPath=/var/lib/victoria-logs -httpListenAddr=127.0.0.1:9428 -retentionPeriod=30d -retention.maxDiskSpaceUsageBytes=5GiB -memory.allowedBytes=256MiB
+Restart=always
+MemoryMax=512M
+StateDirectory=victoria-logs
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

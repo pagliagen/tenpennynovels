@@ -1,0 +1,18 @@
+[Unit]
+Description=Cloudflare Tunnel per vedetta
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=cloudflared
+# TUNNEL_TOKEN: nel file, mai sulla riga di comando (si vedrebbe in ps)
+EnvironmentFile=/etc/cloudflared/vedetta.env
+ExecStart=/usr/local/bin/cloudflared tunnel --no-autoupdate run
+Restart=always
+MemoryMax=128M
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

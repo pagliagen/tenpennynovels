@@ -1,0 +1,78 @@
+tests:
+  - name: unified-backend, JSON con sessionId, token ed email
+    inputs:
+      - insert_at: pm2_fields
+        type: log
+        log_fields:
+          file: /home/ubuntu/.pm2/logs/tenpennynovels-unified-backend-out-5.log
+          message: '{"level":"warn","message":"GET /x?sessionId=abc-123 da mario.rossi@example.com","sessionId":"abc-123","meta":{"h":"Authorization: Bearer abcdef","p":"password=segreta"},"timestamp":"2026-12-27 19:00:00"}'
+    outputs:
+      - extract_from: redact
+        conditions:
+          - type: vrl
+            source: |
+              assert_eq!(.service, "unified-backend")
+              assert_eq!(.level, "warn")
+              assert_eq!(.message, "GET /x?sessionId=*** da <email>")
+              assert_eq!(.sessionId, "***")
+              assert_eq!(.meta.h, "Authorization: Bearer ***")
+              assert_eq!(.meta.p, "password=***")
+              assert_eq!(to_unix_timestamp(timestamp!(.timestamp)), 1798398000)
+  - name: testo colorato con JWT e JSON non valido
+    inputs:
+      - insert_at: pm2_fields
+        type: log
+        log_fields:
+          file: /home/ubuntu/.pm2/logs/tenpennynovels-game-error-1.log
+          message: "\e[31mErrore\e[0m token=eyJhbGciOiJIUzI1NiJ9.eyJpZCI6IjEifQ.abc\n    at x (y.js:1) {\"sessionId\": \"zzz\"}"
+    outputs:
+      - extract_from: redact
+        conditions:
+          - type: vrl
+            source: |
+              assert_eq!(.service, "game")
+              assert_eq!(.level, "error")
+              assert_eq!(.message, "Errore token=***\n    at x (y.js:1) {\"sessionId\": \"***\"}")
+  - name: embeddings-worker prende il livello dalla riga
+    inputs:
+      - insert_at: pm2_fields
+        type: log
+        log_fields:
+          file: /home/ubuntu/.pm2/logs/tenpennynovels-embeddings-worker-out-6.log
+          message: '[2026-12-27T17:53:44.642Z] [WARN] coda lenta {}'
+    outputs:
+      - extract_from: redact
+        conditions:
+          - type: vrl
+            source: |
+              assert_eq!(.service, "embeddings-worker")
+              assert_eq!(.level, "warn")
+  - name: nginx, lo stato decide il livello
+    inputs:
+      - insert_at: nginx_fields
+        type: log
+        log_fields:
+          file: /var/log/nginx/api-tenpennynovels-access.log
+          message: '1.2.3.4 - - [27/Dec/2026:19:00:00 +0000] "GET /a?token=xyz HTTP/1.1" 502 10 "-" "curl"'
+    outputs:
+      - extract_from: redact
+        conditions:
+          - type: vrl
+            source: |
+              assert_eq!(.level, "error")
+              assert!(contains(string!(.message), "token=*** HTTP"))
+  - name: nginx error.log di un altro sito viene scartato
+    inputs:
+      - insert_at: nginx_fields
+        type: log
+        log_fields:
+          file: /var/log/nginx/error.log
+          message: 'upstream timed out, server: thekeeperarchive.it'
+    no_outputs_from: [nginx_fields]
+  - name: mongo, le righe informative si scartano
+    inputs:
+      - insert_at: mongo_fields
+        type: log
+        log_fields:
+          message: '{"s":"I","msg":"Slow query","attr":{}}'
+    no_outputs_from: [mongo_fields]
