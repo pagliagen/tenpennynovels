@@ -204,7 +204,9 @@ export function useAuth(): UseAuthReturn {
         setErrorType('session');
       }
     } catch (err: any) {
-      logger.error('[useAuth] Session check failed:', { err });
+      // Il messaggio, non l'oggetto: un Error inoltrato al terminale diventa «[object Error]».
+      const log = err?.statusCode === 401 ? logger.debug : logger.error;
+      log('[useAuth] Session check failed:', { message: err?.message ?? String(err), status: err?.statusCode });
       logout();
 
       // Determine error type based on error details
