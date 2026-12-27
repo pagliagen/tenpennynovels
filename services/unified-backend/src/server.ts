@@ -116,10 +116,6 @@ async function startServer(): Promise<void> {
       logger.info('✅ Scene closing CRON job started');
     }
 
-    // Start Message Backup Cleanup CRON Job (daily at 3:00 AM)
-    await import('@modules/game/jobs/messageBackupCleanup');
-    logger.info('✅ Message backup cleanup CRON job started');
-
     // Start Service Cancellation Cleanup CRON Job (daily at midnight, Europe/London)
     const { CreditLineResetService } = await import('@features/economia/api');
     logger.info('✅ Service cancellation cleanup CRON job started');

@@ -14,7 +14,7 @@ export interface IOnGameMessage extends Document {
   subject?: string;
   content: string;
   sentAt: Date;
-  /** Eliminato (nascosto a tutti, copia in MessageBackup) */
+  /** Eliminato (nascosto a tutti, il documento resta) */
   deletedAt?: Date;
   moderationScore?: number;
   moderationLabel?: string;
