@@ -9,7 +9,7 @@ export { db } from '../connection';
 export { Skill, SKILL_CATEGORY_LABELS, type ISkill } from './Skill';
 
 // Location: spostata in core/location/models/ (Fase 7.3)
-// Chat, ChatBackup, OnGameMessage, OnGameThread, MessageBackup: spostati in core/chat/models/ (Fase 7.4)
+// Chat, ChatBackup, OnGameMessage, OnGameThread: spostati in core/chat/models/ (Fase 7.4)
 export { CharacterNotes, type ICharacterNotes } from './CharacterNotes';
 
 // Combat & Confrontation System (TiroContrapposto): spostati in features/confronti/models/
