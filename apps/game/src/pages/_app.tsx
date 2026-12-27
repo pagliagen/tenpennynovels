@@ -113,57 +113,6 @@ export default function App({ Component, pageProps }: AppProps): JSX.Element {
     setIsSessionReady(true);
   }, [router.isReady, router.query.sessionId]);
 
-  /**
-   * Presence cleanup on beforeunload
-   *
-   * When user closes tab, send immediate cleanup request via navigator.sendBeacon.
-   * This is MORE RELIABLE than fetch() which may be cancelled during unload.
-   *
-   * NEW FLOW (Multi-Tab Support):
-   * - Read sessionId from sessionStorage (isolated per tab)
-   * - Send sessionId in request body (sendBeacon doesn't support custom headers)
-   * - Backend validates session ownership (session.userId === auth_token.userId)
-   * - Backend deletes session from Redis
-   *
-   * Backend endpoint: POST /game/presence/leave (dual auth: cookie + sessionId)
-   */
-  useEffect(() => {
-    const handleBeforeUnload = () => {
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
-      const endpoint = `${apiUrl}/game/presence/leave`;
-
-      // NEW: Read sessionId from sessionStorage (multi-tab support)
-      const sessionId = sessionStorage.getItem('character_session_id');
-
-      if (!sessionId) {
-        // No session to cleanup (user not logged in with character)
-        return;
-      }
-
-      // WORKAROUND: sendBeacon doesn't support custom headers
-      // Send sessionId in request body (backend reads from body OR header)
-      const data = new Blob(
-        [JSON.stringify({ sessionId })],
-        { type: 'application/json' }
-      );
-
-      // navigator.sendBeacon is guaranteed delivery even if tab closes immediately
-      const sent = navigator.sendBeacon(endpoint, data);
-
-      if (!sent) {
-        logger.warn('[Cleanup] sendBeacon failed - session may not be cleaned up');
-      }
-
-      // sessionStorage auto-cleared on tab close (no manual cleanup needed)
-    };
-
-    window.addEventListener('beforeunload', handleBeforeUnload);
-
-    return () => {
-      window.removeEventListener('beforeunload', handleBeforeUnload);
-    };
-  }, []);
-
   // ✅ CRITICAL: Don't render AuthInitializer until sessionId is processed
   // This prevents race condition where useAuth runs before sessionId is saved
   if (!isSessionReady) {
