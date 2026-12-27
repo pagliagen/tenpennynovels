@@ -53,7 +53,7 @@ nginx -t && systemctl reload nginx
 install -D -m 644 vector.yaml /etc/vector/vector.yaml
 install -m 644 victoria-logs.service vector.service cloudflared-vedetta.service /etc/systemd/system/
 install -m 644 logrotate-tenpennynovels /etc/logrotate.d/tenpennynovels
-logrotate -d /etc/logrotate.d/tenpennynovels >/dev/null
+logrotate -d /etc/logrotate.d/tenpennynovels >/dev/null 2>&1
 
 systemctl daemon-reload
 systemctl enable --now victoria-logs vector
