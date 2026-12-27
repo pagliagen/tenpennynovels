@@ -4,7 +4,6 @@
  * Exports all shared services used across the TenPennyNovels platform.
  */
 
-export { AnalyticsService } from './AnalyticsService';
 export { GeoLocationService } from './GeoLocationService';
 export { ConfigurationService } from './ConfigurationService';
 export {

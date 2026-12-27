@@ -42,8 +42,6 @@ DELETE /game/relationships/:relationshipId
 DELETE /game/sessions/:sessionId
 DELETE /game/sessions/others/all
 DELETE /game/tickets/notifications/:id
-GET /admin/analytics/dashboard
-GET /admin/analytics/health
 GET /admin/cdn/:type/:entityId
 GET /admin/character-sessions
 GET /admin/character-sessions/character/:characterId
@@ -309,8 +307,6 @@ PATCH /game/chats/:actionId
 PATCH /game/locations/:locationId/occupant-tag
 PATCH /game/offgame-chats/:id/name
 PATCH /game/ongame-messages/:id/read
-POST /admin/analytics/aggregate/:date
-POST /admin/analytics/cleanup
 POST /admin/cdn/upload
 POST /admin/character-sessions/cleanup
 POST /admin/characters/:characterId/approve

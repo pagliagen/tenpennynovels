@@ -13,7 +13,6 @@ export * from './validation';
 export * from './user';
 
 // Analytics Types
-export * from './analytics';
 
 // Re-export existing types for backward compatibility
 export * from './auth';

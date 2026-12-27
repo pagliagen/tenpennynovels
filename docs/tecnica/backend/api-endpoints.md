@@ -425,8 +425,6 @@ Administrative operations: user management, character approval, locations, docum
 
 | Method | Path | Description |
 |--------|------|-------------|
-| GET | `/admin/analytics/dashboard` | Analytics dashboard |
-| GET | `/admin/analytics/health` | Health check |
 | GET | `/admin/corporations` | Corporation management |
 | GET | `/admin/housing/properties` | Housing management |
 | GET | `/admin/occupations` | Occupation management |
