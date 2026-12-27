@@ -419,16 +419,6 @@ const ALL_CONFIGS: ConfigRecord[] = [
 
   // ── moderation ──────────────────────────────────────────────────
   {
-    configKey: 'report_system_enabled',
-    configSection: 'moderation',
-    configType: 'boolean',
-    value: true,
-    defaultValue: true,
-    description: 'Abilita il sistema di segnalazioni utente',
-    isActive: true,
-    metadata: { version: 1 },
-  },
-  {
     configKey: 'ai_moderation_enabled',
     configSection: 'moderation',
     configType: 'boolean',

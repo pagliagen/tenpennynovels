@@ -57,7 +57,6 @@ GET /admin/chat-logs/action-types
 GET /admin/chat-logs/export
 GET /admin/chat-logs/statistics
 GET /admin/chat/moderation-actions
-GET /admin/chat/overview
 GET /admin/chat/search-messages
 GET /admin/corporations
 GET /admin/corporations/:corporationId
@@ -207,7 +206,6 @@ GET /game/characters/public-list
 GET /game/characters/public/:characterId
 GET /game/chat/can-chat
 GET /game/chat/moderation-actions
-GET /game/chat/my-reports
 GET /game/chats/:locationId
 GET /game/chats/search
 GET /game/config/combat
@@ -403,7 +401,6 @@ POST /game/characters/:characterId/select
 POST /game/characters/:characterId/submit
 POST /game/characters/set-location
 POST /game/chat/moderation-actions/:actionId/appeal
-POST /game/chat/report-message
 POST /game/chats
 POST /game/chats/confrontation-attack
 POST /game/chats/confrontation-reaction

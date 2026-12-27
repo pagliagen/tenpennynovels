@@ -1,7 +1,6 @@
 import { Request, Response } from 'express';
 import { Types } from 'mongoose';
 import { ChatModerationAction } from '@database/models/ChatModerationAction';
-import { MessageReport } from '@database/models/MessageReport';
 import { OnGameMessage } from '@core/chat/models/OnGameMessage';
 import { OnGameThread } from '@core/chat/models/OnGameThread';
 // boundary-allow: ChatModerationController è infrastruttura di moderazione condivisa
@@ -20,239 +19,6 @@ import { PaginationInfo } from '../types/management';
 export class ChatModerationController {
 
   /**
-   * Get chat moderation overview with statistics
-   * GET /admin/chat/overview
-   */
-  static async getChatModerationOverview(req: Request, res: Response): Promise<void> {
-    try {
-      const { timeframe = '30d' } = req.query;
-      
-      // Calculate date range
-      let startDate = new Date();
-      switch (timeframe) {
-        case '7d':
-          startDate.setDate(startDate.getDate() - 7);
-          break;
-        case '30d':
-          startDate.setDate(startDate.getDate() - 30);
-          break;
-        case '90d':
-          startDate.setDate(startDate.getDate() - 90);
-          break;
-        default:
-          startDate.setDate(startDate.getDate() - 30);
-      }
-      
-      // Get basic statistics
-      const [
-        totalReports,
-        pendingReports,
-        resolvedReports,
-        totalActions,
-        activeActions
-      ] = await Promise.all([
-        MessageReport.countDocuments({ reportedAt: { $gte: startDate } }),
-        MessageReport.countDocuments({ status: 'pending' }),
-        MessageReport.countDocuments({ 
-          status: 'resolved', 
-          reviewedAt: { $gte: startDate } 
-        }),
-        ChatModerationAction.countDocuments({ actionTakenAt: { $gte: startDate } }),
-        ChatModerationAction.countDocuments({ 
-          isActive: true,
-          $or: [
-            { expiresAt: { $exists: false } },
-            { expiresAt: { $gt: new Date() } }
-          ]
-        })
-      ]);
-      
-      // Get report reason breakdown
-      const reportReasons = await MessageReport.aggregate([
-        { $match: { reportedAt: { $gte: startDate } } },
-        { $group: { _id: '$reportReason', count: { $sum: 1 } } },
-        { $sort: { count: -1 } }
-      ]);
-      
-      // Get moderation action breakdown
-      const actionTypes = await ChatModerationAction.aggregate([
-        { $match: { actionTakenAt: { $gte: startDate } } },
-        { $group: { _id: '$action', count: { $sum: 1 } } },
-        { $sort: { count: -1 } }
-      ]);
-      
-      // Get top reported users
-      const topReportedUsers = await MessageReport.aggregate([
-        { $match: { reportedAt: { $gte: startDate } } },
-        { 
-          $group: { 
-            _id: '$messageSnapshot.senderId', 
-            senderName: { $first: '$messageSnapshot.senderName' },
-            reportCount: { $sum: 1 },
-            reasons: { $addToSet: '$reportReason' }
-          } 
-        },
-        { $sort: { reportCount: -1 } },
-        { $limit: 10 }
-      ]);
-      
-      // Get moderator activity
-      const moderatorActivity = await ChatModerationAction.aggregate([
-        { $match: { actionTakenAt: { $gte: startDate } } },
-        { 
-          $group: { 
-            _id: '$moderatorId',
-            moderatorName: { $first: '$moderatorUsername' },
-            actionCount: { $sum: 1 },
-            actionTypes: { $addToSet: '$action' }
-          } 
-        },
-        { $sort: { actionCount: -1 } },
-        { $limit: 10 }
-      ]);
-      
-      // Calculate response times
-      const responseTimeStats = await MessageReport.aggregate([
-        { 
-          $match: { 
-            reportedAt: { $gte: startDate },
-            responseTime: { $exists: true }
-          } 
-        },
-        {
-          $group: {
-            _id: null,
-            avgResponseTime: { $avg: '$responseTime' },
-            minResponseTime: { $min: '$responseTime' },
-            maxResponseTime: { $max: '$responseTime' },
-            count: { $sum: 1 }
-          }
-        }
-      ]);
-      
-      const overview = {
-        metrics: {
-          totalReports,
-          pendingReports,
-          resolvedReports,
-          totalActions,
-          activeActions,
-          resolutionRate: totalReports > 0 ? Math.round((resolvedReports / totalReports) * 100) : 0,
-          avgResponseTime: responseTimeStats[0]?.avgResponseTime || null
-        },
-        reportReasons,
-        actionTypes,
-        topReportedUsers,
-        moderatorActivity,
-        responseTimeStats: responseTimeStats[0] || null
-      };
-      
-      res.json(successResponse(
-        { overview },
-        undefined,
-        getRequestId(req)
-      ));
-      
-    } catch (error: any) {
-      logger.error('Failed to get chat moderation overview', {
-        error: error instanceof Error ? error.message : String(error)
-      });
-      
-      res.status(500).json(errorResponse(
-        'Impossibile recuperare la panoramica della moderazione chat',
-        'GET_OVERVIEW_ERROR',
-        undefined,
-        500,
-        getRequestId(req)
-      ));
-    }
-  }
-
-  /**
-   * Get all message reports with filtering
-   * GET /admin/chat/reports
-   */
-  static async getReports(req: Request, res: Response): Promise<void> {
-    try {
-      const {
-        limit = 50,
-        skip = 0,
-        sortBy = 'reportedAt',
-        sortOrder = 'desc'
-      } = req.query;
-
-      // CWE-943: `as string` è solo un cast a compile-time — a runtime i valori
-      // possono essere oggetti (?status[$where]=..., qs li trasforma), e
-      // finirebbero diretti nel filtro Mongo. Guardia typeof reale.
-      const status = typeof req.query.status === 'string' ? req.query.status : undefined;
-      const priority = typeof req.query.priority === 'string' ? req.query.priority : undefined;
-      const reportReason = typeof req.query.reportReason === 'string' ? req.query.reportReason : undefined;
-      const messageType = typeof req.query.messageType === 'string' ? req.query.messageType : undefined;
-      const reportedBy = typeof req.query.reportedBy === 'string' ? req.query.reportedBy : undefined;
-      const senderId = typeof req.query.senderId === 'string' ? req.query.senderId : undefined;
-
-      let filter: any = {};
-
-      if (status) filter.status = status;
-      if (priority) filter.priority = priority;
-      if (reportReason) filter.reportReason = reportReason;
-      if (messageType) filter.messageType = messageType;
-      if (reportedBy) filter.reportedBy = reportedBy;
-      if (senderId) filter['messageSnapshot.senderId'] = senderId;
-      
-      const sortOption: any = {};
-      sortOption[sortBy as string] = sortOrder === 'asc' ? 1 : -1;
-      
-      const reports = await MessageReport.find(filter)
-        .populate('reportedBy', 'name')
-        .populate('messageSnapshot.senderId', 'name')
-        .populate('reviewedBy', 'name')
-        .populate('moderationActionIds')
-        .sort(sortOption)
-        .limit(Number.parseInt(limit as string))
-        .skip(Number.parseInt(skip as string));
-      
-      const totalCount = await MessageReport.countDocuments(filter);
-      
-      const skipNum = Number.parseInt(skip as string);
-      const limitNum = Number.parseInt(limit as string);
-      const pageNum = Math.floor(skipNum / limitNum) + 1;
-      const totalPages = Math.ceil(totalCount / limitNum);
-
-      const pagination: PaginationInfo = {
-        currentPage: pageNum,
-        totalPages,
-        totalItems: totalCount,
-        pageSize: limitNum,
-        hasNextPage: pageNum < totalPages,
-        hasPreviousPage: pageNum > 1
-      };
-
-      res.json(successResponse(
-        {
-          reports,
-          pagination
-        },
-        undefined,
-        getRequestId(req)
-      ));
-      
-    } catch (error: any) {
-      logger.error('Failed to get reports', {
-        error: error instanceof Error ? error.message : String(error)
-      });
-      
-      res.status(500).json(errorResponse(
-        'Impossibile recuperare le segnalazioni',
-        'GET_REPORTS_ERROR',
-        undefined,
-        500,
-        getRequestId(req)
-      ));
-    }
-  }
-
-  /**
    * Take moderation action on a message
    * POST /admin/chat/moderation-action
    */
@@ -268,8 +34,7 @@ export class ChatModerationController {
         reason,
         severity,
         duration,
-        modifiedContent,
-        reportIds
+        modifiedContent
       } = req.body;
       
       // Validate action type
@@ -389,24 +154,6 @@ export class ChatModerationController {
       
       // Apply the moderation action
       await this.applyModerationAction(originalMessage, action, modifiedContent);
-      
-      // Update related reports
-      if (reportIds && reportIds.length > 0) {
-        await MessageReport.updateMany(
-          { _id: { $in: reportIds } },
-          { 
-            $push: { moderationActionIds: moderationAction._id },
-            $set: { 
-              status: 'resolved',
-              reviewedBy: moderatorId,
-              reviewerName: moderatorUsername,
-              reviewedAt: new Date(),
-              resolution: this.getResolutionFromAction(action),
-              resolutionNotes: reason
-            }
-          }
-        );
-      }
       
       // Notify relevant parties
       await this.notifyModerationAction({
@@ -804,20 +551,6 @@ export class ChatModerationController {
         error: error instanceof Error ? error.message : String(error)
       });
     }
-  }
-
-  private static getResolutionFromAction(action: string): string {
-    const resolutionMap: Record<string, string> = {
-      'hide': 'content_removed',
-      'delete': 'content_removed',
-      'warn_sender': 'warning_issued',
-      'ban_sender': 'user_banned',
-      'edit_content': 'content_edited',
-      'flag_inappropriate': 'no_action',
-      'restore': 'escalated_further'
-    };
-    
-    return resolutionMap[action] || 'no_action';
   }
 
   private static async notifyModerationAction(notification: any): Promise<void> {

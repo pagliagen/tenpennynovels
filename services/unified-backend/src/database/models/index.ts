@@ -70,7 +70,6 @@ export {
 
 // Chat Moderation System
 export { ChatModerationAction, type IChatModerationAction } from './ChatModerationAction';
-export { MessageReport, type IMessageReport } from './MessageReport';
 export { ModerationAlert, type IModerationAlert } from './ModerationAlert';
 
 // Deleted Records Archive

@@ -420,7 +420,6 @@ Administrative operations: user management, character approval, locations, docum
 | GET | `/admin/corporations` | Corporation management |
 | GET | `/admin/housing/properties` | Housing management |
 | GET | `/admin/occupations` | Occupation management |
-| GET | `/admin/chat/overview` | Chat monitoring |
 | GET | `/admin/forum` | Forum management |
 | GET | `/admin/experience/overview` | Experience management |
 | GET | `/admin/character-sessions` | Character sessions |

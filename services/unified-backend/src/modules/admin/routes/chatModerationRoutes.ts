@@ -8,18 +8,6 @@ const router = Router();
 // Montato su `/`: l'autenticazione vale solo per le sue rotte `/chat/*`, non per i router montati dopo.
 router.use('/chat', AdminAuthMiddleware.requireAdminAccess);
 
-// Chat moderation overview and statistics
-router.get('/chat/overview',
-  requireViewPermission('chat.view_moderation'),
-  ChatModerationController.getChatModerationOverview
-);
-
-// Message report management
-router.get('/chat/reports',
-  requireViewPermission('chat.view_reports'),
-  ChatModerationController.getReports
-);
-
 // Take moderation actions
 router.post('/chat/moderation-action',
   requireViewPermission('chat.view_moderation'),
