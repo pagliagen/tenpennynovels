@@ -20,6 +20,7 @@ import {
   ChatEmbeddingEvent,
   ForumPostEmbeddingEvent,
   OnGameMessageModerationEvent,
+  OffGameChatModerationEvent,
   DeleteEmbeddingEvent,
   EmbeddingEvent,
   isDocumentEmbeddingEvent,
@@ -27,6 +28,7 @@ import {
   isChatEmbeddingEvent,
   isForumPostEmbeddingEvent,
   isOnGameMessageModerationEvent,
+  isOffGameChatModerationEvent,
   isDeleteEmbeddingEvent
 } from '../types/events';
 import { PythonEmbeddingService, ModerationResult } from '../services/PythonEmbeddingService';
@@ -459,6 +461,15 @@ export class EmbeddingWorker {
       }
     );
 
+    await this.subscriber.subscribe(
+      REDIS_CHANNELS.EMBEDDING_OFFGAME_MESSAGE_CREATED,
+      (message: string) => {
+        const event = JSON.parse(message);
+        this.queue.add('embedding-event', event, { jobId: `offgame-mod-${event.messageId}` });
+        logger.info(`💬 Queued OffGame chat moderation: ${event.messageId}`);
+      }
+    );
+
     logger.info(`✅ Embedding Worker started with concurrency ${config.queue.concurrency}`);
     logger.info(`   Listening to channels:`);
     logger.info(`   - ${REDIS_CHANNELS.EMBEDDING_DOCUMENT_CREATED}`);
@@ -623,6 +634,8 @@ export class EmbeddingWorker {
       await this.handleChatEvent(event);
     } else if (isOnGameMessageModerationEvent(event)) {
       await this.handleOnGameMessageModeration(event);
+    } else if (isOffGameChatModerationEvent(event)) {
+      await this.handleOffGameChatModeration(event);
     }
   }
 
@@ -1150,6 +1163,49 @@ export class EmbeddingWorker {
     } catch (error) {
       logger.error('⚠️ Failed to create OnGame ModerationAlert:', error);
     }
+  }
+
+  /**
+   * Messaggio di chat OFF-GAME: solo moderazione, niente embedding. Se è tossico crea una segnalazione.
+   */
+  private async handleOffGameChatModeration(event: OffGameChatModerationEvent): Promise<void> {
+    const moderationConfig = await this.getModerationConfig();
+    if (!moderationConfig.enabled) return;
+
+    const moderation = await this.pythonService.moderateText(event.content);
+    if (moderation.label !== 'toxic' || moderation.score < moderationConfig.threshold) return;
+
+    const db = mongoose.connection.db;
+    if (!db) throw new Error('Database connection not available');
+
+    const sender = await db.collection('characters').findOne(
+      { _id: new mongoose.Types.ObjectId(event.senderId) },
+      { projection: { name: 1, surname: 1 } }
+    );
+    const senderName = sender ? `${sender.name} ${sender.surname || ''}`.trim() : 'Unknown';
+
+    // upsert: un tentativo ripetuto non crea una seconda segnalazione
+    await db.collection('moderation_alerts').updateOne(
+      { source: 'offgame_message', offGameMessageId: event.messageId },
+      {
+        $setOnInsert: {
+          offGameThreadId: event.offGameChatId,
+          mailSenderId: event.senderId,
+          mailSenderName: senderName,
+          characterId: event.senderId,
+          characterName: senderName,
+          content: event.content.substring(0, 2000),
+          toxicityScore: moderation.score,
+          moderationLabel: moderation.label,
+          moderationModel: config.moderation.model,
+          status: 'pending',
+          createdAt: new Date(),
+          updatedAt: new Date()
+        }
+      },
+      { upsert: true }
+    );
+    logger.info(`   🚨 ModerationAlert chat OFF-GAME: score=${moderation.score}`);
   }
 
   /**

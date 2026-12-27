@@ -10,7 +10,8 @@ import mailRoutes from './routes/mail';
  *
  * Difetti noti: ChatMonitoringController legge la collection `offgame_chat_messages`, quella vera è
  * `offgamechatmessages`; MessagingSystemController.moderateParticipant legge `characterId` ma la rotta
- * dichiara `:participantId`. La moderazione automatica (AI) non è collegata a queste chat.
+ * dichiara `:participantId`. La moderazione automatica parte dal post-save di OffGameChatMessage
+ * (`utils/moderationEvent.ts`) e il worker crea solo una segnalazione.
  */
 export const offGameMessages: FeatureManifest = {
   key: 'offGameMessages',
