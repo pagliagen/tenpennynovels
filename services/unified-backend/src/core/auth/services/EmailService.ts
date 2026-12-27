@@ -1,6 +1,7 @@
 import nodemailer, { type Transporter } from 'nodemailer';
 import { logger } from '../logger';
 import { appConfig } from '@config/runtime';
+import { escapeHtml } from '@shared/utils/escapeHtml';
 
 export class EmailService {
   private static transporter: Transporter;
@@ -51,7 +52,7 @@ export class EmailService {
       const html = this.buildEmailHtml({
         title: 'Benvenuto su Ten Penny Novels!',
         bodyHtml: `
-                <p style="margin: 0 0 16px; color: #d4c4b0;">Caro <strong style="color: #f5f5dc;">${displayName}</strong>,</p>
+                <p style="margin: 0 0 16px; color: #d4c4b0;">Caro <strong style="color: #f5f5dc;">${escapeHtml(displayName)}</strong>,</p>
                 <p style="margin: 0 0 8px;">Per favore verifica il tuo account cliccando sul pulsante qui sotto:</p>`,
         cta: { text: 'Verifica Account', url: verificationUrl },
         alternativeUrl: verificationUrl,
@@ -109,8 +110,8 @@ export class EmailService {
       const html = this.buildEmailHtml({
         title: 'Reset Password',
         bodyHtml: `
-                <p style="margin: 0 0 16px; color: #d4c4b0;">Caro <strong style="color: #f5f5dc;">${displayName}</strong>,</p>
-                <p style="margin: 0 0 16px;">Il tuo nome utente &egrave;: <strong style="color: #f5f5dc;">${username}</strong></p>
+                <p style="margin: 0 0 16px; color: #d4c4b0;">Caro <strong style="color: #f5f5dc;">${escapeHtml(displayName)}</strong>,</p>
+                <p style="margin: 0 0 16px;">Il tuo nome utente &egrave;: <strong style="color: #f5f5dc;">${escapeHtml(username)}</strong></p>
                 <p style="margin: 0 0 8px;">Hai richiesto il reset della tua password. Clicca sul pulsante qui sotto per reimpostarla:</p>
                 <p style="margin: 16px 0 0; font-size: 13px; color: #FFA748;"><strong>Questo link scadr&agrave; tra 2 ore.</strong></p>`,
         cta: { text: 'Reimposta Password', url: resetUrl },
@@ -164,15 +165,15 @@ export class EmailService {
       const html = this.buildEmailHtml({
         title: 'Avviso di Sicurezza',
         bodyHtml: `
-                <p style="margin: 0 0 16px; color: #d4c4b0;">Caro <strong style="color: #f5f5dc;">${displayName}</strong>,</p>
+                <p style="margin: 0 0 16px; color: #d4c4b0;">Caro <strong style="color: #f5f5dc;">${escapeHtml(displayName)}</strong>,</p>
                 <p style="margin: 0 0 16px;">Abbiamo rilevato un'attivit&agrave; sospetta sul tuo account.</p>
                 <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="margin: 16px 0; background-color: #151515; border: 1px solid #1a1a1a; border-radius: 6px;">
                   <tr>
                     <td style="padding: 16px 20px;">
                       <p style="margin: 0 0 8px; font-size: 13px; color: #a89884; text-transform: uppercase; letter-spacing: 1px;">Tipo di allerta</p>
-                      <p style="margin: 0 0 16px; font-size: 15px; color: #c1272d; font-weight: bold;">${alertType}</p>
+                      <p style="margin: 0 0 16px; font-size: 15px; color: #c1272d; font-weight: bold;">${escapeHtml(alertType)}</p>
                       <p style="margin: 0 0 8px; font-size: 13px; color: #a89884; text-transform: uppercase; letter-spacing: 1px;">Dettagli</p>
-                      <pre style="margin: 0; font-size: 13px; color: #d4c4b0; white-space: pre-wrap; word-break: break-all; font-family: 'Courier New', Courier, monospace;">${detailsString}</pre>
+                      <pre style="margin: 0; font-size: 13px; color: #d4c4b0; white-space: pre-wrap; word-break: break-all; font-family: 'Courier New', Courier, monospace;">${escapeHtml(detailsString)}</pre>
                     </td>
                   </tr>
                 </table>
@@ -270,11 +271,11 @@ export class EmailService {
     const html = this.buildEmailHtml({
       title: 'Restrizione sul personaggio',
       bodyHtml: `
-                <p style="margin: 0 0 16px; color: #d4c4b0;">Caro <strong style="color: #f5f5dc;">${displayName}</strong>,</p>
-                <p style="margin: 0 0 12px;">È stata applicata una <strong>restrizione completa</strong> sul personaggio <strong>${characterName}</strong>.</p>
+                <p style="margin: 0 0 16px; color: #d4c4b0;">Caro <strong style="color: #f5f5dc;">${escapeHtml(displayName)}</strong>,</p>
+                <p style="margin: 0 0 12px;">È stata applicata una <strong>restrizione completa</strong> sul personaggio <strong>${escapeHtml(characterName)}</strong>.</p>
                 <p style="margin: 0 0 8px; color: #a89884;">Motivazione:</p>
-                <p style="margin: 0 0 16px; white-space: pre-wrap;">${reason.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>
-                <p style="margin: 0 0 12px; color: #c4b8a8;">${untilText}</p>
+                <p style="margin: 0 0 16px; white-space: pre-wrap;">${escapeHtml(reason)}</p>
+                <p style="margin: 0 0 12px; color: #c4b8a8;">${escapeHtml(untilText)}</p>
                 <p style="margin: 0; font-size: 14px; color: #a89884;">Puoi rispondere a questa email o aprire un ticket in-game (categoria sanzione/contestazione) se desideri contattare lo staff.</p>`,
       footerExtra: '',
     });
@@ -294,7 +295,7 @@ export class EmailService {
       const html = this.buildEmailHtml({
         title: 'Conferma Cancellazione Account',
         bodyHtml: `
-                <p style="margin: 0 0 16px; color: #d4c4b0;">Caro <strong style="color: #f5f5dc;">${displayName}</strong>,</p>
+                <p style="margin: 0 0 16px; color: #d4c4b0;">Caro <strong style="color: #f5f5dc;">${escapeHtml(displayName)}</strong>,</p>
                 <p style="margin: 0 0 8px;">Hai richiesto la cancellazione del tuo account Ten Penny Novels.</p>
                 <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="margin: 16px 0; background-color: #1a0a0a; border: 1px solid #c1272d; border-radius: 6px;">
                   <tr>

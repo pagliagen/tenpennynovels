@@ -2,6 +2,7 @@
 // Sistema di Audit Logging per Management Backend
 // =============================================================================
 
+import { escapeHtml } from '@shared/utils/escapeHtml';
 import { logger } from './logger';
 import { getAuditActionDescription } from './permissions';
 import { appConfig } from '@config/runtime';
@@ -312,23 +313,23 @@ class AuditLoggerClass {
         <table style="border-collapse: collapse; width: 100%; max-width: 600px;">
           <tr style="background: #f5f5f5;">
             <td style="padding: 8px; border: 1px solid #ddd; font-weight: bold;">User</td>
-            <td style="padding: 8px; border: 1px solid #ddd;">${entry.username} (${entry.userId})</td>
+            <td style="padding: 8px; border: 1px solid #ddd;">${escapeHtml(entry.username)} (${escapeHtml(entry.userId)})</td>
           </tr>
           <tr>
             <td style="padding: 8px; border: 1px solid #ddd; font-weight: bold;">Action</td>
-            <td style="padding: 8px; border: 1px solid #ddd;">${entry.actionDescription}</td>
+            <td style="padding: 8px; border: 1px solid #ddd;">${escapeHtml(entry.actionDescription)}</td>
           </tr>
           <tr style="background: #f5f5f5;">
             <td style="padding: 8px; border: 1px solid #ddd; font-weight: bold;">Resource</td>
-            <td style="padding: 8px; border: 1px solid #ddd;">${entry.resource}${entry.resourceId ? ` #${entry.resourceId}` : ''}</td>
+            <td style="padding: 8px; border: 1px solid #ddd;">${escapeHtml(entry.resource)}${entry.resourceId ? ` #${escapeHtml(entry.resourceId)}` : ''}</td>
           </tr>
           <tr>
             <td style="padding: 8px; border: 1px solid #ddd; font-weight: bold;">IP Address</td>
-            <td style="padding: 8px; border: 1px solid #ddd;">${entry.ipAddress}</td>
+            <td style="padding: 8px; border: 1px solid #ddd;">${escapeHtml(entry.ipAddress)}</td>
           </tr>
           <tr style="background: #f5f5f5;">
             <td style="padding: 8px; border: 1px solid #ddd; font-weight: bold;">Timestamp</td>
-            <td style="padding: 8px; border: 1px solid #ddd;">${entry.timestamp.toISOString()}</td>
+            <td style="padding: 8px; border: 1px solid #ddd;">${escapeHtml(entry.timestamp.toISOString())}</td>
           </tr>
           <tr>
             <td style="padding: 8px; border: 1px solid #ddd; font-weight: bold;">Status</td>
