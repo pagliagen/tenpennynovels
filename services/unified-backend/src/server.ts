@@ -8,6 +8,7 @@ if (process.env.NODE_ENV === 'production') {
   require('module-alias/register');
 }
 
+import { inspect } from 'node:util';
 import http from 'http';
 import { Server as SocketIOServer } from 'socket.io';
 import { createAdapter } from '@socket.io/redis-adapter';
@@ -209,8 +210,9 @@ process.on('uncaughtException', (error) => {
   void gracefulShutdown('UNCAUGHT_EXCEPTION');
 });
 
-process.on('unhandledRejection', (reason, promise) => {
-  logger.error('💥 Unhandled Rejection at:', promise, 'reason:', reason);
+process.on('unhandledRejection', (reason) => {
+  // In un oggetto, non come argomento in più: Winston scarta quelli dopo il secondo. `inspect` tiene lo stack.
+  logger.error('💥 Unhandled Rejection', { reason: inspect(reason, { depth: 2 }) });
   void gracefulShutdown('UNHANDLED_REJECTION');
 });
 
