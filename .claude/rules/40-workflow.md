@@ -122,4 +122,6 @@ Accesso e diagnostica: skill `/server-ssh`. Gestione container in locale: skill 
 
 **Log in una pagina** (`deploy/observability/`, README lì): Vector → VictoriaLogs → `vedetta.tenpennynovels.com` (Cloudflare Tunnel + Access). Si installa **a mano** con `install.sh`, il deploy non lo tocca. I logger di api-gateway e unified-backend oscurano token e sessionId (`utils/redact.ts` in ciascuno: stessa espressione, da tenere allineata); Vector li oscura di nuovo, con le email.
 
+**Database dal browser** (`deploy/dbweb/`, README lì): `db.tenpennynovels.com`, Mongoku in sola lettura (utente Mongo `tenpenny_readonly`) dietro Cloudflare Access e password. A mano, il deploy non lo tocca. **MongoDB del server è condiviso con le app Keeper**: un riavvio ferma anche loro.
+
 **Rollback**: identificare l'ultimo commit buono, `git revert` (preferito) o reset + push, che riattiva il deploy. Via SSH è più rapido: reset, rebuild, `pm2 restart`, verifica degli health check.

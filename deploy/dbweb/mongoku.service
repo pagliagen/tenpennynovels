@@ -1,0 +1,20 @@
+[Unit]
+Description=Mongoku (database di TenPenny in sola lettura)
+After=mongod.service
+
+[Service]
+User=mongoku
+WorkingDirectory=/opt/mongoku/node_modules/mongoku
+# contiene la password dell'utente di sola lettura: 0600, lo legge solo systemd
+EnvironmentFile=/etc/mongoku/env
+ExecStart=/home/ubuntu/.nvm/versions/node/v24.18.0/bin/node build/index.js
+Restart=always
+MemoryMax=256M
+StateDirectory=mongoku
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
