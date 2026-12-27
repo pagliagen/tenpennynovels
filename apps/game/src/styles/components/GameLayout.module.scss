@@ -194,6 +194,7 @@
 }
 
 .optionCard {
+  position: relative;
   display: flex;
   align-items: flex-start;
   gap: 12px;
@@ -222,6 +223,8 @@
 }
 
 .optionPreviewButton {
+  position: relative;
+  z-index: 1;
   flex-shrink: 0;
   width: 28px;
   height: 28px;
@@ -246,6 +249,15 @@
 }
 
 .optionCardText {
+  cursor: pointer;
+
+  // l'etichetta copre tutta la scheda: si seleziona cliccando ovunque
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
   flex: 1;
   display: flex;
   flex-direction: column;

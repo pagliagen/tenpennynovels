@@ -1097,12 +1097,7 @@ export const useWizardStore = create<WizardStore>()(
         for (const [skillId, breakdown] of Object.entries(skills)) {
           if (dynamicSkillIds.has(skillId)) continue;
           // Skills are keyed by ObjectId - pass AS-IS (no conversion!)
-          // Send full breakdown if available, otherwise just the number
-          if (typeof breakdown === 'object' && breakdown.total !== undefined) {
-            transformedSkills[skillId] = breakdown; // Send full SkillBreakdown
-          } else {
-            transformedSkills[skillId] = breakdown; // Send as number (legacy)
-          }
+          transformedSkills[skillId] = breakdown;
         }
 
         // Transform dynamicSkills for backend (Character.dynamicSkills schema)

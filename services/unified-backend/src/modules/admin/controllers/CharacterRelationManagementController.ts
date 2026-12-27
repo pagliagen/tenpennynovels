@@ -706,7 +706,7 @@ export class CharacterRelationManagementController {
       await relationshipType.save();
 
       // Audit log
-      auditLogger.logSuccess({
+      void auditLogger.logSuccess({
         action: 'CREATE_RELATIONSHIP_TYPE',
         userId: user!.userId.toString(),
         username: user.username,
@@ -786,7 +786,7 @@ export class CharacterRelationManagementController {
       await relationshipType.save();
 
       // Audit log
-      auditLogger.logSuccess({
+      void auditLogger.logSuccess({
         action: 'UPDATE_RELATIONSHIP_TYPE',
         userId: user!.userId.toString(),
         username: user.username,
@@ -907,7 +907,7 @@ export class CharacterRelationManagementController {
       }
 
       // Audit log
-      auditLogger.logSuccess({
+      void auditLogger.logSuccess({
         action: 'DELETE_RELATIONSHIP_TYPE',
         userId: user!.userId.toString(),
         username: user.username,
@@ -1038,7 +1038,7 @@ export class CharacterRelationManagementController {
       await relationshipAction.save();
 
       // Audit log
-      auditLogger.logSuccess({
+      void auditLogger.logSuccess({
         action: 'MODERATE_RELATIONSHIP',
         userId: user!.userId.toString(),
         username: user.username,
@@ -1176,7 +1176,7 @@ export class CharacterRelationManagementController {
       }
 
       // Audit log
-      auditLogger.logSuccess({
+      void auditLogger.logSuccess({
         action: 'BULK_RELATIONSHIP_TYPE_OPERATION',
         userId: user!.userId.toString(),
         username: user.username,

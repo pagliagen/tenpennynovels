@@ -72,7 +72,7 @@ export function DiscussionCard({ discussion }: DiscussionCardProps) {
   };
 
   return (
-    <article
+    <div
       className={`${styles.card} ${discussion.isPinned ? styles.cardPinned : ''} ${discussion.isLocked ? styles.locked : ''}`}
       onClick={handleClick}
       role="button"
@@ -144,6 +144,6 @@ export function DiscussionCard({ discussion }: DiscussionCardProps) {
           </span>
         )}
       </div>
-    </article>
+    </div>
   );
 }

@@ -11,6 +11,8 @@ import { useQueryClient, useQuery } from '@tanstack/react-query';
 import styles from '@/styles/components/Modal.module.scss';
 import type { DocumentType } from '@/types/api/Document';
 import { slugify } from '@/lib/utils/slug';
+import { backdropClose } from '@/lib/utils/backdrop';
+import { useEscapeKey } from '@/hooks/useEscapeKey';
 
 interface CreateDocumentModalProps {
   isOpen: boolean;
@@ -104,11 +106,13 @@ export function CreateDocumentModal({
     }
   };
 
+  useEscapeKey(onClose, isOpen);
+
   if (!isOpen) return null;
 
   return (
-    <div className={styles.modalBackdrop} onClick={onClose}>
-      <div className={`${styles.modal} ${styles.medium}`} onClick={(e) => e.stopPropagation()}>
+    <div className={styles.modalBackdrop} role="presentation" onClick={backdropClose(onClose)}>
+      <div className={`${styles.modal} ${styles.medium}`}>
         <div className={styles.modalHeader}>
           <h2 className={styles.modalTitle}>
             {preselectedParentDocId ? 'Crea Sottodocumento' : 'Crea Nuovo Documento'}

@@ -143,7 +143,7 @@ export function findYearMismatches(canon: number, input: CanonInput): CanonFindi
   }];
 }
 
-const sortedDigits = (n: number): string => String(n).split('').sort().join('');
+const sortedDigits = (n: number): string => String(n).split('').sort((a, b) => a.localeCompare(b)).join('');
 
 export function findSlugYearTypos(canon: number, input: CanonInput): CanonFinding[] {
   const targets: CanonTarget[] = [];
@@ -190,7 +190,7 @@ export function findAnachronismFindings(input: CanonInput): CanonFinding[] {
   return [{
     code: 'anachronism',
     severity: 'warning',
-    title: `Parole anacronistiche: ${[...words].sort().join(', ')}`,
+    title: `Parole anacronistiche: ${[...words].sort((a, b) => a.localeCompare(b, 'it')).join(', ')}`,
     detail: 'Termini che nel 1895 non esistono. Verifica il contesto: a volte sono spiegazioni per il giocatore, non descrizioni del mondo.',
     targets,
   }];

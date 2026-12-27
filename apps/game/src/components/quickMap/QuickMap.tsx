@@ -36,6 +36,7 @@ import {
 } from './quickMapModel';
 
 import { QUICK_MAP_BOARD_OVERHANG, QUICK_MAP_SHEET } from '@/components/windows/popupGeometry';
+import { backdropClose } from '@/lib/utils/backdrop';
 
 const IMG = '/images/quick-map';
 const SHEET_W = QUICK_MAP_SHEET.width;
@@ -65,7 +66,7 @@ interface QuickMapProps {
 /** Modale (mobile): sfondo scuro, un click fuori chiude. */
 function ModalShell({ onClose, children }: { onClose: () => void; children: ReactNode }): JSX.Element {
   return (
-    <div className={styles.overlay} onClick={onClose} role="presentation">
+    <div className={styles.overlay} onClick={backdropClose(onClose)} role="presentation">
       {children}
     </div>
   );
@@ -181,8 +182,8 @@ export function QuickMap({ locations, currentLocationId, onClose, windowScale }:
 
   if (!zone || !selection) {
     return (
-      <div className={styles.overlay} onClick={onClose} role="presentation">
-        <div className={styles.empty} role="dialog" aria-modal={!inWindow} aria-label="Mappa rapida" onClick={(e) => e.stopPropagation()}>
+      <div className={styles.overlay} onClick={backdropClose(onClose)} role="presentation">
+        <div className={styles.empty} role="dialog" aria-modal={!inWindow} aria-label="Mappa rapida">
           <p>Non c&apos;è nessun luogo da mostrare, per ora.</p>
           <button type="button" className={styles.enter} onClick={onClose}>CHIUDI</button>
         </div>
@@ -220,7 +221,7 @@ export function QuickMap({ locations, currentLocationId, onClose, windowScale }:
 
   return (
     <Shell onClose={onClose}>
-      <div className={styles.frame} style={frameStyle} onClick={(e) => e.stopPropagation()}>
+      <div className={styles.frame} style={frameStyle}>
         <div
           className={`${styles.sheet} ${isMobile ? styles.sheetMobile : ''} ${isMobile && reading ? styles.reading : ''}`}
           style={sheetStyle}

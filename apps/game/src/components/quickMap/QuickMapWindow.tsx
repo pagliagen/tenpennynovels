@@ -35,7 +35,7 @@ export function QuickMapWindow({ windowState }: { windowState: WindowState }): J
       // mousedown e non click: vedi Window.tsx
       onMouseDown={() => focusWindow(id)}
     >
-      <div
+      <div role="presentation"
         className={styles.dragBar}
         style={{ width: Math.round(QUICK_MAP_SHEET.width * scale) }}
         onMouseDown={(event) => {

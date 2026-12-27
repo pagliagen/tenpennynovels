@@ -239,7 +239,7 @@ export function MembersPanel({
               <input id="editname" className="field" value={name} placeholder={title} maxLength={50} onChange={(e) => setName(e.target.value)} />
             </div>
             <div>
-              <label>Foto del gruppo</label>
+              <span className="field-label">Foto del gruppo</span>
               <input
                 ref={fileRef}
                 type="file"

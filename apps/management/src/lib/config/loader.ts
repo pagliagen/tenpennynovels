@@ -84,7 +84,7 @@ export function interpolateTemplate(
   template: string,
   data: Record<string, unknown>
 ): string {
-  return template.replace(/\{([^}]+)\}/g, (match, key) => {
+  return template.replace(/\{([^{}]+)\}/g, (match, key) => {
     const value = getNestedValue(data, key.trim());
     return value !== undefined ? String(value) : match;
   });

@@ -715,7 +715,7 @@ export default function CharacterList() {
             onAction={(action, formData) => {
               if (action === 'submit') {
                 const reason = formData.rejectReason as string;
-                handleRejectSubmit(reason);
+                void handleRejectSubmit(reason);
               } else if (action === 'cancel') {
                 setActiveSidePanel(null);
                 setCharacterToReject(null);
@@ -771,7 +771,7 @@ export default function CharacterList() {
             onAction={(action, formData) => {
               if (action === 'submit') {
                 const reason = formData.bulkRejectReason as string;
-                handleBulkRejectSubmit(reason);
+                void handleBulkRejectSubmit(reason);
               } else if (action === 'cancel') {
                 setActiveSidePanel(null);
                 setBulkRejectCharacters([]);

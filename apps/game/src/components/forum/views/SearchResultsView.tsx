@@ -107,7 +107,7 @@ export function SearchResultsView(): JSX.Element {
           <div className={styles.empty}>Nessun risultato per la ricerca</div>
         ) : (
           items.map((r) => (
-            <article
+            <div
               key={r.id}
               className={styles.resultCard}
               onClick={() => handleResultClick(r)}
@@ -125,7 +125,7 @@ export function SearchResultsView(): JSX.Element {
                 <span>di {r.author.characterName}</span>
                 <span>{formatDate(r.createdAt)}</span>
               </div>
-            </article>
+            </div>
           ))
         )}
       </div>

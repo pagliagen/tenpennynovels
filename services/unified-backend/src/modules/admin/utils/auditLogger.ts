@@ -206,7 +206,7 @@ class AuditLoggerClass {
     return request.ip || 
            request.connection?.remoteAddress || 
            request.socket?.remoteAddress ||
-           request.headers['x-forwarded-for']?.split(',')[0]?.trim() ||
+           request.headers?.['x-forwarded-for']?.split(',')[0]?.trim() ||
            'unknown';
   }
 
@@ -365,7 +365,7 @@ class AuditLoggerClass {
       // Aggiungi il metodo audit alla request per uso nei controller
       req.audit = {
         logSuccess: (action: string, details: any = {}) => {
-          this.logSuccess({
+          void this.logSuccess({
             userId: req.user?.id || 'unknown',
             username: req.user?.username || 'unknown',
             action,
@@ -375,7 +375,7 @@ class AuditLoggerClass {
         },
         
         logError: (action: string, errorMessage: string, details: any = {}) => {
-          this.logError({
+          void this.logError({
             userId: req.user?.id || 'unknown',
             username: req.user?.username || 'unknown',
             action,
@@ -386,7 +386,7 @@ class AuditLoggerClass {
         },
         
         logAccessDenied: (action: string, requiredPermission: string) => {
-          this.logAccessDenied({
+          void this.logAccessDenied({
             userId: req.user?.id || 'unknown',
             username: req.user?.username || 'unknown',
             action,

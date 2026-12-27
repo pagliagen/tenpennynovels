@@ -74,4 +74,4 @@ async function backfill() {
   }
 }
 
-backfill();
+void backfill();

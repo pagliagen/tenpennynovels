@@ -51,6 +51,8 @@ import { LocationInfoModal } from './LocationInfoModal';
 import { MobileShell } from './mobile/MobileShell';
 import { TopBar } from './TopBar';
 import { logger } from '@/lib/logger';
+import { backdropClose } from '@/lib/utils/backdrop';
+import { useEscapeKey } from '@/hooks/useEscapeKey';
 
 /** Nome della pagina corrente su `gameContainer` (`data-page`), per stili specifici di una pagina. Chiave = `router.pathname`. */
 const PAGE_NAMES: Record<string, string> = {
@@ -88,6 +90,8 @@ export function GameLayout({ children }: GameLayoutProps): JSX.Element {
   // Utility popups state
   const [showAudioPopup, setShowAudioPopup] = useState(false);
   const [showChatPopup, setShowChatPopup] = useState(false);
+  useEscapeKey(() => setShowAudioPopup(false), showAudioPopup);
+  useEscapeKey(() => setShowChatPopup(false), showChatPopup);
   const [showLocationInfo, setShowLocationInfo] = useState(false);
   const [showQuickMap, setShowQuickMap] = useState(false);
 
@@ -538,8 +542,8 @@ export function GameLayout({ children }: GameLayoutProps): JSX.Element {
 
       {/* Audio Options Popup - Placeholder */}
       {showAudioPopup && (
-        <div className={styles.utilityPopupOverlay} onClick={() => setShowAudioPopup(false)}>
-          <div className={styles.utilityPopupContent} onClick={(e) => e.stopPropagation()}>
+        <div className={styles.utilityPopupOverlay} role="presentation" onClick={backdropClose(() => setShowAudioPopup(false))}>
+          <div className={styles.utilityPopupContent}>
             <div className={styles.utilityPopupHeader}>
               <h2>Opzioni Audio</h2>
               <button
@@ -563,8 +567,8 @@ export function GameLayout({ children }: GameLayoutProps): JSX.Element {
 
       {/* Chat Options Popup - Placeholder */}
       {showChatPopup && (
-        <div className={styles.utilityPopupOverlay} onClick={() => setShowChatPopup(false)}>
-          <div className={styles.utilityPopupContent} onClick={(e) => e.stopPropagation()}>
+        <div className={styles.utilityPopupOverlay} role="presentation" onClick={backdropClose(() => setShowChatPopup(false))}>
+          <div className={styles.utilityPopupContent}>
             <div className={styles.utilityPopupHeader}>
               <h2>Opzioni Chat</h2>
               <button
@@ -581,32 +585,34 @@ export function GameLayout({ children }: GameLayoutProps): JSX.Element {
                 Quando arriva un nuovo messaggio mentre stai rileggendo la chat più in alto:
               </div>
               <div className={styles.optionGroup} role="radiogroup" aria-label="Comportamento auto-scroll chat">
-                <label className={styles.optionCard}>
+                <div className={styles.optionCard}>
                   <input
+                    id="chatAutoScrollMode-button"
                     type="radio"
                     name="chatAutoScrollMode"
                     value="button"
                     checked={chatAutoScrollMode === 'button'}
                     onChange={() => setChatAutoScrollMode('button')}
                   />
-                  <span className={styles.optionCardText}>
+                  <label htmlFor="chatAutoScrollMode-button" className={styles.optionCardText}>
                     <strong>Mostra un pulsante &quot;Nuovi messaggi&quot;</strong>
                     <span>Resti dove sei a leggere; un pulsante in fondo alla chat ti avvisa e ti riporta giù con un click.</span>
-                  </span>
-                </label>
-                <label className={styles.optionCard}>
+                  </label>
+                </div>
+                <div className={styles.optionCard}>
                   <input
+                    id="chatAutoScrollMode-force"
                     type="radio"
                     name="chatAutoScrollMode"
                     value="force"
                     checked={chatAutoScrollMode === 'force'}
                     onChange={() => setChatAutoScrollMode('force')}
                   />
-                  <span className={styles.optionCardText}>
+                  <label htmlFor="chatAutoScrollMode-force" className={styles.optionCardText}>
                     <strong>Scorri sempre in fondo</strong>
                     <span>Ogni nuovo messaggio ti riporta subito in fondo alla chat, anche se stavi leggendo più in alto.</span>
-                  </span>
-                </label>
+                  </label>
+                </div>
               </div>
 
               <div className={styles.optionGroupLabel}>
@@ -614,17 +620,18 @@ export function GameLayout({ children }: GameLayoutProps): JSX.Element {
               </div>
               <div className={styles.optionGroup} role="radiogroup" aria-label="Suono notifica chat">
                 {CHAT_NOTIFICATION_SOUND_FILES.map((file) => (
-                  <label key={file} className={styles.optionCard}>
+                  <div key={file} className={styles.optionCard}>
                     <input
+                      id={`chatNotificationSound-${file}`}
                       type="radio"
                       name="chatNotificationSound"
                       value={file}
                       checked={chatNotificationSound === file}
                       onChange={() => setChatNotificationSound(file)}
                     />
-                    <span className={styles.optionCardText}>
+                    <label htmlFor={`chatNotificationSound-${file}`} className={styles.optionCardText}>
                       <strong>{CHAT_NOTIFICATION_SOUND_LABELS[file]}</strong>
-                    </span>
+                    </label>
                     <button
                       type="button"
                       className={styles.optionPreviewButton}
@@ -636,20 +643,21 @@ export function GameLayout({ children }: GameLayoutProps): JSX.Element {
                     >
                       ▶
                     </button>
-                  </label>
+                  </div>
                 ))}
-                <label className={styles.optionCard}>
+                <div className={styles.optionCard}>
                   <input
+                    id="chatNotificationSound-none"
                     type="radio"
                     name="chatNotificationSound"
                     value="none"
                     checked={chatNotificationSound === 'none'}
                     onChange={() => setChatNotificationSound('none')}
                   />
-                  <span className={styles.optionCardText}>
+                  <label htmlFor="chatNotificationSound-none" className={styles.optionCardText}>
                     <strong>Nessun suono</strong>
-                  </span>
-                </label>
+                  </label>
+                </div>
               </div>
             </div>
           </div>

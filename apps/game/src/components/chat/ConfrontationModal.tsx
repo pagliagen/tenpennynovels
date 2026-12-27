@@ -17,6 +17,8 @@ import { createPortal } from 'react-dom';
 
 import { locationChatsApi } from '@/lib/api/locationChats';
 import styles from '@/styles/components/chat/ConfrontationModal.module.scss';
+import { backdropClose } from '@/lib/utils/backdrop';
+import { useEscapeKey } from '@/hooks/useEscapeKey';
 
 interface ConfrontationModalProps {
   locationId: string;
@@ -58,6 +60,7 @@ export function ConfrontationModal({
   onClose,
   onSuccess,
 }: ConfrontationModalProps): JSX.Element | null {
+  useEscapeKey(onClose);
   const [step, setStep] = useState<WizardStep>(1);
   const [selectedType, setSelectedType] = useState<ConfrontationType | null>(null);
   const [selectedSkill, setSelectedSkill] = useState<string | null>(null);
@@ -148,8 +151,8 @@ export function ConfrontationModal({
   if (typeof window === 'undefined') return null;
 
   return createPortal(
-    <div className={styles.modalOverlay} onClick={onClose}>
-      <div className={styles.modalContent} onClick={(e) => e.stopPropagation()}>
+    <div className={styles.modalOverlay} role="presentation" onClick={backdropClose(onClose)}>
+      <div className={styles.modalContent}>
         <div className={styles.modalHeader}>
           <h2>Crea Scontro</h2>
           <button onClick={onClose} className={styles.closeButton} aria-label="Chiudi">

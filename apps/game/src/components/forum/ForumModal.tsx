@@ -111,7 +111,7 @@ export function ForumModal(): JSX.Element | null {
   };
 
   return (
-    <div className={`${styles.overlay} ${isClosing ? styles.closing : ''}`} onClick={handleOverlayClick}>
+    <div className={`${styles.overlay} ${isClosing ? styles.closing : ''}`} role="presentation" onClick={handleOverlayClick}>
       <div className={`${styles.modal} ${isClosing ? styles.closing : ''}`} role="dialog" aria-modal="true" aria-label="Bacheca">
         <ForumHeader onClose={handleClose} />
         <div className={styles.content}>{renderView()}</div>

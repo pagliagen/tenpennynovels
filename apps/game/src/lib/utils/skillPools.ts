@@ -41,7 +41,7 @@ export function evalStatFormula(formula: string | undefined, token: string, valu
   if (!formula) return fallback;
 
   if (formula.startsWith('constant:')) {
-    const parsed = parseInt(formula.replace('constant:', ''), 10);
+    const parsed = Number.parseInt(formula.replace('constant:', ''), 10);
     return Number.isFinite(parsed) ? Math.floor(parsed) : fallback;
   }
 
@@ -52,7 +52,7 @@ export function evalStatFormula(formula: string | undefined, token: string, valu
   if (!match) return fallback;
 
   const [, operator, operandStr] = match;
-  const operand = parseFloat(operandStr ?? '0');
+  const operand = Number.parseFloat(operandStr ?? '0');
 
   switch (operator) {
     case '+': return Math.floor(value + operand);

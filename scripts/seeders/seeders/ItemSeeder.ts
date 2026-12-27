@@ -84,7 +84,7 @@ function validateCatalog(rows: ItemRow[], occupationNames: string[]): string[] {
       if (files.has(row.filename)) errors.push(`Filename duplicato: ${row.filename} (${row.name})`);
       files.add(row.filename);
     }
-    const price = parseFloat(row.basePrice);
+    const price = Number.parseFloat(row.basePrice);
     if (!(price > 0) && row.isAdminOnly !== 'true') errors.push(`Prezzo non valido: ${row.name}`);
     if (!MARKET_SECTIONS.includes(row.marketSection)) {
       errors.push(`marketSection mancante o non valido: ${row.name} ("${row.marketSection}")`);
@@ -167,9 +167,9 @@ async function seedItems() {
         requiresExtraction: row.requiresExtraction === 'true',
         applyBonusDamage: row.applyBonusDamage === 'true',
         halfBonusDamage: row.halfBonusDamage === 'true',
-        ammoCapacity: row.ammoCapacity ? parseInt(row.ammoCapacity, 10) : undefined,
-        rangeMeters: row.rangeMeters ? parseInt(row.rangeMeters, 10) : undefined,
-        blastRadiusMeters: row.blastRadiusMeters ? parseInt(row.blastRadiusMeters, 10) : undefined,
+        ammoCapacity: row.ammoCapacity ? Number.parseInt(row.ammoCapacity, 10) : undefined,
+        rangeMeters: row.rangeMeters ? Number.parseInt(row.rangeMeters, 10) : undefined,
+        blastRadiusMeters: row.blastRadiusMeters ? Number.parseInt(row.blastRadiusMeters, 10) : undefined,
       } : undefined;
 
       await itemsCol.insertOne({
@@ -178,7 +178,7 @@ async function seedItems() {
         category: row.category,
         subcategory: row.subcategory || null,
         image: row.filename || null,
-        basePrice: parseFloat(row.basePrice),
+        basePrice: Number.parseFloat(row.basePrice),
         // Nessun prerequisito per ora (decisione di prodotto): né di lavoro né di abilità.
         marketSection: row.marketSection,
         tradeOccupations: splitList(row.tradeOccupations).map((n) => occupationIds.get(n)),
@@ -235,4 +235,4 @@ async function seedItems() {
   }
 }
 
-seedItems();
+void seedItems();

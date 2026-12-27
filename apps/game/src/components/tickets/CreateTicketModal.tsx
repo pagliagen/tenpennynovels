@@ -19,6 +19,8 @@ import { useState } from 'react';
 import { RichDescription } from '@/components/shared/RichDescription';
 import { useTicketCategories, useCreateTicket, type TicketCategory } from '@/hooks/useTickets';
 import styles from '@/styles/components/tickets/CreateTicketModal.module.scss';
+import { backdropClose } from '@/lib/utils/backdrop';
+import { useEscapeKey } from '@/hooks/useEscapeKey';
 
 interface CreateTicketModalProps {
   onClose: () => void;
@@ -47,6 +49,7 @@ export function groupCategories(list: TicketCategory[]): { department: string; l
 }
 
 export function CreateTicketModal({ onClose, initialTitle = '', initialContent = '', variant = 'overlay' }: CreateTicketModalProps) {
+  useEscapeKey(onClose, variant === 'overlay');
   const [title, setTitle] = useState(initialTitle);
   const [category, setCategory] = useState('');
   const [content, setContent] = useState(initialContent);
@@ -194,8 +197,8 @@ export function CreateTicketModal({ onClose, initialTitle = '', initialContent =
   }
 
   return (
-    <div className={styles.overlay} onClick={onClose}>
-      <div className={styles.dialog} onClick={(e) => e.stopPropagation()}>
+    <div className={styles.overlay} role="presentation" onClick={backdropClose(onClose)}>
+      <div className={styles.dialog}>
         <h2 className={styles.dialogTitle}>
           Nuovo Ticket
         </h2>

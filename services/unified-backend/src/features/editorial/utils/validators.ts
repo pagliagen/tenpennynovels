@@ -77,7 +77,7 @@ export function cleanPositions(raw: unknown, existing: string[]): SuggestedPosit
   const taken = new Set(existing.map(norm));
   const out: SuggestedPosition[] = [];
   for (const item of raw) {
-    const name = typeof (item as { name?: unknown })?.name === 'string' ? (item as { name: string }).name.trim().replace(/[.:;]+$/, '').replace(/^./, (c) => c.toUpperCase()) : '';
+    const name = typeof (item as { name?: unknown })?.name === 'string' ? (item as { name: string }).name.trim().replace(/(?<![.:;])[.:;]+$/, '').replace(/^./, (c) => c.toUpperCase()) : '';
     const description = typeof (item as { description?: unknown })?.description === 'string' ? (item as { description: string }).description.trim() : '';
     if (!name || !description || name.length > MAX_POSITION_NAME_CHARS || PASSAGE_NAMES.test(name) || taken.has(norm(name))) continue;
     taken.add(norm(name));

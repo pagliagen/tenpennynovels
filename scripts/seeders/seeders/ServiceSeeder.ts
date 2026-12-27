@@ -62,7 +62,7 @@ async function seedServices() {
         name: row.name,
         description: row.description,
         category: row.category,
-        monthlyCost: parseInt(row.monthlyCost, 10),
+        monthlyCost: Number.parseInt(row.monthlyCost, 10),
         socialClassesEligible,
         isActive: true,
         createdAt: new Date(),
@@ -90,4 +90,4 @@ async function seedServices() {
   }
 }
 
-seedServices();
+void seedServices();

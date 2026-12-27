@@ -495,7 +495,7 @@ export class MessagingSystemController {
       ]);
 
       // Audit log
-      auditLogger.logSuccess({
+      void auditLogger.logSuccess({
         action: 'delete_chat',
         userId: req.user?.userId || 'system',
         username: req.user?.username || 'System',
@@ -563,7 +563,7 @@ export class MessagingSystemController {
       });
 
       // Audit log
-      auditLogger.logSuccess({
+      void auditLogger.logSuccess({
         action: 'delete_message',
         userId: req.user?.userId || 'system',
         username: req.user?.username || 'System',
@@ -658,7 +658,7 @@ export class MessagingSystemController {
         `${character.name} ${character.surname || ''}`.trim() : 'Unknown';
 
       // Audit log
-      auditLogger.logSuccess({
+      void auditLogger.logSuccess({
         action: 'moderate_participant',
         userId: req.user?.userId || 'system',
         username: req.user?.username || 'System',
@@ -825,7 +825,7 @@ export class MessagingSystemController {
       }
 
       // Audit log
-      auditLogger.logSuccess({
+      void auditLogger.logSuccess({
         action: `bulk_${operation}`,
         userId: req.user?.userId || 'system',
         username: req.user?.username || 'System',

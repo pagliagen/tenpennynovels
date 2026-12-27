@@ -40,7 +40,7 @@ export function StatControl({
     (e: React.ChangeEvent<HTMLInputElement>) => {
       const raw = e.target.value;
       if (raw === '') return;
-      const next = parseInt(raw, 10);
+      const next = Number.parseInt(raw, 10);
       if (!Number.isNaN(next)) {
         onChange(next);
       }

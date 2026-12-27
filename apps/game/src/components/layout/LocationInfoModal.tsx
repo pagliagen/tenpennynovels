@@ -17,6 +17,7 @@ import { CuriosityReference } from '@/components/quickMap/CuriosityReference';
 import { shuffle } from '@/components/quickMap/quickMapModel';
 import type { LocationCuriosity } from '@/types/location';
 import styles from '@/styles/components/LocationInfoModal.module.scss';
+import { backdropClose } from '@/lib/utils/backdrop';
 
 interface LocationPosition {
   name: string;
@@ -63,8 +64,8 @@ export function LocationInfoModal({
   }, [onClose]);
 
   return (
-    <div className={styles.overlay} onClick={onClose}>
-      <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
+    <div className={styles.overlay} role="presentation" onClick={backdropClose(onClose)}>
+      <div className={styles.modal}>
         <div className={styles.header}>
           <h2 className={styles.title}>{locationName}</h2>
           <button

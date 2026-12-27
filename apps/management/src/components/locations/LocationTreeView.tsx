@@ -85,7 +85,7 @@ function TreeNode({ node, depth, onEdit, onCreateChild, onDelete, siblings, pare
         </button>
 
         {/* Node info */}
-        <div className={styles.nodeInfo} onClick={() => onEdit(node._id)}>
+        <button type="button" className={styles.nodeInfo} onClick={() => onEdit(node._id)}>
           {locationImageSrc(node.imageUrl, node.image) && (
             <img src={locationImageSrc(node.imageUrl, node.image)} alt="" className={styles.nodeThumb} />
           )}
@@ -98,7 +98,7 @@ function TreeNode({ node, depth, onEdit, onCreateChild, onDelete, siblings, pare
               {node.currentOccupants} presente{node.currentOccupants !== 1 ? 'i' : ''}
             </span>
           )}
-        </div>
+        </button>
 
         {/* Actions */}
         <div className={styles.nodeActions}>

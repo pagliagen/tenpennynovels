@@ -11,6 +11,7 @@ import {
 import { useNotificationStore } from '@/store/notificationStore';
 import type { SocialClass, CreateSocialClassData } from '@/types/api/SocialClass';
 import styles from '@/styles/pages/SocialClassList.module.scss';
+import { useEscapeKey } from '@/hooks/useEscapeKey';
 
 const EMPTY_FORM: CreateSocialClassData = {
   name: '',
@@ -91,6 +92,8 @@ export default function SocialClassListPage() {
     setModalOpen(false);
     setEditingId(null);
   };
+
+  useEscapeKey(closeModal, modalOpen);
 
   const setField = <K extends keyof CreateSocialClassData>(key: K, value: CreateSocialClassData[K]) => {
     setForm(prev => ({ ...prev, [key]: value }));
@@ -245,48 +248,48 @@ export default function SocialClassListPage() {
 
         {modalOpen && (
           <div className={styles.modal}>
-            <div className={styles.overlay} onClick={closeModal} />
+            <div role="presentation" className={styles.overlay} onClick={closeModal} />
             <div className={styles.modalContent}>
               <h2>{editingId ? 'Modifica Classe Sociale' : 'Nuova Classe Sociale'}</h2>
               <form onSubmit={handleSubmit}>
                 <div className={styles.formGrid}>
                   <div className={styles.formField}>
-                    <label>Nome</label>
-                    <input type="text" value={form.name} onChange={e => setField('name', e.target.value)} required />
+                    <label htmlFor="social-class-list-nome">Nome</label>
+                    <input id="social-class-list-nome" type="text" value={form.name} onChange={e => setField('name', e.target.value)} required />
                   </div>
                   <div className={styles.formField}>
-                    <label>Label</label>
-                    <input type="text" value={form.label} onChange={e => setField('label', e.target.value)} required />
+                    <label htmlFor="social-class-list-label">Label</label>
+                    <input id="social-class-list-label" type="text" value={form.label} onChange={e => setField('label', e.target.value)} required />
                   </div>
                   <div className={styles.formField}>
-                    <label>Finanza Min</label>
-                    <input type="number" min={1} max={99} value={form.minFinanceSkill} onChange={e => setField('minFinanceSkill', +e.target.value)} required />
+                    <label htmlFor="social-class-list-finanza-min">Finanza Min</label>
+                    <input id="social-class-list-finanza-min" type="number" min={1} max={99} value={form.minFinanceSkill} onChange={e => setField('minFinanceSkill', +e.target.value)} required />
                   </div>
                   <div className={styles.formField}>
-                    <label>Finanza Max</label>
-                    <input type="number" min={1} max={99} value={form.maxFinanceSkill} onChange={e => setField('maxFinanceSkill', +e.target.value)} required />
+                    <label htmlFor="social-class-list-finanza-max">Finanza Max</label>
+                    <input id="social-class-list-finanza-max" type="number" min={1} max={99} value={form.maxFinanceSkill} onChange={e => setField('maxFinanceSkill', +e.target.value)} required />
                   </div>
                   <div className={styles.formField}>
-                    <label>Credito Settimanale</label>
-                    <input type="number" min={0} value={form.weeklyCredit} onChange={e => setField('weeklyCredit', +e.target.value)} required />
+                    <label htmlFor="social-class-list-credito-settimanale">Credito Settimanale</label>
+                    <input id="social-class-list-credito-settimanale" type="number" min={0} value={form.weeklyCredit} onChange={e => setField('weeklyCredit', +e.target.value)} required />
                   </div>
                   <div className={styles.formField}>
-                    <label>Ordine</label>
-                    <input type="number" value={form.displayOrder} onChange={e => setField('displayOrder', +e.target.value)} required />
+                    <label htmlFor="social-class-list-ordine">Ordine</label>
+                    <input id="social-class-list-ordine" type="number" value={form.displayOrder} onChange={e => setField('displayOrder', +e.target.value)} required />
                   </div>
                   <div className={`${styles.formField} ${styles.fullWidth}`}>
-                    <label>Descrizione</label>
-                    <textarea value={form.description} onChange={e => setField('description', e.target.value)} placeholder="Descrizione opzionale..." />
+                    <label htmlFor="social-class-list-descrizione">Descrizione</label>
+                    <textarea id="social-class-list-descrizione" value={form.description} onChange={e => setField('description', e.target.value)} placeholder="Descrizione opzionale..." />
                   </div>
 
                   <h3 className={styles.sectionTitle}>Ricchezza Iniziale</h3>
                   <div className={styles.formField}>
-                    <label>Cash Minimo</label>
-                    <input type="number" min={0} value={form.initialWealth.minCash} onChange={e => setWealth('minCash', +e.target.value)} />
+                    <label htmlFor="social-class-list-cash-minimo">Cash Minimo</label>
+                    <input id="social-class-list-cash-minimo" type="number" min={0} value={form.initialWealth.minCash} onChange={e => setWealth('minCash', +e.target.value)} />
                   </div>
                   <div className={styles.formField}>
-                    <label>Cash Massimo</label>
-                    <input type="number" min={0} value={form.initialWealth.maxCash} onChange={e => setWealth('maxCash', +e.target.value)} />
+                    <label htmlFor="social-class-list-cash-massimo">Cash Massimo</label>
+                    <input id="social-class-list-cash-massimo" type="number" min={0} value={form.initialWealth.maxCash} onChange={e => setWealth('maxCash', +e.target.value)} />
                   </div>
                   <div className={`${styles.formField} ${styles.checkboxField}`}>
                     <input
@@ -299,8 +302,8 @@ export default function SocialClassListPage() {
                   </div>
                   {form.initialWealth.hasPrivateApartment && (
                     <div className={styles.formField}>
-                      <label>Tipo Appartamento</label>
-                      <input
+                      <label htmlFor="social-class-list-tipo-appartamento">Tipo Appartamento</label>
+                      <input id="social-class-list-tipo-appartamento"
                         type="text"
                         value={form.initialWealth.apartmentType || ''}
                         onChange={e => setWealth('apartmentType', e.target.value)}

@@ -30,7 +30,7 @@ let intervalId: ReturnType<typeof setInterval> | null = null;
 function startPolling() {
   if (intervalId) return;
   const poll = async () => notifyAll(await checkAvailability());
-  poll();
+  void poll();
   intervalId = setInterval(poll, POLL_INTERVAL_MS);
 }
 

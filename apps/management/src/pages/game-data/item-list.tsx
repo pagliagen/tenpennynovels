@@ -289,7 +289,7 @@ export default function ItemList() {
                         placeholder="es. Cappelli" />
                       <FormField label="Prezzo Base (pence)" name="basePrice" type="number" required
                         value={formData.basePrice ?? 0}
-                        onChange={(e: FormFieldChangeEvent) => handleChange('basePrice', parseInt(e.target.value) || 0)} />
+                        onChange={(e: FormFieldChangeEvent) => handleChange('basePrice', Number.parseInt(e.target.value) || 0)} />
                     </div>
                     <FormField label="Reparto mercato" name="marketSection" type="select"
                       value={formData.marketSection || ''}
@@ -370,13 +370,13 @@ export default function ItemList() {
                         onChange={(e: FormFieldChangeEvent) => handleNestedChange('properties', 'isStackable', e.target.checked)} />
                       <FormField label="Quantità Massima" name="maxQuantity" type="number"
                         value={formData.properties?.maxQuantity ?? ''}
-                        onChange={(e: FormFieldChangeEvent) => handleNestedChange('properties', 'maxQuantity', e.target.value ? parseInt(e.target.value) : undefined)}
+                        onChange={(e: FormFieldChangeEvent) => handleNestedChange('properties', 'maxQuantity', e.target.value ? Number.parseInt(e.target.value) : undefined)}
                         placeholder="Illimitata" />
                     </div>
                     <div className={styles.formRow}>
                       <FormField label="Durabilità (1-100)" name="durability" type="number"
                         value={formData.properties?.durability ?? ''}
-                        onChange={(e: FormFieldChangeEvent) => handleNestedChange('properties', 'durability', e.target.value ? parseInt(e.target.value) : undefined)}
+                        onChange={(e: FormFieldChangeEvent) => handleNestedChange('properties', 'durability', e.target.value ? Number.parseInt(e.target.value) : undefined)}
                         placeholder="Nessuna" />
                       <FormField label="Consumabile" name="isConsumable" type="checkbox"
                         checked={formData.properties?.isConsumable ?? false}
@@ -403,7 +403,7 @@ export default function ItemList() {
                     <div className={styles.formRow}>
                       <FormField label="Prezzo Rivendita (pence)" name="sellBackPrice" type="number"
                         value={formData.shopSettings?.sellBackPrice ?? ''}
-                        onChange={(e: FormFieldChangeEvent) => handleNestedChange('shopSettings', 'sellBackPrice', e.target.value ? parseInt(e.target.value) : undefined)}
+                        onChange={(e: FormFieldChangeEvent) => handleNestedChange('shopSettings', 'sellBackPrice', e.target.value ? Number.parseInt(e.target.value) : undefined)}
                         placeholder="Automatico" />
                       <FormField label="Scambiabile tra giocatori" name="canBeTradedBetweenPlayers" type="checkbox"
                         checked={formData.shopSettings?.canBeTradedBetweenPlayers ?? true}
@@ -417,7 +417,7 @@ export default function ItemList() {
                       {formData.shopSettings?.hasLimitedStock && (
                         <FormField label="Stock Default" name="defaultStock" type="number"
                           value={formData.shopSettings?.defaultStock ?? ''}
-                          onChange={(e: FormFieldChangeEvent) => handleNestedChange('shopSettings', 'defaultStock', e.target.value ? parseInt(e.target.value) : undefined)} />
+                          onChange={(e: FormFieldChangeEvent) => handleNestedChange('shopSettings', 'defaultStock', e.target.value ? Number.parseInt(e.target.value) : undefined)} />
                       )}
                     </div>
                     {formData.shopSettings?.hasLimitedStock && (
@@ -428,7 +428,7 @@ export default function ItemList() {
                           placeholder="es. daily, weekly" />
                         <FormField label="Quantità Restock" name="restockQuantity" type="number"
                           value={formData.shopSettings?.restockQuantity ?? ''}
-                          onChange={(e: FormFieldChangeEvent) => handleNestedChange('shopSettings', 'restockQuantity', e.target.value ? parseInt(e.target.value) : undefined)} />
+                          onChange={(e: FormFieldChangeEvent) => handleNestedChange('shopSettings', 'restockQuantity', e.target.value ? Number.parseInt(e.target.value) : undefined)} />
                       </div>
                     )}
                   </>

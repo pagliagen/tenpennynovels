@@ -41,12 +41,12 @@ async function main() {
   }) as Row[];
   const classes = rows.map(r => ({
     name: r.name, label: r.label,
-    min: parseInt(r.minFinanceSkill, 10), max: parseInt(r.maxFinanceSkill, 10),
-    weeklyCredit: parseFloat(r.weeklyCredit),
-    minCash: parseFloat(r.minCash), maxCash: parseFloat(r.maxCash),
+    min: Number.parseInt(r.minFinanceSkill, 10), max: Number.parseInt(r.maxFinanceSkill, 10),
+    weeklyCredit: Number.parseFloat(r.weeklyCredit),
+    minCash: Number.parseFloat(r.minCash), maxCash: Number.parseFloat(r.maxCash),
     hasPrivateApartment: r.hasPrivateApartment === 'true',
     apartmentType: r.apartmentType || undefined,
-    displayOrder: parseInt(r.displayOrder, 10), description: r.description,
+    displayOrder: Number.parseInt(r.displayOrder, 10), description: r.description,
   }));
   const classOf = (finanza: number) => classes.find(c => finanza >= c.min && finanza <= c.max) ?? (finanza < 1 ? classes[0] : classes[classes.length - 1]);
 

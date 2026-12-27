@@ -35,8 +35,8 @@ export function LocationPngForm({ locationId, onSubmit, onCancel }: LocationPngF
   return (
     <form className={styles.form} onSubmit={handleSubmit}>
       <div className={styles.formGroup}>
-        <label>Nome *</label>
-        <input
+        <label htmlFor="location-png-form-nome">Nome *</label>
+        <input id="location-png-form-nome"
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -48,8 +48,8 @@ export function LocationPngForm({ locationId, onSubmit, onCancel }: LocationPngF
       </div>
 
       <div className={styles.formGroup}>
-        <label>Cognome</label>
-        <input
+        <label htmlFor="location-png-form-cognome">Cognome</label>
+        <input id="location-png-form-cognome"
           type="text"
           value={surname}
           onChange={(e) => setSurname(e.target.value)}
@@ -59,7 +59,7 @@ export function LocationPngForm({ locationId, onSubmit, onCancel }: LocationPngF
       </div>
 
       <div className={styles.formGroup}>
-        <label>Avatar</label>
+        <span className={styles.fieldLabel}>Avatar</span>
         <ImageUploader
           value={avatar}
           onChange={setAvatar}

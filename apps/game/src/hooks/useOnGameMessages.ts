@@ -135,7 +135,7 @@ function afterSend(qc: QC, res: SendMessageResponse, me: { _id: string; name: st
       {
         _id: res.threadId,
         lastMessageAt: res.message.sentAt,
-        lastMessagePreview: res.message.content.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120)
+        lastMessagePreview: res.message.content.replace(/<[^<>]*>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120)
       }
     );
     return;

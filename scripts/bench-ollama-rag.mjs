@@ -25,11 +25,11 @@ const has = (name) => args.includes(`--${name}`);
 
 const OLLAMA_URL = process.env.OLLAMA_URL || 'http://127.0.0.1:11434';
 const MODELS = flag('models', process.env.OLLAMA_MODEL || 'qwen3:8b').split(',').map((m) => m.trim());
-const CONTEXT_CHARS = parseInt(flag('context', '6000'), 10);
-const NUM_PREDICT = parseInt(flag('predict', '250'), 10);
-const NUM_CTX = parseInt(flag('numctx', '4096'), 10);
+const CONTEXT_CHARS = Number.parseInt(flag('context', '6000'), 10);
+const NUM_PREDICT = Number.parseInt(flag('predict', '250'), 10);
+const NUM_CTX = Number.parseInt(flag('numctx', '4096'), 10);
 const THINK = has('think');
-const RUNS = parseInt(flag('runs', '2'), 10);
+const RUNS = Number.parseInt(flag('runs', '2'), 10);
 
 // Prompt di sistema identico a RAGPipeline, così la misura riflette il carico reale.
 const SYSTEM_PROMPT = `Sei il Bibliotecario, l'assistente esperto di un gioco di ruolo play-by-chat ambientato nell'epoca vittoriana (Londra, 1885-1895).
@@ -125,7 +125,7 @@ async function main() {
       const runs = [];
       for (let i = 0; i < RUNS; i++) runs.push(await runOnce(model));
 
-      const best = runs.reduce((a, b) => (a.wallS <= b.wallS ? a : b));
+      const best = runs.reduce((a, b) => (a.wallS <= b.wallS ? a : b), runs[0]);
       const verdict = best.wallS < 50 ? '✅ dentro budget' : best.wallS < 60 ? '⚠️ al limite' : '❌ oltre i 60s';
       const trunc = best.truncated ? ' (risposta troncata a num_predict)' : '';
 

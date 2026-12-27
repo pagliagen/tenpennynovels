@@ -60,6 +60,6 @@ async function startServer() {
   }
 }
 
-startServer();
+void startServer();
 
 export default app;

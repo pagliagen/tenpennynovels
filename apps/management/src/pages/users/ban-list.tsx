@@ -455,7 +455,7 @@ export default function BanList() {
                 logger.info('BULK BAN formData:', { formData });
                 const reason = formData.bulkBanReason as string;
                 const duration = formData.bulkBanDuration as string;
-                handleBulkBanSubmit(reason, duration);
+                void handleBulkBanSubmit(reason, duration);
               } else if (action === 'cancel') {
                 setActiveSidePanel(null);
                 setBulkBanUsers_state([]);
@@ -517,7 +517,7 @@ export default function BanList() {
                 logger.info('SINGLE BAN formData:', { formData });
                 const reason = formData.banReason as string;
                 const duration = formData.banDuration as string;
-                handleBanSubmit(reason, duration);
+                void handleBanSubmit(reason, duration);
               } else if (action === 'cancel') {
                 setActiveSidePanel(null);
                 setCurrentUser(null);

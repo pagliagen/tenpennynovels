@@ -164,6 +164,7 @@
 
 // Notification item
 .notificationItem {
+  position: relative;
   display: flex;
   align-items: flex-start;
   padding: $spacing-sm $spacing-md;
@@ -190,6 +191,20 @@
 }
 
 .notificationContent {
+  border: 0;
+  padding: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -221,6 +236,8 @@
 }
 
 .removeBtn {
+  position: relative;
+  z-index: 1;
   flex-shrink: 0;
   width: 20px;
   height: 20px;

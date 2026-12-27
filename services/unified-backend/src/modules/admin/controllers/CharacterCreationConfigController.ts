@@ -130,7 +130,7 @@ export class CharacterCreationConfigController {
   static async invalidateCache(req: Request, res: Response): Promise<void> {
     try {
       const configService = CharacterCreationConfigService.getInstance();
-      configService.invalidateCache();
+      await configService.invalidateCache();
 
       const auditInfo = AdminAuthMiddleware.getAuditInfo(req);
       logger.info('Character creation config cache invalidated', {

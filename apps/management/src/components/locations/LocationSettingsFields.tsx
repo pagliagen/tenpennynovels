@@ -52,7 +52,7 @@ export function LocationSettingsFields({
           name="maxOccupants"
           type="number"
           value={maxOccupants || ''}
-          onChange={(e: FormFieldChangeEvent) => onMaxOccupantsChange(e.target.value ? parseInt(e.target.value) : undefined)}
+          onChange={(e: FormFieldChangeEvent) => onMaxOccupantsChange(e.target.value ? Number.parseInt(e.target.value) : undefined)}
           placeholder="es. 20"
           min={1}
           max={100}

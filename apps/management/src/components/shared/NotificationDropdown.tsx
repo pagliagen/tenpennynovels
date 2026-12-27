@@ -106,15 +106,18 @@ export function NotificationDropdown({ onClose }: NotificationDropdownProps): Re
               className={classNames(styles.notificationItem, {
                 [styles.unread]: !notification.read
               })}
-              onClick={() => handleNotificationClick(notification.id, notification.link)}
             >
-              <div className={styles.notificationContent}>
+              <button
+                type="button"
+                className={styles.notificationContent}
+                onClick={() => handleNotificationClick(notification.id, notification.link)}
+              >
                 <span className={styles.notificationTitle}>{notification.title}</span>
                 <span className={styles.notificationMessage}>{notification.message}</span>
                 <span className={styles.notificationTime}>
                   {formatRelativeTime(notification.timestamp)}
                 </span>
-              </div>
+              </button>
               <button
                 className={styles.removeBtn}
                 onClick={(e) => handleRemove(e, notification.id)}

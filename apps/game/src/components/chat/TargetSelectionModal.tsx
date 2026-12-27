@@ -14,6 +14,7 @@
 import { useEffect } from 'react';
 
 import styles from '@/styles/components/chat/TargetSelectionModal.module.scss';
+import { backdropClose } from '@/lib/utils/backdrop';
 
 interface Occupant {
   characterId: string;
@@ -102,8 +103,8 @@ export function TargetSelectionModal({
     (actionType === 'item_use' && (equippedItems.length === 0 || !selectedItem));
 
   return (
-    <div className={styles.overlay} onClick={onClose}>
-      <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
+    <div className={styles.overlay} role="presentation" onClick={backdropClose(onClose)}>
+      <div className={styles.modal}>
         <h3 className={styles.title}>{TITLES[actionType]}</h3>
 
         {actionType === 'whisper' && (

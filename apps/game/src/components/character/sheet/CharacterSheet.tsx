@@ -104,7 +104,7 @@ export function CharacterSheet({ data }: { data: CharacterSheetData }): JSX.Elem
       <img className={styles.frame} src="/images/character-sheet/frame.png" alt="" draggable={false} />
 
       {!isMobile && DRAG_GRIPS.map(([left, top, width, height], index) => (
-        <div key={index} className={styles.grip} style={{ left, top, width, height }} onMouseDown={startDrag} />
+        <div role="presentation" key={index} className={styles.grip} style={{ left, top, width, height }} onMouseDown={startDrag} />
       ))}
 
       <div className={styles.windowControls}>
@@ -150,7 +150,7 @@ export function CharacterSheet({ data }: { data: CharacterSheetData }): JSX.Elem
 
       <SheetPlayer characterId={character._id} canEditMusic={capabilities.editMusic} onEditMusic={() => setEditing('audio')} />
 
-      <section
+      <section role="presentation"
         className={classNames(
           styles.panel,
           (editingAnagraphic || (page !== 'background' && page !== 'private')) && styles.section,

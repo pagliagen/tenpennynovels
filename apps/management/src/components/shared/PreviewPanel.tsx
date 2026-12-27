@@ -58,7 +58,7 @@ export const PreviewPanel: React.FC<PreviewPanelProps> = ({
   return createPortal(
     <>
       {/* Backdrop */}
-      <div className={styles.backdrop} onClick={onClose} />
+      <div className={styles.backdrop} role="presentation" onClick={onClose} />
 
       {/* Panel */}
       <div className={classNames(styles.panel, styles[width])}>

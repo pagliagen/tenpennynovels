@@ -62,7 +62,7 @@ export class SessionCleanupJob {
     // Schedule recurring cleanup
     this.interval = setInterval(() => {
       if (this.isDatabaseReady()) {
-        this.runCleanup();
+        void this.runCleanup();
       } else {
         logger.warn('Database not ready, skipping cleanup cycle');
       }

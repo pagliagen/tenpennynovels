@@ -5,6 +5,7 @@ import { useConfirm } from '@/hooks/useConfirm';
 import { useNotificationStore } from '@/store/notificationStore';
 import listStyles from '@/styles/pages/TicketList.module.scss';
 import styles from '@/styles/components/TicketDetail.module.scss';
+import { backdropClose } from '@/lib/utils/backdrop';
 
 const STATUS_LABELS: Record<TicketStatus, string> = {
   open: 'Aperto',
@@ -95,7 +96,7 @@ function PanelBody({ ticketId, onClose }: { ticketId: string; onClose: () => voi
   const busy = Object.values(actions).some((m) => m.isPending);
 
   return (
-    <div className={listStyles.sidePanelOverlay} onClick={onClose}>
+    <div className={listStyles.sidePanelOverlay} role="presentation" onClick={backdropClose(onClose)}>
       <div className={listStyles.sidePanel} onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="ticket-side-panel-title">
         <div className={listStyles.sidePanelHeader}>
           <h2 id="ticket-side-panel-title">{ticket?.title ?? 'Ticket'}</h2>
