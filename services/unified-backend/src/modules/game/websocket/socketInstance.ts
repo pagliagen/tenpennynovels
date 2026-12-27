@@ -21,11 +21,10 @@ let io: SocketIOServer | null = null;
  */
 export function setSocketIO(instance: SocketIOServer): void {
   if (io) {
-    logger.warn('[CRITICAL] Socket.IO instance already set, overwriting...');
+    logger.warn('Socket.IO instance already set, overwriting...');
   }
   io = instance;
-  logger.info('[CRITICAL] Socket.IO instance registered in singleton');
-  logger.info(`[CRITICAL] Socket.IO instance status: ${io ? 'AVAILABLE' : 'NULL'}`);
+  logger.info('Socket.IO instance registered in singleton');
 }
 
 /**

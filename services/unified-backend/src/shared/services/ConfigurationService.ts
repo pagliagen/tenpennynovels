@@ -83,11 +83,8 @@ export class ConfigurationService {
       const cached = await this.redis.get(cacheKey);
 
       if (cached) {
-        this.logger.info(`Configuration cache hit: ${configKey}`);
         return JSON.parse(cached);
       }
-
-      this.logger.info(`Configuration cache miss: ${configKey}, fetching from database`);
 
       // Fetch from database - dynamic import to ensure model is loaded
       const { SystemConfiguration } = await import('@database/models');
