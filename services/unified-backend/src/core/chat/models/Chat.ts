@@ -150,7 +150,7 @@ export interface IChat extends Document {
   moderationProcessedAt?: Date;
 
   // Soft delete — set by deleteMessage. Excluded from the in-game live view
-  // (ChatBackup) entirely; retained here for master/gestionale audit access.
+  // (ChatLive) entirely; retained here for master/gestionale audit access.
   deletedAt?: Date;
 }
 
@@ -581,9 +581,9 @@ ChatSchema.post('findOneAndDelete', async function(doc) {
  * - `Chat` (this collection, "chats") is the permanent archive — everything
  *   ever written, including soft-deleted rows (deletedAt). Master/gestionale
  *   reads from here.
- * - `ChatBackup` ("chat_backups") is a TTL-expired (3h) mirror. The in-game
- *   chat UI reads ONLY from ChatBackup (see ChatMessageService.getMessages).
- *   clearChat wipes ChatBackup only — the archive is untouched.
+ * - `ChatLive` ("chat_live") is a TTL-expired (3h) mirror. The in-game
+ *   chat UI reads ONLY from ChatLive (see ChatMessageService.getMessages).
+ *   clearChat wipes ChatLive only — the archive is untouched.
  *
  * Every create/update on `Chat` is mirrored here via post-save /
  * post-findOneAndUpdate hooks, so callers never have to remember to write
@@ -591,39 +591,39 @@ ChatSchema.post('findOneAndDelete', async function(doc) {
  * the mirrored row instead of copying it, so it disappears from the live
  * view immediately rather than waiting out the TTL.
  *
- * Guarded by modelName to avoid self-mirroring: ChatBackup's schema is a
- * `.clone()` of this one (see ChatBackup.ts) and therefore inherits these
- * same hooks — without the guard, writes to ChatBackup would recursively
+ * Guarded by modelName to avoid self-mirroring: ChatLive's schema is a
+ * `.clone()` of this one (see ChatLive.ts) and therefore inherits these
+ * same hooks — without the guard, writes to ChatLive would recursively
  * try to mirror themselves.
  */
-async function mirrorToChatBackup(doc: any): Promise<void> {
+async function mirrorToChatLive(doc: any): Promise<void> {
   if (!doc || doc.constructor?.modelName !== 'Chat') return;
 
   try {
-    const { ChatBackup } = await import('./ChatBackup');
+    const { ChatLive } = await import('./ChatLive');
 
     if (doc.deletedAt) {
-      await ChatBackup.deleteOne({ _id: doc._id });
+      await ChatLive.deleteOne({ _id: doc._id });
       return;
     }
 
     const { _id, ...rest } = typeof doc.toObject === 'function' ? doc.toObject() : doc;
-    await ChatBackup.findByIdAndUpdate(
+    await ChatLive.findByIdAndUpdate(
       _id,
       { $set: rest },
       { upsert: true, setDefaultsOnInsert: true }
     );
   } catch (error) {
-    logger.error('[Chat] Failed to mirror to ChatBackup:', error);
+    logger.error('[Chat] Failed to mirror to ChatLive:', error);
   }
 }
 
 ChatSchema.post('save', function(doc) {
-  void mirrorToChatBackup(doc);
+  void mirrorToChatLive(doc);
 });
 
 ChatSchema.post('findOneAndUpdate', function(doc) {
-  void mirrorToChatBackup(doc);
+  void mirrorToChatLive(doc);
 });
 
 export interface IChatModel extends Model<IChat> {

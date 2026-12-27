@@ -4,6 +4,7 @@ import { actionTypeRegistry } from '@core/chat/actionTypes/registry';
 import { Location } from '@core/location/models/Location';
 import { Character } from '@core/character/models/Character';
 import { logger } from '../utils/logger';
+import { buildChatBulkDeleteFilter } from '../utils/chatBulkDeleteFilter';
 import { auditLogger } from '../utils/auditLogger';
 import type { SuccessResponse, ErrorResponse, ListResponse } from '@shared/types/responses';
 import { successResponse, errorResponse, listResponse, createResponse, updateResponse, getRequestId , deleteResponse} from '@shared/utils/apiResponse';
@@ -373,36 +374,18 @@ export class ChatManagementController {
 
   static async bulkDeleteChats(req: Request, res: Response): Promise<void> {
     try {
-      const { 
-        locationId, 
-        characterId, 
-        actionType, 
-        startDate, 
-        endDate,
-        reason 
-      } = req.body;
+      const { reason } = req.body;
+      const filter = buildChatBulkDeleteFilter(req.body);
 
-      if (!locationId && !characterId && !actionType && !startDate && !endDate) {
+      if (!filter || Object.keys(filter).length === 0) {
         res.status(400).json(errorResponse(
-          'At least one filter criteria is required for bulk deletion',
-          'BULK_DELETE_FILTER_REQUIRED',
+          filter ? 'Serve almeno un criterio per la cancellazione in blocco' : 'Criteri di cancellazione non validi',
+          filter ? 'BULK_DELETE_FILTER_REQUIRED' : 'BULK_DELETE_FILTER_INVALID',
           undefined,
           400,
           getRequestId(req)
         ));
         return;
-      }
-
-      // Build filter for bulk delete
-      const filter: any = {};
-      if (locationId) filter.locationId = locationId;
-      if (characterId) filter.characterId = characterId;
-      if (actionType) filter.actionType = actionType;
-      
-      if (startDate || endDate) {
-        filter.timestamp = {};
-        if (startDate) filter.timestamp.$gte = new Date(startDate);
-        if (endDate) filter.timestamp.$lte = new Date(endDate);
       }
 
       // Count actions to be deleted

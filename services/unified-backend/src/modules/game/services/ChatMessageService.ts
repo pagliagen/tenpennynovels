@@ -18,7 +18,7 @@ import { MessageTransformer } from '../transformers/MessageTransformer';
 import { MessageContext } from '../transformers/MessageContext';
 import { Character } from '@core/character/models/Character';
 import { Location } from '@core/location/models/Location';
-import { ChatBackup } from '@core/chat/models/ChatBackup';
+import { ChatLive } from '@core/chat/models/ChatLive';
 import { GamingSession } from '@database/models';
 import { ActionRouter } from '../actions/ActionRouter';
 import { ActionInput } from '../actions/types';
@@ -87,7 +87,7 @@ export class ChatMessageService {
 
     // Build query — mirrors canSeeAction's visibility rules exactly, so the
     // DB never returns (or counts) a document the viewer can't see.
-    // Reads only from ChatBackup (the ~3h TTL live view) — never from the
+    // Reads only from ChatLive (the ~3h TTL live view) — never from the
     // permanent Chat archive. See the architecture comment in Chat.ts.
     const visibilityOr: any[] = [{ visibility: 'public' }];
     if (isMaster) {
@@ -112,10 +112,10 @@ export class ChatMessageService {
     };
 
     // Count total BEFORE applying pagination
-    const totalCount = await ChatBackup.countDocuments(query);
+    const totalCount = await ChatLive.countDocuments(query);
 
     // Query messages from DB with pagination
-    const actions = await ChatBackup.find(query)
+    const actions = await ChatLive.find(query)
       .sort({ timestamp: 1 })
       .skip(offset)
       .limit(limit)

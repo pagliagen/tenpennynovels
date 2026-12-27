@@ -2,7 +2,7 @@ import { Request, Response } from 'express';
 import { Character } from '@core/character/models/Character';
 import { Location } from '@core/location/models/Location';
 import { checkLocationAccess } from '@core/location/services/checkLocationAccess';
-import { ChatBackup } from '@core/chat/models/ChatBackup';
+import { ChatLive } from '@core/chat/models/ChatLive';
 import { ApiResponse } from '../types/game';
 import { logger } from '../logger';
 import { LocationService } from '../services/LocationService';
@@ -191,7 +191,7 @@ export class LocationController {
       // Get chat history for the location, filtered by current session
       const sessionId = location.activeSession?.sessionId?.toString();
       const isMaster = character.gameplayRoles?.some((r: string) => ['master', 'moderatore', 'gestore'].includes(r)) || false;
-      const chatHistory = await ChatBackup.getLocationHistory(locationId, characterId, 50, sessionId, isMaster);
+      const chatHistory = await ChatLive.getLocationHistory(locationId, characterId, 50, sessionId, isMaster);
 
       // Get occupants from location, or populate from characters with currentLocation if empty
       let occupants = location.occupants?.map((occupant: any) => ({

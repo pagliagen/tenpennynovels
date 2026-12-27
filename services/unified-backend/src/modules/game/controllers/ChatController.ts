@@ -2,7 +2,7 @@ import { Request, Response } from 'express';
 import { Character } from '@core/character/models/Character';
 import { Location } from '@core/location/models/Location';
 import { Chat } from '@core/chat/models/Chat';
-import { ChatBackup } from '@core/chat/models/ChatBackup';
+import { ChatLive } from '@core/chat/models/ChatLive';
 import { actionTypeRegistry } from '@core/chat/actionTypes/registry';
 import { Skill } from '@database/models';
 import { logger } from '../logger';
@@ -871,7 +871,7 @@ export class ChatController {
 
       // Soft delete: kept in the permanent archive (deletedAt set) for master/
       // gestionale log access; the post-findOneAndUpdate hook on Chat removes
-      // the mirrored row from ChatBackup, so it disappears from the live game
+      // the mirrored row from ChatLive, so it disappears from the live game
       // view immediately instead of waiting out the TTL.
       await Chat.findByIdAndUpdate(actionId, { deletedAt: new Date() }, { new: true });
 
@@ -944,7 +944,7 @@ export class ChatController {
 
       // Clears only the live/backup view — the permanent Chat archive (and
       // therefore the master/gestionale log) is untouched.
-      const result = await ChatBackup.deleteMany({ locationId });
+      const result = await ChatLive.deleteMany({ locationId });
 
       // Emit WebSocket notification
       ChatWebSocketService.emitChatCleared({
