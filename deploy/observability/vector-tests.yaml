@@ -76,3 +76,42 @@ tests:
         log_fields:
           message: '{"s":"I","msg":"Slow query","attr":{}}'
     no_outputs_from: [mongo_fields]
+  - name: stderr di Node 1, livello warn
+    inputs:
+      - insert_at: pm2_fields
+        type: log
+        log_fields:
+          file: /home/ubuntu/.pm2/logs/tenpennynovels-unified-backend-error-5.log
+          message: '(node:42) [MONGOOSE] Warning: Duplicate schema index'
+    outputs:
+      - extract_from: redact
+        conditions:
+          - type: vrl
+            source: |
+              assert_eq!(.level, "warn")
+  - name: stderr di Node 2, livello warn
+    inputs:
+      - insert_at: pm2_fields
+        type: log
+        log_fields:
+          file: /home/ubuntu/.pm2/logs/tenpennynovels-unified-backend-error-5.log
+          message: '(Use `node --trace-deprecation ...` to show where the warning was created)'
+    outputs:
+      - extract_from: redact
+        conditions:
+          - type: vrl
+            source: |
+              assert_eq!(.level, "warn")
+  - name: stderr di Node 3, livello error
+    inputs:
+      - insert_at: pm2_fields
+        type: log
+        log_fields:
+          file: /home/ubuntu/.pm2/logs/tenpennynovels-unified-backend-error-5.log
+          message: 'TypeError: boom'
+    outputs:
+      - extract_from: redact
+        conditions:
+          - type: vrl
+            source: |
+              assert_eq!(.level, "error")

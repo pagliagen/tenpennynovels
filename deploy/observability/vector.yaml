@@ -44,6 +44,10 @@ transforms:
       } else {
         line, line_err = parse_regex(.message, r'^\[[^\]]+\] \[(?P<level>DEBUG|INFO|WARN|ERROR)\] ')
         if line_err == null { .level = downcase(string!(line.level)) }
+        # avvisi di Node e delle librerie, scritti su stderr: non sono errori
+        if match(string!(.message), r'^\(node:\d+\) .*(Warning|WRN_)|^\(Use `node --trace|Api key is used with unsecure connection') {
+          .level = "warn"
+        }
       }
   nginx_fields:
     type: remap
