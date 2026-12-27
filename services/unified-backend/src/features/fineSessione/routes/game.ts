@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import { AuthMiddleware } from '@modules/game/middleware/auth';
 import { ChatSceneController } from '../controllers/ChatSceneController';
 

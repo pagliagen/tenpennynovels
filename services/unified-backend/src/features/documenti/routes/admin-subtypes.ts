@@ -1,5 +1,5 @@
 import { Router, Request, Response } from 'express';
-import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
+import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
 import { AdminAuthMiddleware } from '@modules/admin/middleware/adminAuth';
 import DocumentSubtype from '../models/DocumentSubtype';
 import Document from '../models/Document';

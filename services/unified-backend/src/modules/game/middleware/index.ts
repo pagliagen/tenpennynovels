@@ -1,6 +1,6 @@
 import { Express } from 'express';
 import { randomUUID } from 'crypto';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import { logger, httpLoggerStream } from '../logger';
 import morgan from 'morgan';
 import { appConfig } from '@config/runtime';

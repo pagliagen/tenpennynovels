@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
+import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
 import { AuthMiddleware } from '@modules/game/middleware/auth';
 import { requireGamePermission } from '@modules/game/middleware/gamePermissions';
 import { NewspaperController } from '../controllers/NewspaperController';

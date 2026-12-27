@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
+import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
 import { TicketManagementController } from '../controllers/TicketManagementController';
 import { TicketCategoryController } from '../controllers/TicketCategoryController';
 import { TicketDashboardController } from '../controllers/TicketDashboardController';
