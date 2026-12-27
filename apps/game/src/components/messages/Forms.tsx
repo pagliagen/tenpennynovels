@@ -12,11 +12,11 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useCreateOffGameChatAndSync, useOffGameChat } from '@/hooks/useOffGameChat';
 import { useSendOnGameMessage } from '@/hooks/useOnGameMessages';
-import { parseError } from '@/lib/api/errors';
+import { parseError } from '@common/errors';
 import { offGameChatApi } from '@/lib/api/offGameChat';
 import { queryKeys } from '@/lib/api/queryClient';
 import { charactersApi, type CharacterListItem } from '@/lib/api/characters';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 import { useAuthStore } from '@/store/authStore';
 
 import { firstName } from './format';

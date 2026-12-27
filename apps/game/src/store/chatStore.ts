@@ -23,7 +23,7 @@ import { devtools } from 'zustand/middleware';
 import { locationChatsApi } from '@/lib/api/locationChats';
 import { locationsApi } from '@/lib/api/locations';
 import type { ChatMessage, ChatOccupant } from '@/types/chat';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 
 /**
  * LocalStorage Key for Location Positions

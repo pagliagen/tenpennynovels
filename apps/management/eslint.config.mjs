@@ -33,10 +33,4 @@ export default [
       'no-var': 'error',
     },
   },
-  {
-    files: ['src/lib/logger.ts'],
-    rules: {
-      'no-console': 'off',
-    },
-  },
 ];

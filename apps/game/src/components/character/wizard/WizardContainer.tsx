@@ -6,7 +6,7 @@ import { useEffect, useRef, useMemo, useState, useCallback, type ReactNode } fro
 import { useCharacterForWizard, useCreateCharacter, useUpdateCharacter } from '@/hooks/useCharacter';
 import { characterApi } from '@/lib/api/character';
 import { api } from '@/lib/api/client';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 import { useAuthStore } from '@/store/authStore';
 import { useWizardStore } from '@/store/wizardStore';
 import type { CharacterCreatePayload } from '@/types/wizard';

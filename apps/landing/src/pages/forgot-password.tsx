@@ -29,7 +29,7 @@ import { useFormState } from '@/hooks/useFormState';
 import { authService } from '@/services/AuthService';
 import { ForgotPasswordSchema } from '@/lib/validation/schemas';
 import { getAllFormErrorsMessage } from '@/utils/formErrorHandler';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 
 /**
  * Forgot password form data type

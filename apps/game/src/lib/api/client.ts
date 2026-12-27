@@ -20,8 +20,8 @@ import axios, { AxiosError, AxiosInstance, AxiosRequestConfig, AxiosResponse } f
 import { API_CONFIG, AUTH_CONFIG } from '@/constants/config';
 import { useUIStore } from '@/store/uiStore';
 
-import { parseAxiosError, ApiError } from './errors';
-import { logger } from '@/lib/logger';
+import { parseAxiosError, ApiError } from '@common/errors';
+import { logger } from '@common/logger';
 
 /** Payload errore JSON tipico del backend (403, ecc.). */
 interface ApiErrorBody {

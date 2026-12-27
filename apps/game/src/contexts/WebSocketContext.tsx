@@ -29,7 +29,7 @@ import { playNotificationSound } from '@/lib/audio';
 import { wsClient } from '@/lib/websocket/client';
 import { useAuthStore } from '@/store/authStore';
 import { useUIStore } from '@/store/uiStore';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 
 /**
  * WebSocket Connection Status

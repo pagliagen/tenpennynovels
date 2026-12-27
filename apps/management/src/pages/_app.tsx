@@ -29,7 +29,7 @@ const ReactQueryDevtools = process.env.NODE_ENV === 'development'
 import { AuthInitializer } from '@/components/auth/AuthInitializer';
 import { bootstrapRenderers } from '@/lib/cellRenderers';
 import { runStorageMigrations } from '@/lib/storage/migrations';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 import '@/styles/globals.scss';
 
 // Bootstrap cell renderers on app start

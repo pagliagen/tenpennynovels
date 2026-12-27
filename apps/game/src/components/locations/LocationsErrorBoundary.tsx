@@ -14,7 +14,7 @@
 import { Component, ReactNode, ErrorInfo } from 'react';
 
 import styles from '@/styles/components/locations/error-boundary.module.scss';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 
 /**
  * Error Boundary Props

@@ -32,6 +32,12 @@
       "@/*": [
         "./src/*"
       ],
+      // shared/ non ha node_modules: le librerie sono quelle di questa app
+      "axios": ["./node_modules/axios"],
+      "zod": ["./node_modules/zod"],
+      "@common/*": [
+        "../../shared/frontend/*"
+      ],
       "@/components/*": [
         "./src/components/*"
       ],

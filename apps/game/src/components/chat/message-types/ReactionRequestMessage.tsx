@@ -20,7 +20,7 @@ import styles from '@/styles/components/chat/message-types/ReactionRequestMessag
 import type { ChatMessage } from '@/types/chat';
 
 import { MessageFooter } from '../MessageFooter';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 
 interface ReactionRequestMessageProps {
   message: ChatMessage;

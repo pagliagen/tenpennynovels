@@ -28,6 +28,7 @@
       "@/*": [
         "./src/*"
       ],
+      "@common/*": ["../../shared/frontend/*"],
       "@/components/*": [
         "./src/components/*"
       ],

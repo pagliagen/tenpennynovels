@@ -11,9 +11,9 @@
 import { QueryClient, DefaultOptions, QueryCache, MutationCache } from '@tanstack/react-query';
 
 import { QUERY_CONFIG } from '@/constants/config';
-import { logger } from '@/lib/logger';
+import { parseError } from '@common/errors';
+import { logger } from '@common/logger';
 
-import { parseError } from './errors';
 
 /**
  * Default Query Options

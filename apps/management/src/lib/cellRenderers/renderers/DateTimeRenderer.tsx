@@ -8,7 +8,7 @@ import { it } from 'date-fns/locale';
 import { CellRendererProps } from '../registry';
 
 import styles from './CellRenderers.module.scss';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 
 export function DateTimeRenderer({ value, column }: CellRendererProps): React.ReactNode {
   if (!value) {

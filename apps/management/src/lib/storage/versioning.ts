@@ -3,7 +3,7 @@
  */
 
 import { STORAGE_VERSION } from '@/constants/config';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 
 /**
  * Versioned storage data

@@ -18,7 +18,7 @@ import type {
 
 import { api, apiClient } from './client';
 import { toChatMessage, type OffGameMessageDoc } from './offGameChatMapper';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 
 /** Payload lista chat (corpo HTTP dopo un livello di unwrap dal client). */
 interface OffGameChatsListBody {

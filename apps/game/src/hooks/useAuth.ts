@@ -21,7 +21,7 @@ import { api } from '@/lib/api/client';
 import { useAuthStore } from '@/store/authStore';
 import type { CharacterBanSessionPayload } from '@/types/authSession';
 import type { Character } from '@/types/api/schemas';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 
 /**
  * Session User Data (subset returned by /auth/session)

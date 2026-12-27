@@ -1,4 +1,4 @@
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 import { useUIStore } from '@/store/uiStore';
 /**
  * Audio notification utilities

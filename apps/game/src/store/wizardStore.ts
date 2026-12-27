@@ -30,7 +30,7 @@ import type { DamageBonusEntry } from '@/lib/api/gameConfig';
 import { gameConfigApi } from '@/lib/api/gameConfig';
 import { assignSlots, isChoiceSlot } from '@/lib/utils/occupationSlots';
 import { skillCreationCap } from '@/lib/utils/skillPools';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 import { gameYearOf } from '@/lib/utils/gameYear';
 import type {
   WizardData,

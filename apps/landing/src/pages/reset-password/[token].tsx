@@ -31,7 +31,7 @@ import { useTokenFromUrl } from '@/hooks/useTokenFromUrl';
 import { authService } from '@/services/AuthService';
 import { ResetPasswordSchema } from '@/lib/validation/schemas';
 import { handleApiFormErrors, getAllFormErrorsMessage } from '@/utils/formErrorHandler';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 
 /**
  * Reset password form data type

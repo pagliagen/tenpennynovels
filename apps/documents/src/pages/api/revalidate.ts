@@ -11,8 +11,8 @@
 
 import type { NextApiRequest, NextApiResponse } from 'next';
 
-import { logger } from '@/lib/logger';
 import { PUBLIC_DOCUMENT_TYPES, type PublicDocumentType } from '@/types/document';
+import { logger } from '@common/logger';
 
 // Solo i tipi pubblici: le pagine dei tipi riservati sono client-only, non
 // esiste nessuna cache ISR da rigenerare. Il backend non chiama nemmeno.

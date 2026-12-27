@@ -30,7 +30,7 @@
 
 import DOMPurify from 'isomorphic-dompurify';
 
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 
 /**
  * Sanitizes plain text user input (strictest mode)

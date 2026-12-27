@@ -32,7 +32,7 @@ import { DiceRollModal } from './DiceRollModal';
 import { SkillStatRollModal } from './SkillStatRollModal';
 import { PositionSelector } from './PositionSelector';
 import { TargetSelectionModal } from './TargetSelectionModal';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 import { backdropClose } from '@/lib/utils/backdrop';
 import { useEscapeKey } from '@/hooks/useEscapeKey';
 

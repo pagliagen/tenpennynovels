@@ -12,7 +12,7 @@ import { useEffect, useState } from 'react';
 import { classifySessionCheckError } from '@/lib/auth/sessionError';
 import { useAuthStore } from '@/store/authStore';
 import { api } from '@/lib/api/client';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 
 /**
  * Session Data from /auth/session

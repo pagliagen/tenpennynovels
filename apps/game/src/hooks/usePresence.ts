@@ -25,7 +25,7 @@ import { useWebSocket } from '@/contexts/WebSocketContext';
 import { useAuthStore } from '@/store/authStore';
 import { useGameStateStore } from '@/store/gameStateStore';
 import { usePresenceStore, GlobalPresence } from '@/store/presenceStore';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 
 /**
  * usePresence Hook Return Type

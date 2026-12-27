@@ -32,7 +32,7 @@ import { useDebounce } from '@/hooks/useDebounce';
 import { authService } from '@/services/AuthService';
 import { RegisterSchema } from '@/lib/validation/schemas';
 import { handleApiFormErrors, getAllFormErrorsMessage } from '@/utils/formErrorHandler';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 
 /**
  * Register form data type (inferred from Zod schema)

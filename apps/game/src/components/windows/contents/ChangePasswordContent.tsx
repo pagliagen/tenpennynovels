@@ -9,7 +9,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 
 import { api } from '@/lib/api/client';
-import { ApiError } from '@/lib/api/errors';
+import { ApiError } from '@common/errors';
 import styles from '@/styles/components/windows/ChangePassword.module.scss';
 
 const FIELDS = [

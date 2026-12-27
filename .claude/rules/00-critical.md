@@ -27,7 +27,7 @@ Verifica: `grep -rn "id:" services/*/src/ --include="*.ts" | grep -v "_id"`
 | `services/api-gateway`, `services/unified-backend` | Winston — `@shared/utils/logger` o `./utils/logger` |
 | `services/embeddings-worker` | logger custom `src/utils/logger.ts` (**non** Winston, stessi livelli) |
 | `bot-service` | `bot-service/src/shared/logger.ts` (Winston; mai prompt né risposte nei log) |
-| `apps/game`, `apps/management`, `apps/documents`, `apps/landing` | `@/lib/logger` — `debug`/`info` no-op in produzione |
+| `apps/game`, `apps/management`, `apps/documents`, `apps/landing` | `@common/logger` (`shared/frontend/logger.ts`) — `debug`/`info` no-op in produzione |
 
 **Eccezioni legittime**: script one-shot (`src/scripts/*`), build tool, e l'implementazione del logger stesso.
 
@@ -35,9 +35,9 @@ Verifica: `grep -rn "id:" services/*/src/ --include="*.ts" | grep -v "_id"`
 
 | App | Regola |
 |---|---|
-| game | `error` — off solo per `src/lib/logger.ts` |
-| management | `error` — off solo per `src/lib/logger.ts` |
-| documents | `error` — off solo per `src/lib/logger.ts` |
+| game | `error` |
+| management | `error` |
+| documents | `error` |
 | landing | wrapper introdotto ma nessuna config ESLint (gap noto, non enforced) |
 
 Le 3 app con config (`game`, `management`, `documents`) usano tutte flat config (`eslint.config.mjs`) su `eslint ^9.x`. **Non salire a `eslint ^10`**: `eslint-config-next@16.2.12` include internamente una versione di `eslint-plugin-react` che chiama `context.getFilename()`, API rimossa (non solo deprecata) in ESLint 10 — qualunque regola `react/*` di `next/core-web-vitals` crasha al primo file lintato. Fino a quando `eslint-config-next` non aggiorna la dipendenza interna, ESLint 10 è incompatibile con `next/core-web-vitals` in questo repo.

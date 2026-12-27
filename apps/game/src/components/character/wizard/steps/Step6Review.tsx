@@ -9,7 +9,7 @@
 
 'use client';
 
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 import { useWizardStore } from '@/store/wizardStore';
 import styles from '@/styles/components/character/wizard/Step6Review.module.scss';
 

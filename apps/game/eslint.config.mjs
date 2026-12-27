@@ -28,14 +28,8 @@ export default [
       'react-hooks/use-memo': 'off',
       'react-hooks/immutability': 'off',
       'react/no-unescaped-entities': 'warn',
-      // Usare @/lib/logger, mai console.* direttamente (vedi .claude/rules/00-critical.md)
+      // Usare @common/logger, mai console.* direttamente (vedi .claude/rules/00-critical.md)
       'no-console': 'error',
-    },
-  },
-  {
-    files: ['src/lib/logger.ts'],
-    rules: {
-      'no-console': 'off',
     },
   },
 ];

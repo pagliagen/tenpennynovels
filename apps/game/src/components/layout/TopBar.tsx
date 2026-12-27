@@ -30,7 +30,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useGamePermission } from '@/hooks/useGamePermission';
 import { useWindowManagerStore } from '@/store/windowManagerStore';
 import styles from '@/styles/components/TopBar.module.scss';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 import { useRouter } from 'next/router';
 
 import { BankIcon, KeyIcon, MaskIcon, RegistryIcon, ShopIcon } from './utilityIcons';

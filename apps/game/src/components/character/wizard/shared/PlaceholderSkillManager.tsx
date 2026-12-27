@@ -16,7 +16,7 @@ import { useState } from 'react';
 
 import { useWizardStore } from '@/store/wizardStore';
 import styles from '@/styles/components/character/wizard/PlaceholderSkillManager.module.scss';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 import { WarningIcon } from '../WarningIcon';
 import { SkillTotalInput } from './SkillTotalInput';
 

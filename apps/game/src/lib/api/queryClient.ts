@@ -12,8 +12,8 @@ import { QueryClient, DefaultOptions, QueryCache, MutationCache } from '@tanstac
 
 import { QUERY_CONFIG } from '@/constants/config';
 
-import { parseError } from './errors';
-import { logger } from '@/lib/logger';
+import { parseError } from '@common/errors';
+import { logger } from '@common/logger';
 
 /**
  * Default Query Options

@@ -31,8 +31,8 @@ import {
   type StaffTicketFilter,
   type Ticket
 } from '@/hooks/useTickets';
-import { parseError } from '@/lib/api/errors';
-import { logger } from '@/lib/logger';
+import { parseError } from '@common/errors';
+import { logger } from '@common/logger';
 import { useAuthStore } from '@/store/authStore';
 import { useUIStore } from '@/store/uiStore';
 import styles from '@/styles/components/tickets/TicketsApp.module.scss';

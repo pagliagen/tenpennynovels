@@ -14,7 +14,7 @@ import { fullNameOf } from '@/components/messages/Conversations';
 import { stampOf } from '@/components/messages/format';
 import { useBankMove, useBankTransactions, useBankTransfer, useBankWallet } from '@/hooks/useBank';
 import { useEconomyServices } from '@/hooks/useEconomyServices';
-import { parseError } from '@/lib/api/errors';
+import { parseError } from '@common/errors';
 import type { BankTransaction } from '@/lib/api/bank';
 import type { CharacterListItem } from '@/lib/api/characters';
 import styles from '@/styles/components/windows/bank/Bank.module.scss';

@@ -8,8 +8,8 @@
  * @since 1.0.0
  */
 
-import { logger } from '@/lib/logger';
 import type { SearchResponse, DocumentType } from '@/types/document';
+import { logger } from '@common/logger';
 
 import { api } from './client';
 

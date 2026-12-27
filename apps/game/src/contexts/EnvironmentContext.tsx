@@ -15,7 +15,7 @@ import { createContext, useContext, useState, useEffect, useCallback, ReactNode 
 
 import { api } from '@/lib/api/client';
 import { Environment } from '@/types/api/schemas';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 
 /**
  * API Response wrapper

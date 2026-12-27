@@ -7,7 +7,7 @@
 
 import React, { ReactNode } from 'react';
 import { TableColumn } from '../config/schemas';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 
 /**
  * Cell renderer props

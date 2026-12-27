@@ -17,7 +17,7 @@ import { create } from 'zustand';
 
 import { api } from '@/lib/api/client';
 import { presenceApi, type PresenceStatus } from '@/lib/api/presence';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 
 /**
  * Global Presence Data Structure

@@ -11,7 +11,7 @@
 import React, { useEffect, useState } from 'react';
 import { API_CONFIG } from '@/constants/config';
 import { getDocumentPreviewToken } from '@/lib/api/documents';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 import styles from './DocumentIframePreview.module.scss';
 
 interface DocumentIframePreviewProps {

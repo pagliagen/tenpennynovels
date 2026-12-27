@@ -12,7 +12,7 @@
 import axios, { AxiosError, AxiosInstance, AxiosRequestConfig } from 'axios';
 import { API_CONFIG } from '@/constants/config';
 import { ApiError, ApiResponse } from '@/types/api/common';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 
 /**
  * Sleep utility for retry delays

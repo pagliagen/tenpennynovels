@@ -12,7 +12,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 
 import { useWebSocket } from '@/contexts/WebSocketContext';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 
 /**
  * Hook to handle real-time ticket notifications

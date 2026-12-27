@@ -22,7 +22,7 @@
 
 import React, { Component, ErrorInfo, ReactNode } from 'react';
 
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 import styles from '@/styles/components/ErrorBoundary.module.scss';
 
 /**

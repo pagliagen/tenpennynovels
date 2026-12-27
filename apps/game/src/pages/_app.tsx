@@ -44,7 +44,7 @@ import { ToastContainer } from '@/components/ui/ToastContainer';
 import { EnvironmentProvider } from '@/contexts/EnvironmentContext';
 import { WebSocketProvider } from '@/contexts/WebSocketContext';
 import { queryClient } from '@/lib/api/queryClient';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 import '@/styles/main.scss';
 
 /**

@@ -26,7 +26,7 @@ import '@/styles/main.scss';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { AnalyticsGate } from '@/components/AnalyticsGate';
 import { readAnalyticsConsent } from '@/lib/cookieConsent';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 
 // Dynamic import of CookieBanner to avoid SSR issues
 const CookieBanner = dynamic(() => import('@/components/CookieBanner').then(mod => ({ default: mod.CookieBanner })), {

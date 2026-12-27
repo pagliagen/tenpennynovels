@@ -34,7 +34,7 @@ import { LoginSchema } from '@/lib/validation/schemas';
 import { handleApiFormErrors, getAllFormErrorsMessage } from '@/utils/formErrorHandler';
 import { homeSchema } from '@/utils/schemas';
 import { ApiError } from '@/lib/api/errors';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 import type { Character } from '@/types';
 import type { FieldErrors } from 'react-hook-form';
 

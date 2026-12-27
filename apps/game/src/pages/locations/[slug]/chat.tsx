@@ -25,7 +25,7 @@ import { useGameStateStore } from '@/store/gameStateStore';
 import { useLocationStore } from '@/store/locationStore';
 import type { AccessibleLocation } from '@/types/location';
 import styles from '@/styles/pages/locations.module.scss';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 
 /**
  * Location Chat Page Component

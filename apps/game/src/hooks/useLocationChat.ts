@@ -25,7 +25,7 @@ import { locationChatsApi } from '@/lib/api/locationChats';
 import { useAuthStore } from '@/store/authStore';
 import { useChatStore } from '@/store/chatStore';
 import { useUIStore } from '@/store/uiStore';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 import type {
   ChatMessage,
   SendMessageRequest,

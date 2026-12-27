@@ -13,7 +13,7 @@
 
 import type { UseFormSetError, FieldErrors, FieldPath } from 'react-hook-form';
 import type { ApiResponse } from '@/types';
-import { logger } from '@/lib/logger';
+import { logger } from '@common/logger';
 
 /**
  * Handle API Form Errors
