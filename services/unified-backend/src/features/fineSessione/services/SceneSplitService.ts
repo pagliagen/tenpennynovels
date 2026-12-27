@@ -1,5 +1,5 @@
 import { Chat } from '@core/chat/models/Chat';
-import { ChatBackup } from '@core/chat/models/ChatBackup';
+import { ChatLive } from '@core/chat/models/ChatLive';
 import { Character } from '@core/character/models/Character';
 import { logger } from '@modules/game/logger';
 import { ChatScene } from '../models/ChatScene';
@@ -101,7 +101,7 @@ export class SceneSplitService {
     const move = { _id: { $in: moving.map((m) => m._id) }, chatSceneId: sceneId };
     // Anche i messaggi nascosti o cancellati restano sulla scena originale.
     await Chat.updateMany(move, { $set: { chatSceneId: newSceneId } });
-    await ChatBackup.updateMany(move, { $set: { chatSceneId: newSceneId } });
+    await ChatLive.updateMany(move, { $set: { chatSceneId: newSceneId } });
     await ChatScene.updateOne({ _id: sceneId }, { $set: { participantCharacterIds: participants(staying), ...bounds(staying) } });
 
     const copies = await CharacterChatScene.find({ sourceSceneId: sceneId }).lean();

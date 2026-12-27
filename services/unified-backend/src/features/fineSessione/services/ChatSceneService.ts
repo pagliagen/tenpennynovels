@@ -117,7 +117,7 @@ export class ChatSceneService {
 
   private static async tagMessage(chatMessageId: string, chatSceneId: string): Promise<void> {
     // { new: true }: senza, l'hook post('findOneAndUpdate') di Chat.ts riceve
-    // il documento PRE-update e specchia su ChatBackup il chatSceneId vecchio,
+    // il documento PRE-update e specchia su ChatLive il chatSceneId vecchio,
     // disallineando le due tabelle (vedi Chat.ts:571-619).
     await Chat.findByIdAndUpdate(chatMessageId, { chatSceneId }, { new: true });
   }

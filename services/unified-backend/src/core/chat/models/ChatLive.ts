@@ -12,14 +12,14 @@ import { ChatSchema, IChat, IChatModel } from './Chat';
  *
  * This is the ONLY collection the in-game chat UI reads from
  * (ChatMessageService.getMessages, LocationController via
- * ChatBackup.getLocationHistory). `Chat` (the "chats" collection) is the
+ * ChatLive.getLocationHistory). `Chat` (the "chats" collection) is the
  * permanent archive used for master/gestionale log access.
  */
-const ChatBackupSchema = ChatSchema.clone();
-ChatBackupSchema.set('collection', 'chat_backups');
-ChatBackupSchema.index({ timestamp: 1 }, { expireAfterSeconds: 3 * 60 * 60 });
+const ChatLiveSchema = ChatSchema.clone();
+ChatLiveSchema.set('collection', 'chat_live');
+ChatLiveSchema.index({ timestamp: 1 }, { expireAfterSeconds: 3 * 60 * 60 });
 
-export const ChatBackup = (mongoose.models.ChatBackup ||
-  mongoose.model<IChat, IChatModel>('ChatBackup', ChatBackupSchema)) as IChatModel;
+export const ChatLive = (mongoose.models.ChatLive ||
+  mongoose.model<IChat, IChatModel>('ChatLive', ChatLiveSchema)) as IChatModel;
 
-export default ChatBackup;
+export default ChatLive;
