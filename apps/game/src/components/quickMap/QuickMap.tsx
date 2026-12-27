@@ -355,7 +355,7 @@ export function QuickMap({ locations, currentLocationId, onClose, windowScale }:
               </aside>
             )}
 
-            <div className={styles.description} tabIndex={0} aria-label="Descrizione del luogo">
+            <div className={styles.description} role="region" tabIndex={0} aria-label="Descrizione del luogo">
               {toParagraphs(readerText).map((p, i) => <p key={i}>{p}</p>)}
               {toParagraphs(readerText).length === 0 && <p className={styles.emptyHint}>Descrizione in preparazione.</p>}
               {view === 'place' && place?.positions.map((pos) => (
@@ -372,7 +372,7 @@ export function QuickMap({ locations, currentLocationId, onClose, windowScale }:
                 <section className={styles.cabinet} aria-label="Cabinet of Curiosities">
                   <h3 className={styles.cabinetTitle}>cabinet of curiosities</h3>
                   <img className={styles.stamp} src={`${IMG}/stamp.webp`} alt="" />
-                  <div className={styles.factScroll} tabIndex={0}>
+                  <div className={styles.factScroll} role="region" tabIndex={0} aria-label="Curiosità">
                     {curiosity.quoteHtml ? (
                       // HTML sanificato dal backend (lista di permessi, immagini solo dalla nostra CDN), come la bacheca.
                       <div className={`${styles.factText} ${styles.factRich}`} aria-live="polite" dangerouslySetInnerHTML={{ __html: curiosity.quoteHtml }} />
