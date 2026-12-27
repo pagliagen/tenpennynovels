@@ -1,5 +1,5 @@
 import express from 'express';
-import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
+import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
 import { AdminAuthMiddleware } from '@modules/admin/middleware/adminAuth';
 import { requireViewPermission } from '@modules/admin/utils/permissions';
 import { EditorialAiController } from '../controllers/EditorialAiController';

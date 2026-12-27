@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import { AuthMiddleware } from '../middleware/auth';
 import { banChecks } from '@shared/middleware/banCheck';
 import { requireGamePermission } from '../middleware/gamePermissions';

@@ -6,7 +6,7 @@
  */
 
 import { Router, Request } from 'express';
-import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
+import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
 import { DocumentController } from '../controllers/DocumentController';
 import { AuthMiddleware } from '@modules/game/middleware/auth';
 import { AuthMiddleware as CoreAuthMiddleware } from '@core/auth/middleware/auth';

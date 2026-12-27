@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
+import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
 import { SocialClassManagementController } from '../controllers/SocialClassManagementController';
 import { AdminAuthMiddleware } from '@modules/admin/middleware/adminAuth';
 import { requireViewPermission } from '@modules/admin/utils/permissions';

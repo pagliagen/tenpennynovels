@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
+import { ipKeyGenerator, rateLimit } from 'express-rate-limit';
 import { OnGameMessageController } from '../controllers/OnGameMessageController';
 import { AuthMiddleware } from '../middleware/auth';
 

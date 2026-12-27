@@ -4,7 +4,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import compression from 'compression';
 import cookieParser from 'cookie-parser';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import morgan from 'morgan';
 import { apiRoutes } from './routes';
 import { httpLoggerStream, logger } from './utils/logger';
