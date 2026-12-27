@@ -14,7 +14,7 @@ import type { ForumPostAdmin } from '@/types/api/ForumModeration';
 import styles from '@/styles/pages/AutoModeration.module.scss';
 
 function stripHtml(html: string): string {
-  return html.replace(/<[^<>]+>/g, '');
+  return html.replace(/<[^<>]*>?/g, '');
 }
 
 export default function ForumPostsModerationPage() {

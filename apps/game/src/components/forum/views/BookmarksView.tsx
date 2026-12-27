@@ -36,7 +36,7 @@ export function BookmarksView(): JSX.Element {
 
   const getSnippet = (b: ForumBookmark): string => {
     if (b.itemType === 'post' && b.post?.content) {
-      const raw = b.post.content.replace(/<[^<>]+>/g, '');
+      const raw = b.post.content.replace(/<[^<>]*>?/g, '');
       return raw.length > TRUNCATE_LEN ? raw.slice(0, TRUNCATE_LEN) + '…' : raw;
     }
     if (b.itemType === 'discussion' && b.discussion?.title) {

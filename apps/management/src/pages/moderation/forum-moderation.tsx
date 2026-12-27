@@ -8,24 +8,7 @@ import type { ModerationAlertRecord } from '@/lib/api/moderation';
 import styles from '@/styles/pages/AutoModeration.module.scss';
 import { backdropClose } from '@/lib/utils/backdrop';
 import { useEscapeKey } from '@/hooks/useEscapeKey';
-
-function ScoreDisplay({ score }: { score: number }) {
-  const pct = Math.round(score * 100);
-  const cls = score >= 0.85 ? styles.scoreHigh : score >= 0.7 ? styles.scoreMedium : styles.scoreLow;
-  const bg = score >= 0.85 ? '#e74c3c' : score >= 0.7 ? '#f39c12' : '#27ae60';
-
-  return (
-    <div className={styles.scoreBar}>
-      <div className={styles.scoreFill}>
-        <div
-          className={styles.scoreFillInner}
-          style={{ '--score-pct': `${pct}%`, '--score-bg': bg } as React.CSSProperties}
-        />
-      </div>
-      <span className={`${styles.scoreText} ${cls}`}>{pct}%</span>
-    </div>
-  );
-}
+import { AlertReviewBody, ScoreDisplay } from '@/components/moderation/AlertReviewBody';
 
 function StatusBadge({ status }: { status: string }) {
   const map: Record<string, string> = {
@@ -273,75 +256,19 @@ export default function ForumModerationPage() {
               </div>
             </div>
 
-            <div className={styles.modalField}>
-              <span className={styles.fieldLabel}>Score tossicita</span>
-              <div className={styles.modalValue}><ScoreDisplay score={reviewingAlert.toxicityScore} /></div>
-            </div>
-
-            <div className={styles.modalField}>
-              <span className={styles.fieldLabel}>Contenuto flaggato</span>
-              <div className={styles.modalValuePreWrap}>{reviewingAlert.content}</div>
-            </div>
-
-            <div className={styles.modalField}>
-              <span className={styles.fieldLabel}>Data</span>
-              <div className={styles.modalValue}>{new Date(reviewingAlert.createdAt).toLocaleString('it-IT')}</div>
-            </div>
-
-            {reviewingAlert.status === 'pending' ? (
-              <>
-                <div className={styles.modalField}>
-                  <label htmlFor="forum-moderation-esito-revisione">Esito revisione</label>
-                  <select id="forum-moderation-esito-revisione" value={reviewStatus} onChange={(e) => setReviewStatus(e.target.value)}>
-                    <option value="reviewed">Revisionato (nessuna azione)</option>
-                    <option value="dismissed">Archivia (falso positivo)</option>
-                    <option value="actioned">Sanziona</option>
-                  </select>
-                </div>
-
-                {reviewStatus === 'actioned' && (
-                  <div className={styles.modalField}>
-                    <label htmlFor="forum-moderation-azione">Azione</label>
-                    <select id="forum-moderation-azione" value={reviewAction} onChange={(e) => setReviewAction(e.target.value)}>
-                      <option value="">Seleziona...</option>
-                      <option value="warning">Avvertimento</option>
-                      <option value="message_hidden">Nascondi post</option>
-                      <option value="message_deleted">Elimina post</option>
-                    </select>
-                  </div>
-                )}
-
-                <div className={styles.modalField}>
-                  <label htmlFor="forum-moderation-note-opzionale">Note (opzionale)</label>
-                  <textarea id="forum-moderation-note-opzionale" value={reviewNotes} onChange={(e) => setReviewNotes(e.target.value)} placeholder="Note sulla revisione..." />
-                </div>
-
-                <div className={styles.modalActions}>
-                  <button className={styles.cancelBtn} onClick={() => setReviewingAlert(null)}>Annulla</button>
-                  <button className={styles.confirmBtn} onClick={handleReview} disabled={reviewMutation.isPending}>
-                    {reviewMutation.isPending ? 'Salvataggio...' : 'Conferma'}
-                  </button>
-                </div>
-              </>
-            ) : (
-              <>
-                {reviewingAlert.reviewNotes && (
-                  <div className={styles.modalField}>
-                    <span className={styles.fieldLabel}>Note revisione</span>
-                    <div className={styles.modalValue}>{reviewingAlert.reviewNotes}</div>
-                  </div>
-                )}
-                {reviewingAlert.actionTaken && (
-                  <div className={styles.modalField}>
-                    <span className={styles.fieldLabel}>Azione intrapresa</span>
-                    <div className={styles.modalValue}>{reviewingAlert.actionTaken}</div>
-                  </div>
-                )}
-                <div className={styles.modalActions}>
-                  <button className={styles.cancelBtn} onClick={() => setReviewingAlert(null)}>Chiudi</button>
-                </div>
-              </>
-            )}
+            <AlertReviewBody
+              alert={reviewingAlert}
+              noun="post"
+              status={reviewStatus}
+              action={reviewAction}
+              notes={reviewNotes}
+              onStatusChange={setReviewStatus}
+              onActionChange={setReviewAction}
+              onNotesChange={setReviewNotes}
+              onClose={() => setReviewingAlert(null)}
+              onConfirm={handleReview}
+              isSaving={reviewMutation.isPending}
+            />
           </div>
         </div>
       )}
