@@ -5,6 +5,7 @@ import { User } from '@core/auth/models/User';
 import { NotificationService } from '../services/NotificationService';
 import { logger } from '@modules/admin/utils/logger';
 import { errorResponse, updateResponse, getRequestId } from '@shared/utils/apiResponse';
+import { accessibleDepartments } from '../utils/departmentAccess';
 
 /**
  * TicketDashboardController
@@ -309,7 +310,8 @@ export class TicketDashboardController {
 
       // Update all tickets
       const result = await Ticket.updateMany(
-        { _id: { $in: ticketIds }, assignedTo: null },  // Only unassigned
+        // Solo liberi e solo nei reparti di chi assegna: questa rotta non passa da `router.param('id')`
+        { _id: { $in: ticketIds }, assignedTo: null, department: { $in: accessibleDepartments(req.user) } },
         {
           $set: {
             assignedTo: toStaffId,

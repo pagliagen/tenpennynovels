@@ -43,6 +43,11 @@ jobs:
       - name: Check core/feature boundaries (unified-backend)
         run: npm run lint:boundaries:unified
 
+      # Solo questi: il resto dei test del backend non è ancora eseguito in CI
+      - name: Check admin route permissions (unified-backend)
+        working-directory: services/unified-backend
+        run: npx tsx --test "src/modules/admin/routes/__tests__/*.test.ts"
+
   deploy:
     name: Deploy to Production
     runs-on: ubuntu-latest

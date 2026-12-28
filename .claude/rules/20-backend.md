@@ -72,7 +72,7 @@ Qui ci sono solo i divieti. Il perché, i casi limite, i test e gli incidenti st
 
 - Controller statici, niente query dirette. Ownership: `session.userId === req.user.userId`, altrimenti 403.
 - I poteri elevati (`isGestore`, ruoli) valgono **solo con `playerStatus: 'approved'`**, salvo il pannello admin (eccezione voluta). Ci sono **quattro percorsi indipendenti** che li concedono: ogni fix va su tutti. Usare `hasGamePermission()`.
-- `requireAdminAccess` da solo **non è un permesso**: ogni route admin vuole `requireViewPermission`. Ancora aperti, per scelta, `corporazioni` e `housing` (da fare).
+- `requireAdminAccess` da solo **non è un permesso**: ogni route admin vuole `requireViewPermission`. Lo verifica `routePermissions.test.ts`, eseguito in CI: un'eccezione si dichiara lì con il motivo. Aperti per scelta `corporazioni` e `housing` (funzioni da definire).
 - Router admin montati su `/`: **mai `router.use(...)` senza prefisso** (test `routerMounting.test.ts`).
 - Ogni `socket.join` va autorizzato. Sussurri e `master_only` a `CHAT_MASTERS_ROOM`, **mai** a `staff`.
 - Emettere da un controller = `getSocketIO()`, mai `req.app.get('io')` (è `undefined`, fallisce in silenzio).
