@@ -56,6 +56,7 @@ Violarle causa bug in produzione. Dettagli e incidenti reali in [00-critical.md]
 |---|---|
 | [docs/INDEX.md](docs/INDEX.md) | punto di ingresso a tutta la documentazione |
 | `docs/tecnica/backend/note/` | dettaglio e incidenti del backend, per area (indice in `20-backend.md`) |
+| `docs/tecnica/frontend/note/`, `bot-service/docs/` | lo stesso per frontend e bot (indici in `10-` e `30-`) |
 | `docs/tecnica/frontend/game-app.md` | 12 `actionType` di messaggio, 11 store Zustand, virtual scrolling |
 | `docs/tecnica/frontend/websocket-patterns.md` | API del `WebSocketContext`, errori tipici |
 | `docs/tecnica/backend/websocket-events.md` | catalogo completo eventi Socket.IO |
