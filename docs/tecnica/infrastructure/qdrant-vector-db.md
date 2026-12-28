@@ -79,7 +79,7 @@ All collections use the same vector configuration:
 }
 ```
 
-The `384` dimension matches the output of `intfloat/multilingual-e5-small` (changing model requires re-embedding everything: see `.claude/rules/20-backend.md`).
+The `384` dimension matches the output of `intfloat/multilingual-e5-small` (changing model requires re-embedding everything: see `docs/tecnica/backend/note/embeddings-ricerca.md`).
 
 ---
 

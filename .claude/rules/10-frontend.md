@@ -1,3 +1,9 @@
+---
+paths:
+  - "apps/**"
+  - "shared/frontend/**"
+---
+
 # 10 — Frontend (`apps/`)
 
 Regole normative per le 4 app Next.js. Descrizione completa di ciascuna app: `docs/tecnica/frontend/`.

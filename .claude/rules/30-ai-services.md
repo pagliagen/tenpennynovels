@@ -1,3 +1,8 @@
+---
+paths:
+  - "bot-service/**"
+---
+
 # 30 — bot-service (`bot-service/`)
 
 Banco di prova **locale e indipendente** per bot di chat con un LLM (Ollama). Sito su `http://127.0.0.1:8790` (tab Chat, Bot, Storico, Luoghi, Personaggi, Giornale, Lore, Agenti, Stato). Descrizione, avvio e sicurezza: `bot-service/README.md`.

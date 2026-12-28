@@ -32,7 +32,7 @@ const preview = (content: string): string => content.replace(/\s+/g, ' ').slice(
 
 /**
  * Posta ON: unico punto di scrittura. Nessun costo, nessun ritardo di consegna.
- * Vedi `.claude/rules/20-backend.md` («Posta ON»).
+ * Vedi `docs/tecnica/backend/note/gioco.md` («Posta ON»).
  */
 export class OnGameMailService {
   /** Tutti i partecipanti devono essere personaggi approvati */

@@ -4,14 +4,11 @@
       "mcp__puppeteer__puppeteer_navigate",
       "mcp__puppeteer__puppeteer_screenshot",
       "mcp__puppeteer__puppeteer_click",
-      "mcp__puppeteer__puppeteer_evaluate",
       "mcp__puppeteer__puppeteer_fill"
     ],
     "additionalDirectories": [
       "/tmp",
-      "/private/tmp",
-      "/Users/gennaro.paglia/.claude/projects/-Users-gennaro-paglia-progetti-personali-tenpennynovels/memory",
-      "/Users/gennaro.paglia/.claude/plans"
+      "/private/tmp"
     ]
   }
 }
