@@ -46,7 +46,7 @@ jobs:
       # Solo questi: il resto dei test del backend non è ancora eseguito in CI
       - name: Check admin route permissions (unified-backend)
         working-directory: services/unified-backend
-        run: npx tsx --test "src/modules/admin/routes/__tests__/*.test.ts"
+        run: ./node_modules/.bin/tsx --test "src/modules/admin/routes/__tests__/*.test.ts"
 
   deploy:
     name: Deploy to Production
