@@ -71,7 +71,7 @@ GitHub Actions richiede 4 secrets per connettersi al VPS via SSH.
 
 **Descrizione**: Indirizzo IP o hostname del VPS
 
-**Valore**: IP pubblico del VPS (esempio: `51.83.47.109`)
+**Valore**: IP pubblico del VPS (esempio: `203.0.113.10`)
 
 **Come Trovare**:
 ```bash
@@ -84,7 +84,7 @@ curl ifconfig.me
 
 **Configurazione GitHub**:
 - Name: `SSH_HOST`
-- Secret: `51.83.47.109` (esempio)
+- Secret: `203.0.113.10` (esempio)
 
 ---
 

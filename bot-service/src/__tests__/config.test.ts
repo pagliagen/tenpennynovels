@@ -29,7 +29,7 @@ test('il sito ascolta solo su loopback', () => {
 test('la sorgente è facoltativa e, se c\'è, deve essere locale', () => {
   assert.equal(loadConfig(base).sourceUri, null);
   assert.equal(loadConfig({ ...base, SOURCE_MONGODB_URI: '  ' }).sourceUri, null);
-  assert.throws(() => loadConfig({ ...base, SOURCE_MONGODB_URI: 'mongodb://u:p@51.83.47.109:27017/x' }), /SOURCE_MONGODB_URI/);
+  assert.throws(() => loadConfig({ ...base, SOURCE_MONGODB_URI: 'mongodb://u:p@203.0.113.10:27017/x' }), /SOURCE_MONGODB_URI/);
 });
 
 test('config: un modello per passo, solo con openrouter e solo per passi che esistono', () => {
