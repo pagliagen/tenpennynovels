@@ -65,12 +65,6 @@ Request: "conta i personaggi per stato"
 db.characters.aggregate([{ $group: { _id: '$playerStatus', n: { $sum: 1 } } }])
 ```
 
-### Bot characters
-Request: "quali sono i personaggi dei bot?"
-```javascript
-db.characters.find({ userId: ObjectId('000000000000000000000001') }, { name: 1, playerStatus: 1 })
-```
-
 ### Chat of a location
 Request: "ultimi 5 messaggi di Ten Bells"
 ```javascript
@@ -89,7 +83,7 @@ db.relations.find({ botId: '<characterId>' }, { _id: 0, interactions: 1, knownNa
 - **Docker must be running**: the databases run in a container
 - **Syntax**: mongosh, not the legacy mongo shell
 - **ObjectId**: use `ObjectId('...')` for ObjectId fields (but `chats.locationId` and `chats.characterId` are strings)
-- **Soft delete**: game documents use `deletedAt`; filter `deletedAt: null` when you only want live ones
+- **Soft delete**: deleted records are moved to `deletedrecords` and removed from their collection; only a few models (e.g. master notes) keep a `deletedAt` to filter by hand
 
 ## Error Handling
 - **Container not found**: check `docker ps`
@@ -99,7 +93,7 @@ db.relations.find({ botId: '<characterId>' }, { _id: 0, interactions: 1, knownNa
 ## Safety Protocol
 - **Read-only queries** (findOne, find, countDocuments, aggregate): execute immediately
 - **Write queries**: show the translated query first, explain the impact, and confirm before executing
-- **Deleting chat data** also means `chatbackups` and `chat_scenes`; and for the bot, `botservice:history:<locationId>` in Redis
+- **Deleting chat data** also means `chatbackups` and `chat_scenes`
 
 ## Related Files
 - Infrastructure: `docker-compose.yml`

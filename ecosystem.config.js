@@ -1,5 +1,5 @@
 // PM2 Ecosystem Configuration for TenPennyNovels
-// VPS: OVH Ubuntu (51.83.47.109)
+// VPS: OVH Ubuntu
 // Usage: pm2 startOrRestart ecosystem.config.js --update-env --env production
 
 module.exports = {

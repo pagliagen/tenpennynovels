@@ -1,0 +1,30 @@
+# App game
+
+> Dettaglio e incidenti richiamati da `.claude/rules/10-frontend.md`: aprire prima di toccare quest'area. I divieti valgono come le rules; se divergono dal codice, decide il codice.
+
+## game (4001) — l'app più delicata
+
+**WebSocket**: vedi regola 4 in `00-critical.md`. Mai `socket.on()` nei componenti.
+
+**Optimistic updates**: vedi regola 5 in `00-critical.md`.
+
+**11 store** in `apps/game/src/store/`: `authStore` (persistito), `chatStore`, `locationStore`, `gameStateStore`, `presenceStore`, `uiStore`, `windowManagerStore`, `wizardStore` (il più grande), `forumStore`, `audioManagerStore`, `characterSheetHeaderStore`.
+Dettaglio delle responsabilità: `docs/tecnica/frontend/game-app.md`.
+
+**Single point of write**: le transizioni di location passano solo da `gameStateStore.enterLocation()`/`leaveLocation()`, che gestiscono update ottimistico + persistenza HTTP + join/leave della room WebSocket. I componenti non chiamano le API di location direttamente né scrivono lo stato a mano.
+
+**Incidente 2026-02-19** — i componenti chiamavano `joinLocation`/`leaveLocation` direttamente: UI che sfarfallava e occupanti non ripuliti lato backend. Fix: endpoint dedicato `POST /game/locations/leave` + centralizzazione nello store.
+
+**Typing indicator**: emit throttled a 2s, indicatori scaduti ripuliti dopo 3s.
+
+**Layout mobile del game = un solo breakpoint, `max-width: 1279px`** (mixin `mobile` in `styles/tokens/_mobile.scss`, hook `useIsMobile`). Sopra esistono solo 1280 (desktop) e 1600 (`COMPACT_LAYOUT_BREAKPOINT`: sidebar fissa ≥1600, drawer sotto). **Niente altri breakpoint** e nessuna soglia interna: sotto 1280 si usano `clamp`/flex/grid fluidi. Sotto 1280 `GameLayout` monta `MobileShell` (`components/layout/mobile/`): header + corpo + tab bar a 4 voci (pagina corrente, Presenti, Bacheca, Menu come bottom sheet). Presenti e Bacheca sono la finestra e il `ForumModal` di sempre; **un solo pannello a schermo intero alla volta** (`panels.ts`: le finestre si riducono, non si chiudono, così la scheda resta montata). Altezza reale in `--app-height` e `--mobile-tabbar-h` su `<html>` (`useMobileViewport`): popup, scheda e Bacheca stanno sopra la tab bar. **La shell mobile carica da sola i presenti** (`usePresence()`): sul desktop lo fa la sidebar, assente qui. Nel wizard i passi sono chip che scorrono in orizzontale. Non rimettere `maximum-scale`/`user-scalable=no` nel viewport. `.shell` non deve creare uno stacking context (finestre z≥1001, Bacheca 1000, tab bar 1920).
+
+**Mercato (`windows/contents/market/`) = scaffale illustrato + reparti.** La schermata principale è lo sfondo `public/images/market/sfondo-mercato.jpg` con 6 bottoni HTML posizionati in **percentuale** (`shelfConfig.ts`, unica sorgente: coordinate misurate sul mockup, `?marketDebug=1` in sviluppo ne disegna i riquadri). Il reparto di un item è `Item.marketSection`, **non** `category` (che governa equip e uso). `tradeOccupations` è solo evidenza («Il tuo mestiere»): per scelta di prodotto non ci sono prerequisiti, né di lavoro né di abilità. L'intestazione con i penny compare solo dentro un reparto, mai sullo scaffale.
+
+**Popup = una sola cornice (`components/windows/Window.tsx`), una sola misura (`popupGeometry.ts`).** La forma è il disegno `images/windows/popup-frame.webp` (linguetta, fogli, «– X» stampati): proporzioni fisse, area utile circa 776×521 (cornice 960×733), quindi un contenuto nuovo va pensato per quello spazio senza ripetere il titolo. Bordo e sfondo dell'area interna si cambiano per popup con `.window[data-popup='nome']` (variabili `--popup-panel-*`); il titolo breve sta in `TITLES`. La scheda personaggio ha la sua cornice (`SheetWindow`); il trascinamento è condiviso (`useWindowShell.ts`). Una finestra nuova nasce al centro o, se il posto è occupato, sfalsata senza mai uscire dallo schermo (`windowPlacement.ts`, test `node:test` accanto: il jest del gioco non è configurato per TypeScript).
+
+**Mappa rapida = finestra del window manager sul desktop** (`type: 'quickMap'`, `components/quickMap/QuickMapWindow.tsx`): si sposta dalla barra verde in alto, è un singleton (riaprirla porta in primo piano la stessa) e **non si riduce a icona** (nessun «riduci»); misura in `popupGeometry.ts` (`getQuickMapWindowSize`: foglio 880×658 scalato + 140 px di Signal Board a destra + barra da 28). Sotto 1280 resta la modale a schermo intero di `QuickMap` (`windowScale` assente), non spostabile. Il testo delle curiosità in mappa vale 12px, come «Normale (12px)» dell'editor del gestionale (scala 10/12/14/16/22; i valori stanno in `curiosityHtml.ts` del backend e in `curiosityStyles.ts` del gestionale); il popup della location resta a 15px.
+
+**Popup Messaggi (`components/messages/`, un'unica finestra ON/OFF).** Tre regole nate da difetti reali: (1) **l'ordine della lista si congela all'arrivo dei dati** («non letti prima» vale una volta sola: leggere una conversazione azzera il contatore e la farebbe scendere mentre la leggi; le nuove vanno in cima; si rifà riaprendo la finestra); (2) **lo scroll scende solo se eri già in fondo** (o se l'ultimo messaggio è tuo), altrimenti compare «N nuovi messaggi ↓» (`useStickToBottom`); (3) **un messaggio inviato compare subito** come `pending` («invio…») con rollback e testo rimesso nel compositore su errore, e uno ricevuto dal WebSocket si **appende** alla cache (mai `invalidateQueries`: regola 5). Le **bozze** (testo e oggetto) vivono in `sessionStorage` per personaggio (`usePersistedMap`), mai `localStorage`. I bottoni di comando sono gli stessi in ON e OFF: niente override di `padding`/`flex` per `data-mode=on`. In ON il compositore è disabilitato per i personaggi non approvati (il server risponde 403). Il CSS viene dal prototipo e legge `data-mode`/`data-mobile-view` dal `.window` (`MessagesWindow`).
+
+**12 `actionType` di messaggio** in location chat (standard, whisper, ooc, master, moderation, dice_roll, stat_check, skill_check, item_use, social_confrontation, combat_action, confrontation_reaction_request; 10 componenti, `skill_check` usa `StandardMessage`): catalogo in `docs/tecnica/frontend/game-app.md`.

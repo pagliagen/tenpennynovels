@@ -155,3 +155,12 @@ Per dettagli completi: [docs/04-nginx-configuration.md](../docs/01-ubuntu-from-z
 ## IP del visitatore
 
 Dietro Cloudflare, senza `cloudflare-real-ip.conf` l'applicazione vede solo gli indirizzi di Cloudflare e i limiti per IP si dividono fra utenti diversi. Dopo aver ricopiato un vhost: `sudo bash apply-snippets.sh` (tocca solo i siti TenPenny; aggiunge anche `tenpenny-block-php.conf`, che risponde 404 a ogni `.php`). Se Cloudflare cambia i suoi intervalli, aggiornare l'elenco.
+
+## Solo da Cloudflare
+
+I sette siti `.com` rispondono solo a Cloudflare: chi va diretto sull'IP viene respinto (444). Lo applica `apply-snippets.sh`, da rilanciare dopo aver ricopiato un vhost (senza, il filtro si perde).
+
+- **Non chiudere 80/443 dal firewall**: `.it` e gli altri siti del server non passano da Cloudflare.
+- Se Cloudflare cambia i suoi intervalli, aggiornare `tenpenny-only-cloudflare-geo.conf` e `cloudflare-real-ip.conf`, altrimenti parte dei visitatori viene respinta.
+- Un dominio tolto dal proxy di Cloudflare smette di rispondere: togliere prima l'`include` dal suo vhost.
+- Non ferma chi punta un proprio account Cloudflare all'IP: per quello serve *Authenticated Origin Pulls*.

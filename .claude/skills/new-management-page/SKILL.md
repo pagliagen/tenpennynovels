@@ -72,9 +72,9 @@ export async function getMyEntities(): Promise<MyEntity[]> {
 ```
 
 **Regole client:**
-- Usare sempre `withRetry()` per wrappare la chiamata axios
+- `withRetry()` serve alle letture: **le scritture non vengono mai ritentate** (lo scarta lui stesso), non aggiungere altri retry
 - Controllare `response.data.success` — la risposta standard backend è `{ success: true, data: T }`
-- I 4xx (tranne 408/429) non vengono retrytati automaticamente
+- Niente retry sui 4xx (tranne 408), 429 compreso
 - Il timeout di default è 30 secondi (`API_CONFIG.TIMEOUT`)
 
 ## Step 3 — TanStack Query hooks
@@ -102,7 +102,7 @@ export function useMyEntities() {
   });
 }
 
-// Hook mutation con invalidation
+// Hook mutation con invalidation (solo create/delete: mai per toggle e riordino)
 export function useCreateMyEntity() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -272,27 +272,17 @@ Trovare l'array `NAV_ITEMS` e aggiungere la voce nell'area corretta:
       key: 'my-area-new-page',
       label: 'Nome Voce Menu',
       href: '/my-area/page-name',
-      permission: 'permission.name'  // vedi tabella sotto
+      permission: 'permission.name'  // deve esistere nell'enum, vedi sotto
     }
   ]
 }
 ```
 
-**Tabella permessi frontend → backend:**
+**Permessi:** stessa stringa in sidebar e backend, presa dall'enum `AdminPermissions` in `services/unified-backend/src/config/permissions/admin.ts` (chi la possiede: `AdminRolePermissions`, stesso file). Mai inventarla: un nome inesistente nasconde la voce a chiunque non sia gestore. `isGestore` bypassa i controlli.
 
-| Permesso sidebar | Permesso backend (`requireGranularPermission`) | Chi lo ha |
-|---|---|---|
-| `documents.list` | `documents.read` | moderatore, master, amministratore |
-| `documents.list` | `documents.update` | master, amministratore |
-| `documents.list` | `documents.create` | master, amministratore |
-| `documents.list` | `documents.delete` | amministratore |
-| `users.list` | `users.read` | moderatore, master, amministratore |
-| `characters.list` | `characters.read` | moderatore, master, amministratore |
-| `characters.approve` | `characters.approve` | master, amministratore |
-| `skills.access` | `skills.read` | master, amministratore |
-| `system.config` | `system.config` | amministratore |
-
-`isGestore` bypassa tutti i controlli sia frontend che backend.
+```bash
+grep -n "<sezione>\." services/unified-backend/src/config/permissions/admin.ts
+```
 
 ## Step 7 — Backend (se necessario)
 
@@ -304,9 +294,10 @@ Se la pagina richiede nuovi endpoint:
    - Import helpers: `import { successResponse, errorResponse, getRequestId } from '@shared/utils/apiResponse'`
 
 2. **Routes**: aggiungere in `services/unified-backend/src/modules/admin/routes/{area}Routes.ts`
-   - `router.use(AdminAuthMiddleware.requireAdminAccess)` è già applicato globalmente nel file
+   - `requireAdminAccess` da solo lascia fare tutto a chiunque entri nel pannello: ogni route vuole anche `requireViewPermission('...')`
+   - Mai `router.use(...)` senza prefisso in un router montato su `/` (vedi `20-backend.md`)
    - Aggiungere route specifiche PRIMA dei pattern dinamici `/:id`
-   - Per mutazioni: aggiungere `AdminAuthMiddleware.logAdminAction(...)` + `autoLogOutcome`
+   - Per mutazioni: aggiungere `AdminAuthMiddleware.logAdminAction(...)`
 
 3. **Permessi**: già presenti per i principali domini. Per permessi nuovi modificare `services/unified-backend/src/config/permissions/admin.ts`
 

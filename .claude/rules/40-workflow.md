@@ -118,7 +118,7 @@ Incidente 2026-02-23 su embeddings-worker: modifiche apparentemente ignorate per
 ## Produzione
 
 VPS OVH, Nginx davanti, PM2 per i processi Node, Docker per Qdrant/Redis/AI.
-Accesso e diagnostica: skill `/server-ssh`. Gestione container in locale: skill `/docker-services`.
+Accesso e diagnostica: skill `/server-ovh-1`. Gestione container in locale: skill `/docker-services`.
 
 **Log in una pagina** (`deploy/observability/`, README lì): Vector → VictoriaLogs → `vedetta.tenpennynovels.com` (Cloudflare Tunnel + Access). Si installa **a mano** con `install.sh`, il deploy non lo tocca. I logger di api-gateway e unified-backend oscurano token e sessionId (`utils/redact.ts` in ciascuno: stessa espressione, da tenere allineata); Vector li oscura di nuovo, con le email.
 
