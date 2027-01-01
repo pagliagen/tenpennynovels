@@ -80,7 +80,7 @@ jobs:
           echo "landing-sitemap-lastmod: $(cat apps/landing/public/landing-sitemap-lastmod.txt)"
 
       - name: Deploy files via rsync
-        uses: burnett01/rsync-deployments@b8733f9f81fe2d9c29b756e57cd373429be7bae2 # 9.0.4
+        uses: burnett01/rsync-deployments@eea155aea7bed53cd41c724362db5d4bb0020653 # 10.0.0
         with:
           switches: -avzr --delete --exclude-from='.github/rsync-exclude.txt'
           path: ./
